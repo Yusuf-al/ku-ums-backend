@@ -1,0 +1,29 @@
+model Discipline {
+  id          String             @id @default(uuid())
+  name        String             @db.VarChar(150)
+  code        String             @db.VarChar(30)
+  description String?            @db.Text
+  email       String?            @db.VarChar(255)
+  phone       String?            @db.VarChar(30)
+  status      OrganizationStatus @default(ACTIVE)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  headId String? @unique
+  head   User?   @relation("DisciplineHead", fields: [headId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  teachers       Teacher[]
+  staffs         StaffProfile[]
+  courses        Course[]
+  offeredCourses OfferedCourse[]
+  students       Student[]       @relation("DisciplineStudent")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([schoolId, name])
+  @@unique([schoolId, code])
+  @@index([schoolId, status])
+  @@map("disciplines")
+}

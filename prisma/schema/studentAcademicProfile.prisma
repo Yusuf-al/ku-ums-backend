@@ -1,0 +1,16 @@
+model StudentAcademicProfile {
+  id        String @id @default(uuid())
+  studentId String @unique
+
+  cumulativeGpa         Decimal          @default(0) @db.Decimal(4, 2)
+  totalCreditsAttempted Decimal          @default(0) @db.Decimal(7, 2)
+  totalCreditsEarned    Decimal          @default(0) @db.Decimal(7, 2)
+  academicStanding      AcademicStanding @default(GOOD_STANDING)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("student_academic_profiles")
+}

@@ -1,0 +1,25 @@
+model StudentTermRegistration {
+  id              String @id @default(uuid())
+  studentId       String
+  academicTermId  String
+  academicYear    String
+  academicRegTerm String
+
+  status       TermRegistrationStatus @default(DRAFT)
+  registeredAt DateTime?              @db.Timestamptz(3)
+  approvedAt   DateTime?              @db.Timestamptz(3)
+  remarks      String?                @db.Text
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  courses StudentTermRegistrationCourse[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, academicTermId])
+  @@index([academicTermId, status])
+  @@map("student_term_registrations")
+}

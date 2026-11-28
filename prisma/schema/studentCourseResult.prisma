@@ -1,0 +1,26 @@
+model StudentCourseResult {
+  id              String @id @default(uuid())
+  enrollmentId    String
+  offeredCourseId String
+
+  totalMarks    Decimal?  @db.Decimal(6, 2)
+  gradePoint    Decimal?  @db.Decimal(4, 2)
+  letterGrade   String?   @db.VarChar(5)
+  creditsEarned Decimal?  @db.Decimal(5, 2)
+  //   status             CourseResultStatus @default(IN_PROGRESS)
+  isFinalized   Boolean   @default(false)
+  finalizedAt   DateTime? @db.Timestamptz(3)
+
+  enrollment StudentTermEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  assessmentMarks CourseAssessmentMark[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([enrollmentId, offeredCourseId])
+  //   @@index([offeredCourseId, status])
+  @@map("student_course_results")
+}

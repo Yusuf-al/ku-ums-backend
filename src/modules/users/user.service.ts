@@ -1,0 +1,278 @@
+import config from "../../config";
+import AppError from "../../errors/AppError";
+import { prisma } from "../../lib/prisma";
+import { IUser, IVerifyEmail } from "./user.interface";
+import bcrypt from "bcryptjs";
+import { transpoter } from "../../lib/nodemailer";
+import { redisClient } from "../../lib/redis";
+import crypto from "crypto";
+import {
+  emailVerificationOtpTemplate,
+  emailVerificationSuccessTemplate,
+} from "../../utils/emailTamplates";
+import { cloudinary } from "../../lib/cloudinary";
+import { UploadApiResponse } from "cloudinary";
+
+const createUser = async (payload: IUser) => {
+  const { name, email, phone, profileImage, role, passwordHash } = payload;
+
+  const isUserExist = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (isUserExist)
+    throw AppError.conflict("User with this email already exist");
+
+  // const password = generatePassword();
+  // console.log(password);
+
+  // const hashedPassword = await bcrypt.hash(
+  //   passwordHash!,
+  //   Number(config.bcrypt_salt_round),
+  // );
+
+  const cloudinaryResult = await new Promise<UploadApiResponse>(
+    (resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream(
+          {
+            resource_type: "auto",
+          },
+
+          async (error, result) => {
+            if (error) return reject(error);
+            if (!result) {
+              return reject(new Error("No result from cloudinary"));
+            }
+            resolve(result);
+          },
+        )
+        .end(profileImage);
+    },
+  );
+
+  const imageUrl = cloudinaryResult.secure_url;
+  const imagePublicId = cloudinaryResult.public_id;
+
+  const createdUser = await prisma.user.create({
+    data: {
+      name,
+      email,
+      passwordHash: passwordHash as string,
+      phone,
+      profileImage: imageUrl,
+      imagePublicId,
+      role,
+    },
+    omit: {
+      passwordHash: true,
+    },
+  });
+
+  return createdUser;
+};
+
+const changePassword = async (
+  oldPass: string,
+  newPass: string,
+  email: string,
+) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (!user) {
+    throw AppError.forbidden(
+      "Please complete your profile before changing your password.",
+    );
+  }
+
+  if (!user.passwordHash) {
+    throw AppError.forbidden("No password is configured for this account.");
+  }
+  if (user.isFirstPasswordChanged === true) {
+    const isOldPasswordMatched = await bcrypt.compare(
+      oldPass,
+      user.passwordHash,
+    );
+
+    if (!isOldPasswordMatched) {
+      throw AppError.forbidden(
+        "The current password is incorrect. Please try again.",
+      );
+    }
+  }
+
+  const newHashedPassword = await bcrypt.hash(
+    newPass,
+    Number(config.bcrypt_salt_round),
+  );
+
+  await prisma.user.update({
+    where: {
+      id: user.id,
+    },
+    data: {
+      passwordHash: newHashedPassword,
+
+      // Set to true if currently false; otherwise keep its value.
+      isFirstPasswordChanged: user.isFirstPasswordChanged
+        ? user.isFirstPasswordChanged
+        : true,
+    },
+  });
+
+  return "Password changed successfully.";
+};
+
+const getUserData = async (userId: string) => {
+  const userData = await prisma.user.findFirst({
+    where: {
+      id: userId,
+    },
+
+    include: {
+      student: {
+        select: {
+          id: true,
+          studentId: true,
+          admissionSession: true,
+          admissionDate: true,
+          status: true,
+          disciplineId: true,
+          discipline: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+
+      staffProfile: {
+        include: {
+          discipline: {
+            select: {
+              name: true,
+              code: true,
+              id: true,
+            },
+          },
+        },
+      },
+      teacher: true,
+    },
+    omit: {
+      passwordHash: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!userData) throw AppError.notFound("Student not found");
+
+  return userData;
+};
+
+const verifyUserEmail = async (payload: IVerifyEmail) => {
+  const otp = payload.otp;
+  const email = payload.email.trim().toLowerCase();
+
+  const isUserExist = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!isUserExist) {
+    throw AppError.notFound("User not found with this email");
+  }
+
+  const otpKey = `user-verify-otp:${email}`;
+
+  const redisOtp = await redisClient.get(otpKey);
+
+  if (!redisOtp) {
+    throw AppError.badRequest("Invalid OTP");
+  }
+
+  if (redisOtp.trim() !== otp.trim()) {
+    throw AppError.badRequest("OTP does not match");
+  }
+
+  await redisClient.del(otpKey);
+
+  const verifiedUser = await prisma.user.update({
+    where: {
+      email: isUserExist?.email,
+    },
+    data: {
+      isEmailVerified: true,
+    },
+  });
+
+  const html = emailVerificationSuccessTemplate(
+    isUserExist?.uid!,
+    isUserExist?.name!,
+  );
+
+  await transpoter
+    .sendMail({
+      from: config.email_sender,
+      to: isUserExist?.email,
+      subject: "Email Verified Confirmation",
+      html,
+    })
+    .catch((err) => {
+      console.error("Failed to send confirmation email:", err);
+    });
+
+  return verifiedUser;
+};
+
+const sendVerificationOTP = async (email: string) => {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: {
+      email: normalizedEmail,
+    },
+  });
+
+  const expiresIn = 5 * 60;
+  const otpKey = `user-verify-otp:${user!.email}`;
+
+  await redisClient.del(otpKey);
+
+  const otpValue = crypto.randomInt(100000, 1000000).toString();
+
+  await redisClient.set(otpKey, otpValue, {
+    expiration: {
+      type: "EX",
+      value: expiresIn,
+    },
+  });
+
+  const html = emailVerificationOtpTemplate(
+    otpValue,
+    user?.uid as string,
+    user?.name as string,
+  );
+  await transpoter.sendMail({
+    from: config.email_sender,
+    to: email,
+    subject: "Eamil Verification OTP",
+    html,
+  });
+
+  return "OTP Send";
+};
+
+export const userServices = {
+  createUser,
+  changePassword,
+  getUserData,
+  verifyUserEmail,
+  sendVerificationOTP,
+};

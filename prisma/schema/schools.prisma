@@ -1,0 +1,22 @@
+model School {
+  id          String             @id @default(uuid())
+  name        String             @db.VarChar(150)
+  code        String             @unique @db.VarChar(30)
+  description String?            @db.Text
+  email       String?            @db.VarChar(255)
+  phone       String?            @db.VarChar(30)
+  status      OrganizationStatus @default(ACTIVE)
+
+  deanId String? @unique
+  dean   User?   @relation("SchoolDean", fields: [deanId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  disciplines Discipline[]
+  teachers    Teacher[]
+  staffs      StaffProfile[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status])
+  @@map("schools")
+}

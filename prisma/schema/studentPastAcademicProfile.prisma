@@ -1,0 +1,17 @@
+model StudentPastAcademicProfile {
+  id          String           @id @default(uuid())
+  studentId   String
+  examName    PreviousExamType
+  passingYear Int
+  gpa         Decimal          @db.Decimal(4, 2)
+  board       String?          @db.VarChar(100)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, examName, passingYear])
+  @@index([studentId])
+  @@map("student_past_academic_profiles")
+}

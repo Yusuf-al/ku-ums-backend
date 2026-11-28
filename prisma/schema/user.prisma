@@ -1,0 +1,34 @@
+model User {
+  id            String  @id @default(uuid())
+  uid           String? @unique
+  name          String  @db.VarChar(150)
+  email         String  @unique @db.VarChar(255)
+  passwordHash  String  @db.VarChar(255)
+  phone         String  @db.VarChar(30)
+  profileImage  String  @default("https://jeffjbutler.com//wp-content/uploads/2018/01/default-user.png") @db.VarChar(500)
+  imagePublicId String?
+
+  role                   UserRole
+  status                 UserStatus @default(ACTIVE)
+  isEmailVerified        Boolean    @default(false)
+  isPhoneVerified        Boolean    @default(false)
+  isFirstPasswordChanged Boolean    @default(false)
+
+  student      Student?
+  teacher      Teacher?
+  staffProfile StaffProfile?
+  accessList   AccessList[]  @default([])
+
+  chatMemberships     ChatGroupMember[]
+  updatedChatPolicies ChatGroupPolicy[]
+
+  schoolAsDean School? @relation("SchoolDean")
+
+  disciplineAsHead Discipline? @relation("DisciplineHead")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([role, status])
+  @@map("users")
+}

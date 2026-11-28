@@ -1,0 +1,13 @@
+model QuizAttemptAnswerOption {
+  id       String @id @default(uuid())
+  answerId String
+  optionId String
+
+  answer QuizAttemptAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  option QuizQuestionOption @relation(fields: [optionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([answerId, optionId])
+  @@index([optionId])
+  @@map("quiz_attempt_answer_options")
+}

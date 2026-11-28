@@ -1,0 +1,15 @@
+model MessageReadReceipt {
+  id        String @id @default(uuid())
+  messageId String
+  memberId  String
+
+  seenAt DateTime @default(now()) @db.Timestamptz(3)
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  member ChatGroupMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([messageId, memberId])
+  @@index([memberId, seenAt])
+  @@map("message_read_receipts")
+}

@@ -1,0 +1,44 @@
+import { Router } from "express";
+import { validateRequest } from "../../middleware/validateRequest";
+import { courseValidation } from "./course.validation";
+import { courseController } from "./course.controller";
+import { auth } from "../../middleware/auth";
+import { UserRole } from "../../../generated/prisma/client";
+
+const courseRoutes = Router();
+
+courseRoutes.post(
+  "/create-course",
+  validateRequest(courseValidation.createCourseValidationSchema),
+  courseController.createCourseIntoDB,
+);
+courseRoutes.post("/create-courses", courseController.createManyCourseIntoDB);
+courseRoutes.get(
+  "/all",
+  validateRequest(courseValidation.getCoursesQuerySchema),
+  courseController.getAllCoursesFromDB,
+);
+courseRoutes.get("/offer-courses/all", courseController.getOfferCourses);
+courseRoutes.patch("/update-status", courseController.updateCourseStatusIntoDB);
+courseRoutes.post("/offer-course", courseController.offerCourseForNewTerm);
+courseRoutes.patch(
+  "/offer-courses/status/all",
+  validateRequest(courseValidation.updateMultipleOfferedCourseStatusSchema),
+  auth([UserRole.STAFF]),
+  courseController.updateMultipleOfferedCourseStatus,
+);
+
+courseRoutes.post(
+  "/offer-multiple",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  validateRequest(courseValidation.offerMultipleCoursesSchema),
+  courseController.offerMultipleCoursesforNewTerm,
+);
+courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
+courseRoutes.post("/assign-teacher/:id", courseController.assignCourseTeacher);
+courseRoutes.delete(
+  "/remove-teacher/:id",
+  courseController.removeCourseTeacher,
+);
+
+export default courseRoutes;

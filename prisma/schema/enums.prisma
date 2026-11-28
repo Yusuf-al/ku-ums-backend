@@ -1,0 +1,214 @@
+enum UserRole {
+  STUDENT
+  TEACHER
+  STAFF
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ProfileStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+  TERMINATED
+}
+
+enum TermStatus {
+  PLANNED
+  REGISTRATION_OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum CourseStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum OfferedCourseStatus {
+  PLANNED
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum RoomType {
+  CLASSROOM
+  CONFERENCE_ROOM
+  TEACHER_ROOM
+  OFFICE
+  LABORATORY
+  AUDITORIUM
+  SEMINAR_ROOM
+  LIBRARY
+  OTHER
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  UNDER_MAINTENANCE
+  UNAVAILABLE
+}
+
+enum AcademicStanding {
+  GOOD_STANDING
+  PROBATION
+  SUSPENDED
+  GRADUATED
+}
+
+enum EnrollmentStatus {
+  REGISTERED
+  IN_PROGRESS
+  COMPLETED
+  WITHDRAWN
+}
+
+enum AssessmentType {
+  CONTINUOUS_ASSESSMENT
+  ATTENDANCE
+  MIDTERM
+  FINAL_EXAM
+  QUIZ
+  ASSIGNMENT
+  PRESENTATION
+  LAB
+  OTHER
+}
+
+enum DesignationType {
+  PROFESSOR
+  ASSOCIATE_PROFESSOR
+  ASSISTANT_PROFESSOR
+  LECTURER
+  GUEST_LECTURER
+}
+
+enum PreviousExamType {
+  SSC
+  DAKHIL
+  HSC
+  ALIM
+  O_LEVEL
+  A_LEVEL
+  DIPLOMA
+}
+
+enum TermRegistrationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AccessList {
+  CREATE_STUDENT
+  CREATE_TEACHER
+  CREATE_CA
+  ATTENDANCE_BLOCK
+  APPROVE_STUDENT_REGISTRATION
+  CREATE_NOTICE
+  OFFER_COURSE
+  CREATE_TERM
+  BLOCK_STUDENT
+  VIEW_COURSE_REGISTRATIONS
+}
+
+enum AssignmentStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum WeekDay {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+}
+
+enum AttendanceStatus {
+  NOT_MARKED
+  PRESENT
+  ABSENT
+}
+
+enum ClassSessionStatus {
+  SCHEDULED
+  CONDUCTED
+  NOT_TAKEN
+  CANCELLED
+}
+
+enum AttendanceSource {
+  SYSTEM
+  TEACHER
+}
+
+enum ChatGroupRole {
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum ChatMessagePolicy {
+  ALL_MEMBERS
+  SPECIFIC_STUDENTS
+  ADMIN_AND_MODERATOR_ONLY
+  ADMIN_ONLY
+}
+
+enum ChatMemberStatus {
+  ACTIVE
+  DEACTIVE
+}
+
+enum ChatMessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum QuizQuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}

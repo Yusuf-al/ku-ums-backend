@@ -1,0 +1,17 @@
+model StudentTermRegistrationCourse {
+  id              String   @id @default(uuid())
+  registrationId  String
+  offeredCourseId String
+  registeredAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  registration StudentTermRegistration @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([registrationId, offeredCourseId])
+  @@index([offeredCourseId])
+  @@map("student_term_registration_courses")
+}

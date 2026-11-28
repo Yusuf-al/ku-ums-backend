@@ -1,0 +1,311 @@
+import {
+  AssessmentType,
+  AssignmentStatus,
+} from "../../../generated/prisma/client";
+import AppError from "../../errors/AppError";
+import { prisma } from "../../lib/prisma";
+import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
+
+const getAssessmentData = async (assessmentId: string) => {
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    include: {
+      quiz: true,
+      offeredCourse: {
+        select: {
+          id: true,
+          course: { select: { title: true, courseCode: true, credit: true } },
+          studentRegistrations: {
+            // where: { registration: { status: "APPROVED" } }, // adjust to your status enum
+            select: {
+              registration: {
+                select: {
+                  student: {
+                    select: {
+                      id: true,
+                      user: { select: { id: true, uid: true, name: true } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!assessment) throw AppError.notFound("Course assessment is not found");
+
+  const { offeredCourse, ...assessmentData } = assessment;
+  const { studentRegistrations, ...offeredCourseData } = offeredCourse;
+
+  // Results/marks that already exist (may be empty early in the semester)
+  const existing = await prisma.studentCourseResult.findMany({
+    where: { offeredCourseId: offeredCourse.id },
+    select: {
+      id: true,
+      isFinalized: true,
+      enrollment: { select: { studentId: true } },
+      assessmentMarks: {
+        where: { assessmentComponentId: assessmentId },
+        select: {
+          id: true,
+          marksObtained: true,
+          remarks: true,
+          evaluatedAt: true,
+        },
+      },
+    },
+  });
+
+  const resultByStudent = new Map(
+    existing.map((r) => [r.enrollment.studentId, r]),
+  );
+
+  // dedupe students and merge in existing results/marks
+  const studentMap = new Map<string, any>();
+  for (const sr of studentRegistrations) {
+    const student = sr.registration.student;
+    if (studentMap.has(student.id)) continue;
+
+    const result = resultByStudent.get(student.id);
+    const mark = result?.assessmentMarks[0];
+
+    studentMap.set(student.id, {
+      studentId: student.id,
+      userId: student.user.id,
+      uid: student.user.uid,
+      name: student.user.name,
+      studentCourseResultId: result?.id ?? null,
+      isFinalized: result?.isFinalized ?? false,
+      markId: mark?.id ?? null,
+      marksObtained:
+        mark?.marksObtained != null ? Number(mark.marksObtained) : null,
+      remarks: mark?.remarks ?? null,
+      evaluatedAt: mark?.evaluatedAt ?? null,
+    });
+  }
+
+  const students = Array.from(studentMap.values()).sort((a, b) =>
+    String(a.uid).localeCompare(String(b.uid)),
+  );
+
+  return {
+    assessment: {
+      ...assessmentData,
+      maxMarks: Number(assessmentData.maxMarks),
+      weightPercentage: Number(assessmentData.weightPercentage),
+    },
+    offeredCourse: offeredCourseData,
+    students,
+  };
+};
+
+const updateAssessmentData = async (
+  assessmentId: string,
+  payload: IUpdateCourseAssessment,
+) => {
+  const assessment = await prisma.courseAssessmentComponent.findFirst({
+    where: {
+      id: assessmentId,
+    },
+  });
+
+  if (!assessment) {
+    throw AppError.notFound("Course assessment is not found");
+  }
+
+  const updatedAssessment = await prisma.courseAssessmentComponent.update({
+    where: {
+      id: assessmentId,
+    },
+    data: {
+      name: payload.name,
+      type: payload.type as AssessmentType,
+      maxMarks: payload.maxMarks,
+      weightPercentage: payload.weightPercentage,
+      isRequired: payload.isRequired,
+      displayOrder: payload.displayOrder,
+      status: payload.status as AssignmentStatus,
+    },
+  });
+
+  return updatedAssessment;
+};
+
+const inputCourseAseesmentMarks = async (
+  assessmentId: string,
+  items: IMarkInput[],
+) => {
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    select: {
+      id: true,
+      maxMarks: true,
+      offeredCourseId: true,
+      offeredCourse: { select: { termId: true } }, // adjust if termId lives elsewhere
+    },
+  });
+  if (!assessment) throw AppError.notFound("Course assessment is not found");
+
+  const maxMarks = Number(assessment.maxMarks);
+  if (
+    items.some((m) => m.marksObtained != null && m.marksObtained > maxMarks)
+  ) {
+    throw AppError.badRequest(`Marks cannot exceed the maximum of ${maxMarks}`);
+  }
+
+  // every student must be registered in this offered course
+  const studentIds = items.map((i) => i.studentId);
+  const registered = await prisma.offeredCourse.findUnique({
+    where: { id: assessment.offeredCourseId },
+    select: {
+      studentRegistrations: {
+        // where: { registration: { status: "APPROVED" } },
+        where: { registration: { studentId: { in: studentIds } } },
+        select: { registration: { select: { studentId: true } } },
+      },
+    },
+  });
+  const registeredIds = new Set(
+    registered?.studentRegistrations.map((r) => r.registration.studentId),
+  );
+  if (studentIds.some((id) => !registeredIds.has(id))) {
+    throw AppError.badRequest("Some students are not enrolled in this course");
+  }
+
+  const now = new Date();
+
+  await prisma.$transaction(
+    async (tx) => {
+      for (const item of items) {
+        // 1. the student's term enrollment must exist
+        const enrollment = await tx.studentTermEnrollment.findUnique({
+          where: {
+            studentId_termId: {
+              studentId: item.studentId,
+              termId: assessment.offeredCourse.termId,
+            },
+          },
+          select: { id: true },
+        });
+        if (!enrollment) {
+          throw AppError.badRequest("Student has no enrollment for this term");
+        }
+
+        // 2. find or create the course result row
+        const result = await tx.studentCourseResult.upsert({
+          where: {
+            enrollmentId_offeredCourseId: {
+              enrollmentId: enrollment.id,
+              offeredCourseId: assessment.offeredCourseId,
+            },
+          },
+          create: {
+            enrollmentId: enrollment.id,
+            offeredCourseId: assessment.offeredCourseId,
+          },
+          update: {},
+          select: { id: true, isFinalized: true },
+        });
+
+        if (result.isFinalized) {
+          throw AppError.badRequest(
+            "Result is finalized and cannot be changed",
+          );
+        }
+
+        // 3. upsert the mark
+        await tx.courseAssessmentMark.upsert({
+          where: {
+            studentCourseResultId_assessmentComponentId: {
+              studentCourseResultId: result.id,
+              assessmentComponentId: assessmentId,
+            },
+          },
+          create: {
+            studentCourseResultId: result.id,
+            assessmentComponentId: assessmentId,
+            marksObtained: item.marksObtained ?? null,
+            remarks: item.remarks ?? null,
+            evaluatedAt: item.marksObtained != null ? now : null,
+          },
+          update: {
+            ...(item.marksObtained !== undefined && {
+              marksObtained: item.marksObtained,
+              evaluatedAt: item.marksObtained !== null ? now : null,
+            }),
+            ...(item.remarks !== undefined && { remarks: item.remarks }),
+          },
+        });
+      }
+    },
+    { timeout: 20000 }, // bulk saves can exceed the 5s default
+  );
+
+  return getAssessmentData(assessmentId);
+};
+
+const getTeacherCreatedAssignments = async (userId: string) => {
+  const teacher = await prisma.teacher.findFirst({
+    where: {
+      userId,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!teacher) {
+    throw AppError.notFound("Teacher not found");
+  }
+
+  const assessments = await prisma.courseAssessmentComponent.findMany({
+    where: {
+      offeredCourse: {
+        instructorIds: {
+          has: teacher.id,
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      maxMarks: true,
+      status: true,
+
+      offeredCourseId: true,
+      offeredCourse: {
+        select: {
+          disciplineId: true,
+          discipline: {
+            select: {
+              name: true,
+              code: true,
+            },
+          },
+          academicTerm: true,
+          academicYear: true,
+          courseId: true,
+          course: {
+            select: {
+              title: true,
+              courseCode: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return assessments;
+};
+
+export const CAServices = {
+  getAssessmentData,
+  updateAssessmentData,
+  inputCourseAseesmentMarks,
+  getTeacherCreatedAssignments,
+};

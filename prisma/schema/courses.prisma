@@ -1,0 +1,25 @@
+model Course {
+  id          String  @id @default(uuid())
+  courseCode  String  @db.VarChar(30)
+  title       String  @db.VarChar(200)
+  description String? @db.Text
+
+  credit    Decimal      @db.Decimal(4, 2)
+  isOffered Boolean      @default(false)
+  status    CourseStatus @default(ACTIVE)
+  type      String?
+
+  disciplineId String
+  discipline   Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourses OfferedCourse[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  //   @@unique([disciplineId, courseCode])
+  @@index([title])
+  //   @@index([disciplineId, status])
+  @@index([isOffered])
+  @@map("courses")
+}

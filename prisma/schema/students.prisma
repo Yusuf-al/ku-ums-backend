@@ -1,0 +1,36 @@
+model Student {
+  id               String  @id @default(uuid())
+  userId           String  @unique
+  studentId        String  @unique @db.VarChar(40)
+  disciplineId     String
+  fatherName       String
+  motherName       String
+  district         String
+  upazilla         String
+  address          String?
+  admissionSession String?
+
+  discipline Discipline @relation("DisciplineStudent", fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  dateOfBirth   DateTime      @db.Date
+  admissionDate DateTime      @db.Date
+  status        ProfileStatus @default(ACTIVE)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  academicProfile StudentAcademicProfile?
+  termEnrollments StudentTermEnrollment[]
+
+  pastAcademicProfile StudentPastAcademicProfile[]
+  termRegistrations   StudentTermRegistration[]
+
+  attendances  StudentAttendance[]
+  quizAttempts QuizAttempt[]
+
+  @@index([status])
+  @@index([admissionDate])
+  @@map("students")
+}

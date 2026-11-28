@@ -1,0 +1,73 @@
+import express, { Application, Request, Response } from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import userRoutes from "./modules/users/user.routes";
+import { sendResponse } from "./utils/sendResponse";
+import { globalErrorHandler } from "./middleware/globalErrorHandler";
+import schoolRoutes from "./modules/schools/school.routes";
+import disciplineRoutes from "./modules/disciplines/discipline.routes";
+import studentRoutes from "./modules/students/student.routes";
+import courseRoutes from "./modules/courses/course.routes";
+import authRoutes from "./modules/auth/auth.routes";
+import termRoutes from "./modules/terms/term.routes";
+import teacherRoutes from "./modules/teachers/teacher.routes";
+import caRoutes from "./modules/ca/ca.routes";
+import commonRoutes from "./modules/common/common.routes";
+import classScheduleRoutes from "./modules/classchedule/cs.routes";
+import AttendanceRoutes from "./modules/attendence/attendence.routes";
+import chatRoutes from "./modules/courseChat/courseChat.routes";
+import saRoutes from "./modules/super_admin/sa.routes";
+import quizRoute from "./modules/quiz/quiz.route";
+
+const app: Application = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(
+  cors({
+    // Dynamically allow any origin that makes a request
+    origin: (origin, callback) => {
+      // In Node/Express, server-to-server or tools like Postman have an undefined origin
+      if (!origin) return callback(null, true);
+
+      callback(null, true);
+    },
+    credentials: true,
+  }),
+);
+
+app.get("/", async (req: Request, res: Response) => {
+  res.json({
+    message: "Application is running",
+  });
+});
+
+app.use("/api/v1/attendance", AttendanceRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/user", userRoutes);
+app.use("/api/v1/school", schoolRoutes);
+app.use("/api/v1/discipline", disciplineRoutes);
+app.use("/api/v1/student", studentRoutes);
+app.use("/api/v1/teacher", teacherRoutes);
+app.use("/api/v1/course", courseRoutes);
+app.use("/api/v1/academic-term", termRoutes);
+app.use("/api/v1/course-assessment", caRoutes);
+app.use("/api/v1/class-schedule", classScheduleRoutes);
+app.use("/api/v1/common", commonRoutes);
+app.use("/api/v1/chat", chatRoutes);
+app.use("/api/v1/super-admin", saRoutes);
+app.use("/api/v1/quiz", quizRoute);
+
+app.use((req: Request, res: Response) => {
+  sendResponse(res, {
+    statusCode: 404,
+    success: false,
+    message: "Route not found",
+    path: req.originalUrl,
+  });
+});
+
+app.use(globalErrorHandler);
+
+export default app;

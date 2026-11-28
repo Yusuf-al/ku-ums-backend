@@ -1,0 +1,38 @@
+model OfferedCourse {
+  id String @id @default(uuid())
+
+  disciplineId String
+  termId       String
+  courseId     String
+  academicTerm String // "1st Term" | "2nd Term" | "Short Term"
+  academicYear String // "1st Year" ... "4th Year"
+
+  instructorIds String[] @default([]) // Not foreign keys; see note below
+
+  capacity     Int?
+  status       OfferedCourseStatus @default(PLANNED)
+  isCompulsory Boolean             @default(true)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  instructors          OfferedCourseInstructor[]
+  studentResults       StudentCourseResult[]
+  assessmentComponents CourseAssessmentComponent[]
+  studentRegistrations StudentTermRegistrationCourse[]
+  classSchedules       ClassSchedule[]
+
+  chatGroup ChatGroup?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([disciplineId, courseId, termId])
+  @@index([courseId, termId])
+  @@index([disciplineId, termId])
+  @@index([termId, status])
+  @@map("offered_courses")
+}

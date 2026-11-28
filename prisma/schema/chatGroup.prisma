@@ -1,0 +1,21 @@
+model ChatGroup {
+  id              String @id @default(uuid())
+  offeredCourseId String @unique
+
+  name        String  @db.VarChar(150)
+  description String? @db.VarChar(500)
+  image       String?
+
+  isActive Boolean @default(true)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  members  ChatGroupMember[]
+  messages ChatMessage[]
+  policy   ChatGroupPolicy?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("chat_groups")
+}

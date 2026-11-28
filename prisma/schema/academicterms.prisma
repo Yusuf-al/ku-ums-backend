@@ -1,0 +1,30 @@
+model AcademicTerm {
+  id String @id @default(uuid())
+
+  year            String
+  termNo          String
+  academicSession String @db.VarChar(20)
+  name            String @db.VarChar(100)
+
+  startDate DateTime  @db.Date
+  endDate   DateTime? @db.Date
+
+  registrationStart DateTime? @db.Date
+  registrationEnd   DateTime? @db.Date
+
+  status    TermStatus @default(PLANNED)
+  isCurrent Boolean    @default(false)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  offeredCourses           OfferedCourse[]
+  studentEnrollments       StudentTermEnrollment[]
+  studentTermRegistrations StudentTermRegistration[]
+
+  @@unique([year, termNo, academicSession])
+  @@index([year, termNo])
+  @@index([academicSession])
+  @@index([status])
+  @@map("academic_terms")
+}

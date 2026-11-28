@@ -1,0 +1,28 @@
+model ChatGroupMember {
+  id          String @id @default(uuid())
+  chatGroupId String
+  userId      String
+
+  role   ChatGroupRole    @default(MEMBER)
+  status ChatMemberStatus @default(ACTIVE)
+
+  canSendMessage Boolean @default(true)
+
+  joinedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  removedAt DateTime? @db.Timestamptz(3)
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  sentMessages ChatMessage[]
+  readReceipts MessageReadReceipt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([chatGroupId, userId])
+  @@index([userId, status])
+  @@index([chatGroupId, role, status])
+  @@map("chat_group_members")
+}

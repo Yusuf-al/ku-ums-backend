@@ -1,0 +1,26 @@
+model StudentTermEnrollment {
+  id        String           @id @default(uuid())
+  studentId String
+  termId    String
+  status    EnrollmentStatus @default(REGISTERED)
+
+  // Official term-level result snapshot, finalized when results are published
+  termGpa           Decimal?  @db.Decimal(4, 2)
+  cumulativeGpa     Decimal?  @db.Decimal(4, 2)
+  creditsAttempted  Decimal?  @db.Decimal(7, 2)
+  creditsEarned     Decimal?  @db.Decimal(7, 2)
+  resultPublishedAt DateTime? @db.Timestamptz(3)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  courseResults StudentCourseResult[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, termId])
+  @@index([termId, status])
+  @@map("student_term_enrollments")
+}

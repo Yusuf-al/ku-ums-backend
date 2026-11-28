@@ -1,0 +1,17 @@
+model ChatGroupPolicy {
+  id          String @id @default(uuid())
+  chatGroupId String @unique
+
+  messagePolicy ChatMessagePolicy @default(ALL_MEMBERS)
+
+  updatedById String?
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("chat_group_policies")
+}

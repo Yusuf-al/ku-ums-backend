@@ -1,0 +1,33 @@
+model QuizAttempt {
+  id        String @id @default(uuid())
+  quizId    String
+  studentId String
+
+  attemptNumber Int @default(1)
+
+  startedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime? @db.Timestamptz(3)
+
+  status QuizAttemptStatus @default(IN_PROGRESS)
+
+  totalQuestions Int @default(0)
+  attemptedCount Int @default(0)
+  correctCount   Int @default(0)
+  wrongCount     Int @default(0)
+
+  obtainedMarks Decimal? @db.Decimal(6, 2)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  answers QuizAttemptAnswer[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([quizId, studentId, attemptNumber])
+  @@index([quizId, studentId])
+  @@index([studentId, status])
+  @@map("quiz_attempts")
+}

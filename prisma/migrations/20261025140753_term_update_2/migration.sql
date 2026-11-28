@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "academic_terms" ALTER COLUMN "year" SET DATA TYPE TEXT,
+ALTER COLUMN "termNo" SET DATA TYPE TEXT;

@@ -1,0 +1,25 @@
+model QuizQuestion {
+  id     String @id @default(uuid())
+  quizId String
+
+  questionText String           @db.Text
+  type         QuizQuestionType
+
+  marks Decimal @db.Decimal(6, 2)
+
+  displayOrder Int @default(0)
+
+  isRequired Boolean @default(true)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  options QuizQuestionOption[]
+
+  answers QuizAttemptAnswer[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([quizId, displayOrder])
+  @@map("quiz_questions")
+}

@@ -1,0 +1,34 @@
+model ChatMessage {
+  id          String @id @default(uuid())
+  chatGroupId String
+  senderId    String
+
+  content String?         @db.Text
+  type    ChatMessageType @default(TEXT)
+
+  fileUrl  String?
+  fileName String?
+
+  replyToMessageId String?
+
+  editedAt  DateTime? @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  sender ChatGroupMember @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  replyTo ChatMessage? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  replies ChatMessage[] @relation("MessageReplies")
+
+  readReceipts MessageReadReceipt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([chatGroupId, createdAt])
+  @@index([senderId])
+  @@index([replyToMessageId])
+  @@map("chat_messages")
+}

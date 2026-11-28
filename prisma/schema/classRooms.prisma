@@ -1,0 +1,25 @@
+model Classroom {
+  id          String     @id @default(uuid())
+  roomNo      String     @db.VarChar(30)
+  title       String     @db.VarChar(150)
+  description String?    @db.Text
+  roomType    RoomType   @default(CLASSROOM)
+  floorNo     Int
+  capacity    Int?
+  status      RoomStatus @default(AVAILABLE)
+
+  // Every room belongs to one building
+  academicBuildingId String
+  academicBuilding   AcademicBuilding @relation(fields: [academicBuildingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classSchedules ClassSchedule[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  // Room numbers must be unique within each building
+  @@unique([academicBuildingId, roomNo])
+  @@index([academicBuildingId, roomType])
+  @@index([status])
+  @@map("classrooms")
+}

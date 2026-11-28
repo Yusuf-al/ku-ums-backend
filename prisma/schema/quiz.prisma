@@ -1,0 +1,29 @@
+model Quiz {
+  id           String @id @default(uuid())
+  assessmentId String @unique
+
+  title        String  @db.VarChar(200)
+  description  String?
+  instructions String?
+
+  startAt         DateTime @db.Timestamptz(3)
+  endAt           DateTime @db.Timestamptz(3)
+  durationMinutes Int?
+  maxAttempts     Int      @default(1)
+
+  shuffleQuestions Boolean @default(false)
+  shuffleOptions   Boolean @default(false)
+
+  status QuizStatus @default(DRAFT)
+
+  assessment CourseAssessmentComponent @relation(fields: [assessmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status, startAt, endAt])
+  @@map("quizzes")
+}

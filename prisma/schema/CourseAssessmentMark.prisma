@@ -1,0 +1,20 @@
+model CourseAssessmentMark {
+  id                    String @id @default(uuid())
+  studentCourseResultId String
+  assessmentComponentId String
+
+  marksObtained Decimal?  @db.Decimal(6, 2)
+  remarks       String?   @db.VarChar(500)
+  evaluatedAt   DateTime? @db.Timestamptz(3)
+
+  studentCourseResult StudentCourseResult @relation(fields: [studentCourseResultId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  assessmentComponent CourseAssessmentComponent @relation(fields: [assessmentComponentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentCourseResultId, assessmentComponentId])
+  @@index([assessmentComponentId])
+  @@map("course_assessment_marks")
+}

@@ -1,0 +1,31 @@
+import { Router } from "express";
+import { validateRequest } from "../../middleware/validateRequest";
+import { CAControllers } from "./ca.controller";
+import {
+  saveAssessmentMarksSchema,
+  updateCourseAssessmentSchema,
+} from "./ca.validation";
+import { auth } from "../../middleware/auth";
+import { UserRole } from "../../../generated/prisma/client";
+
+const caRoutes = Router();
+
+caRoutes.get(
+  "/assessment/all",
+  auth([UserRole.TEACHER]),
+  CAControllers.getTeacherAssessmentsData,
+);
+
+caRoutes.get("/assessment/:id", CAControllers.getAssessmentData);
+caRoutes.patch(
+  "/assessment/:id",
+  validateRequest(updateCourseAssessmentSchema),
+  CAControllers.updateAssessmentData,
+);
+caRoutes.put(
+  "/assessment/:id/marks",
+  validateRequest(saveAssessmentMarksSchema),
+  CAControllers.inputAssessmentMarks,
+);
+
+export default caRoutes;

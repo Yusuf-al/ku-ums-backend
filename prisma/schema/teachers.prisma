@@ -1,0 +1,38 @@
+model Teacher {
+  id          String @id @default(uuid())
+  userId      String @unique
+  employeeOId String @unique @db.VarChar(40)
+
+  fatherName String
+  motherName String
+  district   String
+  upazilla   String
+  address    String?
+
+  designation      DesignationType?
+  dateOfBirth      DateTime         @db.Date
+  joiningDate      DateTime?        @db.Date
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  officeLocation   String?          @db.VarChar(150)
+
+  schoolId     String
+  disciplineId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourseAssignments OfferedCourseInstructor[]
+
+  classSessions     ClassSession[]
+  markedAttendances StudentAttendance[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([schoolId, employmentStatus])
+  @@index([disciplineId, employmentStatus])
+  @@map("teachers")
+}

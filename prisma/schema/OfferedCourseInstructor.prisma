@@ -1,0 +1,15 @@
+model OfferedCourseInstructor {
+  id               String   @id @default(uuid())
+  offeredCourseId  String
+  teacherId        String
+  isLeadInstructor Boolean  @default(false)
+  assignedAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Cascade)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@unique([offeredCourseId, teacherId])
+  @@index([teacherId])
+  @@map("offered_course_instructors")
+}

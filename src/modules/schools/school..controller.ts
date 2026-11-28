@@ -1,0 +1,53 @@
+import { NextFunction, Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import { sendResponse } from "../../utils/sendResponse";
+import httpStatus from "http-status";
+import { schoolServices } from "./school.service";
+import { ISchool } from "./school.interface";
+
+const createSchoolIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.createSchool(req.body as ISchool);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "School created successfully",
+      data: result,
+    });
+  },
+);
+
+const getAllSchoolFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.getAllSchool();
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "All School retrived successfully",
+      data: result,
+    });
+  },
+);
+
+const createManySchoolIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.createManySchools(
+      req.body as ISchool[],
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "Schools created successfully",
+      data: result,
+    });
+  },
+);
+
+export const schoolController = {
+  createSchoolIntoDB,
+  getAllSchoolFromDB,
+  createManySchoolIntoDB,
+};

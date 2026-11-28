@@ -1,0 +1,25 @@
+model ClassSchedule {
+  id              String @id @default(uuid())
+  offeredCourseId String
+  classroomId     String
+
+  day       WeekDay
+  startTime String
+  endTime   String
+
+  isActive Boolean @default(true)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classSessions ClassSession[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([offeredCourseId, day])
+  @@index([classroomId, day])
+  @@index([day, startTime])
+  @@map("class_schedules")
+}

@@ -1,0 +1,17 @@
+model AcademicBuilding {
+  id          String  @id @default(uuid())
+  name        String  @db.VarChar(150)
+  code        String  @unique @db.VarChar(30)
+  floors      Int
+  location    String  @db.VarChar(255)
+  description String? @db.Text
+
+  // One building contains multiple rooms
+  classrooms Classroom[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([name])
+  @@map("academic_buildings")
+}

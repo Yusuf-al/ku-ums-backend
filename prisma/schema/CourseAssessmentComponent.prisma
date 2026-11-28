@@ -1,0 +1,24 @@
+model CourseAssessmentComponent {
+  id               String         @id @default(uuid())
+  offeredCourseId  String
+  name             String         @db.VarChar(100)
+  type             AssessmentType
+  maxMarks         Decimal        @db.Decimal(6, 2)
+  weightPercentage Decimal        @db.Decimal(5, 2)
+  isRequired       Boolean        @default(true)
+  displayOrder     Int            @default(0)
+
+  status AssignmentStatus @default(PLANNED)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  studentMarks CourseAssessmentMark[]
+  quiz         Quiz?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([offeredCourseId, name])
+  @@index([offeredCourseId, type])
+  @@map("course_assessment_components")
+}

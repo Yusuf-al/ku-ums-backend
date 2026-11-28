@@ -1,0 +1,486 @@
+import bcrypt from "bcryptjs";
+import {
+  Prisma,
+  ProfileStatus,
+  UserRole,
+  UserStatus,
+} from "../../../generated/prisma/client";
+import config from "../../config";
+import AppError from "../../errors/AppError";
+import { transpoter } from "../../lib/nodemailer";
+import { prisma } from "../../lib/prisma";
+
+import { generateStudentId } from "../../utils/generateStudentId";
+import {
+  buildPaginationMeta,
+  calculatePagination,
+} from "../../utils/paginationHelper";
+import { IStudentProfile, IStudentQuery } from "./student.interface";
+import { userCredentialsEmailTemplate } from "../../utils/emailTamplates";
+
+const studentSearchableFields: (keyof Prisma.StudentWhereInput)[] = [
+  "studentId",
+  "district",
+  "upazilla",
+  "admissionSession",
+];
+
+const createStudent = async (payload: IStudentProfile) => {
+  const {
+    fatherName,
+    motherName,
+    district,
+    upazilla,
+    discipline,
+    address,
+    dateOfBirth,
+    pastAcademicProfile,
+    admissionDate,
+    admissionSession,
+    userId,
+  } = payload;
+
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+    },
+    select: {
+      email: true,
+      phone: true,
+      name: true,
+      passwordHash: true,
+    },
+  });
+
+  const studentId = await generateStudentId(discipline, admissionSession);
+
+  const newStudent = await prisma.$transaction(async (tx) => {
+    // 1. Create student profile
+    const newStudent = await tx.student.create({
+      data: {
+        userId,
+        studentId,
+        fatherName,
+        motherName,
+        district,
+        disciplineId: discipline,
+        upazilla,
+        address: address ?? null,
+        dateOfBirth,
+        admissionDate,
+        admissionSession,
+      },
+    });
+
+    // 2. Update user's UID regardless of academic records
+    await tx.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        uid: studentId,
+      },
+    });
+
+    // 3. Create previous academic records if provided
+    if (pastAcademicProfile?.length) {
+      await tx.studentPastAcademicProfile.createMany({
+        data: pastAcademicProfile.map((profile) => ({
+          studentId: newStudent.id,
+          examName: profile.examName,
+          passingYear: profile.passingYear,
+          board: profile.board ?? null,
+          gpa: profile.gpa,
+        })),
+      });
+    }
+
+    // 4. Return student with related data
+    return tx.student.findUniqueOrThrow({
+      where: {
+        id: newStudent.id,
+      },
+      include: {
+        pastAcademicProfile: true,
+        discipline: true,
+      },
+    });
+  });
+
+  const userInnitialPassword = user?.passwordHash;
+
+  const html = userCredentialsEmailTemplate(
+    newStudent.studentId,
+    user?.name as string,
+    user?.email as string,
+    user?.phone as string,
+    userInnitialPassword as string,
+  );
+
+  await transpoter.sendMail({
+    from: config.email_sender,
+    to: user!.email,
+    subject: "Welcome to Khulna University - Your Student Account Details",
+    html,
+  });
+
+  return newStudent;
+};
+
+const getAllStudent = async (query: IStudentQuery, userId: string) => {
+  const {
+    searchTerm,
+    name,
+    studentId,
+    district,
+    upazilla,
+    discipline,
+    status,
+    academicYear,
+    academicTerm,
+    admissionSession,
+  } = query;
+
+  const { page, limit, skip, sortBy, sortOrder } = calculatePagination(query);
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      id: true,
+      role: true,
+
+      staffProfile: {
+        select: {
+          disciplineId: true,
+        },
+      },
+
+      teacher: {
+        select: {
+          disciplineId: true,
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    throw AppError.notFound("User not found");
+  }
+
+  let disciplineId: string | undefined;
+
+  if (user.role === UserRole.STAFF) {
+    disciplineId = user.staffProfile?.disciplineId;
+
+    if (!disciplineId) {
+      throw AppError.forbidden(
+        "Your staff account is not assigned to any discipline",
+      );
+    }
+  }
+
+  if (user.role === UserRole.TEACHER) {
+    disciplineId = user.teacher?.disciplineId;
+
+    if (!disciplineId) {
+      throw AppError.forbidden(
+        "Your teacher account is not assigned to any discipline",
+      );
+    }
+  }
+
+  const andConditions: Prisma.StudentWhereInput[] = [];
+
+  // Only active user accounts
+  andConditions.push({
+    user: {
+      is: {
+        status: UserStatus.ACTIVE,
+      },
+    },
+  });
+
+  // Mandatory discipline restriction for staff/teachers
+  if (disciplineId) {
+    andConditions.push({
+      disciplineId,
+    });
+  } else if (discipline) {
+    // Admin can filter by discipline name or ID
+    andConditions.push({
+      discipline: {
+        is: {
+          OR: [
+            {
+              id: discipline,
+            },
+            {
+              name: {
+                contains: discipline,
+                mode: "insensitive",
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        ...studentSearchableFields.map((field) => ({
+          [field]: {
+            contains: searchTerm,
+            mode: "insensitive" as const,
+          },
+        })),
+
+        {
+          user: {
+            is: {
+              name: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+
+        {
+          discipline: {
+            is: {
+              name: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+
+        {
+          discipline: {
+            is: {
+              code: {
+                contains: searchTerm,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (name) {
+    andConditions.push({
+      user: {
+        is: {
+          name: {
+            contains: name,
+            mode: "insensitive",
+          },
+        },
+      },
+    });
+  }
+
+  if (academicTerm) {
+    andConditions.push({
+      termRegistrations: {
+        some: {
+          academicRegTerm: {
+            contains: academicTerm,
+            mode: "insensitive",
+          },
+        },
+      },
+    });
+  }
+
+  if (academicYear) {
+    andConditions.push({
+      termRegistrations: {
+        some: {
+          academicYear: {
+            contains: academicYear,
+            mode: "insensitive",
+          },
+        },
+      },
+    });
+  }
+
+  if (studentId) {
+    andConditions.push({
+      studentId: {
+        contains: studentId,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  if (district) {
+    andConditions.push({
+      district: {
+        contains: district,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  if (upazilla) {
+    andConditions.push({
+      upazilla: {
+        contains: upazilla,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  if (admissionSession) {
+    andConditions.push({
+      admissionSession: {
+        contains: admissionSession,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  if (status) {
+    andConditions.push({
+      status: status as ProfileStatus,
+    });
+  }
+
+  const whereConditions: Prisma.StudentWhereInput = {
+    AND: andConditions,
+  };
+
+  const [students, total] = await Promise.all([
+    prisma.student.findMany({
+      where: whereConditions,
+      skip,
+      take: limit,
+
+      orderBy: {
+        [sortBy]: sortOrder,
+      },
+
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true,
+            status: true,
+            phone: true,
+            profileImage: true,
+          },
+        },
+        termRegistrations: {
+          select: {
+            academicTerm: {
+              select: {
+                academicSession: true,
+              },
+            },
+          },
+        },
+
+        discipline: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+          },
+        },
+      },
+    }),
+
+    prisma.student.count({
+      where: whereConditions,
+    }),
+  ]);
+
+  return {
+    data: students,
+    meta: buildPaginationMeta(total, {
+      page,
+      limit,
+    }),
+  };
+};
+
+const getStudentProfile = async (userId: string) => {
+  const student = await prisma.student.findFirst({
+    where: {
+      id: userId,
+    },
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+          phone: true,
+          isEmailVerified: true,
+          isPhoneVerified: true,
+          profileImage: true,
+        },
+      },
+      discipline: {
+        select: {
+          name: true,
+          code: true,
+        },
+      },
+      attendances: {
+        select: {
+          status: true,
+          classSession: {
+            select: {
+              classSchedule: {
+                select: {
+                  offeredCourse: {
+                    select: {
+                      course: {
+                        select: {
+                          title: true,
+                        },
+                      },
+                    },
+                  },
+                  day: true,
+                  startTime: true,
+                  endTime: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      pastAcademicProfile: {
+        select: {
+          examName: true,
+          passingYear: true,
+          gpa: true,
+        },
+      },
+    },
+    omit: {
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!student) throw AppError.notFound("Student not found");
+
+  return student;
+};
+
+export const StudentService = {
+  createStudent,
+  getAllStudent,
+  getStudentProfile,
+};
