@@ -19,6 +19,12 @@ studentRoutes.get(
 );
 
 studentRoutes.get(
+  "/my-assessments",
+  auth([UserRole.STUDENT]),
+  StudentController.studentAssessments,
+);
+
+studentRoutes.get(
   "/my-profile",
   auth([UserRole.STUDENT]),
   StudentController.studentSelfProfile,
@@ -29,5 +35,11 @@ studentRoutes.get(
   // auth([UserRole.STUDENT]),
   StudentController.studentProfile,
 );
+
+// studentRoutes.get(
+//   "/my-assessments",
+//   auth([UserRole.STUDENT]),
+//   StudentController.studentAssessments,
+// );
 
 export default studentRoutes;

@@ -75,8 +75,6 @@ const getAllAcademicTermFromDB = catchAsync(
 
 const getAllATermRegistrations = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    console.log(req.query);
-
     const result = await termService.getAllTermRegistrations(
       req.query as ITermRegistrationQuery,
     );

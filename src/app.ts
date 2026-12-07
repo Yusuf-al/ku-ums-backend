@@ -18,6 +18,8 @@ import AttendanceRoutes from "./modules/attendence/attendence.routes";
 import chatRoutes from "./modules/courseChat/courseChat.routes";
 import saRoutes from "./modules/super_admin/sa.routes";
 import quizRoute from "./modules/quiz/quiz.route";
+import quizAttemptRoute from "./modules/attemptQuiz/quizAttempt.route";
+import courseResultRoutes from "./modules/result/result.route";
 
 const app: Application = express();
 
@@ -58,6 +60,8 @@ app.use("/api/v1/common", commonRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/super-admin", saRoutes);
 app.use("/api/v1/quiz", quizRoute);
+app.use("/api/v1/quiz-attempt", quizAttemptRoute);
+app.use("/api/v1/result", courseResultRoutes);
 
 app.use((req: Request, res: Response) => {
   sendResponse(res, {

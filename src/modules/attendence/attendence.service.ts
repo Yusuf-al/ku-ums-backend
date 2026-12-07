@@ -6,6 +6,11 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { toTimeColumn } from "../../utils/convertTime";
 import { getToday } from "../../utils/getToday";
+import {
+  AttendanceMarkScale,
+  calculateAttendanceMarks,
+  DEFAULT_ATTENDANCE_MARK_SCALE,
+} from "../../utils/resultCalculate";
 import { MarkAttendancePayload } from "./attendence.interface";
 
 const ALREADY_MARKED_MESSAGE =
@@ -561,9 +566,168 @@ const getAttendancePercentageOfCourse = async (studentId: string) => {
   };
 };
 
+const getCourseStudentAttendanceAndMarks = async (
+  teacherId: string,
+  offeredCourseId: string,
+  markScale: AttendanceMarkScale = DEFAULT_ATTENDANCE_MARK_SCALE,
+) => {
+  // 1. Validate offered course
+  const offeredCourse = await prisma.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: {
+      id: true,
+      academicTerm: true,
+      academicYear: true,
+      course: {
+        select: { id: true, courseCode: true, title: true },
+      },
+      term: {
+        select: { id: true, name: true },
+      },
+    },
+  });
+
+  if (!offeredCourse) {
+    throw AppError.notFound("Offered course not found");
+  }
+
+  // 2. Validate teacher is assigned to this offered course
+  const assignment = await prisma.offeredCourseInstructor.findFirst({
+    where: { offeredCourseId, teacherId },
+    select: { id: true },
+  });
+
+  if (!assignment) {
+    throw AppError.forbidden("You are not assigned to this offered course");
+  }
+
+  // 3. Fetch students enrolled (registered) in this offered course
+  const registrations = await prisma.studentTermRegistrationCourse.findMany({
+    where: { offeredCourseId },
+    select: {
+      registration: {
+        select: {
+          student: {
+            select: {
+              id: true,
+              studentId: true,
+              user: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  // de-duplicate in case of repeated registration rows
+  const studentMap = new Map(
+    registrations.map((r) => [
+      r.registration.student.id,
+      r.registration.student,
+    ]),
+  );
+
+  // 4. Count PRESENT / ABSENT per student in one grouped query
+  const grouped = await prisma.studentAttendance.groupBy({
+    by: ["studentId", "status"],
+    where: {
+      status: { in: ["PRESENT", "ABSENT"] },
+      studentId: { in: Array.from(studentMap.keys()) },
+      classSession: {
+        classSchedule: { offeredCourseId },
+      },
+    },
+    _count: { _all: true },
+  });
+
+  const statsMap = new Map<string, { present: number; absent: number }>();
+
+  grouped.forEach((row) => {
+    const stats = statsMap.get(row.studentId) ?? { present: 0, absent: 0 };
+
+    if (row.status === "PRESENT") {
+      stats.present += row._count._all;
+    } else if (row.status === "ABSENT") {
+      stats.absent += row._count._all;
+    }
+
+    statsMap.set(row.studentId, stats);
+  });
+
+  // 5. Build student-wise attendance + marks
+  const students = Array.from(studentMap.values())
+    .map((student) => {
+      const { present = 0, absent = 0 } = statsMap.get(student.id) ?? {};
+      const totalConductedLectures = present + absent;
+
+      const rawPercentage =
+        totalConductedLectures > 0
+          ? (present / totalConductedLectures) * 100
+          : 0;
+
+      return {
+        studentId: student.id,
+        studentCode: student.studentId,
+        name: student.user.name,
+        totalConductedLectures,
+        totalPresent: present,
+        totalAbsent: absent,
+        attendancePercentage: Number(rawPercentage.toFixed(2)),
+        // bracket uses the unrounded value so 84.995% is not bumped up to 85%
+        attendanceMarks: calculateAttendanceMarks(rawPercentage, markScale),
+      };
+    })
+    .sort((a, b) => a.studentCode.localeCompare(b.studentCode));
+
+  // 6. Course-level summary
+  const totalStudents = students.length;
+  const averageAttendancePercentage =
+    totalStudents > 0
+      ? Number(
+          (
+            students.reduce((sum, s) => sum + s.attendancePercentage, 0) /
+            totalStudents
+          ).toFixed(2),
+        )
+      : 0;
+
+  const maxMarks = Math.max(...markScale.map((b) => b.marks), 0);
+
+  // 7. Return
+  return {
+    offeredCourse: {
+      id: offeredCourse.id,
+      courseId: offeredCourse.course.id,
+      courseCode: offeredCourse.course.courseCode,
+      courseTitle: offeredCourse.course.title,
+      academicTerm: offeredCourse.academicTerm,
+      academicYear: offeredCourse.academicYear,
+      term: offeredCourse.term,
+    },
+
+    summary: {
+      totalStudents,
+      maxAttendanceMarks: maxMarks,
+      averageAttendancePercentage,
+      studentsWithFullMarks: students.filter(
+        (s) => s.attendanceMarks === maxMarks,
+      ).length,
+      studentsWithZeroMarks: students.filter((s) => s.attendanceMarks === 0)
+        .length,
+    },
+
+    students,
+  };
+};
+
 export const AttendanceService = {
   markAttendance,
   checkMarkedAttendance,
   getStudentDailyAttendance,
   getAttendancePercentageOfCourse,
+  getCourseStudentAttendanceAndMarks,
 };

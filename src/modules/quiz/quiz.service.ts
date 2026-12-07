@@ -1,37 +1,58 @@
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { IQuiz, IQuizQuestion } from "./quiz.interface";
 
-async function teacherCheck(courseId: string, teacherId: string) {
-  const a = await prisma.offeredCourseInstructor.findFirst({
-    where: { offeredCourseId: courseId, teacherId },
+const teacherCheck = async (courseId: string, teacherId: string) => {
+  const instructor = await prisma.offeredCourseInstructor.findFirst({
+    where: {
+      offeredCourseId: courseId,
+      teacherId,
+    },
   });
-  if (!a) throw AppError.forbidden("Not assigned to offered course");
-}
 
-export async function createQuiz(
+  if (!instructor) {
+    throw AppError.forbidden("Not assigned to offered course");
+  }
+};
+
+const createQuiz = async (
   courseId: string,
   assessmentId: string,
   teacherId: string,
-  p: any,
-) {
+  payload: IQuiz,
+) => {
   await teacherCheck(courseId, teacherId);
-  const c = await prisma.courseAssessmentComponent.findUnique({
+
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
   });
-  if (!c || c.offeredCourseId !== courseId || c.type !== "QUIZ")
+
+  if (
+    !assessment ||
+    assessment.offeredCourseId !== courseId ||
+    assessment.type !== "QUIZ"
+  ) {
     throw AppError.badRequest("Invalid QUIZ assessment component");
+  }
+
   return prisma.quiz.create({
     data: {
       assessmentId,
-      ...p,
-      startAt: new Date(p.startAt),
-      endAt: new Date(p.endAt),
+      title: payload.title,
+      description: payload.description,
+      instructions: payload.instructions,
+      startAt: new Date(payload.startAt),
+      endAt: new Date(payload.endAt),
+      durationMinutes: payload.durationMinutes,
+      maxAttempts: payload.maxAttempts,
+      shuffleQuestions: payload.shuffleQuestions,
+      shuffleOptions: payload.shuffleOptions,
     },
   });
-}
+};
 
-export async function getQuiz(id: string, teacherId: string) {
-  const q = await prisma.quiz.findUnique({
+const getQuiz = async (id: string, teacherId: string) => {
+  const quiz = await prisma.quiz.findUnique({
     where: { id },
     include: {
       assessment: {
@@ -39,54 +60,157 @@ export async function getQuiz(id: string, teacherId: string) {
           offeredCourseId: true,
         },
       },
-      questions: { include: { options: true } },
+      questions: {
+        include: {
+          options: true,
+        },
+      },
     },
   });
-  if (!q) throw AppError.notFound("Quiz not found");
-  await teacherCheck(q.assessment.offeredCourseId, teacherId);
-  return q;
-}
-export async function updateQuiz(id: string, teacherId: string, p: any) {
-  const q = await getQuiz(id, teacherId);
-  if (q.status !== "DRAFT")
+
+  if (!quiz) {
+    throw AppError.notFound("Quiz not found");
+  }
+
+  await teacherCheck(quiz.assessment.offeredCourseId, teacherId);
+
+  return quiz;
+};
+
+const updateQuiz = async (
+  id: string,
+  teacherId: string,
+  payload: Partial<IQuiz>,
+) => {
+  const quiz = await getQuiz(id, teacherId);
+
+  if (quiz.status !== "DRAFT") {
     throw AppError.badRequest("Only draft quizzes may be edited");
+  }
+
   return prisma.quiz.update({
     where: { id },
     data: {
-      ...p,
-      startAt: p.startAt ? new Date(p.startAt) : undefined,
-      endAt: p.endAt ? new Date(p.endAt) : undefined,
+      ...payload,
+      startAt: payload.startAt ? new Date(payload.startAt) : undefined,
+      endAt: payload.endAt ? new Date(payload.endAt) : undefined,
     },
   });
-}
+};
 
-export async function publishQuiz(id: string, teacherId: string) {
-  const q = await getQuiz(id, teacherId);
-  const assessment = await prisma.courseAssessmentComponent.findUnique({
-    where: { id: q.assessmentId },
-  });
-  const qs = await prisma.quizQuestion.findMany({
-    where: { quizId: id },
-    include: { options: true },
-  });
-  if (!qs.length) throw AppError.badRequest("Quiz needs questions");
-  for (const x of qs) {
-    const n = x.options.filter((o) => o.isCorrect).length;
-    if (
-      x.options.length < 2 ||
-      (x.type === "SINGLE_CHOICE" && n !== 1) ||
-      (x.type === "MULTIPLE_CHOICE" && n < 1)
-    )
-      throw AppError.badRequest("Invalid question/options");
+const publishQuiz = async (id: string, teacherId: string) => {
+  // getQuiz already includes questions and their options
+  const quiz = await getQuiz(id, teacherId);
+
+  if (!quiz.questions.length) {
+    throw AppError.badRequest("Quiz needs questions");
   }
-  if (
-    qs.reduce((s, x) => s + Number(x.marks), 0) !== Number(assessment?.maxMarks)
-  )
-    throw AppError.badRequest("Question total must equal component maxMarks");
-  return prisma.quiz.update({ where: { id }, data: { status: "PUBLISHED" } });
-}
 
-export async function closeQuiz(id: string, teacherId: string) {
+  for (const question of quiz.questions) {
+    const correctOptions = question.options.filter(
+      (option) => option.isCorrect,
+    ).length;
+
+    if (
+      question.options.length < 2 ||
+      (question.type === "SINGLE_CHOICE" && correctOptions !== 1) ||
+      (question.type === "MULTIPLE_CHOICE" && correctOptions < 1)
+    ) {
+      throw AppError.badRequest("Invalid question/options");
+    }
+  }
+
+  return prisma.quiz.update({
+    where: { id },
+    data: { status: "PUBLISHED" },
+    include: { questions: true },
+  });
+};
+
+const closeQuiz = async (id: string, teacherId: string) => {
   await getQuiz(id, teacherId);
-  return prisma.quiz.update({ where: { id }, data: { status: "CLOSED" } });
-}
+
+  return prisma.quiz.update({
+    where: { id },
+    data: {
+      status: "CLOSED",
+    },
+  });
+};
+
+//---------------Create Quiz questions----------------------------//
+
+const checkQuiz = async (quizId: string, teacherId: string) => {
+  const quiz = await prisma.quiz.findUnique({
+    where: { id: quizId },
+    include: {
+      assessment: {
+        select: {
+          offeredCourseId: true,
+        },
+      },
+    },
+  });
+
+  if (!quiz) {
+    throw AppError.notFound("Quiz not found");
+  }
+
+  if (quiz.status !== "DRAFT") {
+    throw AppError.badRequest("Quiz is not draft");
+  }
+
+  await teacherCheck(quiz.assessment.offeredCourseId, teacherId);
+};
+
+const createManyQuizQuestions = async (
+  quizId: string,
+  teacherId: string,
+  payload: IQuizQuestion[],
+) => {
+  await checkQuiz(quizId, teacherId);
+
+  if (!payload.length) {
+    throw AppError.badRequest("Please provide at least one question");
+  }
+
+  const result = await prisma.$transaction(
+    payload.map((question) =>
+      prisma.quizQuestion.create({
+        data: {
+          quizId,
+          questionText: question.questionText,
+          type: question.type,
+          marks: question.marks,
+          displayOrder: question.displayOrder,
+          isRequired: question.isRequired,
+          options: {
+            create: question.options.map((option) => ({
+              optionText: option.optionText,
+              isCorrect: option.isCorrect,
+              displayOrder: option.displayOrder,
+            })),
+          },
+        },
+        include: {
+          options: {
+            orderBy: {
+              displayOrder: "asc",
+            },
+          },
+        },
+      }),
+    ),
+  );
+
+  return result;
+};
+
+export const quizServices = {
+  createQuiz,
+  getQuiz,
+  updateQuiz,
+  publishQuiz,
+  closeQuiz,
+  createManyQuizQuestions,
+};

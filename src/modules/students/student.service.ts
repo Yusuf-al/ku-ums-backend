@@ -479,8 +479,91 @@ const getStudentProfile = async (userId: string) => {
   return student;
 };
 
+const myAssessments = async (studentId: string) => {
+  
+
+  const student = await prisma.student.findUnique({
+    where: {
+      id: studentId,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!student) {
+    throw AppError.notFound("Student not found");
+  }
+
+  // Get all registered offered course IDs
+  const registrations = await prisma.studentTermRegistration.findMany({
+    where: {
+      studentId: student.id,
+    },
+    select: {
+      courses: {
+        select: {
+          offeredCourse: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  // Extract unique offered course IDs
+  const offeredCourseIds = [
+    ...new Set(
+      registrations.flatMap((registration) =>
+        registration.courses.map((course) => course.offeredCourse.id),
+      ),
+    ),
+  ];
+
+  if (!offeredCourseIds.length) {
+    return [];
+  }
+
+  // Get assessments for registered courses
+  const assessments = await prisma.courseAssessmentComponent.findMany({
+    where: {
+      offeredCourseId: {
+        in: offeredCourseIds,
+      },
+    },
+    include: {
+      quiz: {
+        select: {
+          id: true,
+          startAt: true,
+          endAt: true,
+        },
+      },
+      offeredCourse: {
+        select: {
+          id: true,
+          course: {
+            select: {
+              courseCode: true,
+              title: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      displayOrder: "asc",
+    },
+  });
+
+  return assessments;
+};
+
 export const StudentService = {
   createStudent,
   getAllStudent,
   getStudentProfile,
+  myAssessments,
 };

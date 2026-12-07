@@ -58,7 +58,6 @@ const studentProfile = catchAsync(
 const studentSelfProfile = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const role = req.user?.role;
-    console.log(req.user);
 
     let studentId;
 
@@ -77,9 +76,25 @@ const studentSelfProfile = catchAsync(
   },
 );
 
+const studentAssessments = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    
+
+    const result = await StudentService.myAssessments(req.user?.sid as string);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Student Assessments",
+      data: result,
+    });
+  },
+);
+
 export const StudentController = {
   createStudentIntoDB,
   allStudentsFromDB,
   studentProfile,
   studentSelfProfile,
+  studentAssessments,
 };

@@ -22,7 +22,6 @@ const createNewClassSchedule = catchAsync(
 
 const createMultipleClassSchedules = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    console.log(req.body);
     const result = await classScheduleService.createMultipleClassSchedules(
       req.body,
     );

@@ -1,0 +1,413 @@
+import { Prisma } from "../../../generated/prisma/client";
+import AppError from "../../errors/AppError";
+import { prisma } from "../../lib/prisma";
+import { studentQuestion } from "../../utils/studentQuestion";
+import { deadline } from "../quiz/quiz.utils";
+import { quizResultServices } from "./quizResult.service";
+
+export const attemptDeadline = (a: any) =>
+  deadline(a.startedAt, a.quiz.durationMinutes, a.quiz.endAt);
+
+// Check whether student is registered for the offered course
+const checkStudentRegistration = async (
+  tx: Prisma.TransactionClient | typeof prisma,
+  studentId: string,
+  offeredCourseId: string,
+) => {
+  const registration = await tx.studentTermRegistration.findFirst({
+    where: {
+      studentId,
+      academicTerm: {
+        offeredCourses: {
+          some: {
+            id: offeredCourseId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!registration) {
+    throw AppError.forbidden("You are not registered for this course");
+  }
+
+  return registration;
+};
+
+// Get available quizzes for a student
+const getAvailableQuizzes = async (
+  studentId: string,
+  offeredCourseId: string,
+) => {
+  await checkStudentRegistration(prisma, studentId, offeredCourseId);
+
+  const now = new Date();
+
+  const result = await prisma.quiz.findMany({
+    where: {
+      assessment: {
+        offeredCourseId,
+      },
+      status: "PUBLISHED",
+      startAt: {
+        lte: now,
+      },
+      endAt: {
+        gte: now,
+      },
+    },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      startAt: true,
+      endAt: true,
+      durationMinutes: true,
+      maxAttempts: true,
+      assessment: {
+        select: {
+          id: true,
+          name: true,
+          maxMarks: true,
+        },
+      },
+    },
+    orderBy: {
+      startAt: "asc",
+    },
+  });
+
+  return result;
+};
+
+// Get quiz details for a student
+const getStudentQuiz = async (studentId: string, quizId: string) => {
+  const quiz = await prisma.quiz.findUnique({
+    where: {
+      id: quizId,
+    },
+    include: {
+      assessment: true,
+
+      questions: {
+        include: {
+          options: {
+            orderBy: {
+              displayOrder: "asc",
+            },
+          },
+        },
+        orderBy: {
+          displayOrder: "asc",
+        },
+      },
+    },
+  });
+
+  if (!quiz) {
+    throw AppError.notFound("Quiz not found");
+  }
+
+  await checkStudentRegistration(
+    prisma,
+    studentId,
+    quiz.assessment.offeredCourseId,
+  );
+
+  const now = new Date();
+
+  if (quiz.status !== "PUBLISHED" || now < quiz.startAt || now > quiz.endAt) {
+    throw AppError.badRequest("Quiz is currently unavailable");
+  }
+
+  return {
+    id: quiz.id,
+    title: quiz.title,
+    description: quiz.description,
+    instructions: quiz.instructions,
+    startAt: quiz.startAt,
+    endAt: quiz.endAt,
+    durationMinutes: quiz.durationMinutes,
+    maxAttempts: quiz.maxAttempts,
+    questions: quiz.questions.map(studentQuestion),
+  };
+};
+
+// Start a quiz attempt
+const startQuizAttempt = async (studentId: string, quizId: string) => {
+  const result = await prisma.$transaction(
+    async (tx) => {
+      const quiz = await tx.quiz.findUnique({
+        where: {
+          id: quizId,
+        },
+        include: {
+          assessment: true,
+        },
+      });
+
+      if (!quiz) {
+        throw AppError.notFound("Quiz not found");
+      }
+
+      await checkStudentRegistration(
+        tx,
+        studentId,
+        quiz.assessment.offeredCourseId,
+      );
+
+      const now = new Date();
+
+      if (
+        quiz.status !== "PUBLISHED" ||
+        now < quiz.startAt ||
+        now > quiz.endAt
+      ) {
+        throw AppError.badRequest("Quiz is currently unavailable");
+      }
+
+      const attempts = await tx.quizAttempt.findMany({
+        where: {
+          quizId,
+          studentId,
+        },
+        orderBy: {
+          attemptNumber: "asc",
+        },
+      });
+
+      const activeAttempt = attempts.find(
+        (attempt) => attempt.status === "IN_PROGRESS",
+      );
+
+      if (activeAttempt) {
+        return activeAttempt;
+      }
+
+      const submittedAttempts = attempts.filter(
+        (attempt) => attempt.status === "SUBMITTED",
+      );
+
+      if (submittedAttempts.length >= quiz.maxAttempts) {
+        throw AppError.forbidden("Attempt limit reached");
+      }
+
+      const nextAttemptNumber =
+        attempts.length > 0
+          ? Math.max(...attempts.map((a) => a.attemptNumber)) + 1
+          : 1;
+
+      return tx.quizAttempt.create({
+        data: {
+          quizId,
+          studentId,
+          attemptNumber: nextAttemptNumber,
+        },
+      });
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    },
+  );
+
+  return result;
+};
+
+//Save or update a student's answer
+const saveQuizAnswer = async (
+  studentId: string,
+  attemptId: string,
+  questionId: string,
+  optionIds: string[],
+) => {
+  return prisma.$transaction(async (tx) => {
+    const attempt = await tx.quizAttempt.findUnique({
+      where: {
+        id: attemptId,
+      },
+      include: {
+        quiz: true,
+      },
+    });
+
+    if (!attempt || attempt.studentId !== studentId) {
+      throw AppError.notFound("Attempt not found");
+    }
+
+    if (
+      attempt.status !== "IN_PROGRESS" ||
+      new Date() > attemptDeadline(attempt)
+    ) {
+      throw AppError.badRequest("Attempt is closed");
+    }
+
+    const question = await tx.quizQuestion.findFirst({
+      where: {
+        id: questionId,
+        quizId: attempt.quizId,
+      },
+      include: {
+        options: true,
+      },
+    });
+
+    if (!question) {
+      throw AppError.notFound("Question not found");
+    }
+
+    const uniqueOptionIds = [...new Set(optionIds)];
+
+    if (
+      uniqueOptionIds.some(
+        (optionId) =>
+          !question.options.some((option) => option.id === optionId),
+      )
+    ) {
+      throw AppError.badRequest("Invalid answer options");
+    }
+
+    const answer = await tx.quizAttemptAnswer.upsert({
+      where: {
+        attemptId_questionId: {
+          attemptId,
+          questionId,
+        },
+      },
+      create: {
+        attemptId,
+        questionId,
+      },
+      update: {},
+    });
+
+    await tx.quizAttemptAnswerOption.deleteMany({
+      where: {
+        answerId: answer.id,
+      },
+    });
+
+    if (uniqueOptionIds.length > 0) {
+      await tx.quizAttemptAnswerOption.createMany({
+        data: uniqueOptionIds.map((optionId) => ({
+          answerId: answer.id,
+          optionId,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    return {
+      message: "Answer saved successfully",
+      saved: true,
+    };
+  });
+};
+
+//Resume an existing quiz attempt
+const resumeQuizAttempt = async (studentId: string, attemptId: string) => {
+  const attempt = await prisma.quizAttempt.findUnique({
+    where: {
+      id: attemptId,
+    },
+    include: {
+      quiz: {
+        include: {
+          questions: {
+            include: {
+              options: {
+                orderBy: {
+                  displayOrder: "asc",
+                },
+              },
+            },
+            orderBy: {
+              displayOrder: "asc",
+            },
+          },
+        },
+      },
+      answers: {
+        include: {
+          selectedOptions: true,
+        },
+      },
+    },
+  });
+
+  if (!attempt || attempt.studentId !== studentId) {
+    throw AppError.notFound("Attempt not found");
+  }
+
+  if (
+    attempt.status !== "IN_PROGRESS" ||
+    new Date() > attemptDeadline(attempt)
+  ) {
+    throw AppError.badRequest("Attempt is closed");
+  }
+
+  return {
+    attemptId: attempt.id,
+    attemptNumber: attempt.attemptNumber,
+    deadline: attemptDeadline(attempt),
+    questions: attempt.quiz.questions.map(studentQuestion),
+    savedAnswers: attempt.answers.map((answer) => ({
+      questionId: answer.questionId,
+      selectedOptionIds: answer.selectedOptions.map(
+        (option) => option.optionId,
+      ),
+    })),
+  };
+};
+
+//Submit quiz and synchronize assessment marks
+const submitQuizAttempt = async (studentId: string, attemptId: string) => {
+  return prisma.$transaction(
+    async (tx) => {
+      const attempt = await tx.quizAttempt.findUnique({
+        where: {
+          id: attemptId,
+        },
+        include: {
+          quiz: {
+            include: {
+              assessment: true,
+            },
+          },
+        },
+      });
+
+      if (!attempt || attempt.studentId !== studentId) {
+        throw AppError.notFound("Attempt not found");
+      }
+
+      if (attempt.status === "SUBMITTED") {
+        return attempt;
+      }
+
+      if (attempt.status !== "IN_PROGRESS") {
+        throw AppError.badRequest("Attempt is already closed");
+      }
+
+      await checkStudentRegistration(
+        tx,
+        studentId,
+        attempt.quiz.assessment.offeredCourseId,
+      );
+
+      // Grade and synchronize CourseAssessmentMark atomically.
+      return quizResultServices.gradeSync(tx, attempt, new Date());
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    },
+  );
+};
+
+export const quizAttemptServices = {
+  getAvailableQuizzes,
+  getStudentQuiz,
+  startQuizAttempt,
+  saveQuizAnswer,
+  resumeQuizAttempt,
+  submitQuizAttempt,
+};

@@ -1,64 +1,114 @@
+import { Request, Response, NextFunction } from "express";
+import httpStatus from "http-status";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import * as s from "./quiz.service";
+import { quizServices } from "./quiz.service";
 
-const quizcreate = catchAsync(async (req, res) => sendResponse(res, {
-    statusCode: 201,
-    success: true,
-    message: "Created",
-    data: await s.createQuiz(
+const createQuiz = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.createQuiz(
       req.params.offeredCourseId as string,
       req.params.assessmentId as string,
-      req.user.id,
+      req.user.tid,
       req.body,
-    ),
-  }),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "Quiz created successfully",
+      data: result,
+    });
+  },
 );
 
-const quizget = catchAsync(async (req, res) =>
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Retrieved",
-    data: await s.getQuiz(req.params.quizId as string, req.user.id),
-  }),
-);
-
-const quizupdate = catchAsync(async (req, res) =>
-  sendResponse(res, {
-    statusCode: 201,
-    success: true,
-    message: "Updated",
-    data: await s.updateQuiz(
+const getQuiz = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.getQuiz(
       req.params.quizId as string,
-      req.user.id,
+      req.user.tid,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Quiz retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const updateQuiz = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.updateQuiz(
+      req.params.quizId as string,
+      req.user.tid,
       req.body,
-    ),
-  }),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Quiz updated successfully",
+      data: result,
+    });
+  },
 );
 
-const quizpublish = catchAsync(async (req, res) =>
-  sendResponse(res, {
-    statusCode: 201,
-    success: true,
-    message: "Published",
-    data: await s.publishQuiz(req.params.quizId as string, req.user.id),
-  }),
+const publishQuiz = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.publishQuiz(
+      req.params.quizId as string,
+      req.user.tid,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Quiz published successfully",
+      data: result,
+    });
+  },
 );
 
-const quizclose = catchAsync(async (req, res) =>
-  sendResponse(res, {
-    statusCode: 201,
-    success: true,
-    message: "Closed",
-    data: await s.closeQuiz(req.params.quizId as string, req.user.id),
-  }),
+const closeQuiz = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.closeQuiz(
+      req.params.quizId as string,
+      req.user.tid,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Quiz closed successfully",
+      data: result,
+    });
+  },
+);
+
+const createManyQuizQuestions = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizServices.createManyQuizQuestions(
+      req.params.quizId as string,
+      req.user.tid,
+      req.body,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "Quiz questions created successfully",
+      data: result,
+    });
+  },
 );
 
 export const quizController = {
-  quizcreate,
-  quizclose,
-  quizpublish,
-  quizupdate,
-  quizget,
+  createQuiz,
+  getQuiz,
+  updateQuiz,
+  publishQuiz,
+  closeQuiz,
+  createManyQuizQuestions,
 };
