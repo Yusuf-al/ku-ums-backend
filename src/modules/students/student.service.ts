@@ -480,8 +480,6 @@ const getStudentProfile = async (userId: string) => {
 };
 
 const myAssessments = async (studentId: string) => {
-  
-
   const student = await prisma.student.findUnique({
     where: {
       id: studentId,
@@ -533,6 +531,7 @@ const myAssessments = async (studentId: string) => {
         in: offeredCourseIds,
       },
     },
+
     include: {
       quiz: {
         select: {

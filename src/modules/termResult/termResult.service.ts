@@ -10,7 +10,6 @@ import {
 
 type Tx = Prisma.TransactionClient;
 
-// ASSUMPTION: Course has `credits` (change here only if the field is named differently)
 const courseSelect = { courseCode: true, title: true, credits: true } as const;
 
 const byTermOrder = (
@@ -20,10 +19,6 @@ const byTermOrder = (
   a.startDate.getTime() - b.startDate.getTime() ||
   a.year.localeCompare(b.year, undefined, { numeric: true }) ||
   a.termNo.localeCompare(b.termNo, undefined, { numeric: true });
-
-/* -------------------------------------------------------------------------- */
-/* Publish (ADMIN)                                                            */
-/* -------------------------------------------------------------------------- */
 
 const publishTermResults = async (termId: string) => {
   const term = await prisma.academicTerm.findUnique({
@@ -106,11 +101,6 @@ const publishTermResults = async (termId: string) => {
   return { termId, publishedEnrollments: pending.length, publishedAt };
 };
 
-/**
- * Re-derives per-term cumulativeGpa (running, in term order) and the
- * StudentAcademicProfile from all PUBLISHED enrollments. Idempotent.
- * Policy: every attempt counts (no retake replacement).
- */
 const recomputeStudentCumulative = async (tx: Tx, studentId: string) => {
   const published = await tx.studentTermEnrollment.findMany({
     where: { studentId, resultPublishedAt: { not: null } },
@@ -164,10 +154,6 @@ const recomputeStudentCumulative = async (tx: Tx, studentId: string) => {
   });
 };
 
-/* -------------------------------------------------------------------------- */
-/* Retrieval                                                                  */
-/* -------------------------------------------------------------------------- */
-
 type TermResultOptions = {
   /** true for students: drafts are invisible */
   publishedOnly: boolean;
@@ -209,8 +195,29 @@ const getTermResult = async (
           offeredCourse: {
             select: { id: true, course: { select: courseSelect } },
           },
-          // ASSUMPTION: relation is `assessmentMarks` (from your model)
-          ...(includeAssessments ? { assessmentMarks: true } : {}),
+          ...(includeAssessments
+            ? {
+                assessmentMarks: {
+                  select: {
+                    id: true,
+                    marksObtained: true,
+                    remarks: true,
+                    evaluatedAt: true,
+                    assessmentComponent: {
+                      select: {
+                        id: true,
+                        name: true,
+                        type: true,
+                        maxMarks: true,
+                        weightPercentage: true,
+                        isRequired: true,
+                        displayOrder: true,
+                      },
+                    },
+                  },
+                },
+              }
+            : {}),
         },
       },
     },
@@ -235,7 +242,26 @@ const getTermResult = async (
     creditsEarned: r.creditsEarned === null ? null : toNum(r.creditsEarned),
     isFinalized: r.isFinalized,
     finalizedAt: r.finalizedAt,
-    ...(includeAssessments ? { assessments: r.assessmentMarks } : {}),
+    ...(includeAssessments
+      ? {
+          assessments: (r.assessmentMarks ?? [])
+            .map((m: any) => ({
+              id: m.id,
+              componentId: m.assessmentComponent.id,
+              name: m.assessmentComponent.name,
+              type: m.assessmentComponent.type,
+              maxMarks: toNum(m.assessmentComponent.maxMarks),
+              weightPercentage: toNum(m.assessmentComponent.weightPercentage),
+              isRequired: m.assessmentComponent.isRequired,
+              displayOrder: m.assessmentComponent.displayOrder,
+              marksObtained:
+                m.marksObtained === null ? null : toNum(m.marksObtained),
+              remarks: m.remarks,
+              evaluatedAt: m.evaluatedAt,
+            }))
+            .sort((a: any, b: any) => a.displayOrder - b.displayOrder),
+        }
+      : {}),
   }));
 
   if (isPublished) {

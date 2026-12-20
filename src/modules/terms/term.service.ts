@@ -327,7 +327,7 @@ const getStudentRegisteredCourse = async (studentId: string) => {
                 maxMarks: true,
                 weightPercentage: true,
                 status: true,
-                // ONLY the logged-in student's mark, and only if marks were given
+                type: true,
                 studentMarks: {
                   where: {
                     marksObtained: { not: null },

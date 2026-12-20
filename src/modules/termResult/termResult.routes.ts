@@ -1,0 +1,43 @@
+import { Router } from "express";
+
+import { TermResultController } from "./termResult.controller";
+import { auth } from "../../middleware/auth";
+import { UserRole } from "../../../generated/prisma/client";
+
+const termResultRoutes = Router();
+
+// ADMIN: publish a completed term
+termResultRoutes.post(
+  "/terms/:termId/publish",
+  auth([UserRole.SUPER_ADMIN]),
+  TermResultController.publishTermResults,
+);
+
+// STUDENT: own results (published only)
+termResultRoutes.get(
+  "/my/cumulative",
+  auth([UserRole.STUDENT]),
+  TermResultController.myCumulativeResult,
+);
+
+termResultRoutes.get(
+  "/my/terms/:termId",
+  auth([UserRole.STUDENT]),
+  TermResultController.myTermResult,
+);
+
+// ADMIN / TEACHER: any student
+termResultRoutes.get(
+  "/students/:studentId/cumulative",
+  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER]),
+  TermResultController.getStudentCumulativeResult,
+);
+
+termResultRoutes.get(
+  "/students/:studentId/terms/:termId",
+  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER]),
+  TermResultController.getStudentTermResult,
+);
+
+export default termResultRoutes;
+// e.g. router.use("/term-results", termResultRoutes)

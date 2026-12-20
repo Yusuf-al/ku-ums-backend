@@ -11,9 +11,11 @@ const getAssessmentData = async (assessmentId: string) => {
     where: { id: assessmentId },
     include: {
       quiz: true,
+
       offeredCourse: {
         select: {
           id: true,
+
           course: { select: { title: true, courseCode: true, credit: true } },
           studentRegistrations: {
             // where: { registration: { status: "APPROVED" } }, // adjust to your status enum

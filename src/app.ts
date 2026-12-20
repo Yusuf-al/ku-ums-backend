@@ -20,6 +20,7 @@ import saRoutes from "./modules/super_admin/sa.routes";
 import quizRoute from "./modules/quiz/quiz.route";
 import quizAttemptRoute from "./modules/attemptQuiz/quizAttempt.route";
 import courseResultRoutes from "./modules/result/result.route";
+import termResultRoutes from "./modules/termResult/termResult.routes";
 
 const app: Application = express();
 
@@ -62,6 +63,7 @@ app.use("/api/v1/super-admin", saRoutes);
 app.use("/api/v1/quiz", quizRoute);
 app.use("/api/v1/quiz-attempt", quizAttemptRoute);
 app.use("/api/v1/result", courseResultRoutes);
+app.use("/api/v1/term-results", termResultRoutes);
 
 app.use((req: Request, res: Response) => {
   sendResponse(res, {

@@ -10,4 +10,5 @@ export const ROLE_ACCESS_LIST: Record<UserRole, AccessList[]> = {
     AccessList.CREATE_TEACHER,
     AccessList.CREATE_NOTICE,
   ],
+  SUPER_ADMIN: [],
 };
