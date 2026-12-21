@@ -39,6 +39,7 @@ const updateAssessmentData = catchAsync(
     const result = await CAServices.updateAssessmentData(
       req.params.id as string,
       req.body as IUpdateCourseAssessment,
+      req.user.tid as string,
     );
 
     sendResponse(res, {
@@ -69,9 +70,26 @@ const inputAssessmentMarks = catchAsync(
   },
 );
 
+const deleteAssessment = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await CAServices.deleteAssessment(
+      req.params.id as string,
+      req.user.tid as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Assessment deleted successfully",
+      data: result,
+    });
+  },
+);
+
 export const CAControllers = {
   getAssessmentData,
   updateAssessmentData,
   inputAssessmentMarks,
   getTeacherAssessmentsData,
+  deleteAssessment,
 };

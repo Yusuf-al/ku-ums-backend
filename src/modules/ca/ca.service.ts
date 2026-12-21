@@ -107,10 +107,13 @@ const getAssessmentData = async (assessmentId: string) => {
 const updateAssessmentData = async (
   assessmentId: string,
   payload: IUpdateCourseAssessment,
+  teacherId: string,
 ) => {
-  const assessment = await prisma.courseAssessmentComponent.findFirst({
-    where: {
-      id: assessmentId,
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    select: {
+      id: true,
+      createdById: true,
     },
   });
 
@@ -118,10 +121,15 @@ const updateAssessmentData = async (
     throw AppError.notFound("Course assessment is not found");
   }
 
+  // Only the creator can update this assessment.
+  if (assessment.createdById !== teacherId) {
+    throw AppError.forbidden(
+      "You are not authorized to update this assessment",
+    );
+  }
+
   const updatedAssessment = await prisma.courseAssessmentComponent.update({
-    where: {
-      id: assessmentId,
-    },
+    where: { id: assessmentId },
     data: {
       name: payload.name,
       type: payload.type as AssessmentType,
@@ -305,9 +313,51 @@ const getTeacherCreatedAssignments = async (userId: string) => {
   return assessments;
 };
 
+const deleteAssessment = async (assessmentId: string, userId: string) => {
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    select: {
+      id: true,
+      createdById: true,
+    },
+  });
+
+  if (!assessment) {
+    throw AppError.notFound("Course assessment is not found");
+  }
+
+  // Only the creator can delete this assessment.
+  if (assessment.createdById !== userId) {
+    throw AppError.forbidden(
+      "You are not authorized to delete this assessment",
+    );
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // Remove marks belonging to this assessment first.
+    await tx.courseAssessmentMark.deleteMany({
+      where: {
+        assessmentComponentId: assessmentId,
+      },
+    });
+
+    // Remove the assessment.
+    await tx.courseAssessmentComponent.delete({
+      where: {
+        id: assessmentId,
+      },
+    });
+  });
+
+  return {
+    message: "Course assessment deleted successfully",
+  };
+};
+
 export const CAServices = {
   getAssessmentData,
   updateAssessmentData,
   inputCourseAseesmentMarks,
   getTeacherCreatedAssignments,
+  deleteAssessment,
 };

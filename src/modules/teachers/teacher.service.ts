@@ -511,6 +511,7 @@ const getAssignedCourses = async (teacherId: string) => {
 
 const createCourseAssessment = async (
   offerCourseId: string,
+  teacherId: string,
   payload: ICreateCourseAssessment,
 ) => {
   const newCA = await prisma.$transaction(
@@ -527,6 +528,16 @@ const createCourseAssessment = async (
 
       if (!offeredCourse) {
         throw AppError.notFound("This course is not offered");
+      }
+
+      const teacher = await tx.teacher.findUnique({
+        where: {
+          id: teacherId,
+        },
+      });
+
+      if (!teacher) {
+        throw AppError.notFound("Teacher is not found");
       }
 
       // 3. Calculate existing assessment weight
@@ -557,6 +568,7 @@ const createCourseAssessment = async (
         data: {
           name: payload.name,
           offeredCourseId: offeredCourse.id,
+          createdById: teacher.id,
           type: payload.type,
           maxMarks: payload.maxMarks,
           weightPercentage: payload.weightPercentage,

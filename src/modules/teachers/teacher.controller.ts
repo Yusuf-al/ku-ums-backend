@@ -94,9 +94,11 @@ const newCourseAssesment = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const offeredCourseId = req.params.id;
     const payload = req.body;
+    const teacherId = req.user.tid;
 
     const result = await TeacherService.createCourseAssessment(
       offeredCourseId as string,
+      teacherId as string,
       payload as ICreateCourseAssessment,
     );
 

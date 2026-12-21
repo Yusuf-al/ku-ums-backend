@@ -1,6 +1,7 @@
 model CourseAssessmentComponent {
   id               String         @id @default(uuid())
   offeredCourseId  String
+  createdById      String
   name             String         @db.VarChar(100)
   type             AssessmentType
   maxMarks         Decimal        @db.Decimal(6, 2)

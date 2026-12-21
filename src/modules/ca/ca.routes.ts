@@ -19,6 +19,7 @@ caRoutes.get(
 caRoutes.get("/assessment/:id", CAControllers.getAssessmentData);
 caRoutes.patch(
   "/assessment/:id",
+  auth([UserRole.TEACHER]),
   validateRequest(updateCourseAssessmentSchema),
   CAControllers.updateAssessmentData,
 );
@@ -26,6 +27,12 @@ caRoutes.put(
   "/assessment/:id/marks",
   validateRequest(saveAssessmentMarksSchema),
   CAControllers.inputAssessmentMarks,
+);
+
+caRoutes.delete(
+  "/assessment/:id",
+  auth([UserRole.TEACHER]),
+  CAControllers.deleteAssessment,
 );
 
 export default caRoutes;
