@@ -130,6 +130,23 @@ const assignedCourseData = catchAsync(
   },
 );
 
+const getTeacherAssignedStudents = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await TeacherService.getTeacherAssignedStudents(
+      req.user.tid as string,
+      req.query as any,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Teacher assigned students retrieved successfully",
+      meta: result.meta,
+      data: result.data,
+    });
+  },
+);
+
 export const TeacherController = {
   createTeacherIntoDB,
   allTeachersFromDB,
@@ -138,4 +155,5 @@ export const TeacherController = {
   teacherSelfProfile,
   newCourseAssesment,
   assignedCourseData,
+  getTeacherAssignedStudents,
 };

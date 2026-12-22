@@ -8,6 +8,7 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { ITeacherStudentQuery } from "./teacher.interface";
 
 import { generateOfficialsId } from "../../utils/generateStaffId";
 import {
@@ -686,6 +687,144 @@ const getAssignCourseData = async (
   return offeredCourse;
 };
 
+// Get all unique students enrolled in a teacher's assigned courses
+
+const getTeacherAssignedStudents = async (
+  teacherId: string,
+  query: ITeacherStudentQuery,
+) => {
+  const { page, limit, skip } = calculatePagination(query);
+
+  // Validate teacher
+  const teacher = await prisma.teacher.findUnique({
+    where: { id: teacherId },
+    select: { id: true },
+  });
+
+  if (!teacher) {
+    throw AppError.notFound("Teacher not found");
+  }
+
+  // Get assigned courses
+  const assignedCourses = await prisma.offeredCourse.findMany({
+    where: {
+      instructors: {
+        some: { teacherId: teacher.id },
+      },
+      ...(query.courseId && {
+        id: query.courseId,
+      }),
+    },
+    select: {
+      id: true,
+      course: {
+        select: {
+          id: true,
+          courseCode: true,
+          title: true,
+          credit: true,
+        },
+      },
+      discipline: {
+        select: {
+          id: true,
+          name: true,
+          code: true,
+        },
+      },
+      term: {
+        select: {
+          id: true,
+          name: true,
+          academicSession: true,
+        },
+      },
+      studentRegistrations: {
+        select: {
+          registration: {
+            select: {
+              student: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      uid: true,
+                      name: true,
+                      email: true,
+                      phone: true,
+                      profileImage: true,
+                      status: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  // Collect unique students
+  const studentMap = new Map<
+    string,
+    {
+      student: any;
+      courses: any[];
+    }
+  >();
+
+  for (const offeredCourse of assignedCourses) {
+    for (const item of offeredCourse.studentRegistrations) {
+      const student = item.registration.student;
+
+      if (!student) continue;
+
+      const courseInfo = {
+        offeredCourseId: offeredCourse.id,
+        course: offeredCourse.course,
+        discipline: offeredCourse.discipline,
+        term: offeredCourse.term,
+      };
+
+      const existing = studentMap.get(student.id);
+
+      if (existing) {
+        existing.courses.push(courseInfo);
+      } else {
+        studentMap.set(student.id, {
+          student,
+          courses: [courseInfo],
+        });
+      }
+    }
+  }
+
+  // Convert to array
+  const allStudents = Array.from(studentMap.values()).map(
+    ({ student, courses }) => ({
+      id: student.id,
+      user: student.user,
+      courses,
+      totalAssignedCourses: courses.length,
+    }),
+  );
+
+  // Sort by student name
+  allStudents.sort((a, b) =>
+    (a.user?.name ?? "").localeCompare(b.user?.name ?? ""),
+  );
+
+  // Pagination
+  const total = allStudents.length;
+  const students = allStudents.slice(skip, skip + limit);
+
+  return {
+    data: students,
+    meta: buildPaginationMeta(total, { page, limit }),
+  };
+};
+
 export const TeacherService = {
   createTeacher,
   getAllTeacher,
@@ -693,4 +832,5 @@ export const TeacherService = {
   getAssignedCourses,
   createCourseAssessment,
   getAssignCourseData,
+  getTeacherAssignedStudents,
 };

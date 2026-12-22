@@ -42,6 +42,12 @@ teacherRoutes.get(
   TeacherController.assignedCourseData,
 );
 
+teacherRoutes.get(
+  "/assigned-students",
+  auth([UserRole.TEACHER]),
+  TeacherController.getTeacherAssignedStudents,
+);
+
 teacherRoutes.get("/:id", TeacherController.teacherProfile);
 
 export default teacherRoutes;

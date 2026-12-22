@@ -69,3 +69,9 @@ export interface ICreateCourseAssessment {
   displayOrder?: number;
   status?: AssignmentStatus;
 }
+
+export interface ITeacherStudentQuery {
+  page?: number;
+  limit?: number;
+  courseId?: string;
+}
