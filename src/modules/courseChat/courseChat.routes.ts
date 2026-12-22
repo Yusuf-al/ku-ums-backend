@@ -2,6 +2,11 @@ import { Router } from "express";
 import { auth } from "../../middleware/auth";
 import { UserRole } from "../../../generated/prisma/client";
 import { chatController } from "./courseChat.controller";
+import {
+  assertCanUpload,
+  downloadChatFile,
+  parseChatFile,
+} from "./courseChat.upload";
 
 const chatRoutes = Router();
 
@@ -59,6 +64,19 @@ chatRoutes.get(
   chatAccess,
   chatController.getMessages,
 );
+
+// Upload one attachment (multipart, field "file"). Order matters:
+// auth -> membership/send permission -> multer (so non-members never get to stream data).
+chatRoutes.post(
+  "/groups/:groupId/attachments",
+  chatAccess,
+  assertCanUpload,
+  parseChatFile,
+  chatController.uploadAttachment,
+);
+
+// Download an attachment (streamed through the backend, members only)
+chatRoutes.get("/messages/:messageId/download", chatAccess, downloadChatFile);
 
 // Create message
 chatRoutes.post(

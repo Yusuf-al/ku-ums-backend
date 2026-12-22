@@ -1,5 +1,6 @@
 import { Socket, Server } from "socket.io";
 import { chatServices } from "./courseChat.service";
+import { createMessageSchema } from "./courseChat.validation";
 import {
   JoinGroupPayload,
   ReadMessagePayload,
@@ -54,14 +55,22 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
       callback?: (result: object) => void,
     ) => {
       try {
+        // Same validation as the REST endpoint (content/attachment/URL rules).
+        const parsed = createMessageSchema.safeParse({
+          content: payload?.content,
+          type: payload?.type,
+          replyToMessageId: payload?.replyToMessageId ?? null,
+          attachment: payload?.attachment ?? null,
+        });
+
+        if (!parsed.success) {
+          throw new Error(parsed.error.issues[0]?.message ?? "Invalid message");
+        }
+
         const savedMessage = await chatServices.createMessage(
           payload.groupId,
           user.id,
-          {
-            content: payload.content,
-            type: payload.type ?? "TEXT",
-            replyToMessageId: payload.replyToMessageId ?? null,
-          },
+          parsed.data,
         );
 
         io.to(`chat:${payload.groupId}`).emit("message:new", savedMessage);

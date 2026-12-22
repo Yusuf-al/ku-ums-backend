@@ -284,6 +284,7 @@ const messageInclude = {
       content: true,
       senderId: true,
       type: true,
+      fileName: true,
       sender: {
         select: {
           user: { select: { id: true, name: true } },
@@ -389,13 +390,43 @@ const createMessage = async (
     }
   }
 
+  const attachment = payload.attachment ?? null;
+
+  if (attachment) {
+    // The file must live in THIS group's folder, under the matching Cloudinary resource type.
+    const folder = `university/chat/${groupId}/`;
+    if (
+      !attachment.filePublicId.startsWith(folder) ||
+      !attachment.fileUrl.includes(`/${attachment.fileResourceType}/upload/`) ||
+      !attachment.fileUrl.includes(attachment.filePublicId)
+    ) {
+      throw AppError.badRequest(
+        "Attachment does not belong to this chat group",
+      );
+    }
+  }
+
   const message = await prisma.chatMessage.create({
     data: {
       chatGroupId: groupId,
       senderId: membership.id,
-      content: payload.content,
-      type: payload.type as ChatMessageType,
+      content: payload.content ?? "",
+      type: (attachment
+        ? attachment.fileResourceType === "image"
+          ? "IMAGE"
+          : "FILE"
+        : "TEXT") as ChatMessageType,
       replyToMessageId: payload.replyToMessageId ?? null,
+      ...(attachment
+        ? {
+            fileUrl: attachment.fileUrl,
+            filePublicId: attachment.filePublicId,
+            fileName: attachment.fileName,
+            fileMimeType: attachment.fileMimeType,
+            fileSize: attachment.fileSize,
+            fileResourceType: attachment.fileResourceType,
+          }
+        : {}),
     },
     include: messageInclude,
   });
@@ -461,6 +492,10 @@ const editMessage = async (
 
   if (!message) {
     throw new Error("Message not found or permission denied");
+  }
+
+  if (message.type !== "TEXT") {
+    throw AppError.badRequest("Only text messages can be edited");
   }
 
   return prisma.chatMessage.update({
@@ -707,6 +742,7 @@ const getMembers = async (groupId: string, userId: string) => {
 export const chatServices = {
   createCourseChatGroup,
   getMembership,
+  verifySendPermission,
   createMessage,
   getMessages,
   editMessage,

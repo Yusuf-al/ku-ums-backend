@@ -8,6 +8,7 @@ import {
   CourseStatus,
 } from "../../../generated/prisma/client";
 import { chatServices } from "./courseChat.service";
+import { uploadChatFile } from "./courseChat.upload";
 import {
   assignModeratorSchema,
   createMessageSchema,
@@ -67,6 +68,21 @@ const getMessages = catchAsync(
       success: true,
       statusCode: httpStatus.OK,
       message: "New Modaretor added successfully",
+      data: result,
+    });
+  },
+);
+
+// Step 1 of sending a file: upload to Cloudinary, return metadata (nothing is saved to the DB yet).
+const uploadAttachment = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { groupId } = req.params;
+    const result = await uploadChatFile(groupId as string, req.file);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "File uploaded successfully",
       data: result,
     });
   },
@@ -203,6 +219,7 @@ export const chatController = {
   assignStudentModerator,
   getMessages,
   createMessage,
+  uploadAttachment,
   markMessagesRead,
   editMessage,
   updateGroupPolicy,

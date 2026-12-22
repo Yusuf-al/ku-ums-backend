@@ -45,9 +45,10 @@ export interface JoinGroupPayload {
 
 export interface SendMessagePayload {
   groupId: string;
-  content: string;
+  content?: string;
   type?: "TEXT" | "IMAGE" | "FILE";
   replyToMessageId?: string | null;
+  attachment?: ChatAttachmentPayload | null;
 }
 
 export interface ReadMessagePayload {
@@ -57,4 +58,13 @@ export interface ReadMessagePayload {
 
 export interface TypingPayload {
   groupId: string;
+}
+
+export interface ChatAttachmentPayload {
+  fileUrl: string;
+  filePublicId: string;
+  fileName: string;
+  fileMimeType: string;
+  fileSize: number;
+  fileResourceType: "image" | "video" | "raw";
 }
