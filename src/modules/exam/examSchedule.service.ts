@@ -1,20 +1,43 @@
+import { randomUUID } from "crypto";
 import {
   ExamScheduleStatus,
+  ExamType,
   Prisma,
   UserRole,
 } from "../../../generated/prisma/client";
-
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import { ICreateExamSchedule } from "./examSchedule.interface";
-import { getUniqueIds, isWeekend, normalizeDate } from "./examSchedule.utils";
+
+import {
+  ICreateExamSchedule,
+  IExamCourse,
+  IGenerateExamRoutine,
+  IPlannedSession,
+  IUpsertCalendarDays,
+} from "./examSchedule.interface";
+import {
+  DEFAULT_EXAM_SHIFTS,
+  ENROLLED_REGISTRATION_STATUSES,
+  EXAM_TRANSACTION_OPTIONS,
+  EXAMINABLE_COURSE_STATUSES,
+} from "../../utils/examSchedule.constant";
+import {
+  toClock,
+  toDateColumn,
+  toDateString,
+  todayString,
+  toInstant,
+} from "../../utils/examSchedule.utils";
+import {
+  findSharedSession,
+  getCalendarError,
+  getClashError,
+  getRoomError,
+  ICalendar,
+} from "../../utils/examSchedule.rules";
+import { buildRoutine } from "../../utils/examSchedule.generator";
 
 type Tx = Prisma.TransactionClient;
-
-const ACTIVE_EXAM_STATUSES = [
-  ExamScheduleStatus.DRAFT,
-  ExamScheduleStatus.PUBLISHED,
-];
 
 const assertSuperAdmin = (role: UserRole) => {
   if (role !== UserRole.SUPER_ADMIN) {
@@ -24,511 +47,722 @@ const assertSuperAdmin = (role: UserRole) => {
   }
 };
 
-// Get all students registered for the selected offered courses.
-const getCourseStudents = async (tx: Tx, offeredCourseIds: string[]) => {
-  const uniqueCourseIds = getUniqueIds(offeredCourseIds);
+const assertRule = (error: string | null, status: "bad" | "conflict") => {
+  if (!error) return;
+  throw status === "bad"
+    ? AppError.badRequest(error)
+    : AppError.conflict(error);
+};
 
-  const courses = await tx.offeredCourse.findMany({
+// Two admins scheduling at once: Serializable makes one of them fail, never both
+const runExamTransaction = async <T>(work: (tx: Tx) => Promise<T>) => {
+  try {
+    return await prisma.$transaction(work, {
+      ...EXAM_TRANSACTION_OPTIONS,
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    });
+  } catch (error) {
+    const text = error instanceof Error ? error.message : "";
+    const code = (error as { code?: string }).code;
+
+    if (
+      code === "P2034" ||
+      code === "P2002" ||
+      /could not serialize|TransactionWriteConflict|exam_sessions_room_no_overlap/i.test(
+        text,
+      )
+    ) {
+      throw AppError.conflict(
+        "The exam schedule changed while saving. Please try again",
+      );
+    }
+    throw error;
+  }
+};
+
+// ---------- Loading ----------
+
+const courseSelect = {
+  id: true,
+  disciplineId: true,
+  academicYear: true,
+  academicTerm: true,
+  isCompulsory: true,
+  termId: true,
+  status: true,
+  course: { select: { courseCode: true, title: true } },
+  discipline: { select: { name: true, code: true } },
+  studentRegistrations: {
     where: {
-      id: { in: uniqueCourseIds },
+      registration: { status: { in: ENROLLED_REGISTRATION_STATUSES } },
     },
-    select: {
-      id: true,
-      disciplineId: true,
-      termId: true,
-      term: {
-        select: {
-          id: true,
-          startDate: true,
-          endDate: true,
-        },
-      },
-      studentRegistrations: {
-        select: {
-          registration: {
-            select: {
-              student: {
-                select: { id: true },
-              },
-            },
-          },
-        },
-      },
-    },
+    select: { registration: { select: { studentId: true } } },
+  },
+} satisfies Prisma.OfferedCourseSelect;
+
+type CourseRow = Prisma.OfferedCourseGetPayload<{
+  select: typeof courseSelect;
+}>;
+
+const toExamCourse = (row: CourseRow): IExamCourse => ({
+  id: row.id,
+  courseCode: row.course.courseCode,
+  title: row.course.title,
+  disciplineId: row.disciplineId,
+  disciplineCode: row.discipline.code,
+  academicYear: row.academicYear,
+  academicTerm: row.academicTerm,
+  isCompulsory: row.isCompulsory,
+  studentIds: new Set(
+    row.studentRegistrations.map((item) => item.registration.studentId),
+  ),
+});
+
+const getCurrentTerm = async (tx: Tx) => {
+  const term = await tx.academicTerm.findFirst({
+    where: { isCurrent: true },
+    select: { id: true, name: true, startDate: true, endDate: true },
   });
 
-  if (courses.length !== uniqueCourseIds.length) {
-    throw AppError.notFound("One or more offered courses were not found");
-  }
+  if (!term) throw AppError.notFound("No current academic term is set");
 
-  if (getUniqueIds(courses.map((course) => course.termId)).length !== 1) {
+  if (!term.endDate) {
     throw AppError.badRequest(
-      "All courses in one exam session must belong to the same academic term",
+      "Set the academic term end date before scheduling exams",
     );
   }
-
-  if (getUniqueIds(courses.map((course) => course.disciplineId)).length > 3) {
-    throw AppError.badRequest(
-      "An exam session can contain courses from a maximum of 3 disciplines",
-    );
-  }
-
-  const studentIds = getUniqueIds(
-    courses.flatMap((course) =>
-      course.studentRegistrations.map(
-        (registration) => registration.registration.student.id,
-      ),
-    ),
-  );
 
   return {
-    courses,
-    studentIds,
-    term: courses[0]!.term,
+    ...term,
+    startDate: toDateString(term.startDate),
+    endDate: toDateString(term.endDate),
   };
 };
 
-// Validate exam date against the academic term and calendar.
-const validateCalendar = async (
-  tx: Tx,
-  examDate: Date,
-  term: {
-    startDate: Date;
-    endDate: Date | null;
-  },
-) => {
-  // FIX: AcademicTerm.endDate can be null.
-  if (!term.endDate) {
-    throw AppError.badRequest(
-      "Academic term end date is not configured. Please configure it before scheduling exams.",
-    );
-  }
+/** Term, calendar and every session inside the term window. */
+const loadContext = async (tx: Tx) => {
+  const term = await getCurrentTerm(tx);
+  const window = {
+    gte: toDateColumn(term.startDate),
+    lte: toDateColumn(term.endDate),
+  };
 
-  const termStart = normalizeDate(term.startDate.toISOString().slice(0, 10));
-
-  const termEnd = normalizeDate(term.endDate.toISOString().slice(0, 10));
-
-  if (examDate < termStart || examDate > termEnd) {
-    throw AppError.badRequest("Exam date must be within the academic term");
-  }
-
-  if (isWeekend(examDate)) {
-    throw AppError.badRequest("Examinations cannot be scheduled on weekends");
-  }
-
-  const day = await tx.academicCalendarDay.findUnique({
-    where: { date: examDate },
-  });
-
-  if (!day || !day.isActive || day.type !== "EXAM_DAY") {
-    throw AppError.badRequest(
-      "Selected date is not an approved examination day",
-    );
-  }
-};
-
-// Validate room availability.
-const validateRoom = async (
-  tx: Tx,
-  roomId: string,
-  examDate: Date,
-  startTime: Date,
-  endTime: Date,
-  excludeSessionId?: string,
-) => {
-  const room = await tx.examRoom.findUnique({
-    where: { id: roomId },
-  });
-
-  if (!room || !room.isActive) {
-    throw AppError.notFound("Active exam room not found");
-  }
-
-  const conflict = await tx.examSession.findFirst({
-    where: {
-      roomId,
-      examDate,
-      status: { in: ACTIVE_EXAM_STATUSES },
-
-      // Ignore the current session when revalidating during publication.
-      ...(excludeSessionId ? { id: { not: excludeSessionId } } : {}),
-
-      startTime: { lt: endTime },
-      endTime: { gt: startTime },
-    },
-  });
-
-  if (conflict) {
-    throw AppError.conflict(
-      "This room is already booked during the selected time",
-    );
-  }
-
-  return room;
-};
-
-// Check course and student exam clashes.
-const validateStudentAndCourseConflicts = async (
-  tx: Tx,
-  offeredCourseIds: string[],
-  studentIds: string[],
-  examDate: Date,
-  startTime: Date,
-  endTime: Date,
-  excludeSessionId?: string,
-) => {
-  const sessions = await tx.examSession.findMany({
-    where: {
-      examDate,
-      status: { in: ACTIVE_EXAM_STATUSES },
-
-      ...(excludeSessionId ? { id: { not: excludeSessionId } } : {}),
-
-      startTime: { lt: endTime },
-      endTime: { gt: startTime },
-    },
-    include: {
-      courses: {
-        include: {
-          offeredCourse: {
-            select: {
-              id: true,
-              studentRegistrations: {
-                select: {
-                  registration: {
-                    select: {
-                      student: {
-                        select: { id: true },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+  const [days, rows] = [
+    await tx.academicCalendarDay.findMany({ where: { date: window } }),
+    await tx.examSession.findMany({
+      where: {
+        examDate: window,
+        status: { not: ExamScheduleStatus.CANCELLED },
       },
+      include: {
+        courses: { include: { offeredCourse: { select: courseSelect } } },
+      },
+    }),
+  ];
+
+  const calendar: ICalendar = {
+    termStart: term.startDate,
+    termEnd: term.endDate,
+    days: new Map(days.map((day) => [toDateString(day.date), day])),
+  };
+
+  const sessions: IPlannedSession[] = rows.map((row) => ({
+    id: row.id,
+    roomId: row.roomId,
+    date: toDateString(row.examDate),
+    start: row.startTime,
+    end: row.endTime,
+    isPublished: row.status === ExamScheduleStatus.PUBLISHED,
+    courses: row.courses.map((item) => toExamCourse(item.offeredCourse)),
+  }));
+
+  return { term, calendar, sessions };
+};
+
+const sessionInclude = {
+  room: true,
+  courses: { include: { offeredCourse: { select: courseSelect } } },
+} satisfies Prisma.ExamSessionInclude;
+
+type SessionRow = Prisma.ExamSessionGetPayload<{
+  include: typeof sessionInclude;
+}>;
+
+// Student IDs stay on the server; clients only get counts
+const toSessionDto = (session: SessionRow) => {
+  const courses = session.courses.map((item) => ({
+    offeredCourseId: item.offeredCourseId,
+    examType: item.examType,
+    courseCode: item.offeredCourse.course.courseCode,
+    title: item.offeredCourse.course.title,
+    discipline: item.offeredCourse.discipline,
+    academicYear: item.offeredCourse.academicYear,
+    academicTerm: item.offeredCourse.academicTerm,
+    studentCount: item.offeredCourse.studentRegistrations.length,
+  }));
+
+  return {
+    id: session.id,
+    title: session.title,
+    status: session.status,
+    examDate: toDateString(session.examDate),
+    startTime: toClock(session.startTime),
+    endTime: toClock(session.endTime),
+    room: {
+      id: session.room.id,
+      buildingNumber: session.room.buildingNumber,
+      roomNumber: session.room.roomNumber,
+      capacity: session.room.capacity,
     },
+    studentCount: new Set(
+      session.courses.flatMap((item) =>
+        item.offeredCourse.studentRegistrations.map(
+          (r) => r.registration.studentId,
+        ),
+      ),
+    ).size,
+    courses,
+  };
+};
+
+const findSessionDto = async (tx: Tx, id: string) =>
+  toSessionDto(
+    await tx.examSession.findUniqueOrThrow({
+      where: { id },
+      include: sessionInclude,
+    }),
+  );
+
+// ---------- Admin reads ----------
+
+const getScheduleOptions = async (role: UserRole) => {
+  assertSuperAdmin(role);
+
+  const term = await getCurrentTerm(prisma);
+
+  const [courses, rooms] = await Promise.all([
+    prisma.offeredCourse.findMany({
+      where: { termId: term.id, status: { in: EXAMINABLE_COURSE_STATUSES } },
+      select: {
+        ...courseSelect,
+        examSessionCourses: { select: { examType: true } },
+      },
+      orderBy: { course: { courseCode: "asc" } },
+    }),
+    prisma.examRoom.findMany({
+      where: { isActive: true },
+      orderBy: [{ buildingNumber: "asc" }, { roomNumber: "asc" }],
+      select: {
+        id: true,
+        buildingNumber: true,
+        roomNumber: true,
+        capacity: true,
+      },
+    }),
+  ]);
+
+  return {
+    term,
+    rooms,
+    courses: courses.map((row) => ({
+      id: row.id,
+      courseCode: row.course.courseCode,
+      title: row.course.title,
+      discipline: row.discipline,
+      academicYear: row.academicYear,
+      academicTerm: row.academicTerm,
+      studentCount: row.studentRegistrations.length,
+      scheduledExamTypes: row.examSessionCourses.map((item) => item.examType),
+    })),
+  };
+};
+
+const getExamSessions = async (role: UserRole, examType: ExamType) => {
+  assertSuperAdmin(role);
+
+  const term = await getCurrentTerm(prisma);
+
+  const sessions = await prisma.examSession.findMany({
+    where: {
+      status: { not: ExamScheduleStatus.CANCELLED },
+      courses: { some: { examType, offeredCourse: { termId: term.id } } },
+    },
+    include: sessionInclude,
+    orderBy: [{ examDate: "asc" }, { startTime: "asc" }],
   });
 
-  const selectedCourseIds = new Set(offeredCourseIds);
-  const selectedStudentIds = new Set(studentIds);
-
-  for (const session of sessions) {
-    for (const allocation of session.courses) {
-      const course = allocation.offeredCourse;
-
-      // The same offered course cannot have overlapping exams.
-      if (selectedCourseIds.has(course.id)) {
-        throw AppError.conflict(
-          "This offered course already has an overlapping exam",
-        );
-      }
-
-      // A student cannot have two overlapping exams.
-      const existingStudentIds = course.studentRegistrations.map(
-        (registration) => registration.registration.student.id,
-      );
-
-      const hasStudentConflict = existingStudentIds.some((id) =>
-        selectedStudentIds.has(id),
-      );
-
-      if (hasStudentConflict) {
-        throw AppError.conflict(
-          "One or more students already have an examination during this time",
-        );
-      }
-    }
-  }
+  return sessions.map(toSessionDto);
 };
 
-// Validate the time interval.
-const validateTime = (startTime: Date, endTime: Date) => {
-  if (Number.isNaN(startTime.getTime()) || Number.isNaN(endTime.getTime())) {
-    throw AppError.badRequest("Invalid examination time");
-  }
+// ---------- Manual create ----------
 
-  if (startTime >= endTime) {
-    throw AppError.badRequest("Start time must be earlier than end time");
-  }
-};
-
-// Create exam schedule.
 const createExamSchedule = async (
-  _userId: string,
   role: UserRole,
   payload: ICreateExamSchedule,
 ) => {
   assertSuperAdmin(role);
 
-  return prisma.$transaction(
-    async (tx) => {
-      const examDate = normalizeDate(payload.examDate);
-      const startTime = new Date(payload.startTime);
-      const endTime = new Date(payload.endTime);
+  return runExamTransaction(async (tx) => {
+    const { term, calendar, sessions } = await loadContext(tx);
 
-      validateTime(startTime, endTime);
+    const row = await tx.offeredCourse.findUnique({
+      where: { id: payload.offeredCourseId },
+      select: courseSelect,
+    });
 
-      const { studentIds, term } = await getCourseStudents(
-        tx,
-        payload.offeredCourseIds,
+    if (!row) throw AppError.notFound("Offered course not found");
+
+    if (
+      row.termId !== term.id ||
+      !EXAMINABLE_COURSE_STATUSES.includes(row.status)
+    ) {
+      throw AppError.badRequest(
+        "This course is not open for exams in the current term",
       );
+    }
 
-      await validateCalendar(tx, examDate, term);
+    const course = toExamCourse(row);
 
-      const room = await validateRoom(
-        tx,
-        payload.roomId,
-        examDate,
-        startTime,
-        endTime,
-      );
-
-      if (studentIds.length > room.capacity) {
-        throw AppError.badRequest(
-          `Room capacity exceeded. Required seats: ${studentIds.length}, available seats: ${room.capacity}`,
-        );
-      }
-
-      await validateStudentAndCourseConflicts(
-        tx,
-        payload.offeredCourseIds,
-        studentIds,
-        examDate,
-        startTime,
-        endTime,
-      );
-
-      return tx.examSession.create({
-        data: {
-          roomId: payload.roomId,
-          examDate,
-          startTime,
-          endTime,
-          title: payload.title,
-          status: ExamScheduleStatus.DRAFT,
-
-          courses: {
-            create: getUniqueIds(payload.offeredCourseIds).map(
-              (offeredCourseId) => ({
-                offeredCourseId,
-                examType: payload.examType,
-              }),
-            ),
-          },
+    const existing = await tx.examSessionCourse.findUnique({
+      where: {
+        offeredCourseId_examType: {
+          offeredCourseId: course.id,
+          examType: payload.examType,
         },
-        include: {
-          room: true,
-          courses: {
-            include: {
-              offeredCourse: {
-                include: {
-                  course: true,
-                  discipline: true,
-                },
-              },
-            },
-          },
-        },
+      },
+    });
+
+    if (existing) {
+      throw AppError.conflict(
+        `${course.courseCode} already has a ${payload.examType} exam`,
+      );
+    }
+
+    const slot = {
+      date: payload.examDate,
+      start: toInstant(payload.examDate, payload.startTime),
+      end: toInstant(payload.examDate, payload.endTime),
+    };
+
+    if (slot.start >= slot.end) {
+      throw AppError.badRequest("Start time must be earlier than end time");
+    }
+
+    assertRule(getCalendarError(calendar, slot.date), "bad");
+
+    const room = await tx.examRoom.findUnique({
+      where: { id: payload.roomId },
+    });
+    if (!room || !room.isActive) {
+      throw AppError.notFound("Active exam room not found");
+    }
+
+    assertRule(getRoomError(room, [course], slot, sessions), "conflict");
+    assertRule(getClashError([course], slot, sessions), "conflict");
+
+    const shared = findSharedSession(room.id, slot, sessions);
+
+    if (shared?.isPublished) {
+      throw AppError.conflict(
+        "This room and shift is already published. Unpublish it before adding another course",
+      );
+    }
+
+    const allocation = {
+      offeredCourseId: course.id,
+      examType: payload.examType,
+    };
+
+    if (shared) {
+      await tx.examSessionCourse.create({
+        data: { ...allocation, examSessionId: shared.id },
       });
-    },
-    {
-      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    },
-  );
+      return findSessionDto(tx, shared.id);
+    }
+
+    const session = await tx.examSession.create({
+      data: {
+        roomId: room.id,
+        examDate: toDateColumn(slot.date),
+        startTime: slot.start,
+        endTime: slot.end,
+        title: payload.title,
+        courses: { create: allocation },
+      },
+      select: { id: true },
+    });
+
+    return findSessionDto(tx, session.id);
+  });
 };
 
-// Publish exam schedule.
-const publishExamSchedule = async (examSessionId: string, role: UserRole) => {
+// ---------- Auto-generate (saves DRAFT sessions for review) ----------
+
+const generateExamRoutine = async (
+  role: UserRole,
+  payload: IGenerateExamRoutine,
+) => {
   assertSuperAdmin(role);
 
-  return prisma.$transaction(
-    async (tx) => {
-      const session = await tx.examSession.findUnique({
-        where: { id: examSessionId },
-        include: {
-          courses: {
-            select: {
-              offeredCourseId: true,
-            },
-          },
-        },
+  return runExamTransaction(async (tx) => {
+    const { term, calendar, sessions } = await loadContext(tx);
+
+    const rows = await tx.offeredCourse.findMany({
+      where: {
+        termId: term.id,
+        status: { in: EXAMINABLE_COURSE_STATUSES },
+        examSessionCourses: { none: { examType: payload.examType } },
+      },
+      select: courseSelect,
+    });
+
+    if (!rows.length) {
+      throw AppError.badRequest(
+        `Every course in ${term.name} already has a ${payload.examType} exam`,
+      );
+    }
+
+    const rooms = await tx.examRoom.findMany({ where: { isActive: true } });
+    if (!rooms.length) throw AppError.badRequest("No active exam rooms");
+
+    const from = payload.startDate ?? todayString();
+    const to = payload.endDate ?? term.endDate;
+
+    const dates = [...calendar.days.keys()]
+      .filter((date) => date >= from && date <= to)
+      .filter((date) => !getCalendarError(calendar, date))
+      .sort();
+
+    if (!dates.length) {
+      throw AppError.badRequest(
+        `No approved exam days between ${from} and ${to}. Mark exam days in the calendar first`,
+      );
+    }
+
+    const courses = rows.map(toExamCourse);
+
+    const { created, added, unscheduled } = buildRoutine({
+      courses: courses.filter((c) => c.studentIds.size > 0),
+      rooms,
+      dates,
+      shifts: payload.shifts ?? DEFAULT_EXAM_SHIFTS,
+      sessions,
+    });
+
+    if (created.length) {
+      await tx.examSession.createMany({
+        data: created.map((s) => ({
+          id: s.id,
+          roomId: s.roomId,
+          examDate: toDateColumn(s.date),
+          startTime: s.start,
+          endTime: s.end,
+        })),
       });
+    }
 
-      if (!session) {
-        throw AppError.notFound("Exam session not found");
-      }
+    const allocations = [
+      ...created.flatMap((s) =>
+        s.courses.map((c) => ({ sessionId: s.id, course: c })),
+      ),
+      ...added,
+    ].map((item) => ({
+      id: randomUUID(),
+      examSessionId: item.sessionId,
+      offeredCourseId: item.course.id,
+      examType: payload.examType,
+    }));
 
-      if (session.status !== ExamScheduleStatus.DRAFT) {
-        throw AppError.badRequest("Only draft exam sessions can be published");
-      }
+    if (allocations.length) {
+      await tx.examSessionCourse.createMany({ data: allocations });
+    }
 
-      const offeredCourseIds = session.courses.map(
-        (course) => course.offeredCourseId,
-      );
+    const skipped = [
+      ...courses
+        .filter((c) => c.studentIds.size === 0)
+        .map((course) => ({ course, reason: "No registered students" })),
+      ...unscheduled,
+    ];
 
-      const { studentIds, term } = await getCourseStudents(
-        tx,
-        offeredCourseIds,
-      );
-
-      await validateCalendar(tx, session.examDate, term);
-
-      const room = await validateRoom(
-        tx,
-        session.roomId,
-        session.examDate,
-        session.startTime,
-        session.endTime,
-        session.id,
-      );
-
-      if (studentIds.length > room.capacity) {
-        throw AppError.badRequest(
-          `Room capacity exceeded. Required seats: ${studentIds.length}, available seats: ${room.capacity}`,
-        );
-      }
-
-      await validateStudentAndCourseConflicts(
-        tx,
-        offeredCourseIds,
-        studentIds,
-        session.examDate,
-        session.startTime,
-        session.endTime,
-        session.id,
-      );
-
-      return tx.examSession.update({
-        where: { id: examSessionId },
-        data: {
-          status: ExamScheduleStatus.PUBLISHED,
-        },
-        include: {
-          room: true,
-          courses: {
-            include: {
-              offeredCourse: {
-                include: {
-                  course: true,
-                  discipline: true,
-                },
-              },
-            },
-          },
-        },
-      });
-    },
-    {
-      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    },
-  );
+    return {
+      scheduledCount: allocations.length,
+      sessionCount: created.length,
+      unscheduled: skipped.map(({ course, reason }) => ({
+        offeredCourseId: course.id,
+        courseCode: course.courseCode,
+        title: course.title,
+        discipline: course.disciplineCode,
+        reason,
+      })),
+    };
+  });
 };
 
-// Get the logged-in student's published exam routine.
-const getMyExamRoutine = async (userId: string) => {
-  const student = await prisma.student.findUnique({
-    where: { userId },
+// ---------- Publish / unpublish / delete ----------
+
+/** Registrations and the calendar may have changed since the draft was made. */
+const publishSessions = async (tx: Tx, ids: string[]) => {
+  const { calendar, sessions } = await loadContext(tx);
+  const rooms = await tx.examRoom.findMany();
+
+  for (const id of ids) {
+    const session = sessions.find((s) => s.id === id);
+    if (!session) {
+      throw AppError.badRequest(
+        "A draft session is outside the current term dates. Delete it and schedule it again",
+      );
+    }
+
+    const others = sessions.filter((s) => s.id !== id);
+    const room = rooms.find((r) => r.id === session.roomId)!;
+    const label = `${session.date} ${toClock(session.start)} (${session.courses.map((c) => c.courseCode).join(", ")})`;
+
+    const error =
+      getCalendarError(calendar, session.date) ??
+      getRoomError(room, session.courses, session, others) ??
+      getClashError(session.courses, session, others);
+
+    if (error) throw AppError.conflict(`${label}: ${error}`);
+  }
+
+  const { count } = await tx.examSession.updateMany({
+    where: { id: { in: ids }, status: ExamScheduleStatus.DRAFT },
+    data: { status: ExamScheduleStatus.PUBLISHED },
+  });
+
+  return { publishedCount: count };
+};
+
+const getDraftIds = async (tx: Tx, examType: ExamType) => {
+  const term = await getCurrentTerm(tx);
+  const drafts = await tx.examSession.findMany({
+    where: {
+      status: ExamScheduleStatus.DRAFT,
+      courses: { some: { examType, offeredCourse: { termId: term.id } } },
+    },
     select: { id: true },
   });
 
-  if (!student) {
-    throw AppError.notFound("Student not found");
+  if (!drafts.length) {
+    throw AppError.badRequest(`There are no ${examType} drafts`);
   }
 
-  const registrations = await prisma.studentTermRegistration.findMany({
-    where: { studentId: student.id },
-    select: {
-      courses: {
-        select: {
-          offeredCourse: {
-            select: { id: true },
-          },
-        },
-      },
-    },
-  });
+  return drafts.map((d) => d.id);
+};
 
-  const offeredCourseIds = getUniqueIds(
-    registrations.flatMap((registration) =>
-      registration.courses.map((course) => course.offeredCourse.id),
-    ),
-  );
+const publishRoutine = async (role: UserRole, examType: ExamType) => {
+  assertSuperAdmin(role);
 
-  if (!offeredCourseIds.length) {
-    return [];
-  }
-
-  const sessions = await prisma.examSession.findMany({
-    where: {
-      status: ExamScheduleStatus.PUBLISHED,
-      courses: {
-        some: {
-          offeredCourseId: {
-            in: offeredCourseIds,
-          },
-        },
-      },
-    },
-    include: {
-      room: {
-        select: {
-          buildingNumber: true,
-          roomNumber: true,
-        },
-      },
-      courses: {
-        where: {
-          offeredCourseId: {
-            in: offeredCourseIds,
-          },
-        },
-        include: {
-          offeredCourse: {
-            include: {
-              course: {
-                select: {
-                  courseCode: true,
-                  title: true,
-                },
-              },
-              discipline: {
-                select: {
-                  name: true,
-                  code: true,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-    orderBy: [{ examDate: "asc" }, { startTime: "asc" }],
-  });
-
-  return sessions.flatMap((session) =>
-    session.courses.map((item) => ({
-      examSessionId: session.id,
-      examDate: session.examDate,
-      startTime: session.startTime,
-      endTime: session.endTime,
-
-      shift: `${session.startTime.toISOString().slice(11, 16)} - ${session.endTime.toISOString().slice(11, 16)}`,
-
-      buildingNumber: session.room.buildingNumber,
-      roomNumber: session.room.roomNumber,
-
-      examType: item.examType,
-
-      course: item.offeredCourse.course,
-      discipline: item.offeredCourse.discipline,
-    })),
+  // All drafts publish together, or none do
+  return runExamTransaction(async (tx) =>
+    publishSessions(tx, await getDraftIds(tx, examType)),
   );
 };
 
+const assertSessionStatus = async (
+  tx: Tx,
+  id: string,
+  status: ExamScheduleStatus,
+) => {
+  const session = await tx.examSession.findUnique({
+    where: { id },
+    select: { status: true },
+  });
+
+  if (!session) throw AppError.notFound("Exam session not found");
+  if (session.status !== status) {
+    throw AppError.badRequest(`Only a ${status} session can be changed here`);
+  }
+};
+
+const publishExamSchedule = async (role: UserRole, id: string) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    await assertSessionStatus(tx, id, ExamScheduleStatus.DRAFT);
+    await publishSessions(tx, [id]);
+    return findSessionDto(tx, id);
+  });
+};
+
+const unpublishExamSchedule = async (role: UserRole, id: string) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    await assertSessionStatus(tx, id, ExamScheduleStatus.PUBLISHED);
+    await tx.examSession.update({
+      where: { id },
+      data: { status: ExamScheduleStatus.DRAFT },
+    });
+    return findSessionDto(tx, id);
+  });
+};
+
+const deleteExamSchedule = async (role: UserRole, id: string) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    await assertSessionStatus(tx, id, ExamScheduleStatus.DRAFT);
+    await tx.examSession.delete({ where: { id } });
+    return { id };
+  });
+};
+
+const discardDrafts = async (role: UserRole, examType: ExamType) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    const ids = await getDraftIds(tx, examType);
+    const { count } = await tx.examSession.deleteMany({
+      where: { id: { in: ids } },
+    });
+    return { deletedCount: count };
+  });
+};
+
+// ---------- Academic calendar ----------
+
+const toCalendarDto = (day: {
+  date: Date;
+  type: string;
+  title: string | null;
+}) => ({ date: toDateString(day.date), type: day.type, title: day.title });
+
+const getCalendarDays = async (role: UserRole) => {
+  assertSuperAdmin(role);
+
+  const term = await getCurrentTerm(prisma);
+  const days = await prisma.academicCalendarDay.findMany({
+    where: {
+      isActive: true,
+      date: {
+        gte: toDateColumn(term.startDate),
+        lte: toDateColumn(term.endDate),
+      },
+    },
+    orderBy: { date: "asc" },
+  });
+
+  return days.map(toCalendarDto);
+};
+
+const upsertCalendarDays = async (
+  role: UserRole,
+  payload: IUpsertCalendarDays,
+) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    const term = await getCurrentTerm(tx);
+    const calendar: ICalendar = {
+      termStart: term.startDate,
+      termEnd: term.endDate,
+      days: new Map(
+        payload.days.map((d) => [d.date, { type: d.type, isActive: true }]),
+      ),
+    };
+
+    for (const day of payload.days) {
+      if (day.date < term.startDate || day.date > term.endDate) {
+        throw AppError.badRequest(`${day.date} is outside the academic term`);
+      }
+      if (day.type === "EXAM_DAY") {
+        assertRule(getCalendarError(calendar, day.date), "bad");
+      }
+    }
+
+    const closed = payload.days.filter((d) => d.type !== "EXAM_DAY");
+    const booked = await tx.examSession.findFirst({
+      where: {
+        status: { not: ExamScheduleStatus.CANCELLED },
+        examDate: { in: closed.map((d) => toDateColumn(d.date)) },
+      },
+    });
+
+    if (booked) {
+      throw AppError.conflict(
+        `${toDateString(booked.examDate)} has exams scheduled. Remove them first`,
+      );
+    }
+
+    for (const day of payload.days) {
+      const data = { type: day.type, title: day.title, isActive: true };
+      await tx.academicCalendarDay.upsert({
+        where: { date: toDateColumn(day.date) },
+        create: { ...data, date: toDateColumn(day.date) },
+        update: data,
+      });
+    }
+
+    return { savedCount: payload.days.length };
+  });
+};
+
+// ---------- Student ----------
+
+const getMyExamRoutine = async (studentId: string | undefined) => {
+  // Prisma ignores an undefined filter, so never query without the id
+  if (!studentId) throw AppError.notFound("Student not found");
+
+  const registered = await prisma.studentTermRegistrationCourse.findMany({
+    where: {
+      registration: {
+        studentId,
+        status: { in: ENROLLED_REGISTRATION_STATUSES },
+        academicTerm: { isCurrent: true },
+      },
+    },
+    select: { offeredCourseId: true },
+  });
+
+  if (!registered.length) return [];
+
+  const allocations = await prisma.examSessionCourse.findMany({
+    where: {
+      offeredCourseId: { in: registered.map((r) => r.offeredCourseId) },
+      examSession: { status: ExamScheduleStatus.PUBLISHED },
+    },
+    include: {
+      examSession: { include: { room: true } },
+      offeredCourse: {
+        select: {
+          course: { select: { courseCode: true, title: true } },
+          discipline: { select: { name: true, code: true } },
+        },
+      },
+    },
+    orderBy: [
+      { examSession: { examDate: "asc" } },
+      { examSession: { startTime: "asc" } },
+    ],
+  });
+
+  return allocations.map(({ examSession, offeredCourse, ...item }) => ({
+    examSessionId: examSession.id,
+    examType: item.examType,
+    examDate: toDateString(examSession.examDate),
+    startTime: toClock(examSession.startTime),
+    endTime: toClock(examSession.endTime),
+    room: {
+      buildingNumber: examSession.room.buildingNumber,
+      roomNumber: examSession.room.roomNumber,
+    },
+    course: offeredCourse.course,
+    discipline: offeredCourse.discipline,
+  }));
+};
+
 export const examScheduleServices = {
+  getScheduleOptions,
+  getExamSessions,
   createExamSchedule,
+  generateExamRoutine,
+  publishRoutine,
   publishExamSchedule,
+  unpublishExamSchedule,
+  deleteExamSchedule,
+  discardDrafts,
+  getCalendarDays,
+  upsertCalendarDays,
   getMyExamRoutine,
 };

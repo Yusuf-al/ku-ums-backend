@@ -1,6 +1,7 @@
 import { Socket, Server } from "socket.io";
 import { chatServices } from "./courseChat.service";
 import { createMessageSchema } from "./courseChat.validation";
+import { markGroupRead, notifyUnread } from "./courseChat.unread";
 import {
   JoinGroupPayload,
   ReadMessagePayload,
@@ -74,6 +75,7 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
         );
 
         io.to(`chat:${payload.groupId}`).emit("message:new", savedMessage);
+        void notifyUnread(io, payload.groupId, user.id);
 
         callback?.({
           success: true,
@@ -147,6 +149,8 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           deletedMessage,
         );
 
+        void notifyUnread(io, deletedMessage.chatGroupId);
+
         callback?.({
           success: true,
           data: deletedMessage,
@@ -183,10 +187,45 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           receipts,
         });
 
+        // Keep this user's other tabs and devices in step
+        io.to(`user:${user.id}`).emit("chat:unread", {
+          groupId: payload.groupId,
+        });
+
         callback?.({
           success: true,
           data: receipts,
         });
+      } catch (error) {
+        callback?.({
+          success: false,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Read receipts could not be updated",
+        });
+      }
+    },
+  );
+
+  // Mark every unread message in a room as read (sent when the room is opened).
+  socket.on(
+    "chat:read-all",
+    async (payload: JoinGroupPayload, callback?: (result: object) => void) => {
+      try {
+        const receipts = await markGroupRead(payload.groupId, user.id);
+
+        if (receipts.length) {
+          socket.to(`chat:${payload.groupId}`).emit("message:read:updated", {
+            userId: user.id,
+            receipts,
+          });
+          io.to(`user:${user.id}`).emit("chat:unread", {
+            groupId: payload.groupId,
+          });
+        }
+
+        callback?.({ success: true, data: receipts });
       } catch (error) {
         callback?.({
           success: false,

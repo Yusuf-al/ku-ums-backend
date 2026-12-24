@@ -18,6 +18,7 @@ import {
   updateMemberPermissionSchema,
   updateMessageSchema,
 } from "./courseChat.validation";
+import { getUnreadCounts, markGroupRead } from "./courseChat.unread";
 
 const createChatGroupIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -214,6 +215,53 @@ const getMembers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getUnreadMessageCounts = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await getUnreadCounts(req.user.id);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Unread counts retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const markRoomRead = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { groupId } = req.params;
+    const result = await markGroupRead(groupId as string, req.user.id);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Room marked as read",
+      data: result,
+    });
+  },
+);
+
+// const deleteMessage = catchAsync(
+//   async (req: Request, res: Response, next: NextFunction) => {
+//     const { messageId } = req.params;
+//     const result = await chatServices.deleteMessage(
+//       messageId as string,
+//       req.user.id,
+//     );
+
+//     // Update open rooms when the request came over REST
+//     getIO()?.to(`chat:${result.chatGroupId}`).emit("message:deleted", result);
+
+//     sendResponse(res, {
+//       success: true,
+//       statusCode: httpStatus.OK,
+//       message: "Message deleted successfully",
+//       data: result,
+//     });
+//   },
+// );
+
 export const chatController = {
   createChatGroupIntoDB,
   assignStudentModerator,
@@ -226,4 +274,6 @@ export const chatController = {
   updateMemberPermission,
   getGroupByCourse,
   getMembers,
+  getUnreadMessageCounts,
+  markRoomRead,
 };
