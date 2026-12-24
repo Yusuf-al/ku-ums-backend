@@ -138,7 +138,7 @@ const closeQuiz = async (id: string, teacherId: string) => {
   });
 };
 
-//---------------Create Quiz questions----------------------------//
+//---------------Quiz questions----------------------------//
 
 const checkQuiz = async (quizId: string, teacherId: string) => {
   const quiz = await prisma.quiz.findUnique({
@@ -163,6 +163,25 @@ const checkQuiz = async (quizId: string, teacherId: string) => {
   await teacherCheck(quiz.assessment.offeredCourseId, teacherId);
 };
 
+const questionData = (question: IQuizQuestion) => ({
+  questionText: question.questionText,
+  type: question.type,
+  marks: question.marks,
+  displayOrder: question.displayOrder,
+  isRequired: question.isRequired,
+});
+
+const optionData = (question: IQuizQuestion) =>
+  question.options.map((option) => ({
+    optionText: option.optionText,
+    isCorrect: option.isCorrect,
+    displayOrder: option.displayOrder,
+  }));
+
+const withOptions = {
+  options: { orderBy: { displayOrder: "asc" as const } },
+};
+
 const createManyQuizQuestions = async (
   quizId: string,
   teacherId: string,
@@ -174,36 +193,54 @@ const createManyQuizQuestions = async (
     throw AppError.badRequest("Please provide at least one question");
   }
 
-  const result = await prisma.$transaction(
-    payload.map((question) =>
-      prisma.quizQuestion.create({
-        data: {
-          quizId,
-          questionText: question.questionText,
-          type: question.type,
-          marks: question.marks,
-          displayOrder: question.displayOrder,
-          isRequired: question.isRequired,
-          options: {
-            create: question.options.map((option) => ({
-              optionText: option.optionText,
-              isCorrect: option.isCorrect,
-              displayOrder: option.displayOrder,
-            })),
-          },
-        },
-        include: {
-          options: {
-            orderBy: {
-              displayOrder: "asc",
-            },
-          },
-        },
-      }),
-    ),
-  );
+  return prisma.$transaction(
+    async (tx) => {
+      const created = [];
 
-  return result;
+      for (const question of payload) {
+        const saved = await tx.quizQuestion.create({
+          data: {
+            quizId,
+            ...questionData(question),
+            options: { create: optionData(question) },
+          },
+          include: withOptions,
+        });
+
+        created.push(saved);
+      }
+
+      return created;
+    },
+    { maxWait: 10000, timeout: 60000 },
+  );
+};
+
+const updateQuizQuestion = async (
+  quizId: string,
+  questionId: string,
+  teacherId: string,
+  payload: IQuizQuestion,
+) => {
+  await checkQuiz(quizId, teacherId);
+
+  const existing = await prisma.quizQuestion.findFirst({
+    where: { id: questionId, quizId },
+  });
+
+  if (!existing) {
+    throw AppError.notFound("Question not found");
+  }
+
+  // Draft quizzes have no answers, so options can be safely replaced
+  return prisma.quizQuestion.update({
+    where: { id: questionId },
+    data: {
+      ...questionData(payload),
+      options: { deleteMany: {}, create: optionData(payload) },
+    },
+    include: withOptions,
+  });
 };
 
 export const quizServices = {
@@ -213,4 +250,5 @@ export const quizServices = {
   publishQuiz,
   closeQuiz,
   createManyQuizQuestions,
+  updateQuizQuestion,
 };

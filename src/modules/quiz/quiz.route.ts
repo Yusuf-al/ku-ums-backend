@@ -20,13 +20,13 @@ quizRoute.post(
   quizController.createQuiz,
 );
 
+quizRoute.get("/:quizId", auth([UserRole.TEACHER]), quizController.getQuiz);
+
 quizRoute.post(
   "/:quizId/questions",
   auth([UserRole.TEACHER]),
   quizController.createManyQuizQuestions,
 );
-
-quizRoute.get("/:quizId", auth([UserRole.TEACHER]), quizController.getQuiz);
 
 quizRoute.patch(
   "/:quizId",

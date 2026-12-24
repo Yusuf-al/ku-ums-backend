@@ -24,6 +24,7 @@ model OfferedCourse {
   assessmentComponents CourseAssessmentComponent[]
   studentRegistrations StudentTermRegistrationCourse[]
   classSchedules       ClassSchedule[]
+  examSessionCourses ExamSessionCourse[]
 
   chatGroup ChatGroup?
 

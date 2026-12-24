@@ -5,6 +5,9 @@ import { studentQuestion } from "../../utils/studentQuestion";
 import { deadline } from "../quiz/quiz.utils";
 import { quizResultServices } from "./quizResult.service";
 
+// Prisma's default transaction timeout is 5 seconds
+const TX_OPTIONS = { maxWait: 10000, timeout: 30000 };
+
 export const attemptDeadline = (a: any) =>
   deadline(a.startedAt, a.quiz.durationMinutes, a.quiz.endAt);
 
@@ -206,6 +209,7 @@ const startQuizAttempt = async (studentId: string, quizId: string) => {
       });
     },
     {
+      ...TX_OPTIONS,
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     },
   );
@@ -266,6 +270,10 @@ const saveQuizAnswer = async (
       throw AppError.badRequest("Invalid answer options");
     }
 
+    if (question.type === "SINGLE_CHOICE" && uniqueOptionIds.length > 1) {
+      throw AppError.badRequest("Only one option can be selected");
+    }
+
     const answer = await tx.quizAttemptAnswer.upsert({
       where: {
         attemptId_questionId: {
@@ -300,7 +308,7 @@ const saveQuizAnswer = async (
       message: "Answer saved successfully",
       saved: true,
     };
-  });
+  }, TX_OPTIONS);
 };
 
 //Resume an existing quiz attempt
@@ -398,6 +406,7 @@ const submitQuizAttempt = async (studentId: string, attemptId: string) => {
       return quizResultServices.gradeSync(tx, attempt, new Date());
     },
     {
+      ...TX_OPTIONS,
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     },
   );

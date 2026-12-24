@@ -1,0 +1,15 @@
+model ExamRoom {
+  id             String   @id @default(uuid())
+  buildingNumber String   @db.VarChar(50)
+  roomNumber     String   @db.VarChar(50)
+  capacity       Int
+  isActive       Boolean  @default(true)
+
+  examSessions   ExamSession[]
+
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([buildingNumber, roomNumber])
+  @@map("exam_rooms")
+}

@@ -1,0 +1,19 @@
+model ExamSession {
+  id        String             @id @default(uuid())
+  roomId    String
+  examDate  DateTime           @db.Date
+  startTime DateTime           @db.Timestamptz(3)
+  endTime   DateTime           @db.Timestamptz(3)
+  status    ExamScheduleStatus @default(DRAFT)
+  title     String?            @db.VarChar(150)
+  courses   ExamSessionCourse[]
+
+  room      ExamRoom           @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([roomId, examDate])
+  @@index([examDate, startTime, endTime])
+  @@map("exam_sessions")
+}

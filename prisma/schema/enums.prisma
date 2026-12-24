@@ -212,3 +212,28 @@ enum QuizAttemptStatus {
   SUBMITTED
   EXPIRED
 }
+
+
+enum ExamType {
+  MIDTERM
+  FINAL
+  QUIZ
+  LAB
+  VIVA
+  IMPROVEMENT
+  RETAKE
+  OTHER
+}
+
+enum ExamScheduleStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum AcademicCalendarDayType {
+  HOLIDAY
+  NON_EXAM_DAY
+  EXAM_DAY
+  BLOCKED
+}

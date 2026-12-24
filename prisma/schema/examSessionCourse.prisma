@@ -1,0 +1,14 @@
+model ExamSessionCourse {
+  id              String      @id @default(uuid())
+  examSessionId   String
+  offeredCourseId String
+  examType        ExamType    @default(FINAL)
+
+  examSession     ExamSession @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+  offeredCourse   OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict)
+
+  @@unique([examSessionId, offeredCourseId])
+  @@unique([offeredCourseId, examType, examSessionId])
+  @@index([offeredCourseId])
+  @@map("exam_session_courses")
+}

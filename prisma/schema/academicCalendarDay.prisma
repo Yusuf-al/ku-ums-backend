@@ -1,0 +1,12 @@
+model AcademicCalendarDay {
+  id        String                  @id @default(uuid())
+  date      DateTime                @unique @db.Date
+  type      AcademicCalendarDayType
+  title     String?                 @db.VarChar(150)
+  isActive  Boolean                 @default(true)
+
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@map("academic_calendar_days")
+}

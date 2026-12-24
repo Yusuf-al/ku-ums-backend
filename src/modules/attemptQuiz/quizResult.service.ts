@@ -48,22 +48,27 @@ const gradeSync = async (
     })),
   );
 
-  // Update individual answer grading information
-  for (const questionResult of gradingResult.results) {
-    const answer = savedAnswers.find(
-      (item) => item.questionId === questionResult.questionId,
-    );
+  // Update answers with the same result in one query
+  const answerIds = new Map(savedAnswers.map((a) => [a.questionId, a.id]));
+  const groups = new Map<
+    string,
+    { ids: string[]; isCorrect: boolean; marksAwarded: number }
+  >();
 
-    if (!answer) continue;
+  for (const { questionId, isCorrect, marksAwarded } of gradingResult.results) {
+    const answerId = answerIds.get(questionId);
+    if (!answerId) continue;
 
-    await tx.quizAttemptAnswer.update({
-      where: {
-        id: answer.id,
-      },
-      data: {
-        isCorrect: questionResult.isCorrect,
-        marksAwarded: questionResult.marksAwarded,
-      },
+    const key = `${isCorrect}:${marksAwarded}`;
+    const group = groups.get(key) ?? { ids: [], isCorrect, marksAwarded };
+    group.ids.push(answerId);
+    groups.set(key, group);
+  }
+
+  for (const { ids, isCorrect, marksAwarded } of groups.values()) {
+    await tx.quizAttemptAnswer.updateMany({
+      where: { id: { in: ids } },
+      data: { isCorrect, marksAwarded },
     });
   }
 
@@ -82,6 +87,7 @@ const gradeSync = async (
       obtainedMarks: gradingResult.obtainedMarks,
     },
   });
+
   const offeredCourseId = attempt.quiz.assessment.offeredCourseId;
 
   let studentCourseResult = await tx.studentCourseResult.findFirst({
