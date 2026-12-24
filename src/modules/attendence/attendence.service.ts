@@ -724,10 +724,54 @@ const getCourseStudentAttendanceAndMarks = async (
   };
 };
 
+export const getStudentCourseHistory = async (
+  teacherId: string,
+  offeredCourseId: string,
+  studentId: string,
+) => {
+  const assignment = await prisma.offeredCourseInstructor.findFirst({
+    where: { offeredCourseId, teacherId },
+    select: { id: true },
+  });
+
+  if (!assignment) {
+    throw AppError.forbidden("You are not assigned to this offered course");
+  }
+
+  const records = await prisma.studentAttendance.findMany({
+    where: {
+      studentId,
+      status: { in: ["PRESENT", "ABSENT"] },
+      classSession: { classSchedule: { offeredCourseId } },
+    },
+    select: {
+      status: true,
+      classSession: {
+        select: {
+          id: true,
+          sessionDate: true,
+          startTime: true,
+          endTime: true,
+        },
+      },
+    },
+    orderBy: { classSession: { sessionDate: "desc" } },
+  });
+
+  return records.map(({ status, classSession }) => ({
+    sessionId: classSession.id,
+    sessionDate: classSession.sessionDate,
+    startTime: classSession.startTime,
+    endTime: classSession.endTime,
+    status,
+  }));
+};
+
 export const AttendanceService = {
   markAttendance,
   checkMarkedAttendance,
   getStudentDailyAttendance,
   getAttendancePercentageOfCourse,
   getCourseStudentAttendanceAndMarks,
+  getStudentCourseHistory,
 };

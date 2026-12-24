@@ -130,10 +130,35 @@ const getCourseStudentAttendanceAndMarks = catchAsync(
   },
 );
 
+const getStudentCourseAttendanceHistory = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const teacherId = (req as any).user?.tid;
+    const { offeredCourseId, studentId } = req.params;
+
+    if (!teacherId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const result = await AttendanceService.getStudentCourseHistory(
+      teacherId,
+      offeredCourseId as string,
+      studentId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Student attendance history retrieved successfully",
+      data: result,
+    });
+  },
+);
+
 export const AttendanceController = {
   markAttendance,
   checkMarkedAttendance,
   studentDailyAttendance,
   studentAverageAttendance,
   getCourseStudentAttendanceAndMarks,
+  getStudentCourseAttendanceHistory,
 };

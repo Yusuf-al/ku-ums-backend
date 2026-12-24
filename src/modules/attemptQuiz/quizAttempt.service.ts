@@ -141,12 +141,8 @@ const startQuizAttempt = async (studentId: string, quizId: string) => {
   const result = await prisma.$transaction(
     async (tx) => {
       const quiz = await tx.quiz.findUnique({
-        where: {
-          id: quizId,
-        },
-        include: {
-          assessment: true,
-        },
+        where: { id: quizId },
+        include: { assessment: true },
       });
 
       if (!quiz) {
@@ -170,42 +166,31 @@ const startQuizAttempt = async (studentId: string, quizId: string) => {
       }
 
       const attempts = await tx.quizAttempt.findMany({
-        where: {
-          quizId,
-          studentId,
-        },
-        orderBy: {
-          attemptNumber: "asc",
-        },
+        where: { quizId, studentId },
+        orderBy: { attemptNumber: "asc" },
       });
 
-      const activeAttempt = attempts.find(
-        (attempt) => attempt.status === "IN_PROGRESS",
-      );
+      const active = attempts.find((a) => a.status === "IN_PROGRESS");
 
-      if (activeAttempt) {
-        return activeAttempt;
+      if (active) {
+        const closesAt = attemptDeadline({ ...active, quiz });
+
+        if (now <= closesAt) return active;
+
+        // Time ran out: grade the saved answers and close it
+        await quizResultServices.gradeSync(tx, { ...active, quiz }, closesAt);
+        active.status = "SUBMITTED";
       }
 
-      const submittedAttempts = attempts.filter(
-        (attempt) => attempt.status === "SUBMITTED",
-      );
+      const used = attempts.filter((a) => a.status === "SUBMITTED").length;
 
-      if (submittedAttempts.length >= quiz.maxAttempts) {
-        throw AppError.forbidden("Attempt limit reached");
-      }
+      // Return instead of throwing, so the grading above isn't rolled back
+      if (used >= quiz.maxAttempts) return null;
 
-      const nextAttemptNumber =
-        attempts.length > 0
-          ? Math.max(...attempts.map((a) => a.attemptNumber)) + 1
-          : 1;
+      const lastNumber = Math.max(0, ...attempts.map((a) => a.attemptNumber));
 
       return tx.quizAttempt.create({
-        data: {
-          quizId,
-          studentId,
-          attemptNumber: nextAttemptNumber,
-        },
+        data: { quizId, studentId, attemptNumber: lastNumber + 1 },
       });
     },
     {
@@ -213,6 +198,10 @@ const startQuizAttempt = async (studentId: string, quizId: string) => {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     },
   );
+
+  if (!result) {
+    throw AppError.forbidden("Attempt limit reached");
+  }
 
   return result;
 };

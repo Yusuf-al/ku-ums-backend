@@ -35,4 +35,10 @@ AttendanceRoutes.get(
   AttendanceController.getCourseStudentAttendanceAndMarks,
 );
 
+AttendanceRoutes.get(
+  "/:offeredCourseId/students/:studentId/history",
+  auth([UserRole.TEACHER]),
+  AttendanceController.getStudentCourseAttendanceHistory,
+);
+
 export default AttendanceRoutes;
