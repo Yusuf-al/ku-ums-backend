@@ -1,138 +1,209 @@
-import { Request, Response } from "express";
-import httpStatus from "http-status";
-
-import AppError from "../../errors/AppError";
+import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
+import httpStatus from "http-status";
 import { examScheduleServices } from "./examSchedule.service";
-import { examTypeSchema } from "./examSchedule.validation";
+import {
+  ICreateExamSchedule,
+  IGenerateExamRoutine,
+  IUpsertCalendarDays,
+} from "./examSchedule.interface";
+import { parseExamType } from "./examSchedule.validation";
 
-const parseExamType = (input: unknown) => {
-  const result = examTypeSchema.safeParse(input ?? {});
-  if (!result.success) {
-    throw AppError.badRequest("A valid examType is required");
-  }
-  return result.data.examType;
-};
+const getScheduleOptionsFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.getScheduleOptions(req.user.role);
 
-const ok = <T>(res: Response, message: string, data: T) =>
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message,
-    data,
-  });
-
-const getScheduleOptions = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.getScheduleOptions(req.user!.role);
-  ok(res, "Scheduling options retrieved successfully", result);
-});
-
-const getExamSessions = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.getExamSessions(
-    req.user!.role,
-    parseExamType(req.query),
-  );
-  ok(res, "Exam sessions retrieved successfully", result);
-});
-
-const createExamSchedule = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.createExamSchedule(
-    req.user!.role,
-    req.body,
-  );
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.CREATED,
-    message: "Exam scheduled as a draft",
-    data: result,
-  });
-});
-
-const generateExamRoutine = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.generateExamRoutine(
-    req.user!.role,
-    req.body,
-  );
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.CREATED,
-    message: "Draft exam routine generated",
-    data: result,
-  });
-});
-
-const publishRoutine = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.publishRoutine(
-    req.user!.role,
-    parseExamType(req.body),
-  );
-  ok(res, "Exam routine published successfully", result);
-});
-
-const publishExamSchedule = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.publishExamSchedule(
-    req.user!.role,
-    req.params.examSessionId as string,
-  );
-  ok(res, "Exam session published successfully", result);
-});
-
-const unpublishExamSchedule = catchAsync(
-  async (req: Request, res: Response) => {
-    const result = await examScheduleServices.unpublishExamSchedule(
-      req.user!.role,
-      req.params.examSessionId as string,
-    );
-    ok(res, "Exam session moved back to draft", result);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Scheduling options retrieved successfully",
+      data: result,
+    });
   },
 );
 
-const deleteExamSchedule = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.deleteExamSchedule(
-    req.user!.role,
-    req.params.examSessionId as string,
-  );
-  ok(res, "Draft exam session deleted", result);
-});
+const getExamSessionsFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.getExamSessions(
+      req.user.role,
+      parseExamType(req.query),
+    );
 
-const discardDrafts = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.discardDrafts(
-    req.user!.role,
-    parseExamType(req.query),
-  );
-  ok(res, "Draft routine discarded", result);
-});
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam sessions retrieved successfully",
+      data: result,
+    });
+  },
+);
 
-const getCalendarDays = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.getCalendarDays(req.user!.role);
-  ok(res, "Exam calendar retrieved successfully", result);
-});
+const createExamScheduleIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.createExamSchedule(
+      req.user.role,
+      req.body as ICreateExamSchedule,
+    );
 
-const upsertCalendarDays = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.upsertCalendarDays(
-    req.user!.role,
-    req.body,
-  );
-  ok(res, "Exam calendar saved", result);
-});
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "Exam scheduled as a draft",
+      data: result,
+    });
+  },
+);
 
-const getMyExamRoutine = catchAsync(async (req: Request, res: Response) => {
-  const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
-  ok(res, "Exam routine retrieved successfully", result);
-});
+const generateExamRoutineIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.generateExamRoutine(
+      req.user.role,
+      req.body as IGenerateExamRoutine,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "Draft exam routine generated",
+      data: result,
+    });
+  },
+);
+
+const publishExamRoutineIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.publishRoutine(
+      req.user.role,
+      parseExamType(req.body),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam routine published successfully",
+      data: result,
+    });
+  },
+);
+
+const publishExamSessionIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.publishExamSchedule(
+      req.user.role,
+      req.params.examSessionId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam session published successfully",
+      data: result,
+    });
+  },
+);
+
+const unpublishExamSessionIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.unpublishExamSchedule(
+      req.user.role,
+      req.params.examSessionId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam session moved back to draft",
+      data: result,
+    });
+  },
+);
+
+const deleteExamSessionFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.deleteExamSchedule(
+      req.user.role,
+      req.params.examSessionId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Draft exam session deleted",
+      data: result,
+    });
+  },
+);
+
+const discardExamDraftsFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.discardDrafts(
+      req.user.role,
+      parseExamType(req.query),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Draft routine discarded",
+      data: result,
+    });
+  },
+);
+
+const getExamCalendarFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.getCalendarDays(req.user.role);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam calendar retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const upsertExamCalendarIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.upsertCalendarDays(
+      req.user.role,
+      req.body as IUpsertCalendarDays,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam calendar saved",
+      data: result,
+    });
+  },
+);
+
+const getMyExamRoutineFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Exam routine retrieved successfully",
+      data: result,
+    });
+  },
+);
 
 export const examScheduleController = {
-  getScheduleOptions,
-  getExamSessions,
-  createExamSchedule,
-  generateExamRoutine,
-  publishRoutine,
-  publishExamSchedule,
-  unpublishExamSchedule,
-  deleteExamSchedule,
-  discardDrafts,
-  getCalendarDays,
-  upsertCalendarDays,
-  getMyExamRoutine,
+  getScheduleOptionsFromDB,
+  getExamSessionsFromDB,
+  createExamScheduleIntoDB,
+  generateExamRoutineIntoDB,
+  publishExamRoutineIntoDB,
+  publishExamSessionIntoDB,
+  unpublishExamSessionIntoDB,
+  deleteExamSessionFromDB,
+  discardExamDraftsFromDB,
+  getExamCalendarFromDB,
+  upsertExamCalendarIntoDB,
+  getMyExamRoutineFromDB,
 };

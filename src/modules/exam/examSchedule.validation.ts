@@ -3,6 +3,7 @@ import {
   AcademicCalendarDayType,
   ExamType,
 } from "../../../generated/prisma/client";
+import AppError from "../../errors/AppError";
 
 // validateRequest() parses req.body directly, so these are flat objects
 
@@ -67,3 +68,11 @@ export const upsertCalendarDaysSchema = z.object({
       message: "Each date can appear only once",
     }),
 });
+
+export const parseExamType = (input: unknown) => {
+  const result = examTypeSchema.safeParse(input ?? {});
+  if (!result.success) {
+    throw AppError.badRequest("A valid examType is required");
+  }
+  return result.data.examType;
+};

@@ -1,84 +1,90 @@
 import { Router } from "express";
-
 import { UserRole } from "../../../generated/prisma/client";
-import { auth } from "../../middleware/auth";
-import { validateRequest } from "../../middleware/validateRequest";
+
 import { examScheduleController } from "./examSchedule.controller";
 import {
   createExamScheduleSchema,
   generateExamRoutineSchema,
   upsertCalendarDaysSchema,
 } from "./examSchedule.validation";
+import { auth } from "../../middleware/auth";
+import { validateRequest } from "../../middleware/validateRequest";
 
 const examScheduleRoutes = Router();
 
-const superAdmin = auth([UserRole.SUPER_ADMIN]);
-
-// Student
 examScheduleRoutes.get(
   "/my-routine",
   auth([UserRole.STUDENT]),
-  examScheduleController.getMyExamRoutine,
+  examScheduleController.getMyExamRoutineFromDB,
 );
 
-// Super admin
 examScheduleRoutes.get(
   "/options",
-  superAdmin,
-  examScheduleController.getScheduleOptions,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getScheduleOptionsFromDB,
 );
+
 examScheduleRoutes.get(
   "/sessions",
-  superAdmin,
-  examScheduleController.getExamSessions,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getExamSessionsFromDB,
 );
+
 examScheduleRoutes.post(
   "/sessions",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(createExamScheduleSchema),
-  examScheduleController.createExamSchedule,
+  examScheduleController.createExamScheduleIntoDB,
 );
+
 examScheduleRoutes.post(
   "/generate",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(generateExamRoutineSchema),
-  examScheduleController.generateExamRoutine,
+  examScheduleController.generateExamRoutineIntoDB,
 );
+
 examScheduleRoutes.post(
   "/publish",
-  superAdmin,
-  examScheduleController.publishRoutine,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.publishExamRoutineIntoDB,
 );
+
 examScheduleRoutes.delete(
   "/drafts",
-  superAdmin,
-  examScheduleController.discardDrafts,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.discardExamDraftsFromDB,
 );
+
 examScheduleRoutes.patch(
   "/sessions/:examSessionId/publish",
-  superAdmin,
-  examScheduleController.publishExamSchedule,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.publishExamSessionIntoDB,
 );
+
 examScheduleRoutes.patch(
   "/sessions/:examSessionId/unpublish",
-  superAdmin,
-  examScheduleController.unpublishExamSchedule,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.unpublishExamSessionIntoDB,
 );
+
 examScheduleRoutes.delete(
   "/sessions/:examSessionId",
-  superAdmin,
-  examScheduleController.deleteExamSchedule,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.deleteExamSessionFromDB,
 );
+
 examScheduleRoutes.get(
   "/calendar",
-  superAdmin,
-  examScheduleController.getCalendarDays,
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getExamCalendarFromDB,
 );
+
 examScheduleRoutes.put(
   "/calendar",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(upsertCalendarDaysSchema),
-  examScheduleController.upsertCalendarDays,
+  examScheduleController.upsertExamCalendarIntoDB,
 );
 
 export default examScheduleRoutes;

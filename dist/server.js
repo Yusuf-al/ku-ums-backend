@@ -24629,8 +24629,6 @@ var upsertCalendarDaysSchema = z15.object({
     message: "Each date can appear only once"
   })
 });
-
-// src/modules/exam/examSchedule.controller.ts
 var parseExamType = (input) => {
   const result = examTypeSchema.safeParse(input ?? {});
   if (!result.success) {
@@ -24638,179 +24636,246 @@ var parseExamType = (input) => {
   }
   return result.data.examType;
 };
-var ok = (res, message, data) => sendResponse(res, {
-  success: true,
-  statusCode: httpStatus22.OK,
-  message,
-  data
-});
-var getScheduleOptions2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.getScheduleOptions(req.user.role);
-  ok(res, "Scheduling options retrieved successfully", result);
-});
-var getExamSessions2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.getExamSessions(
-    req.user.role,
-    parseExamType(req.query)
-  );
-  ok(res, "Exam sessions retrieved successfully", result);
-});
-var createExamSchedule2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.createExamSchedule(
-    req.user.role,
-    req.body
-  );
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus22.CREATED,
-    message: "Exam scheduled as a draft",
-    data: result
-  });
-});
-var generateExamRoutine2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.generateExamRoutine(
-    req.user.role,
-    req.body
-  );
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus22.CREATED,
-    message: "Draft exam routine generated",
-    data: result
-  });
-});
-var publishRoutine2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.publishRoutine(
-    req.user.role,
-    parseExamType(req.body)
-  );
-  ok(res, "Exam routine published successfully", result);
-});
-var publishExamSchedule2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.publishExamSchedule(
-    req.user.role,
-    req.params.examSessionId
-  );
-  ok(res, "Exam session published successfully", result);
-});
-var unpublishExamSchedule2 = catchAsync(
-  async (req, res) => {
+
+// src/modules/exam/examSchedule.controller.ts
+var getScheduleOptionsFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.getScheduleOptions(req.user.role);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Scheduling options retrieved successfully",
+      data: result
+    });
+  }
+);
+var getExamSessionsFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.getExamSessions(
+      req.user.role,
+      parseExamType(req.query)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam sessions retrieved successfully",
+      data: result
+    });
+  }
+);
+var createExamScheduleIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.createExamSchedule(
+      req.user.role,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.CREATED,
+      message: "Exam scheduled as a draft",
+      data: result
+    });
+  }
+);
+var generateExamRoutineIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.generateExamRoutine(
+      req.user.role,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.CREATED,
+      message: "Draft exam routine generated",
+      data: result
+    });
+  }
+);
+var publishExamRoutineIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.publishRoutine(
+      req.user.role,
+      parseExamType(req.body)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam routine published successfully",
+      data: result
+    });
+  }
+);
+var publishExamSessionIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.publishExamSchedule(
+      req.user.role,
+      req.params.examSessionId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam session published successfully",
+      data: result
+    });
+  }
+);
+var unpublishExamSessionIntoDB = catchAsync(
+  async (req, res, next) => {
     const result = await examScheduleServices.unpublishExamSchedule(
       req.user.role,
       req.params.examSessionId
     );
-    ok(res, "Exam session moved back to draft", result);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam session moved back to draft",
+      data: result
+    });
   }
 );
-var deleteExamSchedule2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.deleteExamSchedule(
-    req.user.role,
-    req.params.examSessionId
-  );
-  ok(res, "Draft exam session deleted", result);
-});
-var discardDrafts2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.discardDrafts(
-    req.user.role,
-    parseExamType(req.query)
-  );
-  ok(res, "Draft routine discarded", result);
-});
-var getCalendarDays2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.getCalendarDays(req.user.role);
-  ok(res, "Exam calendar retrieved successfully", result);
-});
-var upsertCalendarDays2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.upsertCalendarDays(
-    req.user.role,
-    req.body
-  );
-  ok(res, "Exam calendar saved", result);
-});
-var getMyExamRoutine2 = catchAsync(async (req, res) => {
-  const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
-  ok(res, "Exam routine retrieved successfully", result);
-});
+var deleteExamSessionFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.deleteExamSchedule(
+      req.user.role,
+      req.params.examSessionId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Draft exam session deleted",
+      data: result
+    });
+  }
+);
+var discardExamDraftsFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.discardDrafts(
+      req.user.role,
+      parseExamType(req.query)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Draft routine discarded",
+      data: result
+    });
+  }
+);
+var getExamCalendarFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.getCalendarDays(req.user.role);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam calendar retrieved successfully",
+      data: result
+    });
+  }
+);
+var upsertExamCalendarIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.upsertCalendarDays(
+      req.user.role,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam calendar saved",
+      data: result
+    });
+  }
+);
+var getMyExamRoutineFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Exam routine retrieved successfully",
+      data: result
+    });
+  }
+);
 var examScheduleController = {
-  getScheduleOptions: getScheduleOptions2,
-  getExamSessions: getExamSessions2,
-  createExamSchedule: createExamSchedule2,
-  generateExamRoutine: generateExamRoutine2,
-  publishRoutine: publishRoutine2,
-  publishExamSchedule: publishExamSchedule2,
-  unpublishExamSchedule: unpublishExamSchedule2,
-  deleteExamSchedule: deleteExamSchedule2,
-  discardDrafts: discardDrafts2,
-  getCalendarDays: getCalendarDays2,
-  upsertCalendarDays: upsertCalendarDays2,
-  getMyExamRoutine: getMyExamRoutine2
+  getScheduleOptionsFromDB,
+  getExamSessionsFromDB,
+  createExamScheduleIntoDB,
+  generateExamRoutineIntoDB,
+  publishExamRoutineIntoDB,
+  publishExamSessionIntoDB,
+  unpublishExamSessionIntoDB,
+  deleteExamSessionFromDB,
+  discardExamDraftsFromDB,
+  getExamCalendarFromDB,
+  upsertExamCalendarIntoDB,
+  getMyExamRoutineFromDB
 };
 
 // src/modules/exam/examSchedule.route.ts
 var examScheduleRoutes = Router19();
-var superAdmin = auth([UserRole.SUPER_ADMIN]);
 examScheduleRoutes.get(
   "/my-routine",
   auth([UserRole.STUDENT]),
-  examScheduleController.getMyExamRoutine
+  examScheduleController.getMyExamRoutineFromDB
 );
 examScheduleRoutes.get(
   "/options",
-  superAdmin,
-  examScheduleController.getScheduleOptions
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getScheduleOptionsFromDB
 );
 examScheduleRoutes.get(
   "/sessions",
-  superAdmin,
-  examScheduleController.getExamSessions
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getExamSessionsFromDB
 );
 examScheduleRoutes.post(
   "/sessions",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(createExamScheduleSchema),
-  examScheduleController.createExamSchedule
+  examScheduleController.createExamScheduleIntoDB
 );
 examScheduleRoutes.post(
   "/generate",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(generateExamRoutineSchema),
-  examScheduleController.generateExamRoutine
+  examScheduleController.generateExamRoutineIntoDB
 );
 examScheduleRoutes.post(
   "/publish",
-  superAdmin,
-  examScheduleController.publishRoutine
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.publishExamRoutineIntoDB
 );
 examScheduleRoutes.delete(
   "/drafts",
-  superAdmin,
-  examScheduleController.discardDrafts
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.discardExamDraftsFromDB
 );
 examScheduleRoutes.patch(
   "/sessions/:examSessionId/publish",
-  superAdmin,
-  examScheduleController.publishExamSchedule
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.publishExamSessionIntoDB
 );
 examScheduleRoutes.patch(
   "/sessions/:examSessionId/unpublish",
-  superAdmin,
-  examScheduleController.unpublishExamSchedule
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.unpublishExamSessionIntoDB
 );
 examScheduleRoutes.delete(
   "/sessions/:examSessionId",
-  superAdmin,
-  examScheduleController.deleteExamSchedule
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.deleteExamSessionFromDB
 );
 examScheduleRoutes.get(
   "/calendar",
-  superAdmin,
-  examScheduleController.getCalendarDays
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.getExamCalendarFromDB
 );
 examScheduleRoutes.put(
   "/calendar",
-  superAdmin,
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(upsertCalendarDaysSchema),
-  examScheduleController.upsertCalendarDays
+  examScheduleController.upsertExamCalendarIntoDB
 );
 var examSchedule_route_default = examScheduleRoutes;
 
