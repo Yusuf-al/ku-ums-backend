@@ -1,11 +1,15 @@
 import { z } from "zod";
 import {
-  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
   DesignationType,
   EmploymentStatus,
 } from "../../../generated/prisma/client";
+import {
+  isResultPageType,
+  RESULT_PAGE_TYPE_MESSAGE,
+  sectionSchema,
+} from "../../utils/assessmentSection";
 
 export const dateSchema = z.union([z.string(), z.date()]).refine((value) => {
   const date = new Date(value);
@@ -79,7 +83,9 @@ export const createCourseAssessmentSchema = z.object({
     .min(2, "Assessment name must be at least 2 characters")
     .max(100, "Assessment name cannot exceed 100 characters"),
 
-  type: z.enum(AssessmentType),
+  type: z
+    .enum(AssessmentType)
+    .refine((type) => !isResultPageType(type), RESULT_PAGE_TYPE_MESSAGE),
 
   maxMarks: z.coerce
     .number()
@@ -87,7 +93,7 @@ export const createCourseAssessmentSchema = z.object({
     .max(9999.99, "Maximum marks cannot exceed 9999.99"),
 
   // required for sectional types, null for exempt ones (see resolveSection)
-  section: z.enum(AssessmentSection).nullable().optional(),
+  section: sectionSchema,
 
   isRequired: z.boolean().optional().default(true),
 

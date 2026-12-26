@@ -1,6 +1,7 @@
 import { Prisma } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { isResultPageType } from "../../utils/assessmentSection";
 import {
   computeTotals,
   deriveStanding,
@@ -186,6 +187,9 @@ const getTermResult = async (
       courseResults: {
         select: {
           id: true,
+          finalExamMarks: true,
+          autoAttendanceMarks: true,
+          attendanceMarksOverride: true,
           totalMarks: true,
           gradePoint: true,
           letterGrade: true,
@@ -236,6 +240,11 @@ const getTermResult = async (
     courseCode: r.offeredCourse.course.courseCode,
     title: r.offeredCourse.course.title,
     credits: toNum(r.offeredCourse.course.credit),
+    finalExamMarks: r.finalExamMarks === null ? null : toNum(r.finalExamMarks),
+    attendanceMarks:
+      r.attendanceMarksOverride === null && r.autoAttendanceMarks === null
+        ? null
+        : toNum(r.attendanceMarksOverride ?? r.autoAttendanceMarks),
     totalMarks: r.totalMarks === null ? null : toNum(r.totalMarks),
     gradePoint: r.gradePoint === null ? null : toNum(r.gradePoint),
     letterGrade: r.letterGrade,
@@ -245,6 +254,8 @@ const getTermResult = async (
     ...(includeAssessments
       ? {
           assessments: (r.assessmentMarks ?? [])
+            // older components; finalExamMarks / attendanceMarks are what counts
+            .filter((m: any) => !isResultPageType(m.assessmentComponent.type))
             .map((m: any) => ({
               id: m.id,
               componentId: m.assessmentComponent.id,

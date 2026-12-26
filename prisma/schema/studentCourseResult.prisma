@@ -3,6 +3,14 @@ model StudentCourseResult {
   enrollmentId    String
   offeredCourseId String
 
+  finalExamMarks Decimal? @db.Decimal(4, 2) // out of 60; null = not entered
+
+  // Attendance (out of 10): the override, when set, replaces the automatic mark
+  autoAttendanceMarks      Decimal?  @db.Decimal(4, 2)
+  attendanceMarksOverride  Decimal?  @db.Decimal(4, 2)
+  attendanceOverriddenById String? // teacher id
+  attendanceOverriddenAt   DateTime? @db.Timestamptz(3)
+
   totalMarks    Decimal?  @db.Decimal(6, 2)
   gradePoint    Decimal?  @db.Decimal(4, 2)
   letterGrade   String?   @db.VarChar(5)

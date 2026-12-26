@@ -8,9 +8,13 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import { isSectionExempt, SECTION_LABELS } from "../../utils/assessmentSection";
 import {
-  ATTENDANCE_BRACKETS,
+  isResultPageType,
+  isSectionExempt,
+  SECTION_LABELS,
+} from "../../utils/assessmentSection";
+import {
+  calculateAttendanceMarks,
   FINALIZE_BLOCKERS,
   GRADE_SCALE,
   PASS_MIN_GRADE_POINT,
@@ -25,6 +29,7 @@ import {
   IGenerateCourseResultInput,
   IGenerateCourseResultSummary,
   ISectionScore,
+  IStudentMarkInput,
 } from "./result.interface";
 import { ListCourseResultsQuery } from "./result.validation";
 
@@ -42,21 +47,18 @@ const round2 = (d: Prisma.Decimal) =>
 /* Pure calculation helpers (easy to unit-test)                        */
 /* ------------------------------------------------------------------ */
 
-export const calcAttendance = (
-  attended: number,
-  counted: number,
-): IAttendanceBreakdown => {
+/** Automatic attendance mark (out of 10) from the attendance percentage. */
+export const calcAttendance = (attended: number, counted: number) => {
   if (counted === 0)
-    return { totalCounted: 0, attended: 0, percentage: 0, marks: 0 };
+    return { totalCounted: 0, attended: 0, percentage: 0, autoMarks: 0 };
 
-  const pct = D(attended).div(counted).mul(100); // unrounded – used for brackets
-  const bracket = ATTENDANCE_BRACKETS.find((b) => pct.gte(b.min))!;
+  const pct = D(attended).mul(100).div(counted); // unrounded – used for brackets
 
   return {
     totalCounted: counted,
     attended,
     percentage: round2(pct).toNumber(),
-    marks: bracket.marks,
+    autoMarks: calculateAttendanceMarks(pct.toNumber()),
   };
 };
 
@@ -117,9 +119,10 @@ export const calcSectionalAssessment = (
     section,
     top: scored
       .filter((s) => s.component.section === section && s.raw !== null)
-      .reduce<
-        (typeof scored)[number] | null
-      >((top, s) => (!top || s.scaled.gt(top.scaled) ? s : top), null),
+      .reduce<(typeof scored)[number] | null>(
+        (top, s) => (!top || s.scaled.gt(top.scaled) ? s : top),
+        null,
+      ),
   }));
 
   const selectedIds = new Set(best.map((b) => b.top?.component.id));
@@ -185,6 +188,8 @@ const loadAndCompute = async (
   tx: Prisma.TransactionClient,
   offeredCourseId: string,
   studentIds?: string[],
+  attendanceOverrides: IStudentMarkInput[] = [],
+  finalExamInputs: IStudentMarkInput[] = [],
 ) => {
   const offered = await tx.offeredCourse.findUnique({
     where: { id: offeredCourseId },
@@ -268,19 +273,15 @@ const loadAndCompute = async (
     },
   });
 
-  const finalComp = components.find(
-    (c) => c.type === AssessmentType.FINAL_EXAM,
-  );
   const sectionalComps = components.filter((c) => !isSectionExempt(c.type));
   const unassigned = sectionalComps.filter((c) => !c.section);
 
   // Set-up problems, reported once for the course instead of on every student
   const courseWarnings: string[] = [];
-  if (!finalComp)
-    courseWarnings.push("No FINAL_EXAM component defined for this course");
-  if (components.filter((c) => c.type === AssessmentType.FINAL_EXAM).length > 1)
+  const unused = components.filter((c) => isResultPageType(c.type));
+  if (unused.length)
     courseWarnings.push(
-      `More than one FINAL_EXAM component; only "${finalComp!.name}" is used`,
+      `Not used in the result: ${unused.map((c) => c.name).join(", ")}. Attendance and final exam marks are entered on this page, so these old assessments can be deleted`,
     );
   if (unassigned.length)
     courseWarnings.push(
@@ -319,6 +320,11 @@ const loadAndCompute = async (
       gradePoint: true,
       letterGrade: true,
       creditsEarned: true,
+      finalExamMarks: true,
+      autoAttendanceMarks: true,
+      attendanceMarksOverride: true,
+      attendanceOverriddenById: true,
+      attendanceOverriddenAt: true,
       enrollment: { select: { studentId: true } },
       assessmentMarks: {
         select: { assessmentComponentId: true, marksObtained: true },
@@ -350,6 +356,31 @@ const loadAndCompute = async (
     attMap.set(g.studentId, cur);
   }
 
+  // Teacher edits sent with this request, and who made the saved ones
+  const editByStudent = new Map(
+    attendanceOverrides.map((o) => [o.studentId, o.marks]),
+  );
+  const finalByStudent = new Map(
+    finalExamInputs.map((f) => [f.studentId, f.marks]),
+  );
+  const processedIds = new Set(studentsToProcess);
+  if (
+    [...attendanceOverrides, ...finalExamInputs].some(
+      (o) => !processedIds.has(o.studentId),
+    )
+  ) {
+    throw AppError.badRequest(
+      "Marks were sent for a student who is not part of this result",
+    );
+  }
+
+  const editorIds = existing.flatMap((r) => r.attendanceOverriddenById ?? []);
+  const editors = await tx.teacher.findMany({
+    where: { id: { in: editorIds } },
+    select: { id: true, user: { select: { name: true } } },
+  });
+  const editorName = new Map(editors.map((t) => [t.id, t.user.name]));
+
   // 5) Compute
   const computed: IComputedCourseResult[] = studentsToProcess.map(
     (studentId) => {
@@ -367,30 +398,37 @@ const loadAndCompute = async (
       );
 
       // Final exam -> 60
-      let finalExamMarks = D(0);
-      let missingFinal = false;
-
-      if (!finalComp) {
-        missingFinal = true;
-      } else {
-        const obtained = markByComp.get(finalComp.id);
-        if (obtained == null) {
-          missingFinal = true;
-          warnings.push("Final exam mark not entered");
-        } else {
-          finalExamMarks = scaleMarks(
-            obtained,
-            finalComp.maxMarks as DecimalInput,
-            WEIGHTS.FINAL_EXAM,
-          );
-        }
-      }
-      if (missingFinal) warnings.push(RESULT_FLAGS.MISSING_FINAL_EXAM);
+      const savedFinal =
+        prev?.finalExamMarks == null ? null : Number(prev.finalExamMarks);
+      const typedFinal = finalByStudent.get(studentId);
+      const finalExamMarks = typedFinal === undefined ? savedFinal : typedFinal;
+      if (finalExamMarks === null)
+        warnings.push(
+          "Final exam mark not entered",
+          RESULT_FLAGS.MISSING_FINAL_EXAM,
+        );
 
       // Attendance -> 10
       const a = attMap.get(studentId) ?? { attended: 0, counted: 0 };
-      const attendance = calcAttendance(a.attended, a.counted);
-      if (a.counted === 0)
+      const auto = calcAttendance(a.attended, a.counted);
+      const savedOverride =
+        prev?.attendanceMarksOverride == null
+          ? null
+          : Number(prev.attendanceMarksOverride);
+      const edit = editByStudent.get(studentId);
+      const overrideMarks = edit === undefined ? savedOverride : edit;
+      const isSaved = overrideMarks !== null && overrideMarks === savedOverride;
+
+      const attendance: IAttendanceBreakdown = {
+        ...auto,
+        overrideMarks,
+        marks: overrideMarks ?? auto.autoMarks,
+        overriddenBy: isSaved
+          ? (editorName.get(prev?.attendanceOverriddenById ?? "") ?? null)
+          : null,
+        overriddenAt: isSaved ? (prev?.attendanceOverriddenAt ?? null) : null,
+      };
+      if (a.counted === 0 && overrideMarks === null)
         warnings.push("No marked attendance sessions; attendance marks = 0");
 
       // Assessments -> average of the best score of each section -> 30
@@ -409,11 +447,11 @@ const loadAndCompute = async (
       if (unassigned.length) warnings.push(RESULT_FLAGS.UNASSIGNED_SECTION);
 
       // maxMarks may have been lowered after marks were entered
-      for (const c of components) {
+      for (const c of sectionalComps) {
         const raw = markByComp.get(c.id);
         if (
           raw != null &&
-          (c.id === finalComp?.id || c.section) &&
+          c.section &&
           D(raw).gt(D(c.maxMarks as DecimalInput))
         )
           warnings.push(`${c.name} mark exceeds max marks; capped`);
@@ -421,7 +459,9 @@ const loadAndCompute = async (
 
       // Total
       const total = round2(
-        finalExamMarks.add(attendance.marks).add(assessmentMarks),
+        D(finalExamMarks ?? 0)
+          .add(attendance.marks)
+          .add(assessmentMarks),
       );
       const { letterGrade, gradePoint } = calcGrade(total);
       const creditsEarned = D(gradePoint).gte(PASS_MIN_GRADE_POINT)
@@ -436,7 +476,7 @@ const loadAndCompute = async (
         studentName: info.user.name,
         enrollmentId: enrollmentByStudent.get(studentId)!,
         offeredCourseId,
-        finalExamMarks: round2(finalExamMarks).toNumber(),
+        finalExamMarks,
         attendance,
         assessmentMarks: round2(assessmentMarks).toNumber(),
         sectionScores,
@@ -456,6 +496,7 @@ const loadAndCompute = async (
     courseCode: offered.course.courseCode,
     courseTitle: offered.course.title,
     termName: offered.term.name,
+    credit: credit.toNumber(),
   };
 
   computed.sort((a, b) => a.studentUID.localeCompare(b.studentUID));
@@ -486,6 +527,8 @@ const generateCourseResults = async (
     finalize = false,
     overwriteFinalized = false,
     studentIds,
+    attendanceOverrides,
+    finalExamMarks,
   } = input;
 
   return prisma.$transaction(
@@ -496,7 +539,22 @@ const generateCourseResults = async (
         skippedNoEnrollment,
         offeredCourse,
         courseWarnings,
-      } = await loadAndCompute(tx, offeredCourseId, studentIds);
+      } = await loadAndCompute(
+        tx,
+        offeredCourseId,
+        studentIds,
+        attendanceOverrides,
+        finalExamMarks,
+      );
+
+      if (
+        !overwriteFinalized &&
+        [...(attendanceOverrides ?? []), ...(finalExamMarks ?? [])].some(
+          (o) => existingByStudent.get(o.studentId)?.isFinalized,
+        )
+      ) {
+        throw AppError.badRequest("Result is finalized and cannot be changed");
+      }
 
       const skippedFinalized: string[] = [];
       let persisted = 0;
@@ -513,6 +571,11 @@ const generateCourseResults = async (
           r.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
 
           // Show the recorded result, not today's recalculation of it
+          if (prev.autoAttendanceMarks !== null) {
+            r.attendance.autoMarks = Number(prev.autoAttendanceMarks);
+            r.attendance.marks =
+              r.attendance.overrideMarks ?? r.attendance.autoMarks;
+          }
           const recordedTotal = Number(prev.totalMarks ?? 0);
           if (recordedTotal !== r.totalMarks)
             r.warnings.unshift(
@@ -537,7 +600,22 @@ const generateCourseResults = async (
 
         if (dryRun) continue;
 
+        // Who and when only change together with the override itself
+        const { autoMarks, overrideMarks } = r.attendance;
+        const savedOverride = prev?.attendanceMarksOverride ?? null;
+        const overrideChanged =
+          overrideMarks === null
+            ? savedOverride !== null
+            : savedOverride === null || !savedOverride.eq(overrideMarks);
+
         const data = {
+          finalExamMarks: r.finalExamMarks,
+          autoAttendanceMarks: autoMarks,
+          ...(overrideChanged && {
+            attendanceMarksOverride: overrideMarks,
+            attendanceOverriddenById: overrideMarks === null ? null : teacherId,
+            attendanceOverriddenAt: overrideMarks === null ? null : now,
+          }),
           totalMarks: r.totalMarks,
           gradePoint: r.gradePoint,
           letterGrade: r.letterGrade,
@@ -564,6 +642,10 @@ const generateCourseResults = async (
       return {
         offeredCourseId,
         offeredCourse,
+        grading: {
+          scale: GRADE_SCALE,
+          passMinGradePoint: PASS_MIN_GRADE_POINT,
+        },
         dryRun,
         processed: computed.length,
         persisted,

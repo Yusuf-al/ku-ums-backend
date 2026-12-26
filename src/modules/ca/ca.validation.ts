@@ -1,9 +1,9 @@
 import { z } from "zod";
 import {
-  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
 } from "../../../generated/prisma/client";
+import { sectionSchema } from "../../utils/assessmentSection";
 
 export const updateCourseAssessmentSchema = z.object({
   name: z
@@ -21,7 +21,7 @@ export const updateCourseAssessmentSchema = z.object({
     .max(9999.99, "Maximum marks cannot exceed 9999.99")
     .optional(),
 
-  section: z.enum(AssessmentSection).nullable().optional(),
+  section: sectionSchema,
 
   isRequired: z.boolean().optional(),
 

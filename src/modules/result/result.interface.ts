@@ -17,6 +17,15 @@ export interface IGenerateCourseResultInput {
   finalize?: boolean;
   /** Allow recalculating results that are already finalized. */
   overwriteFinalized?: boolean;
+  /** Teacher edits; null removes a saved override. Omitted students keep theirs. */
+  attendanceOverrides?: IStudentMarkInput[];
+  /** Out of 60; null clears a saved mark. Omitted students keep theirs. */
+  finalExamMarks?: IStudentMarkInput[];
+}
+
+export interface IStudentMarkInput {
+  studentId: string;
+  marks: number | null;
 }
 
 export interface IFinalizeCourseResultInput {
@@ -27,7 +36,11 @@ export interface IAttendanceBreakdown {
   totalCounted: number; // sessions counted in denominator
   attended: number;
   percentage: number; // 0-100, 2dp (display only; bracket uses unrounded value)
-  marks: number; // 0-10
+  autoMarks: number; // 0-10, from the attendance percentage
+  overrideMarks: number | null; // 0-10, set by a teacher
+  marks: number; // the one that counts: override, otherwise auto
+  overriddenBy: string | null; // teacher name
+  overriddenAt: Date | null;
 }
 
 export interface IAssessmentItem {
@@ -54,7 +67,7 @@ export interface IComputedCourseResult {
   enrollmentId: string;
   offeredCourseId: string;
 
-  finalExamMarks: number; // out of 60
+  finalExamMarks: number | null; // out of 60; null = not entered
   attendance: IAttendanceBreakdown; // out of 10
   assessmentMarks: number; // out of 30, average of the two section scores
   sectionScores: ISectionScore[];
@@ -76,6 +89,12 @@ export interface IGenerateCourseResultSummary {
     courseCode: string;
     courseTitle: string;
     termName: string;
+    credit: number;
+  };
+  /** Grade rules, so the client can recalculate live without its own copy */
+  grading: {
+    scale: ReadonlyArray<{ min: number; letter: string; point: number }>;
+    passMinGradePoint: number;
   };
   dryRun: boolean;
   processed: number;

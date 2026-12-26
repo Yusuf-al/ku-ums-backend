@@ -20,6 +20,8 @@ export interface CourseResultDTO {
   courseCode: string;
   title: string;
   credits: number;
+  finalExamMarks: number | null; // out of 60; null = not entered
+  attendanceMarks: number | null; // out of 10; null = result not generated yet
   totalMarks: number | null;
   gradePoint: number | null;
   letterGrade: string | null;

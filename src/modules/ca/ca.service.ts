@@ -4,7 +4,12 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import { isSectionExempt, resolveSection } from "../../utils/assessmentSection";
+import {
+  isResultPageType,
+  isSectionExempt,
+  resolveSection,
+  RESULT_PAGE_TYPE_MESSAGE,
+} from "../../utils/assessmentSection";
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = async (assessmentId: string) => {
@@ -133,6 +138,9 @@ const updateAssessmentData = async (
   // Validate the type/section pair as it will be after this update. Switching to
   // an exempt type drops the old section unless the client sent one explicitly.
   const nextType = payload.type ?? assessment.type;
+  if (isResultPageType(nextType) && nextType !== assessment.type) {
+    throw AppError.badRequest(RESULT_PAGE_TYPE_MESSAGE);
+  }
   const currentSection = isSectionExempt(nextType) ? null : assessment.section;
   const section = resolveSection(
     nextType,
@@ -163,12 +171,16 @@ const inputCourseAseesmentMarks = async (
     where: { id: assessmentId },
     select: {
       id: true,
+      type: true,
       maxMarks: true,
       offeredCourseId: true,
       offeredCourse: { select: { termId: true } }, // adjust if termId lives elsewhere
     },
   });
   if (!assessment) throw AppError.notFound("Course assessment is not found");
+  if (isResultPageType(assessment.type)) {
+    throw AppError.badRequest(RESULT_PAGE_TYPE_MESSAGE);
+  }
 
   const maxMarks = Number(assessment.maxMarks);
   if (

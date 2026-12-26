@@ -18,7 +18,7 @@ courseResultRoutes.get(
 courseResultRoutes.post(
   "/:offeredCourseId/results/generate",
   auth([UserRole.TEACHER]),
-  //   validateRequest(CourseResultValidation.generateCourseResultValidationSchema),
+  validateRequest(CourseResultValidation.generateCourseResultValidationSchema),
   CourseResultController.generateCourseResults,
 );
 

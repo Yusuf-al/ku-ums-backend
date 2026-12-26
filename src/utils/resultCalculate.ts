@@ -41,17 +41,6 @@ export const FINALIZE_BLOCKERS: ReadonlyArray<string> = [
   RESULT_FLAGS.UNASSIGNED_SECTION,
 ];
 
-export const ATTENDANCE_BRACKETS: ReadonlyArray<{
-  min: number;
-  marks: number;
-}> = [
-  { min: 90, marks: 10 },
-  { min: 85, marks: 8 },
-  { min: 80, marks: 7 },
-  { min: 75, marks: 5 },
-  { min: 0, marks: 0 },
-];
-
 export const ATTENDED_STATUSES = ["PRESENT", "LATE"] as const;
 export const EXCLUDED_FROM_DENOMINATOR = ["NOT_MARKED", "EXCUSED"] as const;
 
