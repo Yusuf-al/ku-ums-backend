@@ -86,6 +86,19 @@ enum EnrollmentStatus {
   WITHDRAWN
 }
 
+// Discipline staff's decision on one student's term results
+enum ResultReviewStatus {
+  PENDING
+  APPROVED
+  RETURNED
+}
+
+// Hand-off of a whole discipline's results to the super admin
+enum DisciplineResultStatus {
+  SUBMITTED
+  RETURNED
+}
+
 enum AssessmentType {
   CONTINUOUS_ASSESSMENT
   ATTENDANCE

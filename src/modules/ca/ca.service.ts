@@ -10,6 +10,7 @@ import {
   resolveSection,
   RESULT_PAGE_TYPE_MESSAGE,
 } from "../../utils/assessmentSection";
+import { lockEnrollments } from "../../utils/termLifecycle";
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = async (assessmentId: string) => {
@@ -109,6 +110,18 @@ const getAssessmentData = async (assessmentId: string) => {
   };
 };
 
+/** Finalized results are calculated from the assessments, so these are frozen */
+const assertNotFinalized = async (offeredCourseId: string) => {
+  const finalized = await prisma.studentCourseResult.count({
+    where: { offeredCourseId, isFinalized: true },
+  });
+  if (finalized > 0) {
+    throw AppError.conflict(
+      "Results of this course are already finalized, so its assessments cannot change",
+    );
+  }
+};
+
 const updateAssessmentData = async (
   assessmentId: string,
   payload: IUpdateCourseAssessment,
@@ -119,8 +132,10 @@ const updateAssessmentData = async (
     select: {
       id: true,
       createdById: true,
+      offeredCourseId: true,
       type: true,
       section: true,
+      maxMarks: true,
     },
   });
 
@@ -147,6 +162,16 @@ const updateAssessmentData = async (
     payload.section === undefined ? currentSection : payload.section,
   );
 
+  // Name, status and order can still change; these three would change the marks
+  if (
+    nextType !== assessment.type ||
+    section !== assessment.section ||
+    (payload.maxMarks !== undefined &&
+      !assessment.maxMarks.eq(payload.maxMarks))
+  ) {
+    await assertNotFinalized(assessment.offeredCourseId);
+  }
+
   const updatedAssessment = await prisma.courseAssessmentComponent.update({
     where: { id: assessmentId },
     data: {
@@ -166,6 +191,7 @@ const updateAssessmentData = async (
 const inputCourseAseesmentMarks = async (
   assessmentId: string,
   items: IMarkInput[],
+  teacherId: string,
 ) => {
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
@@ -174,10 +200,18 @@ const inputCourseAseesmentMarks = async (
       type: true,
       maxMarks: true,
       offeredCourseId: true,
-      offeredCourse: { select: { termId: true } }, // adjust if termId lives elsewhere
+      offeredCourse: {
+        select: {
+          termId: true, // adjust if termId lives elsewhere
+          instructors: { where: { teacherId }, select: { id: true } },
+        },
+      },
     },
   });
   if (!assessment) throw AppError.notFound("Course assessment is not found");
+  if (!assessment.offeredCourse.instructors.length) {
+    throw AppError.forbidden("You are not assigned to this offered course");
+  }
   if (isResultPageType(assessment.type)) {
     throw AppError.badRequest(RESULT_PAGE_TYPE_MESSAGE);
   }
@@ -212,6 +246,19 @@ const inputCourseAseesmentMarks = async (
 
   await prisma.$transaction(
     async (tx) => {
+      // Same lock as finalizing and reviewing, so marks cannot slip in afterwards
+      const enrollments = await tx.studentTermEnrollment.findMany({
+        where: {
+          termId: assessment.offeredCourse.termId,
+          studentId: { in: studentIds },
+        },
+        select: { id: true },
+      });
+      await lockEnrollments(
+        tx,
+        enrollments.map((e) => e.id),
+      );
+
       for (const item of items) {
         // 1. the student's term enrollment must exist
         const enrollment = await tx.studentTermEnrollment.findUnique({
@@ -343,6 +390,7 @@ const deleteAssessment = async (assessmentId: string, userId: string) => {
     select: {
       id: true,
       createdById: true,
+      offeredCourseId: true,
     },
   });
 
@@ -356,6 +404,8 @@ const deleteAssessment = async (assessmentId: string, userId: string) => {
       "You are not authorized to delete this assessment",
     );
   }
+
+  await assertNotFinalized(assessment.offeredCourseId);
 
   await prisma.$transaction(async (tx) => {
     // Remove marks belonging to this assessment first.

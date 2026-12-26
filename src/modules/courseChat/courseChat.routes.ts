@@ -17,7 +17,11 @@ const chatAccess = auth([UserRole.TEACHER, UserRole.STUDENT]);
 // ============================================
 
 // Create chat group
-chatRoutes.post("/create-chat-group", chatController.createChatGroupIntoDB);
+chatRoutes.post(
+  "/create-chat-group",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  chatController.createChatGroupIntoDB,
+);
 
 // Unread counts for every group of the signed-in user
 chatRoutes.get(

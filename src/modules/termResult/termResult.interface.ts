@@ -16,7 +16,7 @@ export interface AssessmentMarkDTO {
 
 export interface CourseResultDTO {
   id: string;
-  offeredCourseId: string;
+  offeredCourseId: string | null; // null once the term is completed
   courseCode: string;
   title: string;
   credits: number;

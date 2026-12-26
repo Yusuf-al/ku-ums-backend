@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { JwtPayload, SignOptions } from "jsonwebtoken";
 import crypto from "crypto";
 import { getPayload, jwtUtils, makeToken, userInclude } from "../../utils/jwt";
+import { verifyPassword } from "../../utils/password";
 import AppError from "../../errors/AppError";
 
 import { UserStatus } from "../../../generated/prisma/client";
@@ -12,120 +13,6 @@ import { transpoter } from "../../lib/nodemailer";
 import { redisClient } from "../../lib/redis";
 import { checkUser } from "../../utils/checkUser";
 import { forgetEmailSendEmailTemplates } from "../../utils/emailTamplates";
-
-// const loginUserService = async (payload: Ilogin) => {
-//   const { uid, email, password } = payload;
-
-//   // 1. Need at least one of them
-//   if (!uid && !email) {
-//     throw AppError.badRequest("uid or email is required");
-//   }
-
-//   // 2. Find the user (use uid if given, otherwise email)
-//   const user = await prisma.user.findFirst({
-//     where: uid ? { uid } : { email },
-//     include: {
-//       student: {
-//         select: {
-//           admissionSession: true,
-//           discipline: { select: { name: true } },
-//         },
-//       },
-//       staffProfile: {
-//         select: {
-//           discipline: { select: { name: true } },
-//           school: { select: { name: true } },
-//         },
-//       },
-//     },
-//   });
-
-//   // 3. Check password
-//   if (!user || !user.passwordHash) {
-//     throw AppError.unauthorized("Invalid credentials");
-//   }
-
-//   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-//   if (!isPasswordValid) {
-//     throw AppError.unauthorized("Invalid credentials");
-//   }
-
-//   // 4. Check status
-//   if (user.status === UserStatus.SUSPENDED) {
-//     throw AppError.forbidden(
-//       "Your account has been SUSPENDED. Contact support.",
-//     );
-//   }
-
-//   // 5. Create tokens based on role
-//   if (user.role === UserRole.STUDENT && user.student) {
-//     return createTokens({
-//       uid: user.uid as string,
-//       name: user.name,
-//       discipline: user.student.discipline.name,
-//       admissionSession: user.student.admissionSession!,
-//       role: user.role,
-//     });
-//   }
-
-//   if (user.role === UserRole.STAFF && user.staffProfile) {
-//     return createTokens({
-//       id: user.id,
-//       name: user.name,
-//       discipline: user.staffProfile.discipline.name,
-//       school: user.staffProfile.school.name,
-//       role: user.role,
-//     });
-//   }
-
-//   throw AppError.forbidden("This account cannot log in");
-// };
-
-// const tokenRefresh = async (token: string) => {
-//   const refreshTokenData = jwtUtils.verifyToken(
-//     token,
-//     config.jwt_refresh_secret,
-//   );
-
-//   if (!refreshTokenData.success || !refreshTokenData.token) {
-//     throw AppError.unauthorized(
-//       refreshTokenData.error ?? "Invalid refresh token",
-//     );
-//   }
-
-//   const { id } = refreshTokenData.token as JwtPayload;
-
-//   const user = await prisma.user.findUniqueOrThrow({
-//     where: {
-//       id,
-//     },
-//   });
-
-//   if (user.status === UserStatus.SUSPENDED) {
-//     throw AppError.forbidden(
-//       "Your account has been Suspended. Contact support.",
-//     );
-//   }
-
-//   const jwtPayload = {
-//     id: user.id,
-//     name: user.name,
-//     email: user.email,
-//     role: user.role,
-//   };
-
-//   const newAccessToken = jwtUtils.createToken(
-//     jwtPayload,
-//     config.jwt_access_secret,
-//     config.jwt_access_expires_in as SignOptions,
-//   );
-
-//   return { newAccessToken };
-// };
-
-// ---------- helpers ----------
-
-// ---------- login ----------
 
 const loginUserService = async (payload: Ilogin) => {
   const { uid, email, password } = payload;
@@ -143,11 +30,9 @@ const loginUserService = async (payload: Ilogin) => {
     throw AppError.unauthorized("Invalid credentials");
   }
 
-  if (user.isFirstPasswordChanged === true) {
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      throw AppError.unauthorized("Invalid credentials");
-    }
+  // Also for a first login: the initial password has to match too
+  if (!(await verifyPassword(password, user.passwordHash))) {
+    throw AppError.unauthorized("Invalid credentials");
   }
 
   if (user.status === UserStatus.SUSPENDED) {

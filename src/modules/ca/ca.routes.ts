@@ -16,7 +16,11 @@ caRoutes.get(
   CAControllers.getTeacherAssessmentsData,
 );
 
-caRoutes.get("/assessment/:id", CAControllers.getAssessmentData);
+caRoutes.get(
+  "/assessment/:id",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getAssessmentData,
+);
 caRoutes.patch(
   "/assessment/:id",
   auth([UserRole.TEACHER]),
@@ -25,6 +29,7 @@ caRoutes.patch(
 );
 caRoutes.put(
   "/assessment/:id/marks",
+  auth([UserRole.TEACHER]),
   validateRequest(saveAssessmentMarksSchema),
   CAControllers.inputAssessmentMarks,
 );

@@ -79,6 +79,7 @@ export interface IComputedCourseResult {
   creditsEarned: number;
 
   isFinalized: boolean;
+  returnRemarks: string | null; // set when discipline staff sent it back
   warnings: string[];
 }
 

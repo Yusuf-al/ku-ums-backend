@@ -39,6 +39,7 @@ import {
   ICalendar,
 } from "../../utils/examSchedule.rules";
 import { buildRoutine } from "../../utils/examSchedule.generator";
+import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
 
 type Tx = Prisma.TransactionClient;
 
@@ -170,9 +171,11 @@ const getCurrentTerm = async (tx: Tx) => {
   };
 };
 
-/** Term, calendar and every session inside the term window. */
+/** For writes: checks the term, then loads its calendar and sessions. */
 const loadContext = async (tx: Tx) => {
   const term = await getCurrentTerm(tx);
+  assertTermAllows(await lockTerm(tx, term.id, "SHARE"), "SCHEDULE_EXAM");
+
   const window = {
     gte: toDateColumn(term.startDate),
     lte: toDateColumn(term.endDate),

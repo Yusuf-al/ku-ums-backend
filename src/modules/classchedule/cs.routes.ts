@@ -13,6 +13,7 @@ const classScheduleRoutes = Router();
 
 classScheduleRoutes.post(
   "/create-schedule",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createClassScheduleSchema),
   classScheduleController.createNewClassSchedule,
 );

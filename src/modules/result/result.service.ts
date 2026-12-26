@@ -5,6 +5,7 @@ import {
   AssessmentType,
   AttendanceStatus,
   Prisma,
+  ResultReviewStatus,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
@@ -21,6 +22,12 @@ import {
   RESULT_FLAGS,
   WEIGHTS,
 } from "../../utils/resultCalculate";
+import {
+  ACTIVE_REGISTRATION_STATUSES,
+  assertTermAllows,
+  lockEnrollments,
+  lockTerm,
+} from "../../utils/termLifecycle";
 import {
   IAssessmentItem,
   IAttendanceBreakdown,
@@ -119,10 +126,9 @@ export const calcSectionalAssessment = (
     section,
     top: scored
       .filter((s) => s.component.section === section && s.raw !== null)
-      .reduce<(typeof scored)[number] | null>(
-        (top, s) => (!top || s.scaled.gt(top.scaled) ? s : top),
-        null,
-      ),
+      .reduce<
+        (typeof scored)[number] | null
+      >((top, s) => (!top || s.scaled.gt(top.scaled) ? s : top), null),
   }));
 
   const selectedIds = new Set(best.map((b) => b.top?.component.id));
@@ -190,6 +196,7 @@ const loadAndCompute = async (
   studentIds?: string[],
   attendanceOverrides: IStudentMarkInput[] = [],
   finalExamInputs: IStudentMarkInput[] = [],
+  isWrite = false,
 ) => {
   const offered = await tx.offeredCourse.findUnique({
     where: { id: offeredCourseId },
@@ -213,9 +220,10 @@ const loadAndCompute = async (
   const regs = await tx.studentTermRegistrationCourse.findMany({
     where: {
       offeredCourseId,
-      ...(studentIds
-        ? { registration: { studentId: { in: studentIds } } }
-        : {}),
+      registration: {
+        status: { in: ACTIVE_REGISTRATION_STATUSES },
+        ...(studentIds && { studentId: { in: studentIds } }),
+      },
     },
     select: {
       registration: {
@@ -248,6 +256,14 @@ const loadAndCompute = async (
     where: { termId: offered.termId, studentId: { in: registeredIds } },
     select: { id: true, studentId: true },
   });
+
+  // From here on nobody else can change these students' marks or reviews
+  if (isWrite) {
+    await lockEnrollments(
+      tx,
+      enrollments.map((e) => e.id),
+    );
+  }
 
   const enrollmentByStudent = new Map(
     enrollments.map((e) => [e.studentId, e.id]),
@@ -325,7 +341,14 @@ const loadAndCompute = async (
       attendanceMarksOverride: true,
       attendanceOverriddenById: true,
       attendanceOverriddenAt: true,
-      enrollment: { select: { studentId: true } },
+      returnRemarks: true,
+      enrollment: {
+        select: {
+          studentId: true,
+          reviewStatus: true,
+          resultPublishedAt: true,
+        },
+      },
       assessmentMarks: {
         select: { assessmentComponentId: true, marksObtained: true },
       },
@@ -486,6 +509,7 @@ const loadAndCompute = async (
         gradePoint,
         creditsEarned: creditsEarned.toNumber(),
         isFinalized: false,
+        returnRemarks: prev?.returnRemarks ?? null,
         warnings,
       };
     },
@@ -533,6 +557,18 @@ const generateCourseResults = async (
 
   return prisma.$transaction(
     async (tx) => {
+      // Approved results cannot be overwritten, and a completed term has no course
+      if (!dryRun) {
+        const offered = await tx.offeredCourse.findUnique({
+          where: { id: offeredCourseId },
+          select: { termId: true },
+        });
+        if (!offered) throw AppError.notFound("Offered course not found");
+
+        const term = await lockTerm(tx, offered.termId, "SHARE");
+        if (finalize) assertTermAllows(term, "RESULTS");
+      }
+
       const {
         computed,
         existingByStudent,
@@ -545,12 +581,24 @@ const generateCourseResults = async (
         studentIds,
         attendanceOverrides,
         finalExamMarks,
+        !dryRun,
       );
 
+      // Finalized results stay as they are, unless the teacher overwrites them
+      // before staff approved the student
+      const isLocked = (studentId: string) => {
+        const prev = existingByStudent.get(studentId);
+        if (!prev?.isFinalized) return false;
+        return (
+          !overwriteFinalized ||
+          prev.enrollment.reviewStatus === ResultReviewStatus.APPROVED ||
+          !!prev.enrollment.resultPublishedAt
+        );
+      };
+
       if (
-        !overwriteFinalized &&
-        [...(attendanceOverrides ?? []), ...(finalExamMarks ?? [])].some(
-          (o) => existingByStudent.get(o.studentId)?.isFinalized,
+        [...(attendanceOverrides ?? []), ...(finalExamMarks ?? [])].some((o) =>
+          isLocked(o.studentId),
         )
       ) {
         throw AppError.badRequest("Result is finalized and cannot be changed");
@@ -565,7 +613,7 @@ const generateCourseResults = async (
         const prev = existingByStudent.get(r.studentId);
 
         // Already finalized: keep stored result, but keep the student visible in the response
-        if (prev?.isFinalized && !overwriteFinalized) {
+        if (prev && isLocked(r.studentId)) {
           skippedFinalized.push(r.studentId);
           r.isFinalized = true;
           r.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
@@ -622,6 +670,7 @@ const generateCourseResults = async (
           creditsEarned: r.creditsEarned,
           isFinalized: canFinalize,
           finalizedAt: canFinalize ? now : null,
+          ...(canFinalize && { returnRemarks: null }),
         };
 
         await tx.studentCourseResult.upsert({
@@ -741,8 +790,9 @@ const myCourseResult = async (studentId: string, offeredCourseId: string) => {
   const result = await prisma.studentCourseResult.findFirst({
     where: {
       offeredCourseId,
-      isFinalized: true, // students only see published results
-      enrollment: { studentId: student.id },
+      isFinalized: true,
+      // students only see results the super admin has published
+      enrollment: { studentId: student.id, resultPublishedAt: { not: null } },
     },
     select: {
       id: true,

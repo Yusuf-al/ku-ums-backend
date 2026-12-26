@@ -24,6 +24,7 @@ export interface IOfferedCourseFilters {
   academicYear?: string;
   academicTerm?: string;
   disciplineId?: string;
+  termId?: string;
   page?: number;
   limit?: number;
   sortBy?: string;

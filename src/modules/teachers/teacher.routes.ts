@@ -13,10 +13,15 @@ const teacherRoutes = Router();
 
 teacherRoutes.post(
   "/create-teacher",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createTeacherValidationSchema),
   TeacherController.createTeacherIntoDB,
 );
-teacherRoutes.get("/all", TeacherController.allTeachersFromDB);
+teacherRoutes.get(
+  "/all",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  TeacherController.allTeachersFromDB,
+);
 teacherRoutes.get(
   "/assigned-courses",
   auth([UserRole.TEACHER]),
@@ -48,6 +53,6 @@ teacherRoutes.get(
   TeacherController.getTeacherAssignedStudents,
 );
 
-teacherRoutes.get("/:id", TeacherController.teacherProfile);
+teacherRoutes.get("/:id", auth(), TeacherController.teacherProfile);
 
 export default teacherRoutes;

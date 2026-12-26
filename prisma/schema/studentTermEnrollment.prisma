@@ -11,6 +11,12 @@ model StudentTermEnrollment {
   creditsEarned     Decimal?  @db.Decimal(7, 2)
   resultPublishedAt DateTime? @db.Timestamptz(3)
 
+  // Discipline staff review; results are published only when every one is approved
+  reviewStatus  ResultReviewStatus @default(PENDING)
+  reviewedById  String? // user id
+  reviewedAt    DateTime?          @db.Timestamptz(3)
+  reviewRemarks String?            @db.VarChar(500)
+
   student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)

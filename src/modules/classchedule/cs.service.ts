@@ -10,6 +10,7 @@ import {
   isTimeOverlapping,
   validateScheduleTime,
 } from "../../utils/convertTime";
+import { lockOfferedCourseTerm } from "../../utils/termLifecycle";
 import { IClassSchedule } from "./cs.interface";
 import { IMultipleClassSchedule, IUpdateClassSchedule } from "./cs.validation";
 
@@ -65,6 +66,8 @@ const createClassSchedule = async (payload: IClassSchedule) => {
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
+
         // Get all active schedules for this day
         const existingSchedules = await tx.classSchedule.findMany({
           where: {
@@ -286,6 +289,8 @@ const createMultipleClassSchedules = async (
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
+
         const existingSchedules = await tx.classSchedule.findMany({
           where: { day: { in: [...seenDays] as WeekDay[] }, isActive: true },
           select: {
@@ -744,6 +749,12 @@ const updateClassSchedule = async (
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(
+          tx,
+          existing.offeredCourseId,
+          "SCHEDULE_CLASS",
+        );
+
         // Active schedules on the (possibly new) day, excluding this one
         const existingSchedules = await tx.classSchedule.findMany({
           where: {
@@ -856,14 +867,27 @@ const updateClassSchedule = async (
 const deleteClassSchedule = async (classScheduleId: string) => {
   const existing = await prisma.classSchedule.findUnique({
     where: { id: classScheduleId },
-    select: { id: true },
+    select: { offeredCourseId: true },
   });
 
   if (!existing) {
     throw AppError.notFound("Class schedule not found");
   }
 
-  await prisma.classSchedule.delete({ where: { id: classScheduleId } });
+  await prisma.$transaction(async (tx) => {
+    await lockOfferedCourseTerm(tx, existing.offeredCourseId, "SCHEDULE_CLASS");
+
+    // Attendance marks are calculated from these sessions
+    const sessions = await tx.classSession.count({
+      where: { classScheduleId },
+    });
+    if (sessions > 0) {
+      throw AppError.conflict(
+        "Attendance was already taken for this schedule, so it cannot be deleted",
+      );
+    }
+    await tx.classSchedule.delete({ where: { id: classScheduleId } });
+  });
 
   return null;
 };

@@ -10,6 +10,7 @@ const saRoutes = Router();
 
 saRoutes.post(
   "/staff/create-staff",
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(staffSchema),
   superAdminController.createStaffIntoDB,
 );

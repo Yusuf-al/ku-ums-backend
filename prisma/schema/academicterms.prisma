@@ -15,12 +15,17 @@ model AcademicTerm {
   status    TermStatus @default(PLANNED)
   isCurrent Boolean    @default(false)
 
+  resultsPublishedAt   DateTime? @db.Timestamptz(3)
+  resultsPublishedById String? // user id
+  completedAt          DateTime? @db.Timestamptz(3) // set when the term's data was cleaned up
+
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   offeredCourses           OfferedCourse[]
   studentEnrollments       StudentTermEnrollment[]
   studentTermRegistrations StudentTermRegistration[]
+  disciplineResults        DisciplineTermResult[]
 
   @@unique([year, termNo, academicSession])
   @@index([year, termNo])

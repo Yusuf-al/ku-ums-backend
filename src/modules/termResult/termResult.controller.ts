@@ -8,12 +8,15 @@ import { sendResponse } from "../../utils/sendResponse";
 const includeAssessmentsOf = (req: Request) =>
   req.query.includeAssessments === "true";
 
-/** ADMIN: publish a completed term */
+/** ADMIN: publish a term once every discipline has submitted its results */
 const publishTermResults = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { termId } = req.params;
 
-    const result = await TermResultService.publishTermResults(termId as string);
+    const result = await TermResultService.publishTermResults(
+      termId as string,
+      req.user.id as string,
+    );
 
     sendResponse(res, {
       success: true,
@@ -69,12 +72,13 @@ const myCumulativeResult = catchAsync(
   },
 );
 
-/** ADMIN / TEACHER: any student's term result (drafts marked) */
+/** ADMIN / TEACHER: any student's published term result (ADMIN: also drafts, once submitted) */
 const getStudentTermResult = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { studentId, termId } = req.params;
 
     const result = await TermResultService.getStudentTermResult(
+      req.user.role,
       studentId as string,
       termId as string,
       includeAssessmentsOf(req),

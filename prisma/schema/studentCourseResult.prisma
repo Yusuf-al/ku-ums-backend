@@ -1,7 +1,16 @@
 model StudentCourseResult {
-  id              String @id @default(uuid())
+  id              String  @id @default(uuid())
   enrollmentId    String
-  offeredCourseId String
+  offeredCourseId String? // null once the term is completed and its offered courses are deleted
+
+  // Snapshot taken when results are published, so the record outlives the offered course
+  courseCode          String?  @db.VarChar(30)
+  courseTitle         String?  @db.VarChar(200)
+  courseCredit        Decimal? @db.Decimal(4, 2)
+  assessmentBreakdown Json?
+
+  // Why discipline staff sent this result back to the teacher; cleared on re-finalize
+  returnRemarks String? @db.VarChar(500)
 
   finalExamMarks Decimal? @db.Decimal(4, 2) // out of 60; null = not entered
 
@@ -21,7 +30,7 @@ model StudentCourseResult {
 
   enrollment StudentTermEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  offeredCourse OfferedCourse? @relation(fields: [offeredCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   assessmentMarks CourseAssessmentMark[]
 

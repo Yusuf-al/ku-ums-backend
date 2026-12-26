@@ -1,6 +1,7 @@
 import { Prisma } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { grade } from "../../utils/grade";
+import { lockCourseResult } from "../../utils/termLifecycle";
 
 type TransactionClient = Prisma.TransactionClient;
 
@@ -121,6 +122,16 @@ const gradeSync = async (
       create: { enrollmentId: enrollment.id, offeredCourseId },
       update: {},
     });
+  }
+
+  // A finalized result is frozen: keep the graded attempt, but not its marks
+  await lockCourseResult(tx, studentCourseResult.id);
+  const { isFinalized } = await tx.studentCourseResult.findUniqueOrThrow({
+    where: { id: studentCourseResult.id },
+    select: { isFinalized: true },
+  });
+  if (isFinalized) {
+    return { attempt: updatedAttempt, metrics: gradingResult };
   }
 
   // Synchronize assessment marks

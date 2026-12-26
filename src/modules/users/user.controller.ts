@@ -2,12 +2,23 @@ import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
+import { UserRole } from "../../../generated/prisma/client";
+import AppError from "../../errors/AppError";
 import { userServices } from "./user.service";
 import { IUser, IVerifyEmail } from "./user.interface";
 
 const createUserIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const imageFile = req?.file?.buffer;
+
+    // Staff manage students and teachers; only a super admin adds administrators
+    if (
+      req.user.role !== UserRole.SUPER_ADMIN &&
+      req.body.role !== UserRole.STUDENT &&
+      req.body.role !== UserRole.TEACHER
+    ) {
+      throw AppError.forbidden("Only a super admin can create this user");
+    }
 
     const payload: IUser = {
       email: req.body.email,

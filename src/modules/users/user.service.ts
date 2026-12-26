@@ -3,6 +3,7 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { IUser, IVerifyEmail } from "./user.interface";
 import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "../../utils/password";
 import { transpoter } from "../../lib/nodemailer";
 import { redisClient } from "../../lib/redis";
 import crypto from "crypto";
@@ -25,13 +26,7 @@ const createUser = async (payload: IUser) => {
   if (isUserExist)
     throw AppError.conflict("User with this email already exist");
 
-  // const password = generatePassword();
-  // console.log(password);
-
-  // const hashedPassword = await bcrypt.hash(
-  //   passwordHash!,
-  //   Number(config.bcrypt_salt_round),
-  // );
+  if (!passwordHash) throw AppError.badRequest("Password is required");
 
   const cloudinaryResult = await new Promise<UploadApiResponse>(
     (resolve, reject) => {
@@ -60,7 +55,7 @@ const createUser = async (payload: IUser) => {
     data: {
       name,
       email,
-      passwordHash: passwordHash as string,
+      passwordHash: await hashPassword(passwordHash),
       phone,
       profileImage: imageUrl,
       imagePublicId,
@@ -94,17 +89,10 @@ const changePassword = async (
   if (!user.passwordHash) {
     throw AppError.forbidden("No password is configured for this account.");
   }
-  if (user.isFirstPasswordChanged === true) {
-    const isOldPasswordMatched = await bcrypt.compare(
-      oldPass,
-      user.passwordHash,
+  if (!(await verifyPassword(oldPass, user.passwordHash))) {
+    throw AppError.forbidden(
+      "The current password is incorrect. Please try again.",
     );
-
-    if (!isOldPasswordMatched) {
-      throw AppError.forbidden(
-        "The current password is incorrect. Please try again.",
-      );
-    }
   }
 
   const newHashedPassword = await bcrypt.hash(

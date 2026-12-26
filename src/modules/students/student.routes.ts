@@ -9,6 +9,7 @@ const studentRoutes = Router();
 
 studentRoutes.post(
   "/create-student",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(studentValidator.createStudentProfileValidationSchema),
   StudentController.createStudentIntoDB,
 );
@@ -32,7 +33,7 @@ studentRoutes.get(
 
 studentRoutes.get(
   "/:id",
-  // auth([UserRole.STUDENT]),
+  auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
   StudentController.studentProfile,
 );
 

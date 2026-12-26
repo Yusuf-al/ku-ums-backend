@@ -1,4 +1,5 @@
-import { Prisma } from "../../../generated/prisma/client";
+import { randomUUID } from "crypto";
+import { Prisma, UserRole } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { isResultPageType } from "../../utils/assessmentSection";
@@ -8,6 +9,14 @@ import {
   round2,
   toNum,
 } from "../../utils/grading";
+
+import { snapshotTermResults } from "../../utils/resultSnapshot";
+import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
+import { reviewableEnrollments } from "../resultReview/resultReview.rules";
+import {
+  getDisciplineProgress,
+  isReadyToPublish,
+} from "../resultReview/resultReview.service";
 
 type Tx = Prisma.TransactionClient;
 
@@ -21,138 +30,171 @@ const byTermOrder = (
   a.year.localeCompare(b.year, undefined, { numeric: true }) ||
   a.termNo.localeCompare(b.termNo, undefined, { numeric: true });
 
-const publishTermResults = async (termId: string) => {
-  const term = await prisma.academicTerm.findUnique({
-    where: { id: termId },
-    select: { id: true, status: true },
-  });
-  if (!term) throw AppError.notFound("Academic term not found");
-  if (term.status !== "COMPLETED") {
-    throw AppError.conflict(
-      "Results can only be published for a COMPLETED term",
-    );
-  }
+/** Published results read their snapshot; the course only fills in for drafts */
+const creditOf = (r: {
+  courseCredit: Prisma.Decimal | null;
+  offeredCourse: { course: { credit: Prisma.Decimal } } | null;
+}) => toNum(r.courseCredit ?? r.offeredCourse?.course.credit);
 
-  const enrollments = await prisma.studentTermEnrollment.findMany({
-    where: { termId },
+const gradedSelect = {
+  gradePoint: true,
+  creditsEarned: true,
+  courseCredit: true,
+  offeredCourse: { select: { course: { select: { credit: true } } } },
+} satisfies Prisma.StudentCourseResultSelect;
+
+const totalsOf = (
+  results: Prisma.StudentCourseResultGetPayload<{
+    select: typeof gradedSelect;
+  }>[],
+) =>
+  computeTotals(
+    results.map((r) => ({
+      gradePoint: toNum(r.gradePoint),
+      credits: creditOf(r),
+      creditsEarned: toNum(r.creditsEarned),
+    })),
+  );
+
+/**
+ * Publishes the whole term at once: term GPA, CGPA of every term from here on and
+ * the academic profiles. The term lock keeps teachers, staff and a second publish
+ * out, and the review gate is checked again behind it.
+ */
+const publishTermResults = async (termId: string, userId: string) =>
+  prisma.$transaction(
+    async (tx) => {
+      const term = await lockTerm(tx, termId, "UPDATE");
+      assertTermAllows(term, "RESULTS");
+      if (term.resultsPublishedAt) {
+        throw AppError.conflict("Results already published for this term");
+      }
+
+      const progress = await getDisciplineProgress(tx, termId);
+      if (!progress.length) {
+        throw AppError.notFound("No student results found for this term");
+      }
+      if (!isReadyToPublish(progress)) {
+        const waiting = progress.filter(
+          (d) => d.status !== "SUBMITTED" || d.approved !== d.total,
+        );
+        throw AppError.conflict(
+          `Not every discipline has submitted its results: ${waiting
+            .map((d) => `${d.discipline.name} (${d.approved}/${d.total})`)
+            .join(", ")}`,
+        );
+      }
+
+      await snapshotTermResults(tx, termId);
+
+      const publishedAt = new Date();
+      const { count } = await tx.studentTermEnrollment.updateMany({
+        where: { ...reviewableEnrollments(termId), resultPublishedAt: null },
+        data: { resultPublishedAt: publishedAt },
+      });
+      if (!count) {
+        throw AppError.conflict("Results already published for this term");
+      }
+
+      await tx.academicTerm.update({
+        where: { id: termId },
+        data: {
+          resultsPublishedAt: publishedAt,
+          resultsPublishedById: userId,
+        },
+      });
+
+      const enrollments = await tx.studentTermEnrollment.findMany({
+        where: { termId, resultPublishedAt: publishedAt },
+        select: { studentId: true },
+      });
+      await recomputeCumulative(
+        tx,
+        enrollments.map((e) => e.studentId),
+      );
+
+      return { termId, publishedEnrollments: count, publishedAt };
+    },
+    { maxWait: 10_000, timeout: 120_000 },
+  );
+
+/** Two bulk writes instead of several queries per student */
+const recomputeCumulative = async (tx: Tx, studentIds: string[]) => {
+  const published = await tx.studentTermEnrollment.findMany({
+    where: {
+      studentId: { in: studentIds },
+      resultPublishedAt: { not: null },
+    },
     select: {
       id: true,
       studentId: true,
-      resultPublishedAt: true,
-      courseResults: {
-        select: {
-          id: true,
-          gradePoint: true,
-          letterGrade: true,
-          creditsEarned: true,
-          isFinalized: true,
-          offeredCourse: { select: { course: { select: courseSelect } } },
-        },
-      },
-    },
-  });
-
-  if (enrollments.length === 0)
-    throw AppError.notFound("No enrollments found for this term");
-
-  const pending = enrollments.filter((e) => !e.resultPublishedAt);
-  if (pending.length === 0)
-    throw AppError.conflict("Results already published for this term");
-
-  const unfinalized = pending.flatMap((e) =>
-    e.courseResults
-      .filter((r) => !r.isFinalized || r.gradePoint === null || !r.letterGrade)
-      .map((r) => r.id),
-  );
-  if (unfinalized.length > 0) {
-    throw AppError.conflict(
-      `${unfinalized.length} course result(s) are not finalized. Finalize them before publishing.`,
-    );
-  }
-
-  const publishedAt = new Date();
-
-  await prisma.$transaction(
-    async (tx) => {
-      for (const e of pending) {
-        const totals = computeTotals(
-          e.courseResults.map((r) => ({
-            gradePoint: toNum(r.gradePoint),
-            credits: toNum(r.offeredCourse.course.credit),
-            creditsEarned: toNum(r.creditsEarned),
-          })),
-        );
-        await tx.studentTermEnrollment.update({
-          where: { id: e.id },
-          data: {
-            termGpa: totals.gpa,
-            creditsAttempted: totals.creditsAttempted,
-            creditsEarned: totals.creditsEarned,
-            resultPublishedAt: publishedAt,
-          },
-        });
-      }
-      for (const studentId of new Set(pending.map((e) => e.studentId))) {
-        await recomputeStudentCumulative(tx, studentId);
-      }
-    },
-    { timeout: 60_000 },
-  );
-
-  return { termId, publishedEnrollments: pending.length, publishedAt };
-};
-
-const recomputeStudentCumulative = async (tx: Tx, studentId: string) => {
-  const published = await tx.studentTermEnrollment.findMany({
-    where: { studentId, resultPublishedAt: { not: null } },
-    select: {
-      id: true,
       term: { select: { startDate: true, year: true, termNo: true } },
-      courseResults: {
-        select: {
-          gradePoint: true,
-          creditsEarned: true,
-          offeredCourse: { select: { course: { select: { credit: true } } } },
-        },
-      },
+      courseResults: { where: { isFinalized: true }, select: gradedSelect },
     },
   });
   published.sort((a, b) => byTermOrder(a.term, b.term));
 
-  let qp = 0;
-  let attempted = 0;
-  let earned = 0;
+  const running = new Map<
+    string,
+    { qp: number; attempted: number; earned: number }
+  >();
 
-  for (const e of published) {
-    const t = computeTotals(
-      e.courseResults.map((r) => ({
-        gradePoint: toNum(r.gradePoint),
-        credits: toNum(r.offeredCourse.course.credit),
-        creditsEarned: toNum(r.creditsEarned),
-      })),
-    );
-    qp += t.qualityPoints;
-    attempted += t.creditsAttempted;
-    earned += t.creditsEarned;
+  const terms = published.map((e) => {
+    const t = totalsOf(e.courseResults);
+    const r = running.get(e.studentId) ?? { qp: 0, attempted: 0, earned: 0 };
+    r.qp += t.qualityPoints;
+    r.attempted += t.creditsAttempted;
+    r.earned += t.creditsEarned;
+    running.set(e.studentId, r);
 
-    await tx.studentTermEnrollment.update({
-      where: { id: e.id },
-      data: { cumulativeGpa: attempted > 0 ? round2(qp / attempted) : 0 },
-    });
-  }
-
-  const cgpa = attempted > 0 ? round2(qp / attempted) : 0;
-  const data = {
-    cumulativeGpa: cgpa,
-    totalCreditsAttempted: attempted,
-    totalCreditsEarned: earned,
-    academicStanding: deriveStanding(cgpa),
-  };
-  await tx.studentAcademicProfile.upsert({
-    where: { studentId },
-    create: { studentId, ...data },
-    update: data,
+    return {
+      id: e.id,
+      gpa: t.gpa,
+      cgpa: r.attempted > 0 ? round2(r.qp / r.attempted) : 0,
+      attempted: t.creditsAttempted,
+      earned: t.creditsEarned,
+    };
   });
+
+  const profiles = [...running].map(([studentId, r]) => {
+    const cgpa = r.attempted > 0 ? round2(r.qp / r.attempted) : 0;
+    return {
+      id: randomUUID(),
+      studentId,
+      cgpa,
+      attempted: r.attempted,
+      earned: r.earned,
+      standing: deriveStanding(cgpa),
+    };
+  });
+
+  await tx.$executeRaw`
+    UPDATE "student_term_enrollments" e
+    SET "termGpa" = d.gpa,
+        "cumulativeGpa" = d.cgpa,
+        "creditsAttempted" = d.attempted,
+        "creditsEarned" = d.earned,
+        "updatedAt" = now()
+    FROM jsonb_to_recordset(${JSON.stringify(terms)}::jsonb)
+      AS d(id text, gpa numeric, cgpa numeric, attempted numeric, earned numeric)
+    WHERE e."id" = d.id`;
+
+  // SUSPENDED and GRADUATED are set by people, so a new CGPA must not undo them
+  await tx.$executeRaw`
+    INSERT INTO "student_academic_profiles"
+      ("id", "studentId", "cumulativeGpa", "totalCreditsAttempted", "totalCreditsEarned", "academicStanding", "updatedAt")
+    SELECT d.id, d."studentId", d.cgpa, d.attempted, d.earned, d.standing::"AcademicStanding", now()
+    FROM jsonb_to_recordset(${JSON.stringify(profiles)}::jsonb)
+      AS d(id text, "studentId" text, cgpa numeric, attempted numeric, earned numeric, standing text)
+    ON CONFLICT ("studentId") DO UPDATE
+    SET "cumulativeGpa" = EXCLUDED."cumulativeGpa",
+        "totalCreditsAttempted" = EXCLUDED."totalCreditsAttempted",
+        "totalCreditsEarned" = EXCLUDED."totalCreditsEarned",
+        "academicStanding" = CASE
+          WHEN "student_academic_profiles"."academicStanding" IN ('SUSPENDED', 'GRADUATED')
+          THEN "student_academic_profiles"."academicStanding"
+          ELSE EXCLUDED."academicStanding" END,
+        "updatedAt" = now()`;
 };
 
 type TermResultOptions = {
@@ -187,6 +229,11 @@ const getTermResult = async (
       courseResults: {
         select: {
           id: true,
+          offeredCourseId: true,
+          courseCode: true,
+          courseTitle: true,
+          courseCredit: true,
+          assessmentBreakdown: true,
           finalExamMarks: true,
           autoAttendanceMarks: true,
           attendanceMarksOverride: true,
@@ -197,7 +244,7 @@ const getTermResult = async (
           isFinalized: true,
           finalizedAt: true,
           offeredCourse: {
-            select: { id: true, course: { select: courseSelect } },
+            select: { course: { select: courseSelect } },
           },
           ...(includeAssessments
             ? {
@@ -234,12 +281,17 @@ const getTermResult = async (
   if (publishedOnly && !isPublished)
     throw AppError.notFound("Result not published yet");
 
-  const courses = enrollment.courseResults.map((r: any) => ({
+  // A published term shows only the results that were part of it
+  const visibleResults = isPublished
+    ? enrollment.courseResults.filter((r) => r.isFinalized)
+    : enrollment.courseResults;
+
+  const courses = visibleResults.map((r: any) => ({
     id: r.id,
-    offeredCourseId: r.offeredCourse.id,
-    courseCode: r.offeredCourse.course.courseCode,
-    title: r.offeredCourse.course.title,
-    credits: toNum(r.offeredCourse.course.credit),
+    offeredCourseId: r.offeredCourseId,
+    courseCode: r.courseCode ?? r.offeredCourse?.course.courseCode,
+    title: r.courseTitle ?? r.offeredCourse?.course.title,
+    credits: creditOf(r),
     finalExamMarks: r.finalExamMarks === null ? null : toNum(r.finalExamMarks),
     attendanceMarks:
       r.attendanceMarksOverride === null && r.autoAttendanceMarks === null
@@ -253,27 +305,32 @@ const getTermResult = async (
     finalizedAt: r.finalizedAt,
     ...(includeAssessments
       ? {
-          assessments: (r.assessmentMarks ?? [])
-            // older components; finalExamMarks / attendanceMarks are what counts
-            .filter((m: any) => !isResultPageType(m.assessmentComponent.type))
-            .map((m: any) => ({
-              id: m.id,
-              componentId: m.assessmentComponent.id,
-              name: m.assessmentComponent.name,
-              type: m.assessmentComponent.type,
-              maxMarks: toNum(m.assessmentComponent.maxMarks),
-              section: m.assessmentComponent.section,
-              isRequired: m.assessmentComponent.isRequired,
-              displayOrder: m.assessmentComponent.displayOrder,
-              marksObtained:
-                m.marksObtained === null ? null : toNum(m.marksObtained),
-              remarks: m.remarks,
-              evaluatedAt: m.evaluatedAt,
-            }))
-            .sort((a: any, b: any) => a.displayOrder - b.displayOrder),
+          assessments:
+            r.assessmentBreakdown ??
+            (r.assessmentMarks ?? [])
+              // older components; finalExamMarks / attendanceMarks are what counts
+              .filter((m: any) => !isResultPageType(m.assessmentComponent.type))
+              .map((m: any) => ({
+                id: m.id,
+                componentId: m.assessmentComponent.id,
+                name: m.assessmentComponent.name,
+                type: m.assessmentComponent.type,
+                maxMarks: toNum(m.assessmentComponent.maxMarks),
+                section: m.assessmentComponent.section,
+                isRequired: m.assessmentComponent.isRequired,
+                displayOrder: m.assessmentComponent.displayOrder,
+                marksObtained:
+                  m.marksObtained === null ? null : toNum(m.marksObtained),
+                remarks: m.remarks,
+                evaluatedAt: m.evaluatedAt,
+              }))
+              .sort((a: any, b: any) => a.displayOrder - b.displayOrder),
         }
       : {}),
   }));
+  courses.sort((a, b) =>
+    String(a.courseCode).localeCompare(String(b.courseCode)),
+  );
 
   if (isPublished) {
     return {
@@ -382,14 +439,20 @@ const myTermResult = (
 const myCumulativeResult = (studentId: string) =>
   getCumulativeResult(studentId);
 
-/* Staff-facing wrapper (drafts visible, clearly marked) */
-const getStudentTermResult = (
+/**
+ * Staff-facing wrapper. Drafts belong to the review workflow, so only a super
+ * admin sees them here, and only once every discipline has submitted.
+ */
+const getStudentTermResult = async (
+  role: UserRole,
   studentId: string,
   termId: string,
   includeAssessments = false,
 ) =>
   getTermResult(studentId, termId, {
-    publishedOnly: false,
+    publishedOnly:
+      role !== UserRole.SUPER_ADMIN ||
+      !isReadyToPublish(await getDisciplineProgress(prisma, termId)),
     includeAssessments,
   });
 

@@ -6,7 +6,7 @@ import { UserRole } from "../../../generated/prisma/client";
 
 const termResultRoutes = Router();
 
-// ADMIN: publish a completed term
+// ADMIN: publish a term once every discipline has submitted its results
 termResultRoutes.post(
   "/terms/:termId/publish",
   auth([UserRole.SUPER_ADMIN]),

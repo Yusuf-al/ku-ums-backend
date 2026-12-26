@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { termService } from "./term.service";
+import { termCompletionService } from "./termCompletion.service";
 import {
   ICreateTerm,
   ITermRegistrationPayload,
@@ -31,6 +32,7 @@ const updateAcademicTermIntoDB = catchAsync(
     const result = await termService.updateAcademicTerm(
       req.body as IUpdateTerm,
       req.params.id as string,
+      req.user.role,
     );
 
     sendResponse(res, {
@@ -41,6 +43,37 @@ const updateAcademicTermIntoDB = catchAsync(
     });
   },
 );
+
+const getTermCompletionCheck = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await termCompletionService.getCompletionCheck(
+      req.params.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Term completion check",
+      data: result,
+    });
+  },
+);
+
+const completeAcademicTerm = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await termCompletionService.completeTerm(
+      req.params.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Academic term completed successfully",
+      data: result,
+    });
+  },
+);
+
 const getAcademicTermFromDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const role = req.user.role;
@@ -175,6 +208,8 @@ const updateMultipleRegistrationStatus = catchAsync(
 export const termController = {
   createNewAcademicTermIntoDB,
   updateAcademicTermIntoDB,
+  getTermCompletionCheck,
+  completeAcademicTerm,
   getAcademicTermFromDB,
   getAllAcademicTermFromDB,
   newTermRegistration,

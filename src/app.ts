@@ -21,6 +21,7 @@ import quizRoute from "./modules/quiz/quiz.route";
 import quizAttemptRoute from "./modules/attemptQuiz/quizAttempt.route";
 import courseResultRoutes from "./modules/result/result.route";
 import termResultRoutes from "./modules/termResult/termResult.routes";
+import resultReviewRoutes from "./modules/resultReview/resultReview.routes";
 import examScheduleRoutes from "./modules/exam/examSchedule.route";
 
 const app: Application = express();
@@ -65,6 +66,7 @@ app.use("/api/v1/quiz", quizRoute);
 app.use("/api/v1/quiz-attempt", quizAttemptRoute);
 app.use("/api/v1/result", courseResultRoutes);
 app.use("/api/v1/term-results", termResultRoutes);
+app.use("/api/v1/result-review", resultReviewRoutes);
 app.use("/api/v1/exam", examScheduleRoutes);
 
 app.use((req: Request, res: Response) => {

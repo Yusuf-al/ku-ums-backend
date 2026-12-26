@@ -1,6 +1,6 @@
 model ChatGroup {
   id              String @id @default(uuid())
-  offeredCourseId String @unique
+  offeredCourseId String? @unique // null once the term is completed
 
   name        String  @db.VarChar(150)
   description String? @db.VarChar(500)
@@ -8,7 +8,7 @@ model ChatGroup {
 
   isActive Boolean @default(true)
 
-  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  offeredCourse OfferedCourse? @relation(fields: [offeredCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   members  ChatGroupMember[]
   messages ChatMessage[]

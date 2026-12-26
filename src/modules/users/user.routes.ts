@@ -10,6 +10,7 @@ const userRoutes = Router();
 
 userRoutes.post(
   "/create-user",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   upload.single("profileImage"),
   validateRequest(userValidators.createUserValidationSchema),
   userController.createUserIntoDB,

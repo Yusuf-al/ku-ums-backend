@@ -59,6 +59,7 @@ const inputAssessmentMarks = catchAsync(
     const result = await CAServices.inputCourseAseesmentMarks(
       assessmentId as string,
       marks as IMarkInput[],
+      req.user.tid as string,
     );
 
     sendResponse(res, {

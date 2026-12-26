@@ -7,6 +7,7 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { capitalize } from "../../utils/capitalize";
 import { calculatePagination } from "../../utils/paginationHelper";
+import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
 import {
   IAssignTeachersPayload,
   ICourse,
@@ -286,14 +287,8 @@ const offerCourse = async (
       throw AppError.badRequest("Only active courses can be offered.");
     }
 
-    const term = await tx.academicTerm.findUnique({
-      where: { id: cleanTermId },
-      select: { id: true, name: true, status: true },
-    });
-
-    if (!term) {
-      throw AppError.notFound("Academic term not found.");
-    }
+    const term = await lockTerm(tx, cleanTermId, "SHARE");
+    assertTermAllows(term, "OFFER_COURSE");
 
     const discipline = await tx.discipline.findUnique({
       where: { id: cleanDisciplineId },
@@ -400,11 +395,8 @@ const offerMultipleCourses = async (
       );
     }
 
-    const term = await tx.academicTerm.findUnique({
-      where: { id: cleanTermId },
-      select: { id: true },
-    });
-    if (!term) throw AppError.notFound("Academic term not found.");
+    const term = await lockTerm(tx, cleanTermId, "SHARE");
+    assertTermAllows(term, "OFFER_COURSE");
 
     const discipline = await tx.discipline.findUnique({
       where: { id: cleanDisciplineId },
@@ -473,13 +465,14 @@ const OFFERED_COURSE_SORT_FIELDS = [
   "createdAt",
 ];
 const getOfferCourses = async (filters: IOfferedCourseFilters = {}) => {
-  const { academicYear, academicTerm, disciplineId } = filters;
+  const { academicYear, academicTerm, disciplineId, termId } = filters;
   const { page, limit, skip, sortBy, sortOrder } = calculatePagination(filters);
 
   const where: Prisma.OfferedCourseWhereInput = {
     ...(academicYear && { academicYear }),
     ...(academicTerm && { academicTerm }),
     ...(disciplineId && { disciplineId }),
+    ...(termId && { termId }),
   };
 
   const orderField =

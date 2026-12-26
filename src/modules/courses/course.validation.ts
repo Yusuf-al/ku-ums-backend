@@ -57,6 +57,7 @@ const getOfferedCoursesQuerySchema = z.object({
   academicYear: z.string().trim().optional(),
   academicTerm: z.string().trim().optional(),
   disciplineId: z.string().trim().optional(),
+  termId: z.string().trim().optional(),
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
   sortBy: z.string().trim().optional(),

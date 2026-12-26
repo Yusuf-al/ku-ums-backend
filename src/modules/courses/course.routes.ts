@@ -9,18 +9,31 @@ const courseRoutes = Router();
 
 courseRoutes.post(
   "/create-course",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(courseValidation.createCourseValidationSchema),
   courseController.createCourseIntoDB,
 );
-courseRoutes.post("/create-courses", courseController.createManyCourseIntoDB);
+courseRoutes.post(
+  "/create-courses",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.createManyCourseIntoDB,
+);
 courseRoutes.get(
   "/all",
   validateRequest(courseValidation.getCoursesQuerySchema),
   courseController.getAllCoursesFromDB,
 );
 courseRoutes.get("/offer-courses/all", courseController.getOfferCourses);
-courseRoutes.patch("/update-status", courseController.updateCourseStatusIntoDB);
-courseRoutes.post("/offer-course", courseController.offerCourseForNewTerm);
+courseRoutes.patch(
+  "/update-status",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.updateCourseStatusIntoDB,
+);
+courseRoutes.post(
+  "/offer-course",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.offerCourseForNewTerm,
+);
 courseRoutes.patch(
   "/offer-courses/status/all",
   validateRequest(courseValidation.updateMultipleOfferedCourseStatusSchema),
@@ -35,9 +48,14 @@ courseRoutes.post(
   courseController.offerMultipleCoursesforNewTerm,
 );
 courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
-courseRoutes.post("/assign-teacher/:id", courseController.assignCourseTeacher);
+courseRoutes.post(
+  "/assign-teacher/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.assignCourseTeacher,
+);
 courseRoutes.delete(
   "/remove-teacher/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   courseController.removeCourseTeacher,
 );
 

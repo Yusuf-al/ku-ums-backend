@@ -924,12 +924,12 @@ ${log32.fields?.reason}`;
       y2.e = getBase10Exponent2(xd, e);
       return external2 ? finalise2(y2, pr, rm) : y2;
     };
-    P3.precision = P3.sd = function(z17) {
+    P3.precision = P3.sd = function(z18) {
       var k2, x2 = this;
-      if (z17 !== void 0 && z17 !== !!z17 && z17 !== 1 && z17 !== 0) throw Error(invalidArgument2 + z17);
+      if (z18 !== void 0 && z18 !== !!z18 && z18 !== 1 && z18 !== 0) throw Error(invalidArgument2 + z18);
       if (x2.d) {
         k2 = getPrecision2(x2.d);
-        if (z17 && x2.e + 1 > k2) k2 = x2.e + 1;
+        if (z18 && x2.e + 1 > k2) k2 = x2.e + 1;
       } else {
         k2 = NaN;
       }
@@ -3092,7 +3092,7 @@ var require_client = __commonJS({
     }
     var Ao = require_dist();
     var Jt = {};
-    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z17, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
+    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z18, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
     var Yr;
     var Ai;
     var Ci;
@@ -3107,7 +3107,7 @@ var require_client = __commonJS({
       };
     }
     var uu = v2(0, 0);
-    var z17 = v2(1, 22);
+    var z18 = v2(1, 22);
     var ot = v2(2, 22);
     var cu = v2(3, 23);
     var st = v2(4, 24);
@@ -3158,7 +3158,7 @@ var require_client = __commonJS({
         let { enabled: i2, namespace: o2, color: s2, log: a3 } = t;
         if (n.length !== 0 && ct.push([o2, ...n]), ct.length > Au && ct.shift(), pt.enabled(o2) || i2) {
           let l3 = n.map((c) => typeof c == "string" ? c : ku(c)), u2 = `+${Date.now() - Ni}ms`;
-          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z17(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
+          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z18(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
         }
       };
       return new Proxy(r2, { get: (n, i2) => t[i2], set: (n, i2, o2) => t[i2] = o2 });
@@ -3274,7 +3274,7 @@ var require_client = __commonJS({
     var _e2 = ((A2) => (A2.findUnique = "findUnique", A2.findUniqueOrThrow = "findUniqueOrThrow", A2.findFirst = "findFirst", A2.findFirstOrThrow = "findFirstOrThrow", A2.findMany = "findMany", A2.create = "create", A2.createMany = "createMany", A2.createManyAndReturn = "createManyAndReturn", A2.update = "update", A2.updateMany = "updateMany", A2.updateManyAndReturn = "updateManyAndReturn", A2.upsert = "upsert", A2.delete = "delete", A2.deleteMany = "deleteMany", A2.groupBy = "groupBy", A2.count = "count", A2.aggregate = "aggregate", A2.findRaw = "findRaw", A2.aggregateRaw = "aggregateRaw", A2))(_e2 || {});
     var Yi = B2(Bi());
     var Zi = B2(__require("fs"));
-    var Gi = { keyword: se2, entity: se2, value: (e) => z17(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z17(xe(e)), string: (e) => z17(at(e)), boolean: lt, number: se2, comment: ut };
+    var Gi = { keyword: se2, entity: se2, value: (e) => z18(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z18(xe(e)), string: (e) => z18(at(e)), boolean: lt, number: se2, comment: ut };
     var $u = (e) => e;
     var Zt = {};
     var Lu = 0;
@@ -3464,7 +3464,7 @@ var require_client = __commonJS({
 `);
       }
     };
-    var ju = { red: be2, gray: ut, dim: ot, bold: z17, underline: st, highlightSource: (e) => e.highlight() };
+    var ju = { red: be2, gray: ut, dim: ot, bold: z18, underline: st, highlightSource: (e) => e.highlight() };
     var Uu = { red: (e) => e, gray: (e) => e, dim: (e) => e, bold: (e) => e, underline: (e) => e, highlightSource: (e) => e };
     function Bu({ message: e, originalMethod: t, isPanic: r2, callArguments: n }) {
       return { functionName: `prisma.${t}()`, message: e, isPanic: r2 ?? false, callArguments: n };
@@ -3649,7 +3649,7 @@ var require_client = __commonJS({
     };
     var rr = (e) => e;
     var nr = { bold: rr, red: rr, green: rr, dim: rr, enabled: false };
-    var so = { bold: z17, red: be2, green: at, dim: ot, enabled: true };
+    var so = { bold: z18, red: be2, green: at, dim: ot, enabled: true };
     var Le = { write(e) {
       e.writeLine(",");
     } };
@@ -8997,7 +8997,1323 @@ var config = {
   "clientVersion": "7.8.0",
   "engineVersion": "3c6e192761c0362d496ed980de936e2f3cebcd3a",
   "activeProvider": "postgresql",
-  "inlineSchema": 'model CourseAssessmentComponent {\n  id              String             @id @default(uuid())\n  offeredCourseId String\n  createdById     String\n  name            String             @db.VarChar(100)\n  type            AssessmentType\n  maxMarks        Decimal            @db.Decimal(6, 2)\n  section         AssessmentSection? // null for ATTENDANCE, MIDTERM, FINAL_EXAM\n  isRequired      Boolean            @default(true)\n  displayOrder    Int                @default(0)\n\n  status AssignmentStatus @default(PLANNED)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  studentMarks CourseAssessmentMark[]\n  quiz         Quiz?\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([offeredCourseId, name])\n  @@index([offeredCourseId, type])\n  @@map("course_assessment_components")\n}\n\nmodel CourseAssessmentMark {\n  id                    String @id @default(uuid())\n  studentCourseResultId String\n  assessmentComponentId String\n\n  marksObtained Decimal?  @db.Decimal(6, 2)\n  remarks       String?   @db.VarChar(500)\n  evaluatedAt   DateTime? @db.Timestamptz(3)\n\n  studentCourseResult StudentCourseResult @relation(fields: [studentCourseResultId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  assessmentComponent CourseAssessmentComponent @relation(fields: [assessmentComponentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([studentCourseResultId, assessmentComponentId])\n  @@index([assessmentComponentId])\n  @@map("course_assessment_marks")\n}\n\nmodel OfferedCourseInstructor {\n  id               String   @id @default(uuid())\n  offeredCourseId  String\n  teacherId        String\n  isLeadInstructor Boolean  @default(false)\n  assignedAt       DateTime @default(now()) @db.Timestamptz(3)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Cascade)\n\n  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict)\n\n  @@unique([offeredCourseId, teacherId])\n  @@index([teacherId])\n  @@map("offered_course_instructors")\n}\n\nmodel StudentTermRegistrationCourse {\n  id              String   @id @default(uuid())\n  registrationId  String\n  offeredCourseId String\n  registeredAt    DateTime @default(now()) @db.Timestamptz(3)\n\n  registration StudentTermRegistration @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([registrationId, offeredCourseId])\n  @@index([offeredCourseId])\n  @@map("student_term_registration_courses")\n}\n\nmodel AcademicBuilding {\n  id          String  @id @default(uuid())\n  name        String  @db.VarChar(150)\n  code        String  @unique @db.VarChar(30)\n  floors      Int\n  location    String  @db.VarChar(255)\n  description String? @db.Text\n\n  // One building contains multiple rooms\n  classrooms Classroom[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([name])\n  @@map("academic_buildings")\n}\n\nmodel AcademicCalendarDay {\n  id       String                  @id @default(uuid())\n  date     DateTime                @unique @db.Date\n  type     AcademicCalendarDayType\n  title    String?                 @db.VarChar(150)\n  isActive Boolean                 @default(true)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@map("academic_calendar_days")\n}\n\nmodel AcademicTerm {\n  id String @id @default(uuid())\n\n  year            String\n  termNo          String\n  academicSession String @db.VarChar(20)\n  name            String @db.VarChar(100)\n\n  startDate DateTime  @db.Date\n  endDate   DateTime? @db.Date\n\n  registrationStart DateTime? @db.Date\n  registrationEnd   DateTime? @db.Date\n\n  status    TermStatus @default(PLANNED)\n  isCurrent Boolean    @default(false)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  offeredCourses           OfferedCourse[]\n  studentEnrollments       StudentTermEnrollment[]\n  studentTermRegistrations StudentTermRegistration[]\n\n  @@unique([year, termNo, academicSession])\n  @@index([year, termNo])\n  @@index([academicSession])\n  @@index([status])\n  @@map("academic_terms")\n}\n\nmodel ChatGroup {\n  id              String @id @default(uuid())\n  offeredCourseId String @unique\n\n  name        String  @db.VarChar(150)\n  description String? @db.VarChar(500)\n  image       String?\n\n  isActive Boolean @default(true)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  members  ChatGroupMember[]\n  messages ChatMessage[]\n  policy   ChatGroupPolicy?\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@map("chat_groups")\n}\n\nmodel ChatGroupMember {\n  id          String @id @default(uuid())\n  chatGroupId String\n  userId      String\n\n  role   ChatGroupRole    @default(MEMBER)\n  status ChatMemberStatus @default(ACTIVE)\n\n  canSendMessage Boolean @default(true)\n\n  joinedAt  DateTime  @default(now()) @db.Timestamptz(3)\n  removedAt DateTime? @db.Timestamptz(3)\n\n  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  sentMessages ChatMessage[]\n  readReceipts MessageReadReceipt[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([chatGroupId, userId])\n  @@index([userId, status])\n  @@index([chatGroupId, role, status])\n  @@map("chat_group_members")\n}\n\nmodel ChatGroupPolicy {\n  id          String @id @default(uuid())\n  chatGroupId String @unique\n\n  messagePolicy ChatMessagePolicy @default(ALL_MEMBERS)\n\n  updatedById String?\n\n  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@map("chat_group_policies")\n}\n\n// model ChatMessage {\n//   id          String @id @default(uuid())\n//   chatGroupId String\n//   senderId    String\n\n//   content String?         @db.Text\n//   type    ChatMessageType @default(TEXT)\n\n//   fileUrl  String?\n//   fileName String?\n\n//   replyToMessageId String?\n\n//   editedAt  DateTime? @db.Timestamptz(3)\n//   deletedAt DateTime? @db.Timestamptz(3)\n\n//   chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n//   sender ChatGroupMember @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n//   replyTo ChatMessage? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n//   replies ChatMessage[] @relation("MessageReplies")\n\n//   readReceipts MessageReadReceipt[]\n\n//   createdAt DateTime @default(now()) @db.Timestamptz(3)\n//   updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n//   @@index([chatGroupId, createdAt])\n//   @@index([senderId])\n//   @@index([replyToMessageId])\n//   @@map("chat_messages")\n// }\n\nmodel ChatMessage {\n  id          String @id @default(uuid())\n  chatGroupId String\n  senderId    String\n\n  content String?         @db.Text\n  type    ChatMessageType @default(TEXT)\n\n  fileUrl          String?\n  fileName         String?\n  filePublicId     String? // Cloudinary public_id (needed for delete)\n  fileMimeType     String?\n  fileSize         Int? // bytes\n  fileResourceType String? // Cloudinary resource type: "image" | "video" | "raw"\n\n  replyToMessageId String?\n\n  editedAt  DateTime? @db.Timestamptz(3)\n  deletedAt DateTime? @db.Timestamptz(3)\n\n  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  sender ChatGroupMember @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  replyTo ChatMessage? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  replies ChatMessage[] @relation("MessageReplies")\n\n  readReceipts MessageReadReceipt[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([chatGroupId, createdAt])\n  @@index([senderId])\n  @@index([replyToMessageId])\n  @@map("chat_messages")\n}\n\nmodel Classroom {\n  id          String     @id @default(uuid())\n  roomNo      String     @db.VarChar(30)\n  title       String     @db.VarChar(150)\n  description String?    @db.Text\n  roomType    RoomType   @default(CLASSROOM)\n  floorNo     Int\n  capacity    Int?\n  status      RoomStatus @default(AVAILABLE)\n\n  // Every room belongs to one building\n  academicBuildingId String\n  academicBuilding   AcademicBuilding @relation(fields: [academicBuildingId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  classSchedules ClassSchedule[]\n  examSessions   ExamSession[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  // Room numbers must be unique within each building\n  @@unique([academicBuildingId, roomNo])\n  @@index([academicBuildingId, roomType])\n  @@index([status])\n  @@map("classrooms")\n}\n\nmodel ClassSchedule {\n  id              String @id @default(uuid())\n  offeredCourseId String\n  classroomId     String\n\n  day       WeekDay\n  startTime String\n  endTime   String\n\n  isActive Boolean @default(true)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  classSessions ClassSession[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([offeredCourseId, day])\n  @@index([classroomId, day])\n  @@index([day, startTime])\n  @@map("class_schedules")\n}\n\nmodel ClassSession {\n  id              String @id @default(uuid())\n  classScheduleId String\n  teacherId       String\n\n  sessionDate DateTime @db.Date\n  startTime   String\n  endTime     String\n\n  status ClassSessionStatus @default(SCHEDULED)\n\n  attendanceStartedAt   DateTime? @db.Timestamptz(3)\n  attendanceSubmittedAt DateTime? @db.Timestamptz(3)\n  finalizedAt           DateTime? @db.Timestamptz(3)\n\n  remarks String? @db.VarChar(500)\n\n  classSchedule ClassSchedule @relation(fields: [classScheduleId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  attendances StudentAttendance[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([classScheduleId, sessionDate])\n  @@index([teacherId, sessionDate])\n  @@index([sessionDate, status])\n  @@map("class_sessions")\n}\n\nmodel Course {\n  id          String  @id @default(uuid())\n  courseCode  String  @db.VarChar(30)\n  title       String  @db.VarChar(200)\n  description String? @db.Text\n\n  credit    Decimal      @db.Decimal(4, 2)\n  isOffered Boolean      @default(false)\n  status    CourseStatus @default(ACTIVE)\n  type      String?\n\n  disciplineId String\n  discipline   Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  offeredCourses OfferedCourse[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  //   @@unique([disciplineId, courseCode])\n  @@index([title])\n  //   @@index([disciplineId, status])\n  @@index([isOffered])\n  @@map("courses")\n}\n\nmodel Discipline {\n  id          String             @id @default(uuid())\n  name        String             @db.VarChar(150)\n  code        String             @db.VarChar(30)\n  description String?            @db.Text\n  email       String?            @db.VarChar(255)\n  phone       String?            @db.VarChar(30)\n  status      OrganizationStatus @default(ACTIVE)\n\n  schoolId String\n  school   School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  headId String? @unique\n  head   User?   @relation("DisciplineHead", fields: [headId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  teachers       Teacher[]\n  staffs         StaffProfile[]\n  courses        Course[]\n  offeredCourses OfferedCourse[]\n  students       Student[]       @relation("DisciplineStudent")\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([schoolId, name])\n  @@unique([schoolId, code])\n  @@index([schoolId, status])\n  @@map("disciplines")\n}\n\nenum UserRole {\n  STUDENT\n  TEACHER\n  STAFF\n  SUPER_ADMIN\n}\n\nenum UserStatus {\n  ACTIVE\n  INACTIVE\n  SUSPENDED\n  DELETED\n}\n\nenum ProfileStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum EmploymentStatus {\n  ACTIVE\n  ON_LEAVE\n  RESIGNED\n  TERMINATED\n}\n\nenum TermStatus {\n  PLANNED\n  REGISTRATION_OPEN\n  IN_PROGRESS\n  COMPLETED\n  CANCELLED\n}\n\nenum CourseStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum OrganizationStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum OfferedCourseStatus {\n  PLANNED\n  OPEN\n  IN_PROGRESS\n  COMPLETED\n  CANCELLED\n}\n\nenum RoomType {\n  CLASSROOM\n  CONFERENCE_ROOM\n  TEACHER_ROOM\n  OFFICE\n  LABORATORY\n  AUDITORIUM\n  SEMINAR_ROOM\n  LIBRARY\n  OTHER\n}\n\nenum RoomStatus {\n  AVAILABLE\n  OCCUPIED\n  UNDER_MAINTENANCE\n  UNAVAILABLE\n}\n\nenum AcademicStanding {\n  GOOD_STANDING\n  PROBATION\n  SUSPENDED\n  GRADUATED\n}\n\nenum EnrollmentStatus {\n  REGISTERED\n  IN_PROGRESS\n  COMPLETED\n  WITHDRAWN\n}\n\nenum AssessmentType {\n  CONTINUOUS_ASSESSMENT\n  ATTENDANCE\n  MIDTERM\n  FINAL_EXAM\n  QUIZ\n  ASSIGNMENT\n  PRESENTATION\n  LAB\n  VIVA\n  OTHER\n}\n\nenum AssessmentSection {\n  SECTION_1\n  SECTION_2\n}\n\nenum DesignationType {\n  PROFESSOR\n  ASSOCIATE_PROFESSOR\n  ASSISTANT_PROFESSOR\n  LECTURER\n  GUEST_LECTURER\n}\n\nenum PreviousExamType {\n  SSC\n  DAKHIL\n  HSC\n  ALIM\n  O_LEVEL\n  A_LEVEL\n  DIPLOMA\n}\n\nenum TermRegistrationStatus {\n  DRAFT\n  PENDING\n  APPROVED\n  REJECTED\n  CANCELLED\n}\n\nenum AccessList {\n  CREATE_STUDENT\n  CREATE_TEACHER\n  CREATE_CA\n  ATTENDANCE_BLOCK\n  APPROVE_STUDENT_REGISTRATION\n  CREATE_NOTICE\n  OFFER_COURSE\n  CREATE_TERM\n  BLOCK_STUDENT\n  VIEW_COURSE_REGISTRATIONS\n}\n\nenum AssignmentStatus {\n  PLANNED\n  IN_PROGRESS\n  COMPLETED\n  CANCELLED\n}\n\nenum WeekDay {\n  SUNDAY\n  MONDAY\n  TUESDAY\n  WEDNESDAY\n  THURSDAY\n}\n\nenum AttendanceStatus {\n  NOT_MARKED\n  PRESENT\n  ABSENT\n}\n\nenum ClassSessionStatus {\n  SCHEDULED\n  CONDUCTED\n  NOT_TAKEN\n  CANCELLED\n}\n\nenum AttendanceSource {\n  SYSTEM\n  TEACHER\n}\n\nenum ChatGroupRole {\n  ADMIN\n  MODERATOR\n  MEMBER\n}\n\nenum ChatMessagePolicy {\n  ALL_MEMBERS\n  SPECIFIC_STUDENTS\n  ADMIN_AND_MODERATOR_ONLY\n  ADMIN_ONLY\n}\n\nenum ChatMemberStatus {\n  ACTIVE\n  DEACTIVE\n}\n\nenum ChatMessageType {\n  TEXT\n  IMAGE\n  FILE\n  SYSTEM\n}\n\nenum QuizStatus {\n  DRAFT\n  PUBLISHED\n  CLOSED\n  ARCHIVED\n}\n\nenum QuizQuestionType {\n  SINGLE_CHOICE\n  MULTIPLE_CHOICE\n}\n\nenum QuizAttemptStatus {\n  IN_PROGRESS\n  SUBMITTED\n  EXPIRED\n}\n\nenum ExamType {\n  MIDTERM\n  FINAL\n  QUIZ\n  LAB\n  VIVA\n  IMPROVEMENT\n  RETAKE\n  OTHER\n}\n\nenum ExamScheduleStatus {\n  DRAFT\n  PUBLISHED\n  CANCELLED\n}\n\nenum AcademicCalendarDayType {\n  HOLIDAY\n  NON_EXAM_DAY\n  EXAM_DAY\n  BLOCKED\n}\n\nmodel ExamRoom {\n  id             String  @id @default(uuid())\n  buildingNumber String  @db.VarChar(50)\n  roomNumber     String  @db.VarChar(50)\n  capacity       Int\n  isActive       Boolean @default(true)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([buildingNumber, roomNumber])\n  @@map("exam_rooms")\n}\n\nmodel ExamSession {\n  id        String              @id @default(uuid())\n  roomId    String\n  examDate  DateTime            @db.Date\n  startTime DateTime            @db.Timestamptz(3)\n  endTime   DateTime            @db.Timestamptz(3)\n  status    ExamScheduleStatus  @default(DRAFT)\n  title     String?             @db.VarChar(150)\n  courses   ExamSessionCourse[]\n\n  room Classroom @relation(fields: [roomId], references: [id], onDelete: Restrict)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([roomId, examDate])\n  @@index([examDate, startTime, endTime])\n  @@map("exam_sessions")\n}\n\nmodel ExamSessionCourse {\n  id              String   @id @default(uuid())\n  examSessionId   String\n  offeredCourseId String\n  examType        ExamType @default(FINAL)\n\n  examSession   ExamSession   @relation(fields: [examSessionId], references: [id], onDelete: Cascade)\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict)\n\n  // One exam per offered course and exam type\n  @@unique([offeredCourseId, examType])\n  @@index([examSessionId])\n  @@map("exam_session_courses")\n}\n\nmodel MessageReadReceipt {\n  id        String @id @default(uuid())\n  messageId String\n  memberId  String\n\n  seenAt DateTime @default(now()) @db.Timestamptz(3)\n\n  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  member ChatGroupMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  @@unique([messageId, memberId])\n  @@index([memberId, seenAt])\n  @@map("message_read_receipts")\n}\n\nmodel OfferedCourse {\n  id String @id @default(uuid())\n\n  disciplineId String\n  termId       String\n  courseId     String\n  academicTerm String // "1st Term" | "2nd Term" | "Short Term"\n  academicYear String // "1st Year" ... "4th Year"\n\n  instructorIds String[] @default([]) // Not foreign keys; see note below\n\n  capacity     Int?\n  status       OfferedCourseStatus @default(PLANNED)\n  isCompulsory Boolean             @default(true)\n\n  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  instructors          OfferedCourseInstructor[]\n  studentResults       StudentCourseResult[]\n  assessmentComponents CourseAssessmentComponent[]\n  studentRegistrations StudentTermRegistrationCourse[]\n  classSchedules       ClassSchedule[]\n  examSessionCourses   ExamSessionCourse[]\n\n  chatGroup ChatGroup?\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([disciplineId, courseId, termId])\n  @@index([courseId, termId])\n  @@index([disciplineId, termId])\n  @@index([termId, status])\n  @@map("offered_courses")\n}\n\nmodel Quiz {\n  id           String @id @default(uuid())\n  assessmentId String @unique\n\n  title        String  @db.VarChar(200)\n  description  String?\n  instructions String?\n\n  startAt         DateTime @db.Timestamptz(3)\n  endAt           DateTime @db.Timestamptz(3)\n  durationMinutes Int?\n  maxAttempts     Int      @default(1)\n\n  shuffleQuestions Boolean @default(false)\n  shuffleOptions   Boolean @default(false)\n\n  status QuizStatus @default(DRAFT)\n\n  assessment CourseAssessmentComponent @relation(fields: [assessmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  questions QuizQuestion[]\n  attempts  QuizAttempt[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([status, startAt, endAt])\n  @@map("quizzes")\n}\n\nmodel QuizAttempt {\n  id        String @id @default(uuid())\n  quizId    String\n  studentId String\n\n  attemptNumber Int @default(1)\n\n  startedAt   DateTime  @default(now()) @db.Timestamptz(3)\n  submittedAt DateTime? @db.Timestamptz(3)\n\n  status QuizAttemptStatus @default(IN_PROGRESS)\n\n  totalQuestions Int @default(0)\n  attemptedCount Int @default(0)\n  correctCount   Int @default(0)\n  wrongCount     Int @default(0)\n\n  obtainedMarks Decimal? @db.Decimal(6, 2)\n\n  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  answers QuizAttemptAnswer[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([quizId, studentId, attemptNumber])\n  @@index([quizId, studentId])\n  @@index([studentId, status])\n  @@map("quiz_attempts")\n}\n\nmodel QuizAttemptAnswer {\n  id         String @id @default(uuid())\n  attemptId  String\n  questionId String\n\n  isCorrect    Boolean?\n  marksAwarded Decimal  @default(0) @db.Decimal(6, 2)\n\n  attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  selectedOptions QuizAttemptAnswerOption[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([attemptId, questionId])\n  @@index([questionId])\n  @@map("quiz_attempt_answers")\n}\n\nmodel QuizAttemptAnswerOption {\n  id       String @id @default(uuid())\n  answerId String\n  optionId String\n\n  answer QuizAttemptAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  option QuizQuestionOption @relation(fields: [optionId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  @@unique([answerId, optionId])\n  @@index([optionId])\n  @@map("quiz_attempt_answer_options")\n}\n\nmodel QuizQuestion {\n  id     String @id @default(uuid())\n  quizId String\n\n  questionText String           @db.Text\n  type         QuizQuestionType\n\n  marks Decimal @db.Decimal(6, 2)\n\n  displayOrder Int @default(0)\n\n  isRequired Boolean @default(true)\n\n  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  options QuizQuestionOption[]\n\n  answers QuizAttemptAnswer[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([quizId, displayOrder])\n  @@map("quiz_questions")\n}\n\nmodel QuizQuestionOption {\n  id         String @id @default(uuid())\n  questionId String\n\n  optionText String @db.Text\n\n  isCorrect Boolean @default(false)\n\n  displayOrder Int @default(0)\n\n  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  selectedBy QuizAttemptAnswerOption[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([questionId, displayOrder])\n  @@map("quiz_question_options")\n}\n\n// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider = "prisma-client"\n  output   = "../../generated/prisma"\n}\n\ndatasource db {\n  provider = "postgresql"\n}\n\nmodel School {\n  id          String             @id @default(uuid())\n  name        String             @db.VarChar(150)\n  code        String             @unique @db.VarChar(30)\n  description String?            @db.Text\n  email       String?            @db.VarChar(255)\n  phone       String?            @db.VarChar(30)\n  status      OrganizationStatus @default(ACTIVE)\n\n  deanId String? @unique\n  dean   User?   @relation("SchoolDean", fields: [deanId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  disciplines Discipline[]\n  teachers    Teacher[]\n  staffs      StaffProfile[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([status])\n  @@map("schools")\n}\n\nmodel StaffProfile {\n  id             String @id @default(uuid())\n  userId         String @unique\n  employeeNumber String @unique @db.VarChar(40)\n  jobTitle       String @db.VarChar(120)\n\n  fatherName String\n  motherName String\n  district   String\n  upazilla   String\n  address    String?\n\n  dateOfBirth DateTime\n\n  joiningDate      DateTime?        @db.Date\n  employmentStatus EmploymentStatus @default(ACTIVE)\n\n  schoolId     String\n  disciplineId String\n\n  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([schoolId, employmentStatus])\n  @@index([disciplineId, employmentStatus])\n  @@map("staff_profiles")\n}\n\nmodel StudentAcademicProfile {\n  id        String @id @default(uuid())\n  studentId String @unique\n\n  cumulativeGpa         Decimal          @default(0) @db.Decimal(4, 2)\n  totalCreditsAttempted Decimal          @default(0) @db.Decimal(7, 2)\n  totalCreditsEarned    Decimal          @default(0) @db.Decimal(7, 2)\n  academicStanding      AcademicStanding @default(GOOD_STANDING)\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@map("student_academic_profiles")\n}\n\nmodel StudentAttendance {\n  id String @id @default(uuid())\n\n  classSessionId String\n  studentId      String\n\n  status AttendanceStatus @default(NOT_MARKED)\n\n  remarks String? @db.VarChar(500)\n\n  source AttendanceSource @default(SYSTEM)\n\n  markedByTeacherId String?\n  markedAt          DateTime? @db.Timestamptz(3)\n\n  classSession ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  markedByTeacher Teacher? @relation(fields: [markedByTeacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([classSessionId, studentId])\n  @@index([studentId, status])\n  @@index([classSessionId, status])\n  @@map("student_attendances")\n}\n\nmodel StudentCourseResult {\n  id              String @id @default(uuid())\n  enrollmentId    String\n  offeredCourseId String\n\n  finalExamMarks Decimal? @db.Decimal(4, 2) // out of 60; null = not entered\n\n  // Attendance (out of 10): the override, when set, replaces the automatic mark\n  autoAttendanceMarks      Decimal?  @db.Decimal(4, 2)\n  attendanceMarksOverride  Decimal?  @db.Decimal(4, 2)\n  attendanceOverriddenById String? // teacher id\n  attendanceOverriddenAt   DateTime? @db.Timestamptz(3)\n\n  totalMarks    Decimal?  @db.Decimal(6, 2)\n  gradePoint    Decimal?  @db.Decimal(4, 2)\n  letterGrade   String?   @db.VarChar(5)\n  creditsEarned Decimal?  @db.Decimal(5, 2)\n  //   status             CourseResultStatus @default(IN_PROGRESS)\n  isFinalized   Boolean   @default(false)\n  finalizedAt   DateTime? @db.Timestamptz(3)\n\n  enrollment StudentTermEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  assessmentMarks CourseAssessmentMark[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([enrollmentId, offeredCourseId])\n  //   @@index([offeredCourseId, status])\n  @@map("student_course_results")\n}\n\nmodel StudentPastAcademicProfile {\n  id          String           @id @default(uuid())\n  studentId   String\n  examName    PreviousExamType\n  passingYear Int\n  gpa         Decimal          @db.Decimal(4, 2)\n  board       String?          @db.VarChar(100)\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([studentId, examName, passingYear])\n  @@index([studentId])\n  @@map("student_past_academic_profiles")\n}\n\nmodel StudentTermEnrollment {\n  id        String           @id @default(uuid())\n  studentId String\n  termId    String\n  status    EnrollmentStatus @default(REGISTERED)\n\n  // Official term-level result snapshot, finalized when results are published\n  termGpa           Decimal?  @db.Decimal(4, 2)\n  cumulativeGpa     Decimal?  @db.Decimal(4, 2)\n  creditsAttempted  Decimal?  @db.Decimal(7, 2)\n  creditsEarned     Decimal?  @db.Decimal(7, 2)\n  resultPublishedAt DateTime? @db.Timestamptz(3)\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  courseResults StudentCourseResult[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([studentId, termId])\n  @@index([termId, status])\n  @@map("student_term_enrollments")\n}\n\nmodel StudentTermRegistration {\n  id              String @id @default(uuid())\n  studentId       String\n  academicTermId  String\n  academicYear    String\n  academicRegTerm String\n\n  status       TermRegistrationStatus @default(DRAFT)\n  registeredAt DateTime?              @db.Timestamptz(3)\n  approvedAt   DateTime?              @db.Timestamptz(3)\n  remarks      String?                @db.Text\n\n  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  courses StudentTermRegistrationCourse[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@unique([studentId, academicTermId])\n  @@index([academicTermId, status])\n  @@map("student_term_registrations")\n}\n\nmodel Student {\n  id               String  @id @default(uuid())\n  userId           String  @unique\n  studentId        String  @unique @db.VarChar(40)\n  disciplineId     String\n  fatherName       String\n  motherName       String\n  district         String\n  upazilla         String\n  address          String?\n  admissionSession String?\n\n  discipline Discipline @relation("DisciplineStudent", fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  dateOfBirth   DateTime      @db.Date\n  admissionDate DateTime      @db.Date\n  status        ProfileStatus @default(ACTIVE)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  academicProfile StudentAcademicProfile?\n  termEnrollments StudentTermEnrollment[]\n\n  pastAcademicProfile StudentPastAcademicProfile[]\n  termRegistrations   StudentTermRegistration[]\n\n  attendances  StudentAttendance[]\n  quizAttempts QuizAttempt[]\n\n  @@index([status])\n  @@index([admissionDate])\n  @@map("students")\n}\n\nmodel Teacher {\n  id          String @id @default(uuid())\n  userId      String @unique\n  employeeOId String @unique @db.VarChar(40)\n\n  fatherName String\n  motherName String\n  district   String\n  upazilla   String\n  address    String?\n\n  designation      DesignationType?\n  dateOfBirth      DateTime         @db.Date\n  joiningDate      DateTime?        @db.Date\n  employmentStatus EmploymentStatus @default(ACTIVE)\n  officeLocation   String?          @db.VarChar(150)\n\n  schoolId     String\n  disciplineId String\n\n  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)\n\n  offeredCourseAssignments OfferedCourseInstructor[]\n\n  classSessions     ClassSession[]\n  markedAttendances StudentAttendance[]\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([schoolId, employmentStatus])\n  @@index([disciplineId, employmentStatus])\n  @@map("teachers")\n}\n\nmodel User {\n  id            String  @id @default(uuid())\n  uid           String? @unique\n  name          String  @db.VarChar(150)\n  email         String  @unique @db.VarChar(255)\n  passwordHash  String  @db.VarChar(255)\n  phone         String  @db.VarChar(30)\n  profileImage  String  @default("https://jeffjbutler.com//wp-content/uploads/2018/01/default-user.png") @db.VarChar(500)\n  imagePublicId String?\n\n  role                   UserRole\n  status                 UserStatus @default(ACTIVE)\n  isEmailVerified        Boolean    @default(false)\n  isPhoneVerified        Boolean    @default(false)\n  isFirstPasswordChanged Boolean    @default(false)\n\n  student      Student?\n  teacher      Teacher?\n  staffProfile StaffProfile?\n  accessList   AccessList[]  @default([])\n\n  chatMemberships     ChatGroupMember[]\n  updatedChatPolicies ChatGroupPolicy[]\n\n  schoolAsDean School? @relation("SchoolDean")\n\n  disciplineAsHead Discipline? @relation("DisciplineHead")\n\n  createdAt DateTime @default(now()) @db.Timestamptz(3)\n  updatedAt DateTime @updatedAt @db.Timestamptz(3)\n\n  @@index([role, status])\n  @@map("users")\n}\n',
+  "inlineSchema": `model CourseAssessmentComponent {
+  id              String             @id @default(uuid())
+  offeredCourseId String
+  createdById     String
+  name            String             @db.VarChar(100)
+  type            AssessmentType
+  maxMarks        Decimal            @db.Decimal(6, 2)
+  section         AssessmentSection? // null for ATTENDANCE, MIDTERM, FINAL_EXAM
+  isRequired      Boolean            @default(true)
+  displayOrder    Int                @default(0)
+
+  status AssignmentStatus @default(PLANNED)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  studentMarks CourseAssessmentMark[]
+  quiz         Quiz?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([offeredCourseId, name])
+  @@index([offeredCourseId, type])
+  @@map("course_assessment_components")
+}
+
+model CourseAssessmentMark {
+  id                    String @id @default(uuid())
+  studentCourseResultId String
+  assessmentComponentId String
+
+  marksObtained Decimal?  @db.Decimal(6, 2)
+  remarks       String?   @db.VarChar(500)
+  evaluatedAt   DateTime? @db.Timestamptz(3)
+
+  studentCourseResult StudentCourseResult @relation(fields: [studentCourseResultId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  assessmentComponent CourseAssessmentComponent @relation(fields: [assessmentComponentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentCourseResultId, assessmentComponentId])
+  @@index([assessmentComponentId])
+  @@map("course_assessment_marks")
+}
+
+model OfferedCourseInstructor {
+  id               String   @id @default(uuid())
+  offeredCourseId  String
+  teacherId        String
+  isLeadInstructor Boolean  @default(false)
+  assignedAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Cascade)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@unique([offeredCourseId, teacherId])
+  @@index([teacherId])
+  @@map("offered_course_instructors")
+}
+
+model StudentTermRegistrationCourse {
+  id              String   @id @default(uuid())
+  registrationId  String
+  offeredCourseId String
+  registeredAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  registration StudentTermRegistration @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([registrationId, offeredCourseId])
+  @@index([offeredCourseId])
+  @@map("student_term_registration_courses")
+}
+
+model AcademicBuilding {
+  id          String  @id @default(uuid())
+  name        String  @db.VarChar(150)
+  code        String  @unique @db.VarChar(30)
+  floors      Int
+  location    String  @db.VarChar(255)
+  description String? @db.Text
+
+  // One building contains multiple rooms
+  classrooms Classroom[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([name])
+  @@map("academic_buildings")
+}
+
+model AcademicCalendarDay {
+  id       String                  @id @default(uuid())
+  date     DateTime                @unique @db.Date
+  type     AcademicCalendarDayType
+  title    String?                 @db.VarChar(150)
+  isActive Boolean                 @default(true)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("academic_calendar_days")
+}
+
+model AcademicTerm {
+  id String @id @default(uuid())
+
+  year            String
+  termNo          String
+  academicSession String @db.VarChar(20)
+  name            String @db.VarChar(100)
+
+  startDate DateTime  @db.Date
+  endDate   DateTime? @db.Date
+
+  registrationStart DateTime? @db.Date
+  registrationEnd   DateTime? @db.Date
+
+  status    TermStatus @default(PLANNED)
+  isCurrent Boolean    @default(false)
+
+  resultsPublishedAt   DateTime? @db.Timestamptz(3)
+  resultsPublishedById String? // user id
+  completedAt          DateTime? @db.Timestamptz(3) // set when the term's data was cleaned up
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  offeredCourses           OfferedCourse[]
+  studentEnrollments       StudentTermEnrollment[]
+  studentTermRegistrations StudentTermRegistration[]
+  disciplineResults        DisciplineTermResult[]
+
+  @@unique([year, termNo, academicSession])
+  @@index([year, termNo])
+  @@index([academicSession])
+  @@index([status])
+  @@map("academic_terms")
+}
+
+model ChatGroup {
+  id              String  @id @default(uuid())
+  offeredCourseId String? @unique // null once the term is completed
+
+  name        String  @db.VarChar(150)
+  description String? @db.VarChar(500)
+  image       String?
+
+  isActive Boolean @default(true)
+
+  offeredCourse OfferedCourse? @relation(fields: [offeredCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  members  ChatGroupMember[]
+  messages ChatMessage[]
+  policy   ChatGroupPolicy?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("chat_groups")
+}
+
+model ChatGroupMember {
+  id          String @id @default(uuid())
+  chatGroupId String
+  userId      String
+
+  role   ChatGroupRole    @default(MEMBER)
+  status ChatMemberStatus @default(ACTIVE)
+
+  canSendMessage Boolean @default(true)
+
+  joinedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  removedAt DateTime? @db.Timestamptz(3)
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  sentMessages ChatMessage[]
+  readReceipts MessageReadReceipt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([chatGroupId, userId])
+  @@index([userId, status])
+  @@index([chatGroupId, role, status])
+  @@map("chat_group_members")
+}
+
+model ChatGroupPolicy {
+  id          String @id @default(uuid())
+  chatGroupId String @unique
+
+  messagePolicy ChatMessagePolicy @default(ALL_MEMBERS)
+
+  updatedById String?
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("chat_group_policies")
+}
+
+// model ChatMessage {
+//   id          String @id @default(uuid())
+//   chatGroupId String
+//   senderId    String
+
+//   content String?         @db.Text
+//   type    ChatMessageType @default(TEXT)
+
+//   fileUrl  String?
+//   fileName String?
+
+//   replyToMessageId String?
+
+//   editedAt  DateTime? @db.Timestamptz(3)
+//   deletedAt DateTime? @db.Timestamptz(3)
+
+//   chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+//   sender ChatGroupMember @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+//   replyTo ChatMessage? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+//   replies ChatMessage[] @relation("MessageReplies")
+
+//   readReceipts MessageReadReceipt[]
+
+//   createdAt DateTime @default(now()) @db.Timestamptz(3)
+//   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+//   @@index([chatGroupId, createdAt])
+//   @@index([senderId])
+//   @@index([replyToMessageId])
+//   @@map("chat_messages")
+// }
+
+model ChatMessage {
+  id          String @id @default(uuid())
+  chatGroupId String
+  senderId    String
+
+  content String?         @db.Text
+  type    ChatMessageType @default(TEXT)
+
+  fileUrl          String?
+  fileName         String?
+  filePublicId     String? // Cloudinary public_id (needed for delete)
+  fileMimeType     String?
+  fileSize         Int? // bytes
+  fileResourceType String? // Cloudinary resource type: "image" | "video" | "raw"
+
+  replyToMessageId String?
+
+  editedAt  DateTime? @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  chatGroup ChatGroup @relation(fields: [chatGroupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  sender ChatGroupMember @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  replyTo ChatMessage? @relation("MessageReplies", fields: [replyToMessageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  replies ChatMessage[] @relation("MessageReplies")
+
+  readReceipts MessageReadReceipt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([chatGroupId, createdAt])
+  @@index([senderId])
+  @@index([replyToMessageId])
+  @@map("chat_messages")
+}
+
+model Classroom {
+  id          String     @id @default(uuid())
+  roomNo      String     @db.VarChar(30)
+  title       String     @db.VarChar(150)
+  description String?    @db.Text
+  roomType    RoomType   @default(CLASSROOM)
+  floorNo     Int
+  capacity    Int?
+  status      RoomStatus @default(AVAILABLE)
+
+  // Every room belongs to one building
+  academicBuildingId String
+  academicBuilding   AcademicBuilding @relation(fields: [academicBuildingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classSchedules ClassSchedule[]
+  examSessions   ExamSession[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  // Room numbers must be unique within each building
+  @@unique([academicBuildingId, roomNo])
+  @@index([academicBuildingId, roomType])
+  @@index([status])
+  @@map("classrooms")
+}
+
+model ClassSchedule {
+  id              String @id @default(uuid())
+  offeredCourseId String
+  classroomId     String
+
+  day       WeekDay
+  startTime String
+  endTime   String
+
+  isActive Boolean @default(true)
+
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  classSessions ClassSession[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([offeredCourseId, day])
+  @@index([classroomId, day])
+  @@index([day, startTime])
+  @@map("class_schedules")
+}
+
+model ClassSession {
+  id              String @id @default(uuid())
+  classScheduleId String
+  teacherId       String
+
+  sessionDate DateTime @db.Date
+  startTime   String
+  endTime     String
+
+  status ClassSessionStatus @default(SCHEDULED)
+
+  attendanceStartedAt   DateTime? @db.Timestamptz(3)
+  attendanceSubmittedAt DateTime? @db.Timestamptz(3)
+  finalizedAt           DateTime? @db.Timestamptz(3)
+
+  remarks String? @db.VarChar(500)
+
+  classSchedule ClassSchedule @relation(fields: [classScheduleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  attendances StudentAttendance[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([classScheduleId, sessionDate])
+  @@index([teacherId, sessionDate])
+  @@index([sessionDate, status])
+  @@map("class_sessions")
+}
+
+model Course {
+  id          String  @id @default(uuid())
+  courseCode  String  @db.VarChar(30)
+  title       String  @db.VarChar(200)
+  description String? @db.Text
+
+  credit    Decimal      @db.Decimal(4, 2)
+  isOffered Boolean      @default(false)
+  status    CourseStatus @default(ACTIVE)
+  type      String?
+
+  disciplineId String
+  discipline   Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourses OfferedCourse[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  //   @@unique([disciplineId, courseCode])
+  @@index([title])
+  //   @@index([disciplineId, status])
+  @@index([isOffered])
+  @@map("courses")
+}
+
+// One discipline's hand-off of a term's results. No row = staff are still reviewing.
+model DisciplineTermResult {
+  id           String                 @id @default(uuid())
+  termId       String
+  disciplineId String
+  status       DisciplineResultStatus
+
+  submittedById String? // user id
+  submittedAt   DateTime? @db.Timestamptz(3)
+  returnedById  String? // user id
+  returnedAt    DateTime? @db.Timestamptz(3)
+  remarks       String?   @db.VarChar(500)
+
+  term       AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discipline Discipline   @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([termId, disciplineId])
+  @@index([disciplineId])
+  @@map("discipline_term_results")
+}
+
+model Discipline {
+  id          String             @id @default(uuid())
+  name        String             @db.VarChar(150)
+  code        String             @db.VarChar(30)
+  description String?            @db.Text
+  email       String?            @db.VarChar(255)
+  phone       String?            @db.VarChar(30)
+  status      OrganizationStatus @default(ACTIVE)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  headId String? @unique
+  head   User?   @relation("DisciplineHead", fields: [headId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  teachers       Teacher[]
+  staffs         StaffProfile[]
+  courses        Course[]
+  offeredCourses OfferedCourse[]
+  termResults    DisciplineTermResult[]
+  students       Student[]              @relation("DisciplineStudent")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([schoolId, name])
+  @@unique([schoolId, code])
+  @@index([schoolId, status])
+  @@map("disciplines")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  STAFF
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ProfileStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+  TERMINATED
+}
+
+enum TermStatus {
+  PLANNED
+  REGISTRATION_OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum CourseStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum OfferedCourseStatus {
+  PLANNED
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum RoomType {
+  CLASSROOM
+  CONFERENCE_ROOM
+  TEACHER_ROOM
+  OFFICE
+  LABORATORY
+  AUDITORIUM
+  SEMINAR_ROOM
+  LIBRARY
+  OTHER
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  UNDER_MAINTENANCE
+  UNAVAILABLE
+}
+
+enum AcademicStanding {
+  GOOD_STANDING
+  PROBATION
+  SUSPENDED
+  GRADUATED
+}
+
+enum EnrollmentStatus {
+  REGISTERED
+  IN_PROGRESS
+  COMPLETED
+  WITHDRAWN
+}
+
+// Discipline staff's decision on one student's term results
+enum ResultReviewStatus {
+  PENDING
+  APPROVED
+  RETURNED
+}
+
+// Hand-off of a whole discipline's results to the super admin
+enum DisciplineResultStatus {
+  SUBMITTED
+  RETURNED
+}
+
+enum AssessmentType {
+  CONTINUOUS_ASSESSMENT
+  ATTENDANCE
+  MIDTERM
+  FINAL_EXAM
+  QUIZ
+  ASSIGNMENT
+  PRESENTATION
+  LAB
+  VIVA
+  OTHER
+}
+
+enum AssessmentSection {
+  SECTION_1
+  SECTION_2
+}
+
+enum DesignationType {
+  PROFESSOR
+  ASSOCIATE_PROFESSOR
+  ASSISTANT_PROFESSOR
+  LECTURER
+  GUEST_LECTURER
+}
+
+enum PreviousExamType {
+  SSC
+  DAKHIL
+  HSC
+  ALIM
+  O_LEVEL
+  A_LEVEL
+  DIPLOMA
+}
+
+enum TermRegistrationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AccessList {
+  CREATE_STUDENT
+  CREATE_TEACHER
+  CREATE_CA
+  ATTENDANCE_BLOCK
+  APPROVE_STUDENT_REGISTRATION
+  CREATE_NOTICE
+  OFFER_COURSE
+  CREATE_TERM
+  BLOCK_STUDENT
+  VIEW_COURSE_REGISTRATIONS
+}
+
+enum AssignmentStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum WeekDay {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+}
+
+enum AttendanceStatus {
+  NOT_MARKED
+  PRESENT
+  ABSENT
+}
+
+enum ClassSessionStatus {
+  SCHEDULED
+  CONDUCTED
+  NOT_TAKEN
+  CANCELLED
+}
+
+enum AttendanceSource {
+  SYSTEM
+  TEACHER
+}
+
+enum ChatGroupRole {
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum ChatMessagePolicy {
+  ALL_MEMBERS
+  SPECIFIC_STUDENTS
+  ADMIN_AND_MODERATOR_ONLY
+  ADMIN_ONLY
+}
+
+enum ChatMemberStatus {
+  ACTIVE
+  DEACTIVE
+}
+
+enum ChatMessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum QuizQuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
+enum ExamType {
+  MIDTERM
+  FINAL
+  QUIZ
+  LAB
+  VIVA
+  IMPROVEMENT
+  RETAKE
+  OTHER
+}
+
+enum ExamScheduleStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum AcademicCalendarDayType {
+  HOLIDAY
+  NON_EXAM_DAY
+  EXAM_DAY
+  BLOCKED
+}
+
+model ExamRoom {
+  id             String  @id @default(uuid())
+  buildingNumber String  @db.VarChar(50)
+  roomNumber     String  @db.VarChar(50)
+  capacity       Int
+  isActive       Boolean @default(true)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([buildingNumber, roomNumber])
+  @@map("exam_rooms")
+}
+
+model ExamSession {
+  id        String              @id @default(uuid())
+  roomId    String
+  examDate  DateTime            @db.Date
+  startTime DateTime            @db.Timestamptz(3)
+  endTime   DateTime            @db.Timestamptz(3)
+  status    ExamScheduleStatus  @default(DRAFT)
+  title     String?             @db.VarChar(150)
+  courses   ExamSessionCourse[]
+
+  room Classroom @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([roomId, examDate])
+  @@index([examDate, startTime, endTime])
+  @@map("exam_sessions")
+}
+
+model ExamSessionCourse {
+  id              String   @id @default(uuid())
+  examSessionId   String
+  offeredCourseId String
+  examType        ExamType @default(FINAL)
+
+  examSession   ExamSession   @relation(fields: [examSessionId], references: [id], onDelete: Cascade)
+  offeredCourse OfferedCourse @relation(fields: [offeredCourseId], references: [id], onDelete: Restrict)
+
+  // One exam per offered course and exam type
+  @@unique([offeredCourseId, examType])
+  @@index([examSessionId])
+  @@map("exam_session_courses")
+}
+
+model MessageReadReceipt {
+  id        String @id @default(uuid())
+  messageId String
+  memberId  String
+
+  seenAt DateTime @default(now()) @db.Timestamptz(3)
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  member ChatGroupMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([messageId, memberId])
+  @@index([memberId, seenAt])
+  @@map("message_read_receipts")
+}
+
+model OfferedCourse {
+  id String @id @default(uuid())
+
+  disciplineId String
+  termId       String
+  courseId     String
+  academicTerm String // "1st Term" | "2nd Term" | "Short Term"
+  academicYear String // "1st Year" ... "4th Year"
+
+  instructorIds String[] @default([]) // Not foreign keys; see note below
+
+  capacity     Int?
+  status       OfferedCourseStatus @default(PLANNED)
+  isCompulsory Boolean             @default(true)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  instructors          OfferedCourseInstructor[]
+  studentResults       StudentCourseResult[]
+  assessmentComponents CourseAssessmentComponent[]
+  studentRegistrations StudentTermRegistrationCourse[]
+  classSchedules       ClassSchedule[]
+  examSessionCourses   ExamSessionCourse[]
+
+  chatGroup ChatGroup?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([disciplineId, courseId, termId])
+  @@index([courseId, termId])
+  @@index([disciplineId, termId])
+  @@index([termId, status])
+  @@map("offered_courses")
+}
+
+model Quiz {
+  id           String @id @default(uuid())
+  assessmentId String @unique
+
+  title        String  @db.VarChar(200)
+  description  String?
+  instructions String?
+
+  startAt         DateTime @db.Timestamptz(3)
+  endAt           DateTime @db.Timestamptz(3)
+  durationMinutes Int?
+  maxAttempts     Int      @default(1)
+
+  shuffleQuestions Boolean @default(false)
+  shuffleOptions   Boolean @default(false)
+
+  status QuizStatus @default(DRAFT)
+
+  assessment CourseAssessmentComponent @relation(fields: [assessmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status, startAt, endAt])
+  @@map("quizzes")
+}
+
+model QuizAttempt {
+  id        String @id @default(uuid())
+  quizId    String
+  studentId String
+
+  attemptNumber Int @default(1)
+
+  startedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  submittedAt DateTime? @db.Timestamptz(3)
+
+  status QuizAttemptStatus @default(IN_PROGRESS)
+
+  totalQuestions Int @default(0)
+  attemptedCount Int @default(0)
+  correctCount   Int @default(0)
+  wrongCount     Int @default(0)
+
+  obtainedMarks Decimal? @db.Decimal(6, 2)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  answers QuizAttemptAnswer[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([quizId, studentId, attemptNumber])
+  @@index([quizId, studentId])
+  @@index([studentId, status])
+  @@map("quiz_attempts")
+}
+
+model QuizAttemptAnswer {
+  id         String @id @default(uuid())
+  attemptId  String
+  questionId String
+
+  isCorrect    Boolean?
+  marksAwarded Decimal  @default(0) @db.Decimal(6, 2)
+
+  attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  selectedOptions QuizAttemptAnswerOption[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+  @@map("quiz_attempt_answers")
+}
+
+model QuizAttemptAnswerOption {
+  id       String @id @default(uuid())
+  answerId String
+  optionId String
+
+  answer QuizAttemptAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  option QuizQuestionOption @relation(fields: [optionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([answerId, optionId])
+  @@index([optionId])
+  @@map("quiz_attempt_answer_options")
+}
+
+model QuizQuestion {
+  id     String @id @default(uuid())
+  quizId String
+
+  questionText String           @db.Text
+  type         QuizQuestionType
+
+  marks Decimal @db.Decimal(6, 2)
+
+  displayOrder Int @default(0)
+
+  isRequired Boolean @default(true)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  options QuizQuestionOption[]
+
+  answers QuizAttemptAnswer[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([quizId, displayOrder])
+  @@map("quiz_questions")
+}
+
+model QuizQuestionOption {
+  id         String @id @default(uuid())
+  questionId String
+
+  optionText String @db.Text
+
+  isCorrect Boolean @default(false)
+
+  displayOrder Int @default(0)
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  selectedBy QuizAttemptAnswerOption[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([questionId, displayOrder])
+  @@map("quiz_question_options")
+}
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: \`npx create-db\`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model School {
+  id          String             @id @default(uuid())
+  name        String             @db.VarChar(150)
+  code        String             @unique @db.VarChar(30)
+  description String?            @db.Text
+  email       String?            @db.VarChar(255)
+  phone       String?            @db.VarChar(30)
+  status      OrganizationStatus @default(ACTIVE)
+
+  deanId String? @unique
+  dean   User?   @relation("SchoolDean", fields: [deanId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  disciplines Discipline[]
+  teachers    Teacher[]
+  staffs      StaffProfile[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status])
+  @@map("schools")
+}
+
+model StaffProfile {
+  id             String @id @default(uuid())
+  userId         String @unique
+  employeeNumber String @unique @db.VarChar(40)
+  jobTitle       String @db.VarChar(120)
+
+  fatherName String
+  motherName String
+  district   String
+  upazilla   String
+  address    String?
+
+  dateOfBirth DateTime
+
+  joiningDate      DateTime?        @db.Date
+  employmentStatus EmploymentStatus @default(ACTIVE)
+
+  schoolId     String
+  disciplineId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([schoolId, employmentStatus])
+  @@index([disciplineId, employmentStatus])
+  @@map("staff_profiles")
+}
+
+model StudentAcademicProfile {
+  id        String @id @default(uuid())
+  studentId String @unique
+
+  cumulativeGpa         Decimal          @default(0) @db.Decimal(4, 2)
+  totalCreditsAttempted Decimal          @default(0) @db.Decimal(7, 2)
+  totalCreditsEarned    Decimal          @default(0) @db.Decimal(7, 2)
+  academicStanding      AcademicStanding @default(GOOD_STANDING)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("student_academic_profiles")
+}
+
+model StudentAttendance {
+  id String @id @default(uuid())
+
+  classSessionId String
+  studentId      String
+
+  status AttendanceStatus @default(NOT_MARKED)
+
+  remarks String? @db.VarChar(500)
+
+  source AttendanceSource @default(SYSTEM)
+
+  markedByTeacherId String?
+  markedAt          DateTime? @db.Timestamptz(3)
+
+  classSession ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  markedByTeacher Teacher? @relation(fields: [markedByTeacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([classSessionId, studentId])
+  @@index([studentId, status])
+  @@index([classSessionId, status])
+  @@map("student_attendances")
+}
+
+model StudentCourseResult {
+  id              String  @id @default(uuid())
+  enrollmentId    String
+  offeredCourseId String? // null once the term is completed and its offered courses are deleted
+
+  // Snapshot taken when results are published, so the record outlives the offered course
+  courseCode          String?  @db.VarChar(30)
+  courseTitle         String?  @db.VarChar(200)
+  courseCredit        Decimal? @db.Decimal(4, 2)
+  assessmentBreakdown Json?
+
+  // Why discipline staff sent this result back to the teacher; cleared on re-finalize
+  returnRemarks String? @db.VarChar(500)
+
+  finalExamMarks Decimal? @db.Decimal(4, 2) // out of 60; null = not entered
+
+  // Attendance (out of 10): the override, when set, replaces the automatic mark
+  autoAttendanceMarks      Decimal?  @db.Decimal(4, 2)
+  attendanceMarksOverride  Decimal?  @db.Decimal(4, 2)
+  attendanceOverriddenById String? // teacher id
+  attendanceOverriddenAt   DateTime? @db.Timestamptz(3)
+
+  totalMarks    Decimal?  @db.Decimal(6, 2)
+  gradePoint    Decimal?  @db.Decimal(4, 2)
+  letterGrade   String?   @db.VarChar(5)
+  creditsEarned Decimal?  @db.Decimal(5, 2)
+  //   status             CourseResultStatus @default(IN_PROGRESS)
+  isFinalized   Boolean   @default(false)
+  finalizedAt   DateTime? @db.Timestamptz(3)
+
+  enrollment StudentTermEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourse OfferedCourse? @relation(fields: [offeredCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  assessmentMarks CourseAssessmentMark[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([enrollmentId, offeredCourseId])
+  //   @@index([offeredCourseId, status])
+  @@map("student_course_results")
+}
+
+model StudentPastAcademicProfile {
+  id          String           @id @default(uuid())
+  studentId   String
+  examName    PreviousExamType
+  passingYear Int
+  gpa         Decimal          @db.Decimal(4, 2)
+  board       String?          @db.VarChar(100)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, examName, passingYear])
+  @@index([studentId])
+  @@map("student_past_academic_profiles")
+}
+
+model StudentTermEnrollment {
+  id        String           @id @default(uuid())
+  studentId String
+  termId    String
+  status    EnrollmentStatus @default(REGISTERED)
+
+  // Official term-level result snapshot, finalized when results are published
+  termGpa           Decimal?  @db.Decimal(4, 2)
+  cumulativeGpa     Decimal?  @db.Decimal(4, 2)
+  creditsAttempted  Decimal?  @db.Decimal(7, 2)
+  creditsEarned     Decimal?  @db.Decimal(7, 2)
+  resultPublishedAt DateTime? @db.Timestamptz(3)
+
+  // Discipline staff review; results are published only when every one is approved
+  reviewStatus  ResultReviewStatus @default(PENDING)
+  reviewedById  String? // user id
+  reviewedAt    DateTime?          @db.Timestamptz(3)
+  reviewRemarks String?            @db.VarChar(500)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  term AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  courseResults StudentCourseResult[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, termId])
+  @@index([termId, status])
+  @@map("student_term_enrollments")
+}
+
+model StudentTermRegistration {
+  id              String @id @default(uuid())
+  studentId       String
+  academicTermId  String
+  academicYear    String
+  academicRegTerm String
+
+  status       TermRegistrationStatus @default(DRAFT)
+  registeredAt DateTime?              @db.Timestamptz(3)
+  approvedAt   DateTime?              @db.Timestamptz(3)
+  remarks      String?                @db.Text
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  courses StudentTermRegistrationCourse[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, academicTermId])
+  @@index([academicTermId, status])
+  @@map("student_term_registrations")
+}
+
+model Student {
+  id               String  @id @default(uuid())
+  userId           String  @unique
+  studentId        String  @unique @db.VarChar(40)
+  disciplineId     String
+  fatherName       String
+  motherName       String
+  district         String
+  upazilla         String
+  address          String?
+  admissionSession String?
+
+  discipline Discipline @relation("DisciplineStudent", fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  dateOfBirth   DateTime      @db.Date
+  admissionDate DateTime      @db.Date
+  status        ProfileStatus @default(ACTIVE)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  academicProfile StudentAcademicProfile?
+  termEnrollments StudentTermEnrollment[]
+
+  pastAcademicProfile StudentPastAcademicProfile[]
+  termRegistrations   StudentTermRegistration[]
+
+  attendances  StudentAttendance[]
+  quizAttempts QuizAttempt[]
+
+  @@index([status])
+  @@index([admissionDate])
+  @@map("students")
+}
+
+model Teacher {
+  id          String @id @default(uuid())
+  userId      String @unique
+  employeeOId String @unique @db.VarChar(40)
+
+  fatherName String
+  motherName String
+  district   String
+  upazilla   String
+  address    String?
+
+  designation      DesignationType?
+  dateOfBirth      DateTime         @db.Date
+  joiningDate      DateTime?        @db.Date
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  officeLocation   String?          @db.VarChar(150)
+
+  schoolId     String
+  disciplineId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  discipline Discipline @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  offeredCourseAssignments OfferedCourseInstructor[]
+
+  classSessions     ClassSession[]
+  markedAttendances StudentAttendance[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([schoolId, employmentStatus])
+  @@index([disciplineId, employmentStatus])
+  @@map("teachers")
+}
+
+model User {
+  id            String  @id @default(uuid())
+  uid           String? @unique
+  name          String  @db.VarChar(150)
+  email         String  @unique @db.VarChar(255)
+  passwordHash  String  @db.VarChar(255)
+  phone         String  @db.VarChar(30)
+  profileImage  String  @default("https://jeffjbutler.com//wp-content/uploads/2018/01/default-user.png") @db.VarChar(500)
+  imagePublicId String?
+
+  role                   UserRole
+  status                 UserStatus @default(ACTIVE)
+  isEmailVerified        Boolean    @default(false)
+  isPhoneVerified        Boolean    @default(false)
+  isFirstPasswordChanged Boolean    @default(false)
+
+  student      Student?
+  teacher      Teacher?
+  staffProfile StaffProfile?
+  accessList   AccessList[]  @default([])
+
+  chatMemberships     ChatGroupMember[]
+  updatedChatPolicies ChatGroupPolicy[]
+
+  schoolAsDean School? @relation("SchoolDean")
+
+  disciplineAsHead Discipline? @relation("DisciplineHead")
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([role, status])
+  @@map("users")
+}
+`,
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -9008,10 +10324,10 @@ var config = {
     "graph": ""
   }
 };
-config.runtimeDataModel = JSON.parse('{"models":{"CourseAssessmentComponent":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"createdById","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"AssessmentType"},{"name":"maxMarks","kind":"scalar","type":"Decimal"},{"name":"section","kind":"enum","type":"AssessmentSection"},{"name":"isRequired","kind":"scalar","type":"Boolean"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"AssignmentStatus"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"CourseAssessmentComponentToOfferedCourse"},{"name":"studentMarks","kind":"object","type":"CourseAssessmentMark","relationName":"CourseAssessmentComponentToCourseAssessmentMark"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"CourseAssessmentComponentToQuiz"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"course_assessment_components"},"CourseAssessmentMark":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentCourseResultId","kind":"scalar","type":"String"},{"name":"assessmentComponentId","kind":"scalar","type":"String"},{"name":"marksObtained","kind":"scalar","type":"Decimal"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"evaluatedAt","kind":"scalar","type":"DateTime"},{"name":"studentCourseResult","kind":"object","type":"StudentCourseResult","relationName":"CourseAssessmentMarkToStudentCourseResult"},{"name":"assessmentComponent","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToCourseAssessmentMark"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"course_assessment_marks"},"OfferedCourseInstructor":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"teacherId","kind":"scalar","type":"String"},{"name":"isLeadInstructor","kind":"scalar","type":"Boolean"},{"name":"assignedAt","kind":"scalar","type":"DateTime"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToOfferedCourseInstructor"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"OfferedCourseInstructorToTeacher"}],"dbName":"offered_course_instructors"},"StudentTermRegistrationCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"registrationId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"registeredAt","kind":"scalar","type":"DateTime"},{"name":"registration","kind":"object","type":"StudentTermRegistration","relationName":"StudentTermRegistrationToStudentTermRegistrationCourse"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToStudentTermRegistrationCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_registration_courses"},"AcademicBuilding":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"floors","kind":"scalar","type":"Int"},{"name":"location","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"classrooms","kind":"object","type":"Classroom","relationName":"AcademicBuildingToClassroom"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"academic_buildings"},"AcademicCalendarDay":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"date","kind":"scalar","type":"DateTime"},{"name":"type","kind":"enum","type":"AcademicCalendarDayType"},{"name":"title","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"academic_calendar_days"},"AcademicTerm":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"year","kind":"scalar","type":"String"},{"name":"termNo","kind":"scalar","type":"String"},{"name":"academicSession","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"startDate","kind":"scalar","type":"DateTime"},{"name":"endDate","kind":"scalar","type":"DateTime"},{"name":"registrationStart","kind":"scalar","type":"DateTime"},{"name":"registrationEnd","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"TermStatus"},{"name":"isCurrent","kind":"scalar","type":"Boolean"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"AcademicTermToOfferedCourse"},{"name":"studentEnrollments","kind":"object","type":"StudentTermEnrollment","relationName":"AcademicTermToStudentTermEnrollment"},{"name":"studentTermRegistrations","kind":"object","type":"StudentTermRegistration","relationName":"AcademicTermToStudentTermRegistration"}],"dbName":"academic_terms"},"ChatGroup":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"image","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ChatGroupToOfferedCourse"},{"name":"members","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupToChatGroupMember"},{"name":"messages","kind":"object","type":"ChatMessage","relationName":"ChatGroupToChatMessage"},{"name":"policy","kind":"object","type":"ChatGroupPolicy","relationName":"ChatGroupToChatGroupPolicy"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_groups"},"ChatGroupMember":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"role","kind":"enum","type":"ChatGroupRole"},{"name":"status","kind":"enum","type":"ChatMemberStatus"},{"name":"canSendMessage","kind":"scalar","type":"Boolean"},{"name":"joinedAt","kind":"scalar","type":"DateTime"},{"name":"removedAt","kind":"scalar","type":"DateTime"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatGroupMember"},{"name":"user","kind":"object","type":"User","relationName":"ChatGroupMemberToUser"},{"name":"sentMessages","kind":"object","type":"ChatMessage","relationName":"ChatGroupMemberToChatMessage"},{"name":"readReceipts","kind":"object","type":"MessageReadReceipt","relationName":"ChatGroupMemberToMessageReadReceipt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_group_members"},"ChatGroupPolicy":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"messagePolicy","kind":"enum","type":"ChatMessagePolicy"},{"name":"updatedById","kind":"scalar","type":"String"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatGroupPolicy"},{"name":"updatedBy","kind":"object","type":"User","relationName":"ChatGroupPolicyToUser"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_group_policies"},"ChatMessage":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"senderId","kind":"scalar","type":"String"},{"name":"content","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"ChatMessageType"},{"name":"fileUrl","kind":"scalar","type":"String"},{"name":"fileName","kind":"scalar","type":"String"},{"name":"filePublicId","kind":"scalar","type":"String"},{"name":"fileMimeType","kind":"scalar","type":"String"},{"name":"fileSize","kind":"scalar","type":"Int"},{"name":"fileResourceType","kind":"scalar","type":"String"},{"name":"replyToMessageId","kind":"scalar","type":"String"},{"name":"editedAt","kind":"scalar","type":"DateTime"},{"name":"deletedAt","kind":"scalar","type":"DateTime"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatMessage"},{"name":"sender","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToChatMessage"},{"name":"replyTo","kind":"object","type":"ChatMessage","relationName":"MessageReplies"},{"name":"replies","kind":"object","type":"ChatMessage","relationName":"MessageReplies"},{"name":"readReceipts","kind":"object","type":"MessageReadReceipt","relationName":"ChatMessageToMessageReadReceipt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_messages"},"Classroom":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"roomNo","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"roomType","kind":"enum","type":"RoomType"},{"name":"floorNo","kind":"scalar","type":"Int"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"RoomStatus"},{"name":"academicBuildingId","kind":"scalar","type":"String"},{"name":"academicBuilding","kind":"object","type":"AcademicBuilding","relationName":"AcademicBuildingToClassroom"},{"name":"classSchedules","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToClassroom"},{"name":"examSessions","kind":"object","type":"ExamSession","relationName":"ClassroomToExamSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"classrooms"},"ClassSchedule":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"classroomId","kind":"scalar","type":"String"},{"name":"day","kind":"enum","type":"WeekDay"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ClassScheduleToOfferedCourse"},{"name":"classroom","kind":"object","type":"Classroom","relationName":"ClassScheduleToClassroom"},{"name":"classSessions","kind":"object","type":"ClassSession","relationName":"ClassScheduleToClassSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"class_schedules"},"ClassSession":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"classScheduleId","kind":"scalar","type":"String"},{"name":"teacherId","kind":"scalar","type":"String"},{"name":"sessionDate","kind":"scalar","type":"DateTime"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"ClassSessionStatus"},{"name":"attendanceStartedAt","kind":"scalar","type":"DateTime"},{"name":"attendanceSubmittedAt","kind":"scalar","type":"DateTime"},{"name":"finalizedAt","kind":"scalar","type":"DateTime"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"classSchedule","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToClassSession"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"ClassSessionToTeacher"},{"name":"attendances","kind":"object","type":"StudentAttendance","relationName":"ClassSessionToStudentAttendance"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"class_sessions"},"Course":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"courseCode","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"credit","kind":"scalar","type":"Decimal"},{"name":"isOffered","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"CourseStatus"},{"name":"type","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"CourseToDiscipline"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"CourseToOfferedCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"courses"},"Discipline":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"OrganizationStatus"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"school","kind":"object","type":"School","relationName":"DisciplineToSchool"},{"name":"headId","kind":"scalar","type":"String"},{"name":"head","kind":"object","type":"User","relationName":"DisciplineHead"},{"name":"teachers","kind":"object","type":"Teacher","relationName":"DisciplineToTeacher"},{"name":"staffs","kind":"object","type":"StaffProfile","relationName":"DisciplineToStaffProfile"},{"name":"courses","kind":"object","type":"Course","relationName":"CourseToDiscipline"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"DisciplineToOfferedCourse"},{"name":"students","kind":"object","type":"Student","relationName":"DisciplineStudent"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"disciplines"},"ExamRoom":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"buildingNumber","kind":"scalar","type":"String"},{"name":"roomNumber","kind":"scalar","type":"String"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"exam_rooms"},"ExamSession":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"roomId","kind":"scalar","type":"String"},{"name":"examDate","kind":"scalar","type":"DateTime"},{"name":"startTime","kind":"scalar","type":"DateTime"},{"name":"endTime","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"ExamScheduleStatus"},{"name":"title","kind":"scalar","type":"String"},{"name":"courses","kind":"object","type":"ExamSessionCourse","relationName":"ExamSessionToExamSessionCourse"},{"name":"room","kind":"object","type":"Classroom","relationName":"ClassroomToExamSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"exam_sessions"},"ExamSessionCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"examSessionId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"examType","kind":"enum","type":"ExamType"},{"name":"examSession","kind":"object","type":"ExamSession","relationName":"ExamSessionToExamSessionCourse"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ExamSessionCourseToOfferedCourse"}],"dbName":"exam_session_courses"},"MessageReadReceipt":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"messageId","kind":"scalar","type":"String"},{"name":"memberId","kind":"scalar","type":"String"},{"name":"seenAt","kind":"scalar","type":"DateTime"},{"name":"message","kind":"object","type":"ChatMessage","relationName":"ChatMessageToMessageReadReceipt"},{"name":"member","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToMessageReadReceipt"}],"dbName":"message_read_receipts"},"OfferedCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"termId","kind":"scalar","type":"String"},{"name":"courseId","kind":"scalar","type":"String"},{"name":"academicTerm","kind":"scalar","type":"String"},{"name":"academicYear","kind":"scalar","type":"String"},{"name":"instructorIds","kind":"scalar","type":"String"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"OfferedCourseStatus"},{"name":"isCompulsory","kind":"scalar","type":"Boolean"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToOfferedCourse"},{"name":"term","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToOfferedCourse"},{"name":"course","kind":"object","type":"Course","relationName":"CourseToOfferedCourse"},{"name":"instructors","kind":"object","type":"OfferedCourseInstructor","relationName":"OfferedCourseToOfferedCourseInstructor"},{"name":"studentResults","kind":"object","type":"StudentCourseResult","relationName":"OfferedCourseToStudentCourseResult"},{"name":"assessmentComponents","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToOfferedCourse"},{"name":"studentRegistrations","kind":"object","type":"StudentTermRegistrationCourse","relationName":"OfferedCourseToStudentTermRegistrationCourse"},{"name":"classSchedules","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToOfferedCourse"},{"name":"examSessionCourses","kind":"object","type":"ExamSessionCourse","relationName":"ExamSessionCourseToOfferedCourse"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToOfferedCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"offered_courses"},"Quiz":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"assessmentId","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"instructions","kind":"scalar","type":"String"},{"name":"startAt","kind":"scalar","type":"DateTime"},{"name":"endAt","kind":"scalar","type":"DateTime"},{"name":"durationMinutes","kind":"scalar","type":"Int"},{"name":"maxAttempts","kind":"scalar","type":"Int"},{"name":"shuffleQuestions","kind":"scalar","type":"Boolean"},{"name":"shuffleOptions","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"QuizStatus"},{"name":"assessment","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToQuiz"},{"name":"questions","kind":"object","type":"QuizQuestion","relationName":"QuizToQuizQuestion"},{"name":"attempts","kind":"object","type":"QuizAttempt","relationName":"QuizToQuizAttempt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quizzes"},"QuizAttempt":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"quizId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"attemptNumber","kind":"scalar","type":"Int"},{"name":"startedAt","kind":"scalar","type":"DateTime"},{"name":"submittedAt","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"QuizAttemptStatus"},{"name":"totalQuestions","kind":"scalar","type":"Int"},{"name":"attemptedCount","kind":"scalar","type":"Int"},{"name":"correctCount","kind":"scalar","type":"Int"},{"name":"wrongCount","kind":"scalar","type":"Int"},{"name":"obtainedMarks","kind":"scalar","type":"Decimal"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"QuizToQuizAttempt"},{"name":"student","kind":"object","type":"Student","relationName":"QuizAttemptToStudent"},{"name":"answers","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptToQuizAttemptAnswer"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_attempts"},"QuizAttemptAnswer":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"attemptId","kind":"scalar","type":"String"},{"name":"questionId","kind":"scalar","type":"String"},{"name":"isCorrect","kind":"scalar","type":"Boolean"},{"name":"marksAwarded","kind":"scalar","type":"Decimal"},{"name":"attempt","kind":"object","type":"QuizAttempt","relationName":"QuizAttemptToQuizAttemptAnswer"},{"name":"question","kind":"object","type":"QuizQuestion","relationName":"QuizAttemptAnswerToQuizQuestion"},{"name":"selectedOptions","kind":"object","type":"QuizAttemptAnswerOption","relationName":"QuizAttemptAnswerToQuizAttemptAnswerOption"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_attempt_answers"},"QuizAttemptAnswerOption":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"answerId","kind":"scalar","type":"String"},{"name":"optionId","kind":"scalar","type":"String"},{"name":"answer","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptAnswerToQuizAttemptAnswerOption"},{"name":"option","kind":"object","type":"QuizQuestionOption","relationName":"QuizAttemptAnswerOptionToQuizQuestionOption"}],"dbName":"quiz_attempt_answer_options"},"QuizQuestion":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"quizId","kind":"scalar","type":"String"},{"name":"questionText","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"QuizQuestionType"},{"name":"marks","kind":"scalar","type":"Decimal"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"isRequired","kind":"scalar","type":"Boolean"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"QuizToQuizQuestion"},{"name":"options","kind":"object","type":"QuizQuestionOption","relationName":"QuizQuestionToQuizQuestionOption"},{"name":"answers","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptAnswerToQuizQuestion"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_questions"},"QuizQuestionOption":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"questionId","kind":"scalar","type":"String"},{"name":"optionText","kind":"scalar","type":"String"},{"name":"isCorrect","kind":"scalar","type":"Boolean"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"question","kind":"object","type":"QuizQuestion","relationName":"QuizQuestionToQuizQuestionOption"},{"name":"selectedBy","kind":"object","type":"QuizAttemptAnswerOption","relationName":"QuizAttemptAnswerOptionToQuizQuestionOption"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_question_options"},"School":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"OrganizationStatus"},{"name":"deanId","kind":"scalar","type":"String"},{"name":"dean","kind":"object","type":"User","relationName":"SchoolDean"},{"name":"disciplines","kind":"object","type":"Discipline","relationName":"DisciplineToSchool"},{"name":"teachers","kind":"object","type":"Teacher","relationName":"SchoolToTeacher"},{"name":"staffs","kind":"object","type":"StaffProfile","relationName":"SchoolToStaffProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"schools"},"StaffProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"employeeNumber","kind":"scalar","type":"String"},{"name":"jobTitle","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"joiningDate","kind":"scalar","type":"DateTime"},{"name":"employmentStatus","kind":"enum","type":"EmploymentStatus"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"StaffProfileToUser"},{"name":"school","kind":"object","type":"School","relationName":"SchoolToStaffProfile"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToStaffProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"staff_profiles"},"StudentAcademicProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"cumulativeGpa","kind":"scalar","type":"Decimal"},{"name":"totalCreditsAttempted","kind":"scalar","type":"Decimal"},{"name":"totalCreditsEarned","kind":"scalar","type":"Decimal"},{"name":"academicStanding","kind":"enum","type":"AcademicStanding"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentAcademicProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_academic_profiles"},"StudentAttendance":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"classSessionId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"AttendanceStatus"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"source","kind":"enum","type":"AttendanceSource"},{"name":"markedByTeacherId","kind":"scalar","type":"String"},{"name":"markedAt","kind":"scalar","type":"DateTime"},{"name":"classSession","kind":"object","type":"ClassSession","relationName":"ClassSessionToStudentAttendance"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentAttendance"},{"name":"markedByTeacher","kind":"object","type":"Teacher","relationName":"StudentAttendanceToTeacher"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_attendances"},"StudentCourseResult":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"enrollmentId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"finalExamMarks","kind":"scalar","type":"Decimal"},{"name":"autoAttendanceMarks","kind":"scalar","type":"Decimal"},{"name":"attendanceMarksOverride","kind":"scalar","type":"Decimal"},{"name":"attendanceOverriddenById","kind":"scalar","type":"String"},{"name":"attendanceOverriddenAt","kind":"scalar","type":"DateTime"},{"name":"totalMarks","kind":"scalar","type":"Decimal"},{"name":"gradePoint","kind":"scalar","type":"Decimal"},{"name":"letterGrade","kind":"scalar","type":"String"},{"name":"creditsEarned","kind":"scalar","type":"Decimal"},{"name":"isFinalized","kind":"scalar","type":"Boolean"},{"name":"finalizedAt","kind":"scalar","type":"DateTime"},{"name":"enrollment","kind":"object","type":"StudentTermEnrollment","relationName":"StudentCourseResultToStudentTermEnrollment"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToStudentCourseResult"},{"name":"assessmentMarks","kind":"object","type":"CourseAssessmentMark","relationName":"CourseAssessmentMarkToStudentCourseResult"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_course_results"},"StudentPastAcademicProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"examName","kind":"enum","type":"PreviousExamType"},{"name":"passingYear","kind":"scalar","type":"Int"},{"name":"gpa","kind":"scalar","type":"Decimal"},{"name":"board","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentPastAcademicProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_past_academic_profiles"},"StudentTermEnrollment":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"termId","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"EnrollmentStatus"},{"name":"termGpa","kind":"scalar","type":"Decimal"},{"name":"cumulativeGpa","kind":"scalar","type":"Decimal"},{"name":"creditsAttempted","kind":"scalar","type":"Decimal"},{"name":"creditsEarned","kind":"scalar","type":"Decimal"},{"name":"resultPublishedAt","kind":"scalar","type":"DateTime"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentTermEnrollment"},{"name":"term","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToStudentTermEnrollment"},{"name":"courseResults","kind":"object","type":"StudentCourseResult","relationName":"StudentCourseResultToStudentTermEnrollment"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_enrollments"},"StudentTermRegistration":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"academicTermId","kind":"scalar","type":"String"},{"name":"academicYear","kind":"scalar","type":"String"},{"name":"academicRegTerm","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"TermRegistrationStatus"},{"name":"registeredAt","kind":"scalar","type":"DateTime"},{"name":"approvedAt","kind":"scalar","type":"DateTime"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentTermRegistration"},{"name":"academicTerm","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToStudentTermRegistration"},{"name":"courses","kind":"object","type":"StudentTermRegistrationCourse","relationName":"StudentTermRegistrationToStudentTermRegistrationCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_registrations"},"Student":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"admissionSession","kind":"scalar","type":"String"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineStudent"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"admissionDate","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"ProfileStatus"},{"name":"user","kind":"object","type":"User","relationName":"StudentToUser"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"academicProfile","kind":"object","type":"StudentAcademicProfile","relationName":"StudentToStudentAcademicProfile"},{"name":"termEnrollments","kind":"object","type":"StudentTermEnrollment","relationName":"StudentToStudentTermEnrollment"},{"name":"pastAcademicProfile","kind":"object","type":"StudentPastAcademicProfile","relationName":"StudentToStudentPastAcademicProfile"},{"name":"termRegistrations","kind":"object","type":"StudentTermRegistration","relationName":"StudentToStudentTermRegistration"},{"name":"attendances","kind":"object","type":"StudentAttendance","relationName":"StudentToStudentAttendance"},{"name":"quizAttempts","kind":"object","type":"QuizAttempt","relationName":"QuizAttemptToStudent"}],"dbName":"students"},"Teacher":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"employeeOId","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"designation","kind":"enum","type":"DesignationType"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"joiningDate","kind":"scalar","type":"DateTime"},{"name":"employmentStatus","kind":"enum","type":"EmploymentStatus"},{"name":"officeLocation","kind":"scalar","type":"String"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"TeacherToUser"},{"name":"school","kind":"object","type":"School","relationName":"SchoolToTeacher"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToTeacher"},{"name":"offeredCourseAssignments","kind":"object","type":"OfferedCourseInstructor","relationName":"OfferedCourseInstructorToTeacher"},{"name":"classSessions","kind":"object","type":"ClassSession","relationName":"ClassSessionToTeacher"},{"name":"markedAttendances","kind":"object","type":"StudentAttendance","relationName":"StudentAttendanceToTeacher"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"teachers"},"User":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"uid","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"passwordHash","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"profileImage","kind":"scalar","type":"String"},{"name":"imagePublicId","kind":"scalar","type":"String"},{"name":"role","kind":"enum","type":"UserRole"},{"name":"status","kind":"enum","type":"UserStatus"},{"name":"isEmailVerified","kind":"scalar","type":"Boolean"},{"name":"isPhoneVerified","kind":"scalar","type":"Boolean"},{"name":"isFirstPasswordChanged","kind":"scalar","type":"Boolean"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToUser"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToUser"},{"name":"staffProfile","kind":"object","type":"StaffProfile","relationName":"StaffProfileToUser"},{"name":"accessList","kind":"enum","type":"AccessList"},{"name":"chatMemberships","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToUser"},{"name":"updatedChatPolicies","kind":"object","type":"ChatGroupPolicy","relationName":"ChatGroupPolicyToUser"},{"name":"schoolAsDean","kind":"object","type":"School","relationName":"SchoolDean"},{"name":"disciplineAsHead","kind":"object","type":"Discipline","relationName":"DisciplineHead"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"users"}},"enums":{},"types":{}}');
+config.runtimeDataModel = JSON.parse('{"models":{"CourseAssessmentComponent":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"createdById","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"AssessmentType"},{"name":"maxMarks","kind":"scalar","type":"Decimal"},{"name":"section","kind":"enum","type":"AssessmentSection"},{"name":"isRequired","kind":"scalar","type":"Boolean"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"AssignmentStatus"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"CourseAssessmentComponentToOfferedCourse"},{"name":"studentMarks","kind":"object","type":"CourseAssessmentMark","relationName":"CourseAssessmentComponentToCourseAssessmentMark"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"CourseAssessmentComponentToQuiz"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"course_assessment_components"},"CourseAssessmentMark":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentCourseResultId","kind":"scalar","type":"String"},{"name":"assessmentComponentId","kind":"scalar","type":"String"},{"name":"marksObtained","kind":"scalar","type":"Decimal"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"evaluatedAt","kind":"scalar","type":"DateTime"},{"name":"studentCourseResult","kind":"object","type":"StudentCourseResult","relationName":"CourseAssessmentMarkToStudentCourseResult"},{"name":"assessmentComponent","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToCourseAssessmentMark"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"course_assessment_marks"},"OfferedCourseInstructor":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"teacherId","kind":"scalar","type":"String"},{"name":"isLeadInstructor","kind":"scalar","type":"Boolean"},{"name":"assignedAt","kind":"scalar","type":"DateTime"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToOfferedCourseInstructor"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"OfferedCourseInstructorToTeacher"}],"dbName":"offered_course_instructors"},"StudentTermRegistrationCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"registrationId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"registeredAt","kind":"scalar","type":"DateTime"},{"name":"registration","kind":"object","type":"StudentTermRegistration","relationName":"StudentTermRegistrationToStudentTermRegistrationCourse"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToStudentTermRegistrationCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_registration_courses"},"AcademicBuilding":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"floors","kind":"scalar","type":"Int"},{"name":"location","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"classrooms","kind":"object","type":"Classroom","relationName":"AcademicBuildingToClassroom"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"academic_buildings"},"AcademicCalendarDay":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"date","kind":"scalar","type":"DateTime"},{"name":"type","kind":"enum","type":"AcademicCalendarDayType"},{"name":"title","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"academic_calendar_days"},"AcademicTerm":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"year","kind":"scalar","type":"String"},{"name":"termNo","kind":"scalar","type":"String"},{"name":"academicSession","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"startDate","kind":"scalar","type":"DateTime"},{"name":"endDate","kind":"scalar","type":"DateTime"},{"name":"registrationStart","kind":"scalar","type":"DateTime"},{"name":"registrationEnd","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"TermStatus"},{"name":"isCurrent","kind":"scalar","type":"Boolean"},{"name":"resultsPublishedAt","kind":"scalar","type":"DateTime"},{"name":"resultsPublishedById","kind":"scalar","type":"String"},{"name":"completedAt","kind":"scalar","type":"DateTime"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"AcademicTermToOfferedCourse"},{"name":"studentEnrollments","kind":"object","type":"StudentTermEnrollment","relationName":"AcademicTermToStudentTermEnrollment"},{"name":"studentTermRegistrations","kind":"object","type":"StudentTermRegistration","relationName":"AcademicTermToStudentTermRegistration"},{"name":"disciplineResults","kind":"object","type":"DisciplineTermResult","relationName":"AcademicTermToDisciplineTermResult"}],"dbName":"academic_terms"},"ChatGroup":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"image","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ChatGroupToOfferedCourse"},{"name":"members","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupToChatGroupMember"},{"name":"messages","kind":"object","type":"ChatMessage","relationName":"ChatGroupToChatMessage"},{"name":"policy","kind":"object","type":"ChatGroupPolicy","relationName":"ChatGroupToChatGroupPolicy"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_groups"},"ChatGroupMember":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"role","kind":"enum","type":"ChatGroupRole"},{"name":"status","kind":"enum","type":"ChatMemberStatus"},{"name":"canSendMessage","kind":"scalar","type":"Boolean"},{"name":"joinedAt","kind":"scalar","type":"DateTime"},{"name":"removedAt","kind":"scalar","type":"DateTime"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatGroupMember"},{"name":"user","kind":"object","type":"User","relationName":"ChatGroupMemberToUser"},{"name":"sentMessages","kind":"object","type":"ChatMessage","relationName":"ChatGroupMemberToChatMessage"},{"name":"readReceipts","kind":"object","type":"MessageReadReceipt","relationName":"ChatGroupMemberToMessageReadReceipt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_group_members"},"ChatGroupPolicy":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"messagePolicy","kind":"enum","type":"ChatMessagePolicy"},{"name":"updatedById","kind":"scalar","type":"String"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatGroupPolicy"},{"name":"updatedBy","kind":"object","type":"User","relationName":"ChatGroupPolicyToUser"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_group_policies"},"ChatMessage":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"chatGroupId","kind":"scalar","type":"String"},{"name":"senderId","kind":"scalar","type":"String"},{"name":"content","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"ChatMessageType"},{"name":"fileUrl","kind":"scalar","type":"String"},{"name":"fileName","kind":"scalar","type":"String"},{"name":"filePublicId","kind":"scalar","type":"String"},{"name":"fileMimeType","kind":"scalar","type":"String"},{"name":"fileSize","kind":"scalar","type":"Int"},{"name":"fileResourceType","kind":"scalar","type":"String"},{"name":"replyToMessageId","kind":"scalar","type":"String"},{"name":"editedAt","kind":"scalar","type":"DateTime"},{"name":"deletedAt","kind":"scalar","type":"DateTime"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToChatMessage"},{"name":"sender","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToChatMessage"},{"name":"replyTo","kind":"object","type":"ChatMessage","relationName":"MessageReplies"},{"name":"replies","kind":"object","type":"ChatMessage","relationName":"MessageReplies"},{"name":"readReceipts","kind":"object","type":"MessageReadReceipt","relationName":"ChatMessageToMessageReadReceipt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"chat_messages"},"Classroom":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"roomNo","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"roomType","kind":"enum","type":"RoomType"},{"name":"floorNo","kind":"scalar","type":"Int"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"RoomStatus"},{"name":"academicBuildingId","kind":"scalar","type":"String"},{"name":"academicBuilding","kind":"object","type":"AcademicBuilding","relationName":"AcademicBuildingToClassroom"},{"name":"classSchedules","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToClassroom"},{"name":"examSessions","kind":"object","type":"ExamSession","relationName":"ClassroomToExamSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"classrooms"},"ClassSchedule":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"classroomId","kind":"scalar","type":"String"},{"name":"day","kind":"enum","type":"WeekDay"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ClassScheduleToOfferedCourse"},{"name":"classroom","kind":"object","type":"Classroom","relationName":"ClassScheduleToClassroom"},{"name":"classSessions","kind":"object","type":"ClassSession","relationName":"ClassScheduleToClassSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"class_schedules"},"ClassSession":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"classScheduleId","kind":"scalar","type":"String"},{"name":"teacherId","kind":"scalar","type":"String"},{"name":"sessionDate","kind":"scalar","type":"DateTime"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"ClassSessionStatus"},{"name":"attendanceStartedAt","kind":"scalar","type":"DateTime"},{"name":"attendanceSubmittedAt","kind":"scalar","type":"DateTime"},{"name":"finalizedAt","kind":"scalar","type":"DateTime"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"classSchedule","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToClassSession"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"ClassSessionToTeacher"},{"name":"attendances","kind":"object","type":"StudentAttendance","relationName":"ClassSessionToStudentAttendance"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"class_sessions"},"Course":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"courseCode","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"credit","kind":"scalar","type":"Decimal"},{"name":"isOffered","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"CourseStatus"},{"name":"type","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"CourseToDiscipline"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"CourseToOfferedCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"courses"},"DisciplineTermResult":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"termId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"DisciplineResultStatus"},{"name":"submittedById","kind":"scalar","type":"String"},{"name":"submittedAt","kind":"scalar","type":"DateTime"},{"name":"returnedById","kind":"scalar","type":"String"},{"name":"returnedAt","kind":"scalar","type":"DateTime"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"term","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToDisciplineTermResult"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToDisciplineTermResult"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"discipline_term_results"},"Discipline":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"OrganizationStatus"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"school","kind":"object","type":"School","relationName":"DisciplineToSchool"},{"name":"headId","kind":"scalar","type":"String"},{"name":"head","kind":"object","type":"User","relationName":"DisciplineHead"},{"name":"teachers","kind":"object","type":"Teacher","relationName":"DisciplineToTeacher"},{"name":"staffs","kind":"object","type":"StaffProfile","relationName":"DisciplineToStaffProfile"},{"name":"courses","kind":"object","type":"Course","relationName":"CourseToDiscipline"},{"name":"offeredCourses","kind":"object","type":"OfferedCourse","relationName":"DisciplineToOfferedCourse"},{"name":"termResults","kind":"object","type":"DisciplineTermResult","relationName":"DisciplineToDisciplineTermResult"},{"name":"students","kind":"object","type":"Student","relationName":"DisciplineStudent"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"disciplines"},"ExamRoom":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"buildingNumber","kind":"scalar","type":"String"},{"name":"roomNumber","kind":"scalar","type":"String"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"isActive","kind":"scalar","type":"Boolean"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"exam_rooms"},"ExamSession":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"roomId","kind":"scalar","type":"String"},{"name":"examDate","kind":"scalar","type":"DateTime"},{"name":"startTime","kind":"scalar","type":"DateTime"},{"name":"endTime","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"ExamScheduleStatus"},{"name":"title","kind":"scalar","type":"String"},{"name":"courses","kind":"object","type":"ExamSessionCourse","relationName":"ExamSessionToExamSessionCourse"},{"name":"room","kind":"object","type":"Classroom","relationName":"ClassroomToExamSession"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"exam_sessions"},"ExamSessionCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"examSessionId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"examType","kind":"enum","type":"ExamType"},{"name":"examSession","kind":"object","type":"ExamSession","relationName":"ExamSessionToExamSessionCourse"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"ExamSessionCourseToOfferedCourse"}],"dbName":"exam_session_courses"},"MessageReadReceipt":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"messageId","kind":"scalar","type":"String"},{"name":"memberId","kind":"scalar","type":"String"},{"name":"seenAt","kind":"scalar","type":"DateTime"},{"name":"message","kind":"object","type":"ChatMessage","relationName":"ChatMessageToMessageReadReceipt"},{"name":"member","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToMessageReadReceipt"}],"dbName":"message_read_receipts"},"OfferedCourse":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"termId","kind":"scalar","type":"String"},{"name":"courseId","kind":"scalar","type":"String"},{"name":"academicTerm","kind":"scalar","type":"String"},{"name":"academicYear","kind":"scalar","type":"String"},{"name":"instructorIds","kind":"scalar","type":"String"},{"name":"capacity","kind":"scalar","type":"Int"},{"name":"status","kind":"enum","type":"OfferedCourseStatus"},{"name":"isCompulsory","kind":"scalar","type":"Boolean"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToOfferedCourse"},{"name":"term","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToOfferedCourse"},{"name":"course","kind":"object","type":"Course","relationName":"CourseToOfferedCourse"},{"name":"instructors","kind":"object","type":"OfferedCourseInstructor","relationName":"OfferedCourseToOfferedCourseInstructor"},{"name":"studentResults","kind":"object","type":"StudentCourseResult","relationName":"OfferedCourseToStudentCourseResult"},{"name":"assessmentComponents","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToOfferedCourse"},{"name":"studentRegistrations","kind":"object","type":"StudentTermRegistrationCourse","relationName":"OfferedCourseToStudentTermRegistrationCourse"},{"name":"classSchedules","kind":"object","type":"ClassSchedule","relationName":"ClassScheduleToOfferedCourse"},{"name":"examSessionCourses","kind":"object","type":"ExamSessionCourse","relationName":"ExamSessionCourseToOfferedCourse"},{"name":"chatGroup","kind":"object","type":"ChatGroup","relationName":"ChatGroupToOfferedCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"offered_courses"},"Quiz":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"assessmentId","kind":"scalar","type":"String"},{"name":"title","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"instructions","kind":"scalar","type":"String"},{"name":"startAt","kind":"scalar","type":"DateTime"},{"name":"endAt","kind":"scalar","type":"DateTime"},{"name":"durationMinutes","kind":"scalar","type":"Int"},{"name":"maxAttempts","kind":"scalar","type":"Int"},{"name":"shuffleQuestions","kind":"scalar","type":"Boolean"},{"name":"shuffleOptions","kind":"scalar","type":"Boolean"},{"name":"status","kind":"enum","type":"QuizStatus"},{"name":"assessment","kind":"object","type":"CourseAssessmentComponent","relationName":"CourseAssessmentComponentToQuiz"},{"name":"questions","kind":"object","type":"QuizQuestion","relationName":"QuizToQuizQuestion"},{"name":"attempts","kind":"object","type":"QuizAttempt","relationName":"QuizToQuizAttempt"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quizzes"},"QuizAttempt":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"quizId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"attemptNumber","kind":"scalar","type":"Int"},{"name":"startedAt","kind":"scalar","type":"DateTime"},{"name":"submittedAt","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"QuizAttemptStatus"},{"name":"totalQuestions","kind":"scalar","type":"Int"},{"name":"attemptedCount","kind":"scalar","type":"Int"},{"name":"correctCount","kind":"scalar","type":"Int"},{"name":"wrongCount","kind":"scalar","type":"Int"},{"name":"obtainedMarks","kind":"scalar","type":"Decimal"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"QuizToQuizAttempt"},{"name":"student","kind":"object","type":"Student","relationName":"QuizAttemptToStudent"},{"name":"answers","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptToQuizAttemptAnswer"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_attempts"},"QuizAttemptAnswer":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"attemptId","kind":"scalar","type":"String"},{"name":"questionId","kind":"scalar","type":"String"},{"name":"isCorrect","kind":"scalar","type":"Boolean"},{"name":"marksAwarded","kind":"scalar","type":"Decimal"},{"name":"attempt","kind":"object","type":"QuizAttempt","relationName":"QuizAttemptToQuizAttemptAnswer"},{"name":"question","kind":"object","type":"QuizQuestion","relationName":"QuizAttemptAnswerToQuizQuestion"},{"name":"selectedOptions","kind":"object","type":"QuizAttemptAnswerOption","relationName":"QuizAttemptAnswerToQuizAttemptAnswerOption"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_attempt_answers"},"QuizAttemptAnswerOption":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"answerId","kind":"scalar","type":"String"},{"name":"optionId","kind":"scalar","type":"String"},{"name":"answer","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptAnswerToQuizAttemptAnswerOption"},{"name":"option","kind":"object","type":"QuizQuestionOption","relationName":"QuizAttemptAnswerOptionToQuizQuestionOption"}],"dbName":"quiz_attempt_answer_options"},"QuizQuestion":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"quizId","kind":"scalar","type":"String"},{"name":"questionText","kind":"scalar","type":"String"},{"name":"type","kind":"enum","type":"QuizQuestionType"},{"name":"marks","kind":"scalar","type":"Decimal"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"isRequired","kind":"scalar","type":"Boolean"},{"name":"quiz","kind":"object","type":"Quiz","relationName":"QuizToQuizQuestion"},{"name":"options","kind":"object","type":"QuizQuestionOption","relationName":"QuizQuestionToQuizQuestionOption"},{"name":"answers","kind":"object","type":"QuizAttemptAnswer","relationName":"QuizAttemptAnswerToQuizQuestion"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_questions"},"QuizQuestionOption":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"questionId","kind":"scalar","type":"String"},{"name":"optionText","kind":"scalar","type":"String"},{"name":"isCorrect","kind":"scalar","type":"Boolean"},{"name":"displayOrder","kind":"scalar","type":"Int"},{"name":"question","kind":"object","type":"QuizQuestion","relationName":"QuizQuestionToQuizQuestionOption"},{"name":"selectedBy","kind":"object","type":"QuizAttemptAnswerOption","relationName":"QuizAttemptAnswerOptionToQuizQuestionOption"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"quiz_question_options"},"School":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"description","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"OrganizationStatus"},{"name":"deanId","kind":"scalar","type":"String"},{"name":"dean","kind":"object","type":"User","relationName":"SchoolDean"},{"name":"disciplines","kind":"object","type":"Discipline","relationName":"DisciplineToSchool"},{"name":"teachers","kind":"object","type":"Teacher","relationName":"SchoolToTeacher"},{"name":"staffs","kind":"object","type":"StaffProfile","relationName":"SchoolToStaffProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"schools"},"StaffProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"employeeNumber","kind":"scalar","type":"String"},{"name":"jobTitle","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"joiningDate","kind":"scalar","type":"DateTime"},{"name":"employmentStatus","kind":"enum","type":"EmploymentStatus"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"StaffProfileToUser"},{"name":"school","kind":"object","type":"School","relationName":"SchoolToStaffProfile"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToStaffProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"staff_profiles"},"StudentAcademicProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"cumulativeGpa","kind":"scalar","type":"Decimal"},{"name":"totalCreditsAttempted","kind":"scalar","type":"Decimal"},{"name":"totalCreditsEarned","kind":"scalar","type":"Decimal"},{"name":"academicStanding","kind":"enum","type":"AcademicStanding"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentAcademicProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_academic_profiles"},"StudentAttendance":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"classSessionId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"AttendanceStatus"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"source","kind":"enum","type":"AttendanceSource"},{"name":"markedByTeacherId","kind":"scalar","type":"String"},{"name":"markedAt","kind":"scalar","type":"DateTime"},{"name":"classSession","kind":"object","type":"ClassSession","relationName":"ClassSessionToStudentAttendance"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentAttendance"},{"name":"markedByTeacher","kind":"object","type":"Teacher","relationName":"StudentAttendanceToTeacher"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_attendances"},"StudentCourseResult":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"enrollmentId","kind":"scalar","type":"String"},{"name":"offeredCourseId","kind":"scalar","type":"String"},{"name":"courseCode","kind":"scalar","type":"String"},{"name":"courseTitle","kind":"scalar","type":"String"},{"name":"courseCredit","kind":"scalar","type":"Decimal"},{"name":"assessmentBreakdown","kind":"scalar","type":"Json"},{"name":"returnRemarks","kind":"scalar","type":"String"},{"name":"finalExamMarks","kind":"scalar","type":"Decimal"},{"name":"autoAttendanceMarks","kind":"scalar","type":"Decimal"},{"name":"attendanceMarksOverride","kind":"scalar","type":"Decimal"},{"name":"attendanceOverriddenById","kind":"scalar","type":"String"},{"name":"attendanceOverriddenAt","kind":"scalar","type":"DateTime"},{"name":"totalMarks","kind":"scalar","type":"Decimal"},{"name":"gradePoint","kind":"scalar","type":"Decimal"},{"name":"letterGrade","kind":"scalar","type":"String"},{"name":"creditsEarned","kind":"scalar","type":"Decimal"},{"name":"isFinalized","kind":"scalar","type":"Boolean"},{"name":"finalizedAt","kind":"scalar","type":"DateTime"},{"name":"enrollment","kind":"object","type":"StudentTermEnrollment","relationName":"StudentCourseResultToStudentTermEnrollment"},{"name":"offeredCourse","kind":"object","type":"OfferedCourse","relationName":"OfferedCourseToStudentCourseResult"},{"name":"assessmentMarks","kind":"object","type":"CourseAssessmentMark","relationName":"CourseAssessmentMarkToStudentCourseResult"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_course_results"},"StudentPastAcademicProfile":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"examName","kind":"enum","type":"PreviousExamType"},{"name":"passingYear","kind":"scalar","type":"Int"},{"name":"gpa","kind":"scalar","type":"Decimal"},{"name":"board","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentPastAcademicProfile"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_past_academic_profiles"},"StudentTermEnrollment":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"termId","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"EnrollmentStatus"},{"name":"termGpa","kind":"scalar","type":"Decimal"},{"name":"cumulativeGpa","kind":"scalar","type":"Decimal"},{"name":"creditsAttempted","kind":"scalar","type":"Decimal"},{"name":"creditsEarned","kind":"scalar","type":"Decimal"},{"name":"resultPublishedAt","kind":"scalar","type":"DateTime"},{"name":"reviewStatus","kind":"enum","type":"ResultReviewStatus"},{"name":"reviewedById","kind":"scalar","type":"String"},{"name":"reviewedAt","kind":"scalar","type":"DateTime"},{"name":"reviewRemarks","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentTermEnrollment"},{"name":"term","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToStudentTermEnrollment"},{"name":"courseResults","kind":"object","type":"StudentCourseResult","relationName":"StudentCourseResultToStudentTermEnrollment"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_enrollments"},"StudentTermRegistration":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"academicTermId","kind":"scalar","type":"String"},{"name":"academicYear","kind":"scalar","type":"String"},{"name":"academicRegTerm","kind":"scalar","type":"String"},{"name":"status","kind":"enum","type":"TermRegistrationStatus"},{"name":"registeredAt","kind":"scalar","type":"DateTime"},{"name":"approvedAt","kind":"scalar","type":"DateTime"},{"name":"remarks","kind":"scalar","type":"String"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToStudentTermRegistration"},{"name":"academicTerm","kind":"object","type":"AcademicTerm","relationName":"AcademicTermToStudentTermRegistration"},{"name":"courses","kind":"object","type":"StudentTermRegistrationCourse","relationName":"StudentTermRegistrationToStudentTermRegistrationCourse"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"student_term_registrations"},"Student":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"studentId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"admissionSession","kind":"scalar","type":"String"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineStudent"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"admissionDate","kind":"scalar","type":"DateTime"},{"name":"status","kind":"enum","type":"ProfileStatus"},{"name":"user","kind":"object","type":"User","relationName":"StudentToUser"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"},{"name":"academicProfile","kind":"object","type":"StudentAcademicProfile","relationName":"StudentToStudentAcademicProfile"},{"name":"termEnrollments","kind":"object","type":"StudentTermEnrollment","relationName":"StudentToStudentTermEnrollment"},{"name":"pastAcademicProfile","kind":"object","type":"StudentPastAcademicProfile","relationName":"StudentToStudentPastAcademicProfile"},{"name":"termRegistrations","kind":"object","type":"StudentTermRegistration","relationName":"StudentToStudentTermRegistration"},{"name":"attendances","kind":"object","type":"StudentAttendance","relationName":"StudentToStudentAttendance"},{"name":"quizAttempts","kind":"object","type":"QuizAttempt","relationName":"QuizAttemptToStudent"}],"dbName":"students"},"Teacher":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"userId","kind":"scalar","type":"String"},{"name":"employeeOId","kind":"scalar","type":"String"},{"name":"fatherName","kind":"scalar","type":"String"},{"name":"motherName","kind":"scalar","type":"String"},{"name":"district","kind":"scalar","type":"String"},{"name":"upazilla","kind":"scalar","type":"String"},{"name":"address","kind":"scalar","type":"String"},{"name":"designation","kind":"enum","type":"DesignationType"},{"name":"dateOfBirth","kind":"scalar","type":"DateTime"},{"name":"joiningDate","kind":"scalar","type":"DateTime"},{"name":"employmentStatus","kind":"enum","type":"EmploymentStatus"},{"name":"officeLocation","kind":"scalar","type":"String"},{"name":"schoolId","kind":"scalar","type":"String"},{"name":"disciplineId","kind":"scalar","type":"String"},{"name":"user","kind":"object","type":"User","relationName":"TeacherToUser"},{"name":"school","kind":"object","type":"School","relationName":"SchoolToTeacher"},{"name":"discipline","kind":"object","type":"Discipline","relationName":"DisciplineToTeacher"},{"name":"offeredCourseAssignments","kind":"object","type":"OfferedCourseInstructor","relationName":"OfferedCourseInstructorToTeacher"},{"name":"classSessions","kind":"object","type":"ClassSession","relationName":"ClassSessionToTeacher"},{"name":"markedAttendances","kind":"object","type":"StudentAttendance","relationName":"StudentAttendanceToTeacher"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"teachers"},"User":{"fields":[{"name":"id","kind":"scalar","type":"String"},{"name":"uid","kind":"scalar","type":"String"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"passwordHash","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"profileImage","kind":"scalar","type":"String"},{"name":"imagePublicId","kind":"scalar","type":"String"},{"name":"role","kind":"enum","type":"UserRole"},{"name":"status","kind":"enum","type":"UserStatus"},{"name":"isEmailVerified","kind":"scalar","type":"Boolean"},{"name":"isPhoneVerified","kind":"scalar","type":"Boolean"},{"name":"isFirstPasswordChanged","kind":"scalar","type":"Boolean"},{"name":"student","kind":"object","type":"Student","relationName":"StudentToUser"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToUser"},{"name":"staffProfile","kind":"object","type":"StaffProfile","relationName":"StaffProfileToUser"},{"name":"accessList","kind":"enum","type":"AccessList"},{"name":"chatMemberships","kind":"object","type":"ChatGroupMember","relationName":"ChatGroupMemberToUser"},{"name":"updatedChatPolicies","kind":"object","type":"ChatGroupPolicy","relationName":"ChatGroupPolicyToUser"},{"name":"schoolAsDean","kind":"object","type":"School","relationName":"SchoolDean"},{"name":"disciplineAsHead","kind":"object","type":"Discipline","relationName":"DisciplineHead"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"updatedAt","kind":"scalar","type":"DateTime"}],"dbName":"users"}},"enums":{},"types":{}}');
 config.parameterizationSchema = {
-  strings: JSON.parse('["where","discipline","user","student","academicProfile","orderBy","cursor","offeredCourses","studentEnrollments","academicTerm","registration","offeredCourse","courses","_count","studentTermRegistrations","term","enrollment","studentCourseResult","assessmentComponent","assessmentMarks","courseResults","termEnrollments","pastAcademicProfile","termRegistrations","classrooms","academicBuilding","classSchedules","examSession","room","examSessions","classroom","classSessions","classSchedule","school","teacher","offeredCourseAssignments","markedAttendances","attendances","classSession","markedByTeacher","assessment","quiz","question","attempt","selectedOptions","answer","option","selectedBy","options","answers","questions","attempts","quizAttempts","staffProfile","members","chatGroup","sender","replyTo","replies","message","member","readReceipts","messages","updatedBy","policy","sentMessages","chatMemberships","updatedChatPolicies","schoolAsDean","disciplineAsHead","dean","disciplines","teachers","staffs","head","students","course","instructors","studentResults","assessmentComponents","studentRegistrations","examSessionCourses","studentMarks","CourseAssessmentComponent.findUnique","CourseAssessmentComponent.findUniqueOrThrow","CourseAssessmentComponent.findFirst","CourseAssessmentComponent.findFirstOrThrow","CourseAssessmentComponent.findMany","data","CourseAssessmentComponent.createOne","CourseAssessmentComponent.createMany","CourseAssessmentComponent.createManyAndReturn","CourseAssessmentComponent.updateOne","CourseAssessmentComponent.updateMany","CourseAssessmentComponent.updateManyAndReturn","create","update","CourseAssessmentComponent.upsertOne","CourseAssessmentComponent.deleteOne","CourseAssessmentComponent.deleteMany","having","_avg","_sum","_min","_max","CourseAssessmentComponent.groupBy","CourseAssessmentComponent.aggregate","CourseAssessmentMark.findUnique","CourseAssessmentMark.findUniqueOrThrow","CourseAssessmentMark.findFirst","CourseAssessmentMark.findFirstOrThrow","CourseAssessmentMark.findMany","CourseAssessmentMark.createOne","CourseAssessmentMark.createMany","CourseAssessmentMark.createManyAndReturn","CourseAssessmentMark.updateOne","CourseAssessmentMark.updateMany","CourseAssessmentMark.updateManyAndReturn","CourseAssessmentMark.upsertOne","CourseAssessmentMark.deleteOne","CourseAssessmentMark.deleteMany","CourseAssessmentMark.groupBy","CourseAssessmentMark.aggregate","OfferedCourseInstructor.findUnique","OfferedCourseInstructor.findUniqueOrThrow","OfferedCourseInstructor.findFirst","OfferedCourseInstructor.findFirstOrThrow","OfferedCourseInstructor.findMany","OfferedCourseInstructor.createOne","OfferedCourseInstructor.createMany","OfferedCourseInstructor.createManyAndReturn","OfferedCourseInstructor.updateOne","OfferedCourseInstructor.updateMany","OfferedCourseInstructor.updateManyAndReturn","OfferedCourseInstructor.upsertOne","OfferedCourseInstructor.deleteOne","OfferedCourseInstructor.deleteMany","OfferedCourseInstructor.groupBy","OfferedCourseInstructor.aggregate","StudentTermRegistrationCourse.findUnique","StudentTermRegistrationCourse.findUniqueOrThrow","StudentTermRegistrationCourse.findFirst","StudentTermRegistrationCourse.findFirstOrThrow","StudentTermRegistrationCourse.findMany","StudentTermRegistrationCourse.createOne","StudentTermRegistrationCourse.createMany","StudentTermRegistrationCourse.createManyAndReturn","StudentTermRegistrationCourse.updateOne","StudentTermRegistrationCourse.updateMany","StudentTermRegistrationCourse.updateManyAndReturn","StudentTermRegistrationCourse.upsertOne","StudentTermRegistrationCourse.deleteOne","StudentTermRegistrationCourse.deleteMany","StudentTermRegistrationCourse.groupBy","StudentTermRegistrationCourse.aggregate","AcademicBuilding.findUnique","AcademicBuilding.findUniqueOrThrow","AcademicBuilding.findFirst","AcademicBuilding.findFirstOrThrow","AcademicBuilding.findMany","AcademicBuilding.createOne","AcademicBuilding.createMany","AcademicBuilding.createManyAndReturn","AcademicBuilding.updateOne","AcademicBuilding.updateMany","AcademicBuilding.updateManyAndReturn","AcademicBuilding.upsertOne","AcademicBuilding.deleteOne","AcademicBuilding.deleteMany","AcademicBuilding.groupBy","AcademicBuilding.aggregate","AcademicCalendarDay.findUnique","AcademicCalendarDay.findUniqueOrThrow","AcademicCalendarDay.findFirst","AcademicCalendarDay.findFirstOrThrow","AcademicCalendarDay.findMany","AcademicCalendarDay.createOne","AcademicCalendarDay.createMany","AcademicCalendarDay.createManyAndReturn","AcademicCalendarDay.updateOne","AcademicCalendarDay.updateMany","AcademicCalendarDay.updateManyAndReturn","AcademicCalendarDay.upsertOne","AcademicCalendarDay.deleteOne","AcademicCalendarDay.deleteMany","AcademicCalendarDay.groupBy","AcademicCalendarDay.aggregate","AcademicTerm.findUnique","AcademicTerm.findUniqueOrThrow","AcademicTerm.findFirst","AcademicTerm.findFirstOrThrow","AcademicTerm.findMany","AcademicTerm.createOne","AcademicTerm.createMany","AcademicTerm.createManyAndReturn","AcademicTerm.updateOne","AcademicTerm.updateMany","AcademicTerm.updateManyAndReturn","AcademicTerm.upsertOne","AcademicTerm.deleteOne","AcademicTerm.deleteMany","AcademicTerm.groupBy","AcademicTerm.aggregate","ChatGroup.findUnique","ChatGroup.findUniqueOrThrow","ChatGroup.findFirst","ChatGroup.findFirstOrThrow","ChatGroup.findMany","ChatGroup.createOne","ChatGroup.createMany","ChatGroup.createManyAndReturn","ChatGroup.updateOne","ChatGroup.updateMany","ChatGroup.updateManyAndReturn","ChatGroup.upsertOne","ChatGroup.deleteOne","ChatGroup.deleteMany","ChatGroup.groupBy","ChatGroup.aggregate","ChatGroupMember.findUnique","ChatGroupMember.findUniqueOrThrow","ChatGroupMember.findFirst","ChatGroupMember.findFirstOrThrow","ChatGroupMember.findMany","ChatGroupMember.createOne","ChatGroupMember.createMany","ChatGroupMember.createManyAndReturn","ChatGroupMember.updateOne","ChatGroupMember.updateMany","ChatGroupMember.updateManyAndReturn","ChatGroupMember.upsertOne","ChatGroupMember.deleteOne","ChatGroupMember.deleteMany","ChatGroupMember.groupBy","ChatGroupMember.aggregate","ChatGroupPolicy.findUnique","ChatGroupPolicy.findUniqueOrThrow","ChatGroupPolicy.findFirst","ChatGroupPolicy.findFirstOrThrow","ChatGroupPolicy.findMany","ChatGroupPolicy.createOne","ChatGroupPolicy.createMany","ChatGroupPolicy.createManyAndReturn","ChatGroupPolicy.updateOne","ChatGroupPolicy.updateMany","ChatGroupPolicy.updateManyAndReturn","ChatGroupPolicy.upsertOne","ChatGroupPolicy.deleteOne","ChatGroupPolicy.deleteMany","ChatGroupPolicy.groupBy","ChatGroupPolicy.aggregate","ChatMessage.findUnique","ChatMessage.findUniqueOrThrow","ChatMessage.findFirst","ChatMessage.findFirstOrThrow","ChatMessage.findMany","ChatMessage.createOne","ChatMessage.createMany","ChatMessage.createManyAndReturn","ChatMessage.updateOne","ChatMessage.updateMany","ChatMessage.updateManyAndReturn","ChatMessage.upsertOne","ChatMessage.deleteOne","ChatMessage.deleteMany","ChatMessage.groupBy","ChatMessage.aggregate","Classroom.findUnique","Classroom.findUniqueOrThrow","Classroom.findFirst","Classroom.findFirstOrThrow","Classroom.findMany","Classroom.createOne","Classroom.createMany","Classroom.createManyAndReturn","Classroom.updateOne","Classroom.updateMany","Classroom.updateManyAndReturn","Classroom.upsertOne","Classroom.deleteOne","Classroom.deleteMany","Classroom.groupBy","Classroom.aggregate","ClassSchedule.findUnique","ClassSchedule.findUniqueOrThrow","ClassSchedule.findFirst","ClassSchedule.findFirstOrThrow","ClassSchedule.findMany","ClassSchedule.createOne","ClassSchedule.createMany","ClassSchedule.createManyAndReturn","ClassSchedule.updateOne","ClassSchedule.updateMany","ClassSchedule.updateManyAndReturn","ClassSchedule.upsertOne","ClassSchedule.deleteOne","ClassSchedule.deleteMany","ClassSchedule.groupBy","ClassSchedule.aggregate","ClassSession.findUnique","ClassSession.findUniqueOrThrow","ClassSession.findFirst","ClassSession.findFirstOrThrow","ClassSession.findMany","ClassSession.createOne","ClassSession.createMany","ClassSession.createManyAndReturn","ClassSession.updateOne","ClassSession.updateMany","ClassSession.updateManyAndReturn","ClassSession.upsertOne","ClassSession.deleteOne","ClassSession.deleteMany","ClassSession.groupBy","ClassSession.aggregate","Course.findUnique","Course.findUniqueOrThrow","Course.findFirst","Course.findFirstOrThrow","Course.findMany","Course.createOne","Course.createMany","Course.createManyAndReturn","Course.updateOne","Course.updateMany","Course.updateManyAndReturn","Course.upsertOne","Course.deleteOne","Course.deleteMany","Course.groupBy","Course.aggregate","Discipline.findUnique","Discipline.findUniqueOrThrow","Discipline.findFirst","Discipline.findFirstOrThrow","Discipline.findMany","Discipline.createOne","Discipline.createMany","Discipline.createManyAndReturn","Discipline.updateOne","Discipline.updateMany","Discipline.updateManyAndReturn","Discipline.upsertOne","Discipline.deleteOne","Discipline.deleteMany","Discipline.groupBy","Discipline.aggregate","ExamRoom.findUnique","ExamRoom.findUniqueOrThrow","ExamRoom.findFirst","ExamRoom.findFirstOrThrow","ExamRoom.findMany","ExamRoom.createOne","ExamRoom.createMany","ExamRoom.createManyAndReturn","ExamRoom.updateOne","ExamRoom.updateMany","ExamRoom.updateManyAndReturn","ExamRoom.upsertOne","ExamRoom.deleteOne","ExamRoom.deleteMany","ExamRoom.groupBy","ExamRoom.aggregate","ExamSession.findUnique","ExamSession.findUniqueOrThrow","ExamSession.findFirst","ExamSession.findFirstOrThrow","ExamSession.findMany","ExamSession.createOne","ExamSession.createMany","ExamSession.createManyAndReturn","ExamSession.updateOne","ExamSession.updateMany","ExamSession.updateManyAndReturn","ExamSession.upsertOne","ExamSession.deleteOne","ExamSession.deleteMany","ExamSession.groupBy","ExamSession.aggregate","ExamSessionCourse.findUnique","ExamSessionCourse.findUniqueOrThrow","ExamSessionCourse.findFirst","ExamSessionCourse.findFirstOrThrow","ExamSessionCourse.findMany","ExamSessionCourse.createOne","ExamSessionCourse.createMany","ExamSessionCourse.createManyAndReturn","ExamSessionCourse.updateOne","ExamSessionCourse.updateMany","ExamSessionCourse.updateManyAndReturn","ExamSessionCourse.upsertOne","ExamSessionCourse.deleteOne","ExamSessionCourse.deleteMany","ExamSessionCourse.groupBy","ExamSessionCourse.aggregate","MessageReadReceipt.findUnique","MessageReadReceipt.findUniqueOrThrow","MessageReadReceipt.findFirst","MessageReadReceipt.findFirstOrThrow","MessageReadReceipt.findMany","MessageReadReceipt.createOne","MessageReadReceipt.createMany","MessageReadReceipt.createManyAndReturn","MessageReadReceipt.updateOne","MessageReadReceipt.updateMany","MessageReadReceipt.updateManyAndReturn","MessageReadReceipt.upsertOne","MessageReadReceipt.deleteOne","MessageReadReceipt.deleteMany","MessageReadReceipt.groupBy","MessageReadReceipt.aggregate","OfferedCourse.findUnique","OfferedCourse.findUniqueOrThrow","OfferedCourse.findFirst","OfferedCourse.findFirstOrThrow","OfferedCourse.findMany","OfferedCourse.createOne","OfferedCourse.createMany","OfferedCourse.createManyAndReturn","OfferedCourse.updateOne","OfferedCourse.updateMany","OfferedCourse.updateManyAndReturn","OfferedCourse.upsertOne","OfferedCourse.deleteOne","OfferedCourse.deleteMany","OfferedCourse.groupBy","OfferedCourse.aggregate","Quiz.findUnique","Quiz.findUniqueOrThrow","Quiz.findFirst","Quiz.findFirstOrThrow","Quiz.findMany","Quiz.createOne","Quiz.createMany","Quiz.createManyAndReturn","Quiz.updateOne","Quiz.updateMany","Quiz.updateManyAndReturn","Quiz.upsertOne","Quiz.deleteOne","Quiz.deleteMany","Quiz.groupBy","Quiz.aggregate","QuizAttempt.findUnique","QuizAttempt.findUniqueOrThrow","QuizAttempt.findFirst","QuizAttempt.findFirstOrThrow","QuizAttempt.findMany","QuizAttempt.createOne","QuizAttempt.createMany","QuizAttempt.createManyAndReturn","QuizAttempt.updateOne","QuizAttempt.updateMany","QuizAttempt.updateManyAndReturn","QuizAttempt.upsertOne","QuizAttempt.deleteOne","QuizAttempt.deleteMany","QuizAttempt.groupBy","QuizAttempt.aggregate","QuizAttemptAnswer.findUnique","QuizAttemptAnswer.findUniqueOrThrow","QuizAttemptAnswer.findFirst","QuizAttemptAnswer.findFirstOrThrow","QuizAttemptAnswer.findMany","QuizAttemptAnswer.createOne","QuizAttemptAnswer.createMany","QuizAttemptAnswer.createManyAndReturn","QuizAttemptAnswer.updateOne","QuizAttemptAnswer.updateMany","QuizAttemptAnswer.updateManyAndReturn","QuizAttemptAnswer.upsertOne","QuizAttemptAnswer.deleteOne","QuizAttemptAnswer.deleteMany","QuizAttemptAnswer.groupBy","QuizAttemptAnswer.aggregate","QuizAttemptAnswerOption.findUnique","QuizAttemptAnswerOption.findUniqueOrThrow","QuizAttemptAnswerOption.findFirst","QuizAttemptAnswerOption.findFirstOrThrow","QuizAttemptAnswerOption.findMany","QuizAttemptAnswerOption.createOne","QuizAttemptAnswerOption.createMany","QuizAttemptAnswerOption.createManyAndReturn","QuizAttemptAnswerOption.updateOne","QuizAttemptAnswerOption.updateMany","QuizAttemptAnswerOption.updateManyAndReturn","QuizAttemptAnswerOption.upsertOne","QuizAttemptAnswerOption.deleteOne","QuizAttemptAnswerOption.deleteMany","QuizAttemptAnswerOption.groupBy","QuizAttemptAnswerOption.aggregate","QuizQuestion.findUnique","QuizQuestion.findUniqueOrThrow","QuizQuestion.findFirst","QuizQuestion.findFirstOrThrow","QuizQuestion.findMany","QuizQuestion.createOne","QuizQuestion.createMany","QuizQuestion.createManyAndReturn","QuizQuestion.updateOne","QuizQuestion.updateMany","QuizQuestion.updateManyAndReturn","QuizQuestion.upsertOne","QuizQuestion.deleteOne","QuizQuestion.deleteMany","QuizQuestion.groupBy","QuizQuestion.aggregate","QuizQuestionOption.findUnique","QuizQuestionOption.findUniqueOrThrow","QuizQuestionOption.findFirst","QuizQuestionOption.findFirstOrThrow","QuizQuestionOption.findMany","QuizQuestionOption.createOne","QuizQuestionOption.createMany","QuizQuestionOption.createManyAndReturn","QuizQuestionOption.updateOne","QuizQuestionOption.updateMany","QuizQuestionOption.updateManyAndReturn","QuizQuestionOption.upsertOne","QuizQuestionOption.deleteOne","QuizQuestionOption.deleteMany","QuizQuestionOption.groupBy","QuizQuestionOption.aggregate","School.findUnique","School.findUniqueOrThrow","School.findFirst","School.findFirstOrThrow","School.findMany","School.createOne","School.createMany","School.createManyAndReturn","School.updateOne","School.updateMany","School.updateManyAndReturn","School.upsertOne","School.deleteOne","School.deleteMany","School.groupBy","School.aggregate","StaffProfile.findUnique","StaffProfile.findUniqueOrThrow","StaffProfile.findFirst","StaffProfile.findFirstOrThrow","StaffProfile.findMany","StaffProfile.createOne","StaffProfile.createMany","StaffProfile.createManyAndReturn","StaffProfile.updateOne","StaffProfile.updateMany","StaffProfile.updateManyAndReturn","StaffProfile.upsertOne","StaffProfile.deleteOne","StaffProfile.deleteMany","StaffProfile.groupBy","StaffProfile.aggregate","StudentAcademicProfile.findUnique","StudentAcademicProfile.findUniqueOrThrow","StudentAcademicProfile.findFirst","StudentAcademicProfile.findFirstOrThrow","StudentAcademicProfile.findMany","StudentAcademicProfile.createOne","StudentAcademicProfile.createMany","StudentAcademicProfile.createManyAndReturn","StudentAcademicProfile.updateOne","StudentAcademicProfile.updateMany","StudentAcademicProfile.updateManyAndReturn","StudentAcademicProfile.upsertOne","StudentAcademicProfile.deleteOne","StudentAcademicProfile.deleteMany","StudentAcademicProfile.groupBy","StudentAcademicProfile.aggregate","StudentAttendance.findUnique","StudentAttendance.findUniqueOrThrow","StudentAttendance.findFirst","StudentAttendance.findFirstOrThrow","StudentAttendance.findMany","StudentAttendance.createOne","StudentAttendance.createMany","StudentAttendance.createManyAndReturn","StudentAttendance.updateOne","StudentAttendance.updateMany","StudentAttendance.updateManyAndReturn","StudentAttendance.upsertOne","StudentAttendance.deleteOne","StudentAttendance.deleteMany","StudentAttendance.groupBy","StudentAttendance.aggregate","StudentCourseResult.findUnique","StudentCourseResult.findUniqueOrThrow","StudentCourseResult.findFirst","StudentCourseResult.findFirstOrThrow","StudentCourseResult.findMany","StudentCourseResult.createOne","StudentCourseResult.createMany","StudentCourseResult.createManyAndReturn","StudentCourseResult.updateOne","StudentCourseResult.updateMany","StudentCourseResult.updateManyAndReturn","StudentCourseResult.upsertOne","StudentCourseResult.deleteOne","StudentCourseResult.deleteMany","StudentCourseResult.groupBy","StudentCourseResult.aggregate","StudentPastAcademicProfile.findUnique","StudentPastAcademicProfile.findUniqueOrThrow","StudentPastAcademicProfile.findFirst","StudentPastAcademicProfile.findFirstOrThrow","StudentPastAcademicProfile.findMany","StudentPastAcademicProfile.createOne","StudentPastAcademicProfile.createMany","StudentPastAcademicProfile.createManyAndReturn","StudentPastAcademicProfile.updateOne","StudentPastAcademicProfile.updateMany","StudentPastAcademicProfile.updateManyAndReturn","StudentPastAcademicProfile.upsertOne","StudentPastAcademicProfile.deleteOne","StudentPastAcademicProfile.deleteMany","StudentPastAcademicProfile.groupBy","StudentPastAcademicProfile.aggregate","StudentTermEnrollment.findUnique","StudentTermEnrollment.findUniqueOrThrow","StudentTermEnrollment.findFirst","StudentTermEnrollment.findFirstOrThrow","StudentTermEnrollment.findMany","StudentTermEnrollment.createOne","StudentTermEnrollment.createMany","StudentTermEnrollment.createManyAndReturn","StudentTermEnrollment.updateOne","StudentTermEnrollment.updateMany","StudentTermEnrollment.updateManyAndReturn","StudentTermEnrollment.upsertOne","StudentTermEnrollment.deleteOne","StudentTermEnrollment.deleteMany","StudentTermEnrollment.groupBy","StudentTermEnrollment.aggregate","StudentTermRegistration.findUnique","StudentTermRegistration.findUniqueOrThrow","StudentTermRegistration.findFirst","StudentTermRegistration.findFirstOrThrow","StudentTermRegistration.findMany","StudentTermRegistration.createOne","StudentTermRegistration.createMany","StudentTermRegistration.createManyAndReturn","StudentTermRegistration.updateOne","StudentTermRegistration.updateMany","StudentTermRegistration.updateManyAndReturn","StudentTermRegistration.upsertOne","StudentTermRegistration.deleteOne","StudentTermRegistration.deleteMany","StudentTermRegistration.groupBy","StudentTermRegistration.aggregate","Student.findUnique","Student.findUniqueOrThrow","Student.findFirst","Student.findFirstOrThrow","Student.findMany","Student.createOne","Student.createMany","Student.createManyAndReturn","Student.updateOne","Student.updateMany","Student.updateManyAndReturn","Student.upsertOne","Student.deleteOne","Student.deleteMany","Student.groupBy","Student.aggregate","Teacher.findUnique","Teacher.findUniqueOrThrow","Teacher.findFirst","Teacher.findFirstOrThrow","Teacher.findMany","Teacher.createOne","Teacher.createMany","Teacher.createManyAndReturn","Teacher.updateOne","Teacher.updateMany","Teacher.updateManyAndReturn","Teacher.upsertOne","Teacher.deleteOne","Teacher.deleteMany","Teacher.groupBy","Teacher.aggregate","User.findUnique","User.findUniqueOrThrow","User.findFirst","User.findFirstOrThrow","User.findMany","User.createOne","User.createMany","User.createManyAndReturn","User.updateOne","User.updateMany","User.updateManyAndReturn","User.upsertOne","User.deleteOne","User.deleteMany","User.groupBy","User.aggregate","AND","OR","NOT","id","uid","name","email","passwordHash","phone","profileImage","imagePublicId","UserRole","role","UserStatus","status","isEmailVerified","isPhoneVerified","isFirstPasswordChanged","accessList","createdAt","updatedAt","equals","in","notIn","lt","lte","gt","gte","not","AccessList","has","hasEvery","hasSome","contains","startsWith","endsWith","every","some","none","userId","employeeOId","fatherName","motherName","district","upazilla","address","DesignationType","designation","dateOfBirth","joiningDate","EmploymentStatus","employmentStatus","officeLocation","schoolId","disciplineId","studentId","admissionSession","admissionDate","ProfileStatus","academicTermId","academicYear","academicRegTerm","TermRegistrationStatus","registeredAt","approvedAt","remarks","termId","EnrollmentStatus","termGpa","cumulativeGpa","creditsAttempted","creditsEarned","resultPublishedAt","PreviousExamType","examName","passingYear","gpa","board","enrollmentId","offeredCourseId","finalExamMarks","autoAttendanceMarks","attendanceMarksOverride","attendanceOverriddenById","attendanceOverriddenAt","totalMarks","gradePoint","letterGrade","isFinalized","finalizedAt","classSessionId","AttendanceStatus","AttendanceSource","source","markedByTeacherId","markedAt","totalCreditsAttempted","totalCreditsEarned","AcademicStanding","academicStanding","employeeNumber","jobTitle","code","description","OrganizationStatus","deanId","questionId","optionText","isCorrect","displayOrder","quizId","questionText","QuizQuestionType","type","marks","isRequired","answerId","optionId","attemptId","marksAwarded","attemptNumber","startedAt","submittedAt","QuizAttemptStatus","totalQuestions","attemptedCount","correctCount","wrongCount","obtainedMarks","assessmentId","title","instructions","startAt","endAt","durationMinutes","maxAttempts","shuffleQuestions","shuffleOptions","QuizStatus","courseId","instructorIds","capacity","OfferedCourseStatus","isCompulsory","messageId","memberId","seenAt","examSessionId","ExamType","examType","roomId","examDate","startTime","endTime","ExamScheduleStatus","buildingNumber","roomNumber","isActive","buildingNumber_roomNumber","headId","courseCode","credit","isOffered","CourseStatus","classScheduleId","teacherId","sessionDate","ClassSessionStatus","attendanceStartedAt","attendanceSubmittedAt","classroomId","WeekDay","day","roomNo","RoomType","roomType","floorNo","RoomStatus","academicBuildingId","chatGroupId","senderId","content","ChatMessageType","fileUrl","fileName","filePublicId","fileMimeType","fileSize","fileResourceType","replyToMessageId","editedAt","deletedAt","ChatMessagePolicy","messagePolicy","updatedById","ChatGroupRole","ChatMemberStatus","canSendMessage","joinedAt","removedAt","image","year","termNo","academicSession","startDate","endDate","registrationStart","registrationEnd","TermStatus","isCurrent","year_termNo_academicSession","date","AcademicCalendarDayType","floors","location","registrationId","isLeadInstructor","assignedAt","studentCourseResultId","assessmentComponentId","marksObtained","evaluatedAt","createdById","AssessmentType","maxMarks","AssessmentSection","section","AssignmentStatus","schoolId_name","schoolId_code","messageId_memberId","chatGroupId_userId","attemptId_questionId","answerId_optionId","quizId_studentId_attemptNumber","offeredCourseId_teacherId","classScheduleId_sessionDate","offeredCourseId_examType","academicBuildingId_roomNo","classSessionId_studentId","studentId_examName_passingYear","studentCourseResultId_assessmentComponentId","enrollmentId_offeredCourseId","registrationId_offeredCourseId","studentId_academicTermId","disciplineId_courseId_termId","studentId_termId","offeredCourseId_name","is","isNot","connectOrCreate","upsert","disconnect","delete","connect","createMany","set","updateMany","deleteMany","increment","decrement","multiply","divide","push"]'),
-  graph: "nRbsAuAEEwsAAOkJACApAACSCgAgUgAAkQoAILsFAACNCgAwvAUAAMABABC9BQAAjQoAML4FAQAAAAHABQEAzAgAIckFAACQCp8HIs4FQADRCAAhzwVAANEIACGKBgEAzAgAIagGAgCuCQAhrAYAAI4KmwcirgYgANAIACGZBwEAzAgAIZsHEACJCQAhnQcAAI8KnQcjsgcAAIMLACABAAAAAQAgGgMAANIIACAiAADTCAAgNQAA1AgAIEIAANUIACBDAADWCAAgRAAA1wgAIEUAANgIACC7BQAAywgAMLwFAAADABC9BQAAywgAML4FAQDMCAAhvwUBAM0IACHABQEAzAgAIcEFAQDMCAAhwgUBAMwIACHDBQEAzAgAIcQFAQDMCAAhxQUBAM0IACHHBQAAzgjHBSLJBQAAzwjJBSLKBSAA0AgAIcsFIADQCAAhzAUgANAIACHNBQAAuwgAIM4FQADRCAAhzwVAANEIACEBAAAAAwAgGgEAAJUKACACAACWCgAgBAAAlwoAIBUAAPQJACAWAACYCgAgFwAA9QkAICUAAJkKACA0AACyCQAguwUAAJMKADC8BQAABQAQvQUAAJMKADC-BQEAzAgAIckFAACUCvYFIs4FQADRCAAhzwVAANEIACHiBQEAzAgAIeQFAQDMCAAh5QUBAMwIACHmBQEAzAgAIecFAQDMCAAh6AUBAM0IACHrBUAA0QgAIfEFAQDMCAAh8gUBAMwIACHzBQEAzQgAIfQFQADRCAAhAQAAAAUAIAwDAACLCQAguwUAAIgJADC8BQAABwAQvQUAAIgJADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHyBQEAzAgAIYAGEACJCQAhmwYQAIkJACGcBhAAiQkAIZ4GAACKCZ4GIgEAAAAHACARAwAAiwkAIA8AAPcKACAUAAD9CgAguwUAAIELADC8BQAACQAQvQUAAIELADC-BQEAzAgAIckFAACCC_8FIs4FQADRCAAhzwVAANEIACHyBQEAzAgAIf0FAQDMCAAh_wUQAMoKACGABhAAygoAIYEGEADKCgAhggYQAMoKACGDBkAA8QkAIQgDAAD_EAAgDwAAuhMAIBQAAL0TACD_BQAAhAsAIIAGAACECwAggQYAAIQLACCCBgAAhAsAIIMGAACECwAgEgMAAIsJACAPAAD3CgAgFAAA_QoAILsFAACBCwAwvAUAAAkAEL0FAACBCwAwvgUBAAAAAckFAACCC_8FIs4FQADRCAAhzwVAANEIACHyBQEAzAgAIf0FAQDMCAAh_wUQAMoKACGABhAAygoAIYEGEADKCgAhggYQAMoKACGDBkAA8QkAIbEHAACACwAgAwAAAAkAIAUAAAoAMAYAAAsAIBkBAACVCgAgCQEAzAgAIQ8AAPcKACAaAADhCgAgNwAA_woAIEwAAPwKACBNAAChCgAgTgAA_QoAIE8AAP4KACBQAAD4CgAgUQAA2AoAILsFAAD6CgAwvAUAAA0AEL0FAAD6CgAwvgUBAMwIACHJBQAA-wrKBiLOBUAA0QgAIc8FQADRCAAh8QUBAMwIACH3BQEAzAgAIf0FAQDMCAAhxgYBAMwIACHHBgAAtAkAIMgGAgCtCQAhygYgANAIACELAQAAhREAIA8AALoTACAaAAC0EwAgNwAApBMAIEwAALwTACBNAACgEwAgTgAAvRMAIE8AAL4TACBQAAC7EwAgUQAAsRMAIMgGAACECwAgGgEAAJUKACAJAQDMCAAhDwAA9woAIBoAAOEKACA3AAD_CgAgTAAA_AoAIE0AAKEKACBOAAD9CgAgTwAA_goAIFAAAPgKACBRAADYCgAguwUAAPoKADC8BQAADQAQvQUAAPoKADC-BQEAAAAByQUAAPsKygYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAh9wUBAMwIACH9BQEAzAgAIcYGAQDMCAAhxwYAALQJACDIBgIArQkAIcoGIADQCAAhsAcAAPkKACADAAAADQAgBQAADgAwBgAADwAgAwAAAAkAIAUAAAoAMAYAAAsAIBEDAACLCQAgCQAA9woAIAwAAPgKACC7BQAA9QoAMLwFAAASABC9BQAA9QoAML4FAQDMCAAhyQUAAPYK-gUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh9gUBAMwIACH3BQEAzAgAIfgFAQDMCAAh-gVAAPEJACH7BUAA8QkAIfwFAQDNCAAhBgMAAP8QACAJAAC6EwAgDAAAuxMAIPoFAACECwAg-wUAAIQLACD8BQAAhAsAIBIDAACLCQAgCQAA9woAIAwAAPgKACC7BQAA9QoAMLwFAAASABC9BQAA9QoAML4FAQAAAAHJBQAA9gr6BSLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH2BQEAzAgAIfcFAQDMCAAh-AUBAMwIACH6BUAA8QkAIfsFQADxCQAh_AUBAM0IACGvBwAA9AoAIAMAAAASACAFAAATADAGAAAUACALCgAA8woAIAsAAOkJACC7BQAA8goAMLwFAAAWABC9BQAA8goAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIfoFQADRCAAhigYBAMwIACGSBwEAzAgAIQIKAAC5EwAgCwAAxhIAIAwKAADzCgAgCwAA6QkAILsFAADyCgAwvAUAABYAEL0FAADyCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACH6BUAA0QgAIYoGAQDMCAAhkgcBAMwIACGuBwAA8QoAIAMAAAAWACAFAAAXADAGAAAYACABAAAAFgAgAQAAAA0AIAEAAAAJACABAAAAEgAgFgsAAOkJACAQAADwCgAgEwAAkQoAILsFAADvCgAwvAUAAB4AEL0FAADvCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhggYQAMoKACGJBgEAzAgAIYoGAQDMCAAhiwYQAMoKACGMBhAAygoAIY0GEADKCgAhjgYBAM0IACGPBkAA8QkAIZAGEADKCgAhkQYQAMoKACGSBgEAzQgAIZMGIADQCAAhlAZAAPEJACENCwAAxhIAIBAAALgTACATAACbEwAgggYAAIQLACCLBgAAhAsAIIwGAACECwAgjQYAAIQLACCOBgAAhAsAII8GAACECwAgkAYAAIQLACCRBgAAhAsAIJIGAACECwAglAYAAIQLACAXCwAA6QkAIBAAAPAKACATAACRCgAguwUAAO8KADC8BQAAHgAQvQUAAO8KADC-BQEAAAABzgVAANEIACHPBUAA0QgAIYIGEADKCgAhiQYBAMwIACGKBgEAzAgAIYsGEADKCgAhjAYQAMoKACGNBhAAygoAIY4GAQDNCAAhjwZAAPEJACGQBhAAygoAIZEGEADKCgAhkgYBAM0IACGTBiAA0AgAIZQGQADxCQAhrQcAAO4KACADAAAAHgAgBQAAHwAwBgAAIAAgDREAAO0KACASAACwCQAguwUAAOwKADC8BQAAIgAQvQUAAOwKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACH8BQEAzQgAIZUHAQDMCAAhlgcBAMwIACGXBxAAygoAIZgHQADxCQAhBREAALcTACASAADcEQAg_AUAAIQLACCXBwAAhAsAIJgHAACECwAgDhEAAO0KACASAACwCQAguwUAAOwKADC8BQAAIgAQvQUAAOwKADC-BQEAAAABzgVAANEIACHPBUAA0QgAIfwFAQDNCAAhlQcBAMwIACGWBwEAzAgAIZcHEADKCgAhmAdAAPEJACGsBwAA6woAIAMAAAAiACAFAAAjADAGAAAkACABAAAAIgAgAQAAAB4AIAwDAACLCQAguwUAAOkKADC8BQAAKAAQvQUAAOkKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHyBQEAzAgAIYUGAADqCoUGIoYGAgCuCQAhhwYQAIkJACGIBgEAzQgAIQIDAAD_EAAgiAYAAIQLACANAwAAiwkAILsFAADpCgAwvAUAACgAEL0FAADpCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACHyBQEAzAgAIYUGAADqCoUGIoYGAgCuCQAhhwYQAIkJACGIBgEAzQgAIasHAADoCgAgAwAAACgAIAUAACkAMAYAACoAIAMAAAASACAFAAATADAGAAAUACAQAwAAiwkAICYAAOcKACAnAADTCAAguwUAAOQKADC8BQAALQAQvQUAAOQKADC-BQEAzAgAIckFAADlCpcGIs4FQADRCAAhzwVAANEIACHyBQEAzAgAIfwFAQDNCAAhlQYBAMwIACGYBgAA5gqYBiKZBgEAzQgAIZoGQADxCQAhBgMAAP8QACAmAAC2EwAgJwAAgBEAIPwFAACECwAgmQYAAIQLACCaBgAAhAsAIBEDAACLCQAgJgAA5woAICcAANMIACC7BQAA5AoAMLwFAAAtABC9BQAA5AoAML4FAQAAAAHJBQAA5QqXBiLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH8BQEAzQgAIZUGAQDMCAAhmAYAAOYKmAYimQYBAM0IACGaBkAA8QkAIaoHAADjCgAgAwAAAC0AIAUAAC4AMAYAAC8AIBEZAADgCgAgGgAA4QoAIB0AAOIKACC7BQAA3QoAMLwFAAAxABC9BQAA3QoAML4FAQDMCAAhyQUAAN8K7QYizgVAANEIACHPBUAA0QgAIaIGAQDNCAAhvQYBAMwIACHIBgIArQkAIegGAQDMCAAh6gYAAN4K6gYi6wYCAK4JACHtBgEAzAgAIQUZAACzEwAgGgAAtBMAIB0AALUTACCiBgAAhAsAIMgGAACECwAgEhkAAOAKACAaAADhCgAgHQAA4goAILsFAADdCgAwvAUAADEAEL0FAADdCgAwvgUBAAAAAckFAADfCu0GIs4FQADRCAAhzwVAANEIACGiBgEAzQgAIb0GAQDMCAAhyAYCAK0JACHoBgEAzAgAIeoGAADeCuoGIusGAgCuCQAh7QYBAMwIACGpBwAA3AoAIAMAAAAxACAFAAAyADAGAAAzACABAAAAMQAgDwsAAOkJACAeAADZCgAgHwAAogoAILsFAADaCgAwvAUAADYAEL0FAADaCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhigYBAMwIACHTBgEAzAgAIdQGAQDMCAAh2AYgANAIACHlBgEAzAgAIecGAADbCucGIgMLAADGEgAgHgAAshMAIB8AAKETACAPCwAA6QkAIB4AANkKACAfAACiCgAguwUAANoKADC8BQAANgAQvQUAANoKADC-BQEAAAABzgVAANEIACHPBUAA0QgAIYoGAQDMCAAh0wYBAMwIACHUBgEAzAgAIdgGIADQCAAh5QYBAMwIACHnBgAA2wrnBiIDAAAANgAgBQAANwAwBgAAOAAgDgwAANgKACAcAADZCgAguwUAANYKADC8BQAAOgAQvQUAANYKADC-BQEAzAgAIckFAADXCtYGIs4FQADRCAAhzwVAANEIACG9BgEAzQgAIdEGAQDMCAAh0gZAANEIACHTBkAA0QgAIdQGQADRCAAhAwwAALETACAcAACyEwAgvQYAAIQLACAODAAA2AoAIBwAANkKACC7BQAA1goAMLwFAAA6ABC9BQAA1goAML4FAQAAAAHJBQAA1wrWBiLOBUAA0QgAIc8FQADRCAAhvQYBAM0IACHRBgEAzAgAIdIGQADRCAAh0wZAANEIACHUBkAA0QgAIQMAAAA6ACAFAAA7ADAGAAA8ACAJCwAA6QkAIBsAANUKACC7BQAA0woAMLwFAAA-ABC9BQAA0woAML4FAQDMCAAhigYBAMwIACHOBgEAzAgAIdAGAADUCtAGIgILAADGEgAgGwAAsBMAIAoLAADpCQAgGwAA1QoAILsFAADTCgAwvAUAAD4AEL0FAADTCgAwvgUBAAAAAYoGAQDMCAAhzgYBAMwIACHQBgAA1ArQBiKoBwAA0goAIAMAAAA-ACAFAAA_ADAGAABAACABAAAAPgAgAQAAADYAIAEAAAA6ACATIAAA0QoAICIAAM0KACAlAACZCgAguwUAAM8KADC8BQAARQAQvQUAAM8KADC-BQEAzAgAIckFAADQCuMGIs4FQADRCAAhzwVAANEIACH8BQEAzQgAIZQGQADxCQAh0wYBAMwIACHUBgEAzAgAId8GAQDMCAAh4AYBAMwIACHhBkAA0QgAIeMGQADxCQAh5AZAAPEJACEHIAAArxMAICIAAIARACAlAACfEwAg_AUAAIQLACCUBgAAhAsAIOMGAACECwAg5AYAAIQLACAUIAAA0QoAICIAAM0KACAlAACZCgAguwUAAM8KADC8BQAARQAQvQUAAM8KADC-BQEAAAAByQUAANAK4wYizgVAANEIACHPBUAA0QgAIfwFAQDNCAAhlAZAAPEJACHTBgEAzAgAIdQGAQDMCAAh3wYBAMwIACHgBgEAzAgAIeEGQADRCAAh4wZAAPEJACHkBkAA8QkAIacHAADOCgAgAwAAAEUAIAUAAEYAMAYAAEcAIAEAAABFACAKCwAA6QkAICIAAM0KACC7BQAAzAoAMLwFAABKABC9BQAAzAoAML4FAQDMCAAhigYBAMwIACHgBgEAzAgAIZMHIADQCAAhlAdAANEIACECCwAAxhIAICIAAIARACALCwAA6QkAICIAAM0KACC7BQAAzAoAMLwFAABKABC9BQAAzAoAML4FAQAAAAGKBgEAzAgAIeAGAQDMCAAhkwcgANAIACGUB0AA0QgAIaYHAADLCgAgAwAAAEoAIAUAAEsAMAYAAEwAIAMAAABFACAFAABGADAGAABHACADAAAALQAgBQAALgAwBgAALwAgAQAAAEoAIAEAAABFACABAAAALQAgAwAAAC0AIAUAAC4AMAYAAC8AIAEAAAAtACAaAQAAlQoAIAIAAJYKACAfAACiCgAgIQAAngoAICMAAKEKACAkAACZCgAguwUAAJ8KADC8BQAAVQAQvQUAAJ8KADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHiBQEAzAgAIeMFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIeoFAACgCuoFI-sFQADRCAAh7AVAAPEJACHuBQAAnQruBSLvBQEAzQgAIfAFAQDMCAAh8QUBAMwIACEBAAAAVQAgFAMAAIsJACApAADECgAgMQAAxgoAILsFAADICgAwvAUAAFcAEL0FAADICgAwvgUBAMwIACHJBQAAyQq3BiLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGpBgEAzAgAIbMGAgCuCQAhtAZAANEIACG1BkAA8QkAIbcGAgCuCQAhuAYCAK4JACG5BgIArgkAIboGAgCuCQAhuwYQAMoKACEFAwAA_xAAICkAAJwTACAxAACuEwAgtQYAAIQLACC7BgAAhAsAIBUDAACLCQAgKQAAxAoAIDEAAMYKACC7BQAAyAoAMLwFAABXABC9BQAAyAoAML4FAQAAAAHJBQAAyQq3BiLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGpBgEAzAgAIbMGAgCuCQAhtAZAANEIACG1BkAA8QkAIbcGAgCuCQAhuAYCAK4JACG5BgIArgkAIboGAgCuCQAhuwYQAMoKACGlBwAAxwoAIAMAAABXACAFAABYADAGAABZACAPKQAAxAoAIDAAAMUKACAxAADGCgAguwUAAMIKADC8BQAAWwAQvQUAAMIKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGoBgIArgkAIakGAQDMCAAhqgYBAMwIACGsBgAAwwqsBiKtBhAAiQkAIa4GIADQCAAhAykAAJwTACAwAACtEwAgMQAArhMAIA8pAADECgAgMAAAxQoAIDEAAMYKACC7BQAAwgoAMLwFAABbABC9BQAAwgoAML4FAQAAAAHOBUAA0QgAIc8FQADRCAAhqAYCAK4JACGpBgEAzAgAIaoGAQDMCAAhrAYAAMMKrAYirQYQAIkJACGuBiAA0AgAIQMAAABbACAFAABcADAGAABdACAMKgAAuwoAIC8AALwKACC7BQAAwQoAMLwFAABfABC9BQAAwQoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpgYBAMwIACGnBiAA0AgAIagGAgCuCQAhAioAAKkTACAvAACqEwAgDCoAALsKACAvAAC8CgAguwUAAMEKADC8BQAAXwAQvQUAAMEKADC-BQEAAAABzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpgYBAMwIACGnBiAA0AgAIagGAgCuCQAhAwAAAF8AIAUAAGAAMAYAAGEAIAgtAAC_CgAgLgAAwAoAILsFAAC-CgAwvAUAAGMAEL0FAAC-CgAwvgUBAMwIACGvBgEAzAgAIbAGAQDMCAAhAi0AAKsTACAuAACsEwAgCS0AAL8KACAuAADACgAguwUAAL4KADC8BQAAYwAQvQUAAL4KADC-BQEAAAABrwYBAMwIACGwBgEAzAgAIaQHAAC9CgAgAwAAAGMAIAUAAGQAMAYAAGUAIAMAAABjACAFAABkADAGAABlACABAAAAYwAgAQAAAGMAIA0qAAC7CgAgKwAAugoAICwAALwKACC7BQAAuAoAMLwFAABqABC9BQAAuAoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpwYgALkKACGxBgEAzAgAIbIGEACJCQAhBCoAAKkTACArAACoEwAgLAAAqhMAIKcGAACECwAgDioAALsKACArAAC6CgAgLAAAvAoAILsFAAC4CgAwvAUAAGoAEL0FAAC4CgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACGlBgEAzAgAIacGIAC5CgAhsQYBAMwIACGyBhAAiQkAIaMHAAC3CgAgAwAAAGoAIAUAAGsAMAYAAGwAIAEAAABfACABAAAAagAgAwAAAFcAIAUAAFgAMAYAAFkAIAEAAABbACABAAAAVwAgAwAAAGoAIAUAAGsAMAYAAGwAIAEAAABqACABAAAACQAgAQAAACgAIAEAAAASACABAAAALQAgAQAAAFcAIAEAAABVACAWAQAAlQoAIAIAAJYKACAhAACeCgAguwUAAJwKADC8BQAAewAQvQUAAJwKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHiBQEAzAgAIeQFAQDMCAAh5QUBAMwIACHmBQEAzAgAIecFAQDMCAAh6AUBAM0IACHrBUAA0QgAIewFQADxCQAh7gUAAJ0K7gUi8AUBAMwIACHxBQEAzAgAIZ8GAQDMCAAhoAYBAMwIACEBAAAAewAgEQIAAJYKACA3AACqCgAgPQAAsgoAIEEAAOoJACC7BQAAtAoAMLwFAAB9ABC9BQAAtAoAML4FAQDMCAAhxwUAALUK_wYiyQUAALYKgAcizgVAANEIACHPBUAA0QgAIeIFAQDMCAAh7gYBAMwIACGAByAA0AgAIYEHQADRCAAhggdAAPEJACEFAgAAthEAIDcAAKQTACA9AACnEwAgQQAAxxIAIIIHAACECwAgEgIAAJYKACA3AACqCgAgPQAAsgoAIEEAAOoJACC7BQAAtAoAMLwFAAB9ABC9BQAAtAoAML4FAQAAAAHHBQAAtQr_BiLJBQAAtgqAByLOBUAA0QgAIc8FQADRCAAh4gUBAMwIACHuBgEAzAgAIYAHIADQCAAhgQdAANEIACGCB0AA8QkAIaIHAACzCgAgAwAAAH0AIAUAAH4AMAYAAH8AIAMAAAB9ACAFAAB-ADAGAAB_ACAYNwAAqgoAIDgAAK4KACA5AACxCgAgOgAA6gkAID0AALIKACC7BQAArwoAMLwFAACCAQAQvQUAAK8KADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGsBgAAsAryBiLuBgEAzAgAIe8GAQDMCAAh8AYBAM0IACHyBgEAzQgAIfMGAQDNCAAh9AYBAM0IACH1BgEAzQgAIfYGAgCtCQAh9wYBAM0IACH4BgEAzQgAIfkGQADxCQAh-gZAAPEJACEPNwAApBMAIDgAAKYTACA5AAClEwAgOgAAxxIAID0AAKcTACDwBgAAhAsAIPIGAACECwAg8wYAAIQLACD0BgAAhAsAIPUGAACECwAg9gYAAIQLACD3BgAAhAsAIPgGAACECwAg-QYAAIQLACD6BgAAhAsAIBg3AACqCgAgOAAArgoAIDkAALEKACA6AADqCQAgPQAAsgoAILsFAACvCgAwvAUAAIIBABC9BQAArwoAML4FAQAAAAHOBUAA0QgAIc8FQADRCAAhrAYAALAK8gYi7gYBAMwIACHvBgEAzAgAIfAGAQDNCAAh8gYBAM0IACHzBgEAzQgAIfQGAQDNCAAh9QYBAM0IACH2BgIArQkAIfcGAQDNCAAh-AYBAM0IACH5BkAA8QkAIfoGQADxCQAhAwAAAIIBACAFAACDAQAwBgAAhAEAIAEAAACCAQAgAwAAAIIBACAFAACDAQAwBgAAhAEAIAk7AACtCgAgPAAArgoAILsFAACsCgAwvAUAAIgBABC9BQAArAoAML4FAQDMCAAhywYBAMwIACHMBgEAzAgAIc0GQADRCAAhAjsAAKUTACA8AACmEwAgCjsAAK0KACA8AACuCgAguwUAAKwKADC8BQAAiAEAEL0FAACsCgAwvgUBAAAAAcsGAQDMCAAhzAYBAMwIACHNBkAA0QgAIaEHAACrCgAgAwAAAIgBACAFAACJAQAwBgAAigEAIAEAAACCAQAgAQAAAIgBACALNwAAqgoAID8AAJMJACC7BQAAqAoAMLwFAACOAQAQvQUAAKgKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHuBgEAzAgAIfwGAACpCvwGIv0GAQDNCAAhAQAAAI4BACABAAAAAwAgAQAAAH0AIAEAAACCAQAgAwAAAIIBACAFAACDAQAwBgAAhAEAIAMAAACIAQAgBQAAiQEAMAYAAIoBACABAAAAggEAIAEAAACIAQAgAzcAAKQTACA_AAC2EQAg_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-7BQAAgwoAMLwFAADkAQAQvQUAAIMKADC-BQEAtggAIcAFAQC2CAAhyQUAAIYKnwcizgVAALwIACHPBUAAvAgAIYoGAQC2CAAhqAYCAPQIACGsBgAAhAqbByKuBiAAuggAIZkHAQC2CAAhmwcQAPUIACGdBwAAhQqdByMDAAAAwAEAIAUAAOMBADBkAADkAQAgAwAAAMABACAFAADBAQAwBgAAAQAgAQAAACQAIAEAAAAkACADAAAAIgAgBQAAIwAwBgAAJAAgAwAAACIAIAUAACMAMAYAACQAIAMAAAAiACAFAAAjADAGAAAkACAKEQAAjw8AIBIAAM8MACC-BQEAAAABzgVAAAAAAc8FQAAAAAH8BQEAAAABlQcBAAAAAZYHAQAAAAGXBxAAAAABmAdAAAAAAQFYAADsAQAgCL4FAQAAAAHOBUAAAAABzwVAAAAAAfwFAQAAAAGVBwEAAAABlgcBAAAAAZcHEAAAAAGYB0AAAAABAVgAAO4BADABWAAA7gEAMAoRAACNDwAgEgAAzQwAIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIfwFAQCJCwAhlQcBAIgLACGWBwEAiAsAIZcHEADCCwAhmAdAAMALACECAAAAJAAgWAAA8QEAIAi-BQEAiAsAIc4FQACOCwAhzwVAAI4LACH8BQEAiQsAIZUHAQCICwAhlgcBAIgLACGXBxAAwgsAIZgHQADACwAhAgAAACIAIFgAAPMBACACAAAAIgAgWAAA8wEAIAMAAAAkACBfAADsAQAgYAAA8QEAIAEAAAAkACABAAAAIgAgCA0AAI8TACBlAACQEwAgZgAAkxMAIGcAAJITACBoAACREwAg_AUAAIQLACCXBwAAhAsAIJgHAACECwAgC7sFAACCCgAwvAUAAPoBABC9BQAAggoAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIfwFAQC3CAAhlQcBALYIACGWBwEAtggAIZcHEADtCAAhmAdAANsIACEDAAAAIgAgBQAA-QEAMGQAAPoBACADAAAAIgAgBQAAIwAwBgAAJAAgAQAAAEwAIAEAAABMACADAAAASgAgBQAASwAwBgAATAAgAwAAAEoAIAUAAEsAMAYAAEwAIAMAAABKACAFAABLADAGAABMACAHCwAAkRAAICIAAKsPACC-BQEAAAABigYBAAAAAeAGAQAAAAGTByAAAAABlAdAAAAAAQFYAACCAgAgBb4FAQAAAAGKBgEAAAAB4AYBAAAAAZMHIAAAAAGUB0AAAAABAVgAAIQCADABWAAAhAIAMAcLAACPEAAgIgAAqQ8AIL4FAQCICwAhigYBAIgLACHgBgEAiAsAIZMHIACMCwAhlAdAAI4LACECAAAATAAgWAAAhwIAIAW-BQEAiAsAIYoGAQCICwAh4AYBAIgLACGTByAAjAsAIZQHQACOCwAhAgAAAEoAIFgAAIkCACACAAAASgAgWAAAiQIAIAMAAABMACBfAACCAgAgYAAAhwIAIAEAAABMACABAAAASgAgAw0AAIwTACBnAACOEwAgaAAAjRMAIAi7BQAAgQoAMLwFAACQAgAQvQUAAIEKADC-BQEAtggAIYoGAQC2CAAh4AYBALYIACGTByAAuggAIZQHQAC8CAAhAwAAAEoAIAUAAI8CADBkAACQAgAgAwAAAEoAIAUAAEsAMAYAAEwAIAEAAAAYACABAAAAGAAgAwAAABYAIAUAABcAMAYAABgAIAMAAAAWACAFAAAXADAGAAAYACADAAAAFgAgBQAAFwAwBgAAGAAgCAoAAKoOACALAACWDAAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB-gVAAAAAAYoGAQAAAAGSBwEAAAABAVgAAJgCACAGvgUBAAAAAc4FQAAAAAHPBUAAAAAB-gVAAAAAAYoGAQAAAAGSBwEAAAABAVgAAJoCADABWAAAmgIAMAgKAACoDgAgCwAAlAwAIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIfoFQACOCwAhigYBAIgLACGSBwEAiAsAIQIAAAAYACBYAACdAgAgBr4FAQCICwAhzgVAAI4LACHPBUAAjgsAIfoFQACOCwAhigYBAIgLACGSBwEAiAsAIQIAAAAWACBYAACfAgAgAgAAABYAIFgAAJ8CACADAAAAGAAgXwAAmAIAIGAAAJ0CACABAAAAGAAgAQAAABYAIAMNAACJEwAgZwAAixMAIGgAAIoTACAJuwUAAIAKADC8BQAApgIAEL0FAACACgAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh-gVAALwIACGKBgEAtggAIZIHAQC2CAAhAwAAABYAIAUAAKUCADBkAACmAgAgAwAAABYAIAUAABcAMAYAABgAIAwYAAD_CQAguwUAAP4JADC8BQAArAIAEL0FAAD-CQAwvgUBAAAAAcAFAQDMCAAhzgVAANEIACHPBUAA0QgAIaEGAQAAAAGiBgEAzQgAIZAHAgCuCQAhkQcBAMwIACEBAAAAqQIAIAEAAACpAgAgDBgAAP8JACC7BQAA_gkAMLwFAACsAgAQvQUAAP4JADC-BQEAzAgAIcAFAQDMCAAhzgVAANEIACHPBUAA0QgAIaEGAQDMCAAhogYBAM0IACGQBwIArgkAIZEHAQDMCAAhAhgAAIgTACCiBgAAhAsAIAMAAACsAgAgBQAArQIAMAYAAKkCACADAAAArAIAIAUAAK0CADAGAACpAgAgAwAAAKwCACAFAACtAgAwBgAAqQIAIAkYAACHEwAgvgUBAAAAAcAFAQAAAAHOBUAAAAABzwVAAAAAAaEGAQAAAAGiBgEAAAABkAcCAAAAAZEHAQAAAAEBWAAAsQIAIAi-BQEAAAABwAUBAAAAAc4FQAAAAAHPBUAAAAABoQYBAAAAAaIGAQAAAAGQBwIAAAABkQcBAAAAAQFYAACzAgAwAVgAALMCADAJGAAA-hIAIL4FAQCICwAhwAUBAIgLACHOBUAAjgsAIc8FQACOCwAhoQYBAIgLACGiBgEAiQsAIZAHAgC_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_QIAMAFYAAD9AgAwDAsAAMQSACA2AACADQAgPgAAgQ0AIEAAAIINACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAhogYBAIkLACHYBiAAjAsAIYMHAQCJCwAhAgAAAPQCACBYAACAAwAgCL4FAQCICwAhwAUBAIgLACHOBUAAjgsAIc8FQACOCwAhigYBAIgLACGiBgEAiQsAIdgGIACMCwAhgwcBAIkLACECAAAAxgEAIFgAAIIDACACAAAAxgEAIFgAAIIDACADAAAA9AIAIF8AAPsCACBgAACAAwAgAQAAAPQCACABAAAAxgEAIAUNAADBEgAgZwAAwxIAIGgAAMISACCiBgAAhAsAIIMHAACECwAgC7sFAADnCQAwvAUAAIkDABC9BQAA5wkAML4FAQC2CAAhwAUBALYIACHOBUAAvAgAIc8FQAC8CAAhigYBALYIACGiBgEAtwgAIdgGIAC6CAAhgwcBALcIACEDAAAAxgEAIAUAAIgDADBkAACJAwAgAwAAAMYBACAFAAD3AgAwBgAA9AIAIAEAAAB_ACABAAAAfwAgAwAAAH0AIAUAAH4AMAYAAH8AIAMAAAB9ACAFAAB-ADAGAAB_ACADAAAAfQAgBQAAfgAwBgAAfwAgDgIAAN4NACA3AADlEAAgPQAA4A0AIEEAAN8NACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB4gUBAAAAAe4GAQAAAAGAByAAAAABgQdAAAAAAYIHQAAAAAEBWAAAkQMAIAq-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB4gUBAAAAAe4GAQAAAAGAByAAAAABgQdAAAAAAYIHQAAAAAEBWAAAkwMAMAFYAACTAwAwDgIAAMYNACA3AADjEAAgPQAAyA0AIEEAAMcNACC-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIe4GAQCICwAhgAcgAIwLACGBB0AAjgsAIYIHQADACwAhAgAAAH8AIFgAAJYDACAKvgUBAIgLACHHBQAAww3_BiLJBQAAxA2AByLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHuBgEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQIAAAB9ACBYAACYAwAgAgAAAH0AIFgAAJgDACADAAAAfwAgXwAAkQMAIGAAAJYDACABAAAAfwAgAQAAAH0AIAQNAAC-EgAgZwAAwBIAIGgAAL8SACCCBwAAhAsAIA27BQAA4AkAMLwFAACfAwAQvQUAAOAJADC-BQEAtggAIccFAADhCf8GIskFAADiCYAHIs4FQAC8CAAhzwVAALwIACHiBQEAtggAIe4GAQC2CAAhgAcgALoIACGBB0AAvAgAIYIHQADbCAAhAwAAAH0AIAUAAJ4DADBkAACfAwAgAwAAAH0AIAUAAH4AMAYAAH8AIAEAAACYAQAgAQAAAJgBACADAAAAjgEAIAUAAJcBADAGAACYAQAgAwAAAI4BACAFAACXAQAwBgAAmAEAIAMAAACOAQAgBQAAlwEAMAYAAJgBACAINwAA2hAAID8AAIoNACC-BQEAAAABzgVAAAAAAc8FQAAAAAHuBgEAAAAB_AYAAAD8BgL9BgEAAAABAVgAAKcDACAGvgUBAAAAAc4FQAAAAAHPBUAAAAAB7gYBAAAAAfwGAAAA_AYC_QYBAAAAAQFYAACpAwAwAVgAAKkDADABAAAAAwAgCDcAANgQACA_AACJDQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh7gYBAIgLACH8BgAAiA38BiL9BgEAiQsAIQIAAACYAQAgWAAArQMAIAa-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHuBgEAiAsAIfwGAACIDfwGIv0GAQCJCwAhAgAAAI4BACBYAACvAwAgAgAAAI4BACBYAACvAwAgAQAAAAMAIAMAAACYAQAgXwAApwMAIGAAAK0DACABAAAAmAEAIAEAAACOAQAgBA0AALsSACBnAAC9EgAgaAAAvBIAIP0GAACECwAgCbsFAADcCQAwvAUAALcDABC9BQAA3AkAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIe4GAQC2CAAh_AYAAN0J_AYi_QYBALcIACEDAAAAjgEAIAUAALYDADBkAAC3AwAgAwAAAI4BACAFAACXAQAwBgAAmAEAIAEAAACEAQAgAQAAAIQBACADAAAAggEAIAUAAIMBADAGAACEAQAgAwAAAIIBACAFAACDAQAwBgAAhAEAIAMAAACCAQAgBQAAgwEAMAYAAIQBACAVNwAAsw0AIDgAALQNACA5AAC4DQAgOgAAtQ0AID0AALYNACC-BQEAAAABzgVAAAAAAc8FQAAAAAGsBgAAAPIGAu4GAQAAAAHvBgEAAAAB8AYBAAAAAfIGAQAAAAHzBgEAAAAB9AYBAAAAAfUGAQAAAAH2BgIAAAAB9wYBAAAAAfgGAQAAAAH5BkAAAAAB-gZAAAAAAQFYAAC_AwAgEL4FAQAAAAHOBUAAAAABzwVAAAAAAawGAAAA8gYC7gYBAAAAAe8GAQAAAAHwBgEAAAAB8gYBAAAAAfMGAQAAAAH0BgEAAAAB9QYBAAAAAfYGAgAAAAH3BgEAAAAB-AYBAAAAAfkGQAAAAAH6BkAAAAABAVgAAMEDADABWAAAwQMAMAEAAACCAQAgFTcAALENACA4AACXDQAgOQAAmA0AIDoAAJkNACA9AACaDQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhrAYAAJUN8gYi7gYBAIgLACHvBgEAiAsAIfAGAQCJCwAh8gYBAIkLACHzBgEAiQsAIfQGAQCJCwAh9QYBAIkLACH2BgIA7wwAIfcGAQCJCwAh-AYBAIkLACH5BkAAwAsAIfoGQADACwAhAgAAAIQBACBYAADFAwAgEL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIawGAACVDfIGIu4GAQCICwAh7wYBAIgLACHwBgEAiQsAIfIGAQCJCwAh8wYBAIkLACH0BgEAiQsAIfUGAQCJCwAh9gYCAO8MACH3BgEAiQsAIfgGAQCJCwAh-QZAAMALACH6BkAAwAsAIQIAAACCAQAgWAAAxwMAIAIAAACCAQAgWAAAxwMAIAEAAACCAQAgAwAAAIQBACBfAAC_AwAgYAAAxQMAIAEAAACEAQAgAQAAAIIBACAPDQAAthIAIGUAALcSACBmAAC6EgAgZwAAuRIAIGgAALgSACDwBgAAhAsAIPIGAACECwAg8wYAAIQLACD0BgAAhAsAIPUGAACECwAg9gYAAIQLACD3BgAAhAsAIPgGAACECwAg-QYAAIQLACD6BgAAhAsAIBO7BQAA2AkAMLwFAADPAwAQvQUAANgJADC-BQEAtggAIc4FQAC8CAAhzwVAALwIACGsBgAA2QnyBiLuBgEAtggAIe8GAQC2CAAh8AYBALcIACHyBgEAtwgAIfMGAQC3CAAh9AYBALcIACH1BgEAtwgAIfYGAgCmCQAh9wYBALcIACH4BgEAtwgAIfkGQADbCAAh-gZAANsIACEDAAAAggEAIAUAAM4DADBkAADPAwAgAwAAAIIBACAFAACDAQAwBgAAhAEAIAEAAAAzACABAAAAMwAgAwAAADEAIAUAADIAMAYAADMAIAMAAAAxACAFAAAyADAGAAAzACADAAAAMQAgBQAAMgAwBgAAMwAgDhkAALMSACAaAAC0EgAgHQAAtRIAIL4FAQAAAAHJBQAAAO0GAs4FQAAAAAHPBUAAAAABogYBAAAAAb0GAQAAAAHIBgIAAAAB6AYBAAAAAeoGAAAA6gYC6wYCAAAAAe0GAQAAAAEBWAAA1wMAIAu-BQEAAAAByQUAAADtBgLOBUAAAAABzwVAAAAAAaIGAQAAAAG9BgEAAAAByAYCAAAAAegGAQAAAAHqBgAAAOoGAusGAgAAAAHtBgEAAAABAVgAANkDADABWAAA2QMAMA4ZAACbEgAgGgAAnBIAIB0AAJ0SACC-BQEAiAsAIckFAACaEu0GIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIb0GAQCICwAhyAYCAO8MACHoBgEAiAsAIeoGAACZEuoGIusGAgC_CwAh7QYBAIgLACECAAAAMwAgWAAA3AMAIAu-BQEAiAsAIckFAACaEu0GIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIb0GAQCICwAhyAYCAO8MACHoBgEAiAsAIeoGAACZEuoGIusGAgC_CwAh7QYBAIgLACECAAAAMQAgWAAA3gMAIAIAAAAxACBYAADeAwAgAwAAADMAIF8AANcDACBgAADcAwAgAQAAADMAIAEAAAAxACAHDQAAlBIAIGUAAJUSACBmAACYEgAgZwAAlxIAIGgAAJYSACCiBgAAhAsAIMgGAACECwAgDrsFAADRCQAwvAUAAOUDABC9BQAA0QkAML4FAQC2CAAhyQUAANMJ7QYizgVAALwIACHPBUAAvAgAIaIGAQC3CAAhvQYBALYIACHIBgIApgkAIegGAQC2CAAh6gYAANIJ6gYi6wYCAPQIACHtBgEAtggAIQMAAAAxACAFAADkAwAwZAAA5QMAIAMAAAAxACAFAAAyADAGAAAzACABAAAAOAAgAQAAADgAIAMAAAA2ACAFAAA3ADAGAAA4ACADAAAANgAgBQAANwAwBgAAOAAgAwAAADYAIAUAADcAMAYAADgAIAwLAACTEgAgHgAAng4AIB8AAJ8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAGKBgEAAAAB0wYBAAAAAdQGAQAAAAHYBiAAAAAB5QYBAAAAAecGAAAA5wYCAVgAAO0DACAJvgUBAAAAAc4FQAAAAAHPBUAAAAABigYBAAAAAdMGAQAAAAHUBgEAAAAB2AYgAAAAAeUGAQAAAAHnBgAAAOcGAgFYAADvAwAwAVgAAO8DADAMCwAAkhIAIB4AAP8NACAfAACADgAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhigYBAIgLACHTBgEAiAsAIdQGAQCICwAh2AYgAIwLACHlBgEAiAsAIecGAAD9DecGIgIAAAA4ACBYAADyAwAgCb4FAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAh0wYBAIgLACHUBgEAiAsAIdgGIACMCwAh5QYBAIgLACHnBgAA_Q3nBiICAAAANgAgWAAA9AMAIAIAAAA2ACBYAAD0AwAgAwAAADgAIF8AAO0DACBgAADyAwAgAQAAADgAIAEAAAA2ACADDQAAjxIAIGcAAJESACBoAACQEgAgDLsFAADNCQAwvAUAAPsDABC9BQAAzQkAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIYoGAQC2CAAh0wYBALYIACHUBgEAtggAIdgGIAC6CAAh5QYBALYIACHnBgAAzgnnBiIDAAAANgAgBQAA-gMAMGQAAPsDACADAAAANgAgBQAANwAwBgAAOAAgAQAAAEcAIAEAAABHACADAAAARQAgBQAARgAwBgAARwAgAwAAAEUAIAUAAEYAMAYAAEcAIAMAAABFACAFAABGADAGAABHACAQIAAAhhAAICIAAJsOACAlAACcDgAgvgUBAAAAAckFAAAA4wYCzgVAAAAAAc8FQAAAAAH8BQEAAAABlAZAAAAAAdMGAQAAAAHUBgEAAAAB3wYBAAAAAeAGAQAAAAHhBkAAAAAB4wZAAAAAAeQGQAAAAAEBWAAAgwQAIA2-BQEAAAAByQUAAADjBgLOBUAAAAABzwVAAAAAAfwFAQAAAAGUBkAAAAAB0wYBAAAAAdQGAQAAAAHfBgEAAAAB4AYBAAAAAeEGQAAAAAHjBkAAAAAB5AZAAAAAAQFYAACFBAAwAVgAAIUEADAQIAAAhBAAICIAAI0OACAlAACODgAgvgUBAIgLACHJBQAAiw7jBiLOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGUBkAAwAsAIdMGAQCICwAh1AYBAIgLACHfBgEAiAsAIeAGAQCICwAh4QZAAI4LACHjBkAAwAsAIeQGQADACwAhAgAAAEcAIFgAAIgEACANvgUBAIgLACHJBQAAiw7jBiLOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGUBkAAwAsAIdMGAQCICwAh1AYBAIgLACHfBgEAiAsAIeAGAQCICwAh4QZAAI4LACHjBkAAwAsAIeQGQADACwAhAgAAAEUAIFgAAIoEACACAAAARQAgWAAAigQAIAMAAABHACBfAACDBAAgYAAAiAQAIAEAAABHACABAAAARQAgBw0AAIwSACBnAACOEgAgaAAAjRIAIPwFAACECwAglAYAAIQLACDjBgAAhAsAIOQGAACECwAgELsFAADJCQAwvAUAAJEEABC9BQAAyQkAML4FAQC2CAAhyQUAAMoJ4wYizgVAALwIACHPBUAAvAgAIfwFAQC3CAAhlAZAANsIACHTBgEAtggAIdQGAQC2CAAh3wYBALYIACHgBgEAtggAIeEGQAC8CAAh4wZAANsIACHkBkAA2wgAIQMAAABFACAFAACQBAAwZAAAkQQAIAMAAABFACAFAABGADAGAABHACABAAAAsQEAIAEAAACxAQAgAwAAAK8BACAFAACwAQAwBgAAsQEAIAMAAACvAQAgBQAAsAEAMAYAALEBACADAAAArwEAIAUAALABADAGAACxAQAgDQEAAIsSACAHAADQDwAgvgUBAAAAAckFAAAA3wYCzgVAAAAAAc8FQAAAAAHxBQEAAAABogYBAAAAAawGAQAAAAG9BgEAAAAB2wYBAAAAAdwGEAAAAAHdBiAAAAABAVgAAJkEACALvgUBAAAAAckFAAAA3wYCzgVAAAAAAc8FQAAAAAHxBQEAAAABogYBAAAAAawGAQAAAAG9BgEAAAAB2wYBAAAAAdwGEAAAAAHdBiAAAAABAVgAAJsEADABWAAAmwQAMA0BAACKEgAgBwAAww8AIL4FAQCICwAhyQUAAMEP3wYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAhogYBAIkLACGsBgEAiQsAIb0GAQCICwAh2wYBAIgLACHcBhAA0QsAId0GIACMCwAhAgAAALEBACBYAACeBAAgC74FAQCICwAhyQUAAMEP3wYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAhogYBAIkLACGsBgEAiQsAIb0GAQCICwAh2wYBAIgLACHcBhAA0QsAId0GIACMCwAhAgAAAK8BACBYAACgBAAgAgAAAK8BACBYAACgBAAgAwAAALEBACBfAACZBAAgYAAAngQAIAEAAACxAQAgAQAAAK8BACAHDQAAhRIAIGUAAIYSACBmAACJEgAgZwAAiBIAIGgAAIcSACCiBgAAhAsAIKwGAACECwAgDrsFAADFCQAwvAUAAKcEABC9BQAAxQkAML4FAQC2CAAhyQUAAMYJ3wYizgVAALwIACHPBUAAvAgAIfEFAQC2CAAhogYBALcIACGsBgEAtwgAIb0GAQC2CAAh2wYBALYIACHcBhAA9QgAId0GIAC6CAAhAwAAAK8BACAFAACmBAAwZAAApwQAIAMAAACvAQAgBQAAsAEAMAYAALEBACABAAAAoQEAIAEAAAChAQAgAwAAAJwBACAFAACgAQAwBgAAoQEAIAMAAACcAQAgBQAAoAEAMAYAAKEBACADAAAAnAEAIAUAAKABADAGAAChAQAgEgcAAJwQACAMAACbEAAgIQAAmBAAIEgAAJkQACBJAACaEAAgSgAAyRAAIEsAAJ0QACC-BQEAAAABwAUBAAAAAcEFAQAAAAHDBQEAAAAByQUAAACkBgLOBUAAAAABzwVAAAAAAfAFAQAAAAGhBgEAAAABogYBAAAAAdoGAQAAAAEBWAAArwQAIAu-BQEAAAABwAUBAAAAAcEFAQAAAAHDBQEAAAAByQUAAACkBgLOBUAAAAABzwVAAAAAAfAFAQAAAAGhBgEAAAABogYBAAAAAdoGAQAAAAEBWAAAsQQAMAFYAACxBAAwAQAAAAMAIBIHAACgCwAgDAAAnwsAICEAAJwLACBIAACdCwAgSQAAngsAIEoAAMcQACBLAAChCwAgvgUBAIgLACHABQEAiAsAIcEFAQCJCwAhwwUBAIkLACHJBQAAmwukBiLOBUAAjgsAIc8FQACOCwAh8AUBAIgLACGhBgEAiAsAIaIGAQCJCwAh2gYBAIkLACECAAAAoQEAIFgAALUEACALvgUBAIgLACHABQEAiAsAIcEFAQCJCwAhwwUBAIkLACHJBQAAmwukBiLOBUAAjgsAIc8FQACOCwAh8AUBAIgLACGhBgEAiAsAIaIGAQCJCwAh2gYBAIkLACECAAAAnAEAIFgAALcEACACAAAAnAEAIFgAALcEACABAAAAAwAgAwAAAKEBACBfAACvBAAgYAAAtQQAIAEAAAChAQAgAQAAAJwBACAHDQAAghIAIGcAAIQSACBoAACDEgAgwQUAAIQLACDDBQAAhAsAIKIGAACECwAg2gYAAIQLACAOuwUAAMQJADC8BQAAvwQAEL0FAADECQAwvgUBALYIACHABQEAtggAIcEFAQC3CAAhwwUBALcIACHJBQAAjgmkBiLOBUAAvAgAIc8FQAC8CAAh8AUBALYIACGhBgEAtggAIaIGAQC3CAAh2gYBALcIACEDAAAAnAEAIAUAAL4EADBkAAC_BAAgAwAAAJwBACAFAACgAQAwBgAAoQEAIAu7BQAAwgkAMLwFAADFBAAQvQUAAMIJADC-BQEAAAABzgVAANEIACHPBUAA0QgAIcgGAgCuCQAh1gYBAMwIACHXBgEAzAgAIdgGIADQCAAh2QYAAMMJACABAAAAwgQAIAEAAADCBAAgCrsFAADCCQAwvAUAAMUEABC9BQAAwgkAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIcgGAgCuCQAh1gYBAMwIACHXBgEAzAgAIdgGIADQCAAhAAMAAADFBAAgBQAAxgQAMAYAAMIEACADAAAAxQQAIAUAAMYEADAGAADCBAAgAwAAAMUEACAFAADGBAAwBgAAwgQAIAe-BQEAAAABzgVAAAAAAc8FQAAAAAHIBgIAAAAB1gYBAAAAAdcGAQAAAAHYBiAAAAABAVgAAMoEACAHvgUBAAAAAc4FQAAAAAHPBUAAAAAByAYCAAAAAdYGAQAAAAHXBgEAAAAB2AYgAAAAAQFYAADMBAAwAVgAAMwEADAHvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhyAYCAL8LACHWBgEAiAsAIdcGAQCICwAh2AYgAIwLACECAAAAwgQAIFgAAM8EACAHvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhyAYCAL8LACHWBgEAiAsAIdcGAQCICwAh2AYgAIwLACECAAAAxQQAIFgAANEEACACAAAAxQQAIFgAANEEACADAAAAwgQAIF8AAMoEACBgAADPBAAgAQAAAMIEACABAAAAxQQAIAUNAAD9EQAgZQAA_hEAIGYAAIESACBnAACAEgAgaAAA_xEAIAq7BQAAwQkAMLwFAADYBAAQvQUAAMEJADC-BQEAtggAIc4FQAC8CAAhzwVAALwIACHIBgIA9AgAIdYGAQC2CAAh1wYBALYIACHYBiAAuggAIQMAAADFBAAgBQAA1wQAMGQAANgEACADAAAAxQQAIAUAAMYEADAGAADCBAAgAQAAADwAIAEAAAA8ACADAAAAOgAgBQAAOwAwBgAAPAAgAwAAADoAIAUAADsAMAYAADwAIAMAAAA6ACAFAAA7ADAGAAA8ACALDAAA-xEAIBwAAPwRACC-BQEAAAAByQUAAADWBgLOBUAAAAABzwVAAAAAAb0GAQAAAAHRBgEAAAAB0gZAAAAAAdMGQAAAAAHUBkAAAAABAVgAAOAEACAJvgUBAAAAAckFAAAA1gYCzgVAAAAAAc8FQAAAAAG9BgEAAAAB0QYBAAAAAdIGQAAAAAHTBkAAAAAB1AZAAAAAAQFYAADiBAAwAVgAAOIEADALDAAA8BEAIBwAAPERACC-BQEAiAsAIckFAADvEdYGIs4FQACOCwAhzwVAAI4LACG9BgEAiQsAIdEGAQCICwAh0gZAAI4LACHTBkAAjgsAIdQGQACOCwAhAgAAADwAIFgAAOUEACAJvgUBAIgLACHJBQAA7xHWBiLOBUAAjgsAIc8FQACOCwAhvQYBAIkLACHRBgEAiAsAIdIGQACOCwAh0wZAAI4LACHUBkAAjgsAIQIAAAA6ACBYAADnBAAgAgAAADoAIFgAAOcEACADAAAAPAAgXwAA4AQAIGAAAOUEACABAAAAPAAgAQAAADoAIAQNAADsEQAgZwAA7hEAIGgAAO0RACC9BgAAhAsAIAy7BQAAvQkAMLwFAADuBAAQvQUAAL0JADC-BQEAtggAIckFAAC-CdYGIs4FQAC8CAAhzwVAALwIACG9BgEAtwgAIdEGAQC2CAAh0gZAALwIACHTBkAAvAgAIdQGQAC8CAAhAwAAADoAIAUAAO0EADBkAADuBAAgAwAAADoAIAUAADsAMAYAADwAIAEAAABAACABAAAAQAAgAwAAAD4AIAUAAD8AMAYAAEAAIAMAAAA-ACAFAAA_ADAGAABAACADAAAAPgAgBQAAPwAwBgAAQAAgBgsAAOsRACAbAADyDQAgvgUBAAAAAYoGAQAAAAHOBgEAAAAB0AYAAADQBgIBWAAA9gQAIAS-BQEAAAABigYBAAAAAc4GAQAAAAHQBgAAANAGAgFYAAD4BAAwAVgAAPgEADAGCwAA6hEAIBsAAPANACC-BQEAiAsAIYoGAQCICwAhzgYBAIgLACHQBgAA7g3QBiICAAAAQAAgWAAA-wQAIAS-BQEAiAsAIYoGAQCICwAhzgYBAIgLACHQBgAA7g3QBiICAAAAPgAgWAAA_QQAIAIAAAA-ACBYAAD9BAAgAwAAAEAAIF8AAPYEACBgAAD7BAAgAQAAAEAAIAEAAAA-ACADDQAA5xEAIGcAAOkRACBoAADoEQAgB7sFAAC5CQAwvAUAAIQFABC9BQAAuQkAML4FAQC2CAAhigYBALYIACHOBgEAtggAIdAGAAC6CdAGIgMAAAA-ACAFAACDBQAwZAAAhAUAIAMAAAA-ACAFAAA_ADAGAABAACABAAAAigEAIAEAAACKAQAgAwAAAIgBACAFAACJAQAwBgAAigEAIAMAAACIAQAgBQAAiQEAMAYAAIoBACADAAAAiAEAIAUAAIkBADAGAACKAQAgBjsAANMNACA8AACoDQAgvgUBAAAAAcsGAQAAAAHMBgEAAAABzQZAAAAAAQFYAACMBQAgBL4FAQAAAAHLBgEAAAABzAYBAAAAAc0GQAAAAAEBWAAAjgUAMAFYAACOBQAwBjsAANENACA8AACmDQAgvgUBAIgLACHLBgEAiAsAIcwGAQCICwAhzQZAAI4LACECAAAAigEAIFgAAJEFACAEvgUBAIgLACHLBgEAiAsAIcwGAQCICwAhzQZAAI4LACECAAAAiAEAIFgAAJMFACACAAAAiAEAIFgAAJMFACADAAAAigEAIF8AAIwFACBgAACRBQAgAQAAAIoBACABAAAAiAEAIAMNAADkEQAgZwAA5hEAIGgAAOURACAHuwUAALgJADC8BQAAmgUAEL0FAAC4CQAwvgUBALYIACHLBgEAtggAIcwGAQC2CAAhzQZAALwIACEDAAAAiAEAIAUAAJkFADBkAACaBQAgAwAAAIgBACAFAACJAQAwBgAAigEAIAEAAAAPACABAAAADwAgAwAAAA0AIAUAAA4AMAYAAA8AIAMAAAANACAFAAAOADAGAAAPACADAAAADQAgBQAADgAwBgAADwAgFgEAAM4PACAJAQAAAAEPAACuDwAgGgAAtA8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAAB_QUBAAAAAcYGAQAAAAHHBgAArQ8AIMgGAgAAAAHKBiAAAAABAVgAAKIFACAMCQEAAAABvgUBAAAAAckFAAAAygYCzgVAAAAAAc8FQAAAAAHxBQEAAAAB9wUBAAAAAf0FAQAAAAHGBgEAAAABxwYAAK0PACDIBgIAAAABygYgAAAAAQFYAACkBQAwAVgAAKQFADAWAQAAzA8AIAkBAIgLACEPAADyDAAgGgAA-AwAIDcAAPoMACBMAADzDAAgTQAA9AwAIE4AAPUMACBPAAD2DAAgUAAA9wwAIFEAAPkMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQIAAAAPACBYAACnBQAgDAkBAIgLACG-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQIAAAANACBYAACpBQAgAgAAAA0AIFgAAKkFACADAAAADwAgXwAAogUAIGAAAKcFACABAAAADwAgAQAAAA0AIAYNAADfEQAgZQAA4BEAIGYAAOMRACBnAADiEQAgaAAA4REAIMgGAACECwAgDwkBALYIACG7BQAAswkAMLwFAACwBQAQvQUAALMJADC-BQEAtggAIckFAAC1CcoGIs4FQAC8CAAhzwVAALwIACHxBQEAtggAIfcFAQC2CAAh_QUBALYIACHGBgEAtggAIccGAAC0CQAgyAYCAKYJACHKBiAAuggAIQMAAAANACAFAACvBQAwZAAAsAUAIAMAAAANACAFAAAOADAGAAAPACAUKAAAsAkAIDIAALEJACAzAACyCQAguwUAAKwJADC8BQAAzwEAEL0FAACsCQAwvgUBAAAAAckFAACvCcYGIs4FQADRCAAhzwVAANEIACGiBgEAzQgAIbwGAQAAAAG9BgEAzAgAIb4GAQDNCAAhvwZAANEIACHABkAA0QgAIcEGAgCtCQAhwgYCAK4JACHDBiAA0AgAIcQGIADQCAAhAQAAALMFACABAAAAswUAIAYoAADcEQAgMgAA3REAIDMAAN4RACCiBgAAhAsAIL4GAACECwAgwQYAAIQLACADAAAAzwEAIAUAALYFADAGAACzBQAgAwAAAM8BACAFAAC2BQAwBgAAswUAIAMAAADPAQAgBQAAtgUAMAYAALMFACARKAAA2xEAIDIAAIMPACAzAACEDwAgvgUBAAAAAckFAAAAxgYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvAYBAAAAAb0GAQAAAAG-BgEAAAABvwZAAAAAAcAGQAAAAAHBBgIAAAABwgYCAAAAAcMGIAAAAAHEBiAAAAABAVgAALoFACAOvgUBAAAAAckFAAAAxgYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvAYBAAAAAb0GAQAAAAG-BgEAAAABvwZAAAAAAcAGQAAAAAHBBgIAAAABwgYCAAAAAcMGIAAAAAHEBiAAAAABAVgAALwFADABWAAAvAUAMBEoAADaEQAgMgAAwQ4AIDMAAMIOACC-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIbwGAQCICwAhvQYBAIgLACG-BgEAiQsAIb8GQACOCwAhwAZAAI4LACHBBgIA7wwAIcIGAgC_CwAhwwYgAIwLACHEBiAAjAsAIQIAAACzBQAgWAAAvwUAIA6-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIbwGAQCICwAhvQYBAIgLACG-BgEAiQsAIb8GQACOCwAhwAZAAI4LACHBBgIA7wwAIcIGAgC_CwAhwwYgAIwLACHEBiAAjAsAIQIAAADPAQAgWAAAwQUAIAIAAADPAQAgWAAAwQUAIAMAAACzBQAgXwAAugUAIGAAAL8FACABAAAAswUAIAEAAADPAQAgCA0AANURACBlAADWEQAgZgAA2REAIGcAANgRACBoAADXEQAgogYAAIQLACC-BgAAhAsAIMEGAACECwAgEbsFAAClCQAwvAUAAMgFABC9BQAApQkAML4FAQC2CAAhyQUAAKcJxgYizgVAALwIACHPBUAAvAgAIaIGAQC3CAAhvAYBALYIACG9BgEAtggAIb4GAQC3CAAhvwZAALwIACHABkAAvAgAIcEGAgCmCQAhwgYCAPQIACHDBiAAuggAIcQGIAC6CAAhAwAAAM8BACAFAADHBQAwZAAAyAUAIAMAAADPAQAgBQAAtgUAMAYAALMFACABAAAAWQAgAQAAAFkAIAMAAABXACAFAABYADAGAABZACADAAAAVwAgBQAAWAAwBgAAWQAgAwAAAFcAIAUAAFgAMAYAAFkAIBEDAADNDgAgKQAA5wsAIDEAAOgLACC-BQEAAAAByQUAAAC3BgLOBUAAAAABzwVAAAAAAfIFAQAAAAGpBgEAAAABswYCAAAAAbQGQAAAAAG1BkAAAAABtwYCAAAAAbgGAgAAAAG5BgIAAAABugYCAAAAAbsGEAAAAAEBWAAA0AUAIA6-BQEAAAAByQUAAAC3BgLOBUAAAAABzwVAAAAAAfIFAQAAAAGpBgEAAAABswYCAAAAAbQGQAAAAAG1BkAAAAABtwYCAAAAAbgGAgAAAAG5BgIAAAABugYCAAAAAbsGEAAAAAEBWAAA0gUAMAFYAADSBQAwEQMAAMsOACApAADECwAgMQAAxQsAIL4FAQCICwAhyQUAAMELtwYizgVAAI4LACHPBUAAjgsAIfIFAQCICwAhqQYBAIgLACGzBgIAvwsAIbQGQACOCwAhtQZAAMALACG3BgIAvwsAIbgGAgC_CwAhuQYCAL8LACG6BgIAvwsAIbsGEADCCwAhAgAAAFkAIFgAANUFACAOvgUBAIgLACHJBQAAwQu3BiLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACGpBgEAiAsAIbMGAgC_CwAhtAZAAI4LACG1BkAAwAsAIbcGAgC_CwAhuAYCAL8LACG5BgIAvwsAIboGAgC_CwAhuwYQAMILACECAAAAVwAgWAAA1wUAIAIAAABXACBYAADXBQAgAwAAAFkAIF8AANAFACBgAADVBQAgAQAAAFkAIAEAAABXACAHDQAA0BEAIGUAANERACBmAADUEQAgZwAA0xEAIGgAANIRACC1BgAAhAsAILsGAACECwAgEbsFAAChCQAwvAUAAN4FABC9BQAAoQkAML4FAQC2CAAhyQUAAKIJtwYizgVAALwIACHPBUAAvAgAIfIFAQC2CAAhqQYBALYIACGzBgIA9AgAIbQGQAC8CAAhtQZAANsIACG3BgIA9AgAIbgGAgD0CAAhuQYCAPQIACG6BgIA9AgAIbsGEADtCAAhAwAAAFcAIAUAAN0FADBkAADeBQAgAwAAAFcAIAUAAFgAMAYAAFkAIAEAAABsACABAAAAbAAgAwAAAGoAIAUAAGsAMAYAAGwAIAMAAABqACAFAABrADAGAABsACADAAAAagAgBQAAawAwBgAAbAAgCioAAOQLACArAADmDgAgLAAA5QsAIL4FAQAAAAHOBUAAAAABzwVAAAAAAaUGAQAAAAGnBiAAAAABsQYBAAAAAbIGEAAAAAEBWAAA5gUAIAe-BQEAAAABzgVAAAAAAc8FQAAAAAGlBgEAAAABpwYgAAAAAbEGAQAAAAGyBhAAAAABAVgAAOgFADABWAAA6AUAMAoqAADTCwAgKwAA5A4AICwAANQLACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGlBgEAiAsAIacGIADQCwAhsQYBAIgLACGyBhAA0QsAIQIAAABsACBYAADrBQAgB74FAQCICwAhzgVAAI4LACHPBUAAjgsAIaUGAQCICwAhpwYgANALACGxBgEAiAsAIbIGEADRCwAhAgAAAGoAIFgAAO0FACACAAAAagAgWAAA7QUAIAMAAABsACBfAADmBQAgYAAA6wUAIAEAAABsACABAAAAagAgBg0AAMsRACBlAADMEQAgZgAAzxEAIGcAAM4RACBoAADNEQAgpwYAAIQLACAKuwUAAJ0JADC8BQAA9AUAEL0FAACdCQAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAhpQYBALYIACGnBiAAngkAIbEGAQC2CAAhsgYQAPUIACEDAAAAagAgBQAA8wUAMGQAAPQFACADAAAAagAgBQAAawAwBgAAbAAgAQAAAGUAIAEAAABlACADAAAAYwAgBQAAZAAwBgAAZQAgAwAAAGMAIAUAAGQAMAYAAGUAIAMAAABjACAFAABkADAGAABlACAFLQAA_Q4AIC4AAOILACC-BQEAAAABrwYBAAAAAbAGAQAAAAEBWAAA_AUAIAO-BQEAAAABrwYBAAAAAbAGAQAAAAEBWAAA_gUAMAFYAAD-BQAwBS0AAPsOACAuAADgCwAgvgUBAIgLACGvBgEAiAsAIbAGAQCICwAhAgAAAGUAIFgAAIEGACADvgUBAIgLACGvBgEAiAsAIbAGAQCICwAhAgAAAGMAIFgAAIMGACACAAAAYwAgWAAAgwYAIAMAAABlACBfAAD8BQAgYAAAgQYAIAEAAABlACABAAAAYwAgAw0AAMgRACBnAADKEQAgaAAAyREAIAa7BQAAnAkAMLwFAACKBgAQvQUAAJwJADC-BQEAtggAIa8GAQC2CAAhsAYBALYIACEDAAAAYwAgBQAAiQYAMGQAAIoGACADAAAAYwAgBQAAZAAwBgAAZQAgAQAAAF0AIAEAAABdACADAAAAWwAgBQAAXAAwBgAAXQAgAwAAAFsAIAUAAFwAMAYAAF0AIAMAAABbACAFAABcADAGAABdACAMKQAAxxEAIDAAAIEPACAxAACCDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAABqAYCAAAAAakGAQAAAAGqBgEAAAABrAYAAACsBgKtBhAAAAABrgYgAAAAAQFYAACSBgAgCb4FAQAAAAHOBUAAAAABzwVAAAAAAagGAgAAAAGpBgEAAAABqgYBAAAAAawGAAAArAYCrQYQAAAAAa4GIAAAAAEBWAAAlAYAMAFYAACUBgAwDCkAAMYRACAwAADaDgAgMQAA2w4AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIagGAgC_CwAhqQYBAIgLACGqBgEAiAsAIawGAADYDqwGIq0GEADRCwAhrgYgAIwLACECAAAAXQAgWAAAlwYAIAm-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGoBgIAvwsAIakGAQCICwAhqgYBAIgLACGsBgAA2A6sBiKtBhAA0QsAIa4GIACMCwAhAgAAAFsAIFgAAJkGACACAAAAWwAgWAAAmQYAIAMAAABdACBfAACSBgAgYAAAlwYAIAEAAABdACABAAAAWwAgBQ0AAMERACBlAADCEQAgZgAAxREAIGcAAMQRACBoAADDEQAgDLsFAACYCQAwvAUAAKAGABC9BQAAmAkAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIagGAgD0CAAhqQYBALYIACGqBgEAtggAIawGAACZCawGIq0GEAD1CAAhrgYgALoIACEDAAAAWwAgBQAAnwYAMGQAAKAGACADAAAAWwAgBQAAXAAwBgAAXQAgAQAAAGEAIAEAAABhACADAAAAXwAgBQAAYAAwBgAAYQAgAwAAAF8AIAUAAGAAMAYAAGEAIAMAAABfACAFAABgADAGAABhACAJKgAAwBEAIC8AAP8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAGlBgEAAAABpgYBAAAAAacGIAAAAAGoBgIAAAABAVgAAKgGACAHvgUBAAAAAc4FQAAAAAHPBUAAAAABpQYBAAAAAaYGAQAAAAGnBiAAAAABqAYCAAAAAQFYAACqBgAwAVgAAKoGADAJKgAAvxEAIC8AAPIOACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGlBgEAiAsAIaYGAQCICwAhpwYgAIwLACGoBgIAvwsAIQIAAABhACBYAACtBgAgB74FAQCICwAhzgVAAI4LACHPBUAAjgsAIaUGAQCICwAhpgYBAIgLACGnBiAAjAsAIagGAgC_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_uBSLwBQEAiAsAIfEFAQCICwAhnwYBAIgLACGgBgEAiAsAIQIAAAB7ACBYAADfBgAgAgAAAHsAIFgAAN8GACADAAAApwEAIF8AANgGACBgAADdBgAgAQAAAKcBACABAAAAewAgBQ0AAK4RACBnAACwEQAgaAAArxEAIOgFAACECwAg7AUAAIQLACATuwUAAIwJADC8BQAA5gYAEL0FAACMCQAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh4gUBALYIACHkBQEAtggAIeUFAQC2CAAh5gUBALYIACHnBQEAtggAIegFAQC3CAAh6wVAALwIACHsBUAA2wgAIe4FAADcCO4FIvAFAQC2CAAh8QUBALYIACGfBgEAtggAIaAGAQC2CAAhAwAAAHsAIAUAAOUGADBkAADmBgAgAwAAAHsAIAUAAKYBADAGAACnAQAgDAMAAIsJACC7BQAAiAkAMLwFAAAHABC9BQAAiAkAML4FAQAAAAHOBUAA0QgAIc8FQADRCAAh8gUBAAAAAYAGEACJCQAhmwYQAIkJACGcBhAAiQkAIZ4GAACKCZ4GIgEAAADpBgAgAQAAAOkGACABAwAA_xAAIAMAAAAHACAFAADsBgAwBgAA6QYAIAMAAAAHACAFAADsBgAwBgAA6QYAIAMAAAAHACAFAADsBgAwBgAA6QYAIAkDAACtEQAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB8gUBAAAAAYAGEAAAAAGbBhAAAAABnAYQAAAAAZ4GAAAAngYCAVgAAPAGACAIvgUBAAAAAc4FQAAAAAHPBUAAAAAB8gUBAAAAAYAGEAAAAAGbBhAAAAABnAYQAAAAAZ4GAAAAngYCAVgAAPIGADABWAAA8gYAMAkDAACsEQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh8gUBAIgLACGABhAA0QsAIZsGEADRCwAhnAYQANELACGeBgAA2wyeBiICAAAA6QYAIFgAAPUGACAIvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh8gUBAIgLACGABhAA0QsAIZsGEADRCwAhnAYQANELACGeBgAA2wyeBiICAAAABwAgWAAA9wYAIAIAAAAHACBYAAD3BgAgAwAAAOkGACBfAADwBgAgYAAA9QYAIAEAAADpBgAgAQAAAAcAIAUNAACnEQAgZQAAqBEAIGYAAKsRACBnAACqEQAgaAAAqREAIAu7BQAAhAkAMLwFAAD-BgAQvQUAAIQJADC-BQEAtggAIc4FQAC8CAAhzwVAALwIACHyBQEAtggAIYAGEAD1CAAhmwYQAPUIACGcBhAA9QgAIZ4GAACFCZ4GIgMAAAAHACAFAAD9BgAwZAAA_gYAIAMAAAAHACAFAADsBgAwBgAA6QYAIAEAAAAvACABAAAALwAgAwAAAC0AIAUAAC4AMAYAAC8AIAMAAAAtACAFAAAuADAGAAAvACADAAAALQAgBQAALgAwBgAALwAgDQMAAJkOACAmAAD5CwAgJwAA-gsAIL4FAQAAAAHJBQAAAJcGAs4FQAAAAAHPBUAAAAAB8gUBAAAAAfwFAQAAAAGVBgEAAAABmAYAAACYBgKZBgEAAAABmgZAAAAAAQFYAACGBwAgCr4FAQAAAAHJBQAAAJcGAs4FQAAAAAHPBUAAAAAB8gUBAAAAAfwFAQAAAAGVBgEAAAABmAYAAACYBgKZBgEAAAABmgZAAAAAAQFYAACIBwAwAVgAAIgHADABAAAAVQAgDQMAAJcOACAmAAD2CwAgJwAA9wsAIL4FAQCICwAhyQUAAPMLlwYizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh_AUBAIkLACGVBgEAiAsAIZgGAAD0C5gGIpkGAQCJCwAhmgZAAMALACECAAAALwAgWAAAjAcAIAq-BQEAiAsAIckFAADzC5cGIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIfwFAQCJCwAhlQYBAIgLACGYBgAA9AuYBiKZBgEAiQsAIZoGQADACwAhAgAAAC0AIFgAAI4HACACAAAALQAgWAAAjgcAIAEAAABVACADAAAALwAgXwAAhgcAIGAAAIwHACABAAAALwAgAQAAAC0AIAYNAACkEQAgZwAAphEAIGgAAKURACD8BQAAhAsAIJkGAACECwAgmgYAAIQLACANuwUAAP0IADC8BQAAlgcAEL0FAAD9CAAwvgUBALYIACHJBQAA_giXBiLOBUAAvAgAIc8FQAC8CAAh8gUBALYIACH8BQEAtwgAIZUGAQC2CAAhmAYAAP8ImAYimQYBALcIACGaBkAA2wgAIQMAAAAtACAFAACVBwAwZAAAlgcAIAMAAAAtACAFAAAuADAGAAAvACABAAAAIAAgAQAAACAAIAMAAAAeACAFAAAfADAGAAAgACADAAAAHgAgBQAAHwAwBgAAIAAgAwAAAB4AIAUAAB8AMAYAACAAIBMLAADRDAAgEAAAnQ8AIBMAANIMACC-BQEAAAABzgVAAAAAAc8FQAAAAAGCBhAAAAABiQYBAAAAAYoGAQAAAAGLBhAAAAABjAYQAAAAAY0GEAAAAAGOBgEAAAABjwZAAAAAAZAGEAAAAAGRBhAAAAABkgYBAAAAAZMGIAAAAAGUBkAAAAABAVgAAJ4HACAQvgUBAAAAAc4FQAAAAAHPBUAAAAABggYQAAAAAYkGAQAAAAGKBgEAAAABiwYQAAAAAYwGEAAAAAGNBhAAAAABjgYBAAAAAY8GQAAAAAGQBhAAAAABkQYQAAAAAZIGAQAAAAGTBiAAAAABlAZAAAAAAQFYAACgBwAwAVgAAKAHADATCwAAwAwAIBAAAJsPACATAADBDAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhggYQAMILACGJBgEAiAsAIYoGAQCICwAhiwYQAMILACGMBhAAwgsAIY0GEADCCwAhjgYBAIkLACGPBkAAwAsAIZAGEADCCwAhkQYQAMILACGSBgEAiQsAIZMGIACMCwAhlAZAAMALACECAAAAIAAgWAAAowcAIBC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGCBhAAwgsAIYkGAQCICwAhigYBAIgLACGLBhAAwgsAIYwGEADCCwAhjQYQAMILACGOBgEAiQsAIY8GQADACwAhkAYQAMILACGRBhAAwgsAIZIGAQCJCwAhkwYgAIwLACGUBkAAwAsAIQIAAAAeACBYAAClBwAgAgAAAB4AIFgAAKUHACADAAAAIAAgXwAAngcAIGAAAKMHACABAAAAIAAgAQAAAB4AIA8NAACfEQAgZQAAoBEAIGYAAKMRACBnAACiEQAgaAAAoREAIIIGAACECwAgiwYAAIQLACCMBgAAhAsAII0GAACECwAgjgYAAIQLACCPBgAAhAsAIJAGAACECwAgkQYAAIQLACCSBgAAhAsAIJQGAACECwAgE7sFAAD8CAAwvAUAAKwHABC9BQAA_AgAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIYIGEADtCAAhiQYBALYIACGKBgEAtggAIYsGEADtCAAhjAYQAO0IACGNBhAA7QgAIY4GAQC3CAAhjwZAANsIACGQBhAA7QgAIZEGEADtCAAhkgYBALcIACGTBiAAuggAIZQGQADbCAAhAwAAAB4AIAUAAKsHADBkAACsBwAgAwAAAB4AIAUAAB8AMAYAACAAIAEAAAAqACABAAAAKgAgAwAAACgAIAUAACkAMAYAACoAIAMAAAAoACAFAAApADAGAAAqACADAAAAKAAgBQAAKQAwBgAAKgAgCQMAAJ4RACC-BQEAAAABzgVAAAAAAc8FQAAAAAHyBQEAAAABhQYAAACFBgKGBgIAAAABhwYQAAAAAYgGAQAAAAEBWAAAtAcAIAi-BQEAAAABzgVAAAAAAc8FQAAAAAHyBQEAAAABhQYAAACFBgKGBgIAAAABhwYQAAAAAYgGAQAAAAEBWAAAtgcAMAFYAAC2BwAwCQMAAJ0RACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHyBQEAiAsAIYUGAACkDIUGIoYGAgC_CwAhhwYQANELACGIBgEAiQsAIQIAAAAqACBYAAC5BwAgCL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIfIFAQCICwAhhQYAAKQMhQYihgYCAL8LACGHBhAA0QsAIYgGAQCJCwAhAgAAACgAIFgAALsHACACAAAAKAAgWAAAuwcAIAMAAAAqACBfAAC0BwAgYAAAuQcAIAEAAAAqACABAAAAKAAgBg0AAJgRACBlAACZEQAgZgAAnBEAIGcAAJsRACBoAACaEQAgiAYAAIQLACALuwUAAPIIADC8BQAAwgcAEL0FAADyCAAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh8gUBALYIACGFBgAA8wiFBiKGBgIA9AgAIYcGEAD1CAAhiAYBALcIACEDAAAAKAAgBQAAwQcAMGQAAMIHACADAAAAKAAgBQAAKQAwBgAAKgAgAQAAAAsAIAEAAAALACADAAAACQAgBQAACgAwBgAACwAgAwAAAAkAIAUAAAoAMAYAAAsAIAMAAAAJACAFAAAKADAGAAALACAOAwAAlxEAIA8AANQMACAUAADVDAAgvgUBAAAAAckFAAAA_wUCzgVAAAAAAc8FQAAAAAHyBQEAAAAB_QUBAAAAAf8FEAAAAAGABhAAAAABgQYQAAAAAYIGEAAAAAGDBkAAAAABAVgAAMoHACALvgUBAAAAAckFAAAA_wUCzgVAAAAAAc8FQAAAAAHyBQEAAAAB_QUBAAAAAf8FEAAAAAGABhAAAAABgQYQAAAAAYIGEAAAAAGDBkAAAAABAVgAAMwHADABWAAAzAcAMA4DAACWEQAgDwAAswwAIBQAALQMACC-BQEAiAsAIckFAACxDP8FIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIf0FAQCICwAh_wUQAMILACGABhAAwgsAIYEGEADCCwAhggYQAMILACGDBkAAwAsAIQIAAAALACBYAADPBwAgC74FAQCICwAhyQUAALEM_wUizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh_QUBAIgLACH_BRAAwgsAIYAGEADCCwAhgQYQAMILACGCBhAAwgsAIYMGQADACwAhAgAAAAkAIFgAANEHACACAAAACQAgWAAA0QcAIAMAAAALACBfAADKBwAgYAAAzwcAIAEAAAALACABAAAACQAgCg0AAJERACBlAACSEQAgZgAAlREAIGcAAJQRACBoAACTEQAg_wUAAIQLACCABgAAhAsAIIEGAACECwAgggYAAIQLACCDBgAAhAsAIA67BQAA6wgAMLwFAADYBwAQvQUAAOsIADC-BQEAtggAIckFAADsCP8FIs4FQAC8CAAhzwVAALwIACHyBQEAtggAIf0FAQC2CAAh_wUQAO0IACGABhAA7QgAIYEGEADtCAAhggYQAO0IACGDBkAA2wgAIQMAAAAJACAFAADXBwAwZAAA2AcAIAMAAAAJACAFAAAKADAGAAALACABAAAAFAAgAQAAABQAIAMAAAASACAFAAATADAGAAAUACADAAAAEgAgBQAAEwAwBgAAFAAgAwAAABIAIAUAABMAMAYAABQAIA4DAACQEQAgCQAAmAwAIAwAAJkMACC-BQEAAAAByQUAAAD6BQLOBUAAAAABzwVAAAAAAfIFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAEBWAAA4AcAIAu-BQEAAAAByQUAAAD6BQLOBUAAAAABzwVAAAAAAfIFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAEBWAAA4gcAMAFYAADiBwAwDgMAAI8RACAJAACHDAAgDAAAiAwAIL4FAQCICwAhyQUAAIUM-gUizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh9gUBAIgLACH3BQEAiAsAIfgFAQCICwAh-gVAAMALACH7BUAAwAsAIfwFAQCJCwAhAgAAABQAIFgAAOUHACALvgUBAIgLACHJBQAAhQz6BSLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACH2BQEAiAsAIfcFAQCICwAh-AUBAIgLACH6BUAAwAsAIfsFQADACwAh_AUBAIkLACECAAAAEgAgWAAA5wcAIAIAAAASACBYAADnBwAgAwAAABQAIF8AAOAHACBgAADlBwAgAQAAABQAIAEAAAASACAGDQAAjBEAIGcAAI4RACBoAACNEQAg-gUAAIQLACD7BQAAhAsAIPwFAACECwAgDrsFAADnCAAwvAUAAO4HABC9BQAA5wgAML4FAQC2CAAhyQUAAOgI-gUizgVAALwIACHPBUAAvAgAIfIFAQC2CAAh9gUBALYIACH3BQEAtggAIfgFAQC2CAAh-gVAANsIACH7BUAA2wgAIfwFAQC3CAAhAwAAABIAIAUAAO0HADBkAADuBwAgAwAAABIAIAUAABMAMAYAABQAIAEAAAC3AQAgAQAAALcBACADAAAABQAgBQAAtgEAMAYAALcBACADAAAABQAgBQAAtgEAMAYAALcBACADAAAABQAgBQAAtgEAMAYAALcBACAXAQAA9hAAIAIAAN0MACAEAADeDAAgFQAA3wwAIBYAAOAMACAXAADhDAAgJQAA4gwAIDQAAOMMACC-BQEAAAAByQUAAAD2BQLOBUAAAAABzwVAAAAAAeIFAQAAAAHkBQEAAAAB5QUBAAAAAeYFAQAAAAHnBQEAAAAB6AUBAAAAAesFQAAAAAHxBQEAAAAB8gUBAAAAAfMFAQAAAAH0BUAAAAABAVgAAPYHACAPvgUBAAAAAckFAAAA9gUCzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB8QUBAAAAAfIFAQAAAAHzBQEAAAAB9AVAAAAAAQFYAAD4BwAwAVgAAPgHADAXAQAA9RAAIAIAAK4LACAEAACvCwAgFQAAsAsAIBYAALELACAXAACyCwAgJQAAswsAIDQAALQLACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhAgAAALcBACBYAAD7BwAgD74FAQCICwAhyQUAAKwL9gUizgVAAI4LACHPBUAAjgsAIeIFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh8QUBAIgLACHyBQEAiAsAIfMFAQCJCwAh9AVAAI4LACECAAAABQAgWAAA_QcAIAIAAAAFACBYAAD9BwAgAwAAALcBACBfAAD2BwAgYAAA-wcAIAEAAAC3AQAgAQAAAAUAIAUNAACJEQAgZwAAixEAIGgAAIoRACDoBQAAhAsAIPMFAACECwAgErsFAADjCAAwvAUAAIQIABC9BQAA4wgAML4FAQC2CAAhyQUAAOQI9gUizgVAALwIACHPBUAAvAgAIeIFAQC2CAAh5AUBALYIACHlBQEAtggAIeYFAQC2CAAh5wUBALYIACHoBQEAtwgAIesFQAC8CAAh8QUBALYIACHyBQEAtggAIfMFAQC3CAAh9AVAALwIACEDAAAABQAgBQAAgwgAMGQAAIQIACADAAAABQAgBQAAtgEAMAYAALcBACABAAAApAEAIAEAAACkAQAgAwAAAFUAIAUAAKMBADAGAACkAQAgAwAAAFUAIAUAAKMBADAGAACkAQAgAwAAAFUAIAUAAKMBADAGAACkAQAgFwEAALsQACACAACTEAAgHwAAlhAAICEAAJQQACAjAACVEAAgJAAAlxAAIL4FAQAAAAHOBUAAAAABzwVAAAAAAeIFAQAAAAHjBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHqBQAAAOoFA-sFQAAAAAHsBUAAAAAB7gUAAADuBQLvBQEAAAAB8AUBAAAAAfEFAQAAAAEBWAAAjAgAIBG-BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB4wUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6gUAAADqBQPrBUAAAAAB7AVAAAAAAe4FAAAA7gUC7wUBAAAAAfAFAQAAAAHxBQEAAAABAVgAAI4IADABWAAAjggAMBcBAAC5EAAgAgAA7g8AIB8AAPEPACAhAADvDwAgIwAA8A8AICQAAPIPACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACECAAAApAEAIFgAAJEIACARvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHjBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHqBQAA7A_qBSPrBUAAjgsAIewFQADACwAh7gUAANsP7gUi7wUBAIkLACHwBQEAiAsAIfEFAQCICwAhAgAAAFUAIFgAAJMIACACAAAAVQAgWAAAkwgAIAMAAACkAQAgXwAAjAgAIGAAAJEIACABAAAApAEAIAEAAABVACAHDQAAhhEAIGcAAIgRACBoAACHEQAg6AUAAIQLACDqBQAAhAsAIOwFAACECwAg7wUAAIQLACAUuwUAANkIADC8BQAAmggAEL0FAADZCAAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh4gUBALYIACHjBQEAtggAIeQFAQC2CAAh5QUBALYIACHmBQEAtggAIecFAQC2CAAh6AUBALcIACHqBQAA2gjqBSPrBUAAvAgAIewFQADbCAAh7gUAANwI7gUi7wUBALcIACHwBQEAtggAIfEFAQC2CAAhAwAAAFUAIAUAAJkIADBkAACaCAAgAwAAAFUAIAUAAKMBADAGAACkAQAgGgMAANIIACAiAADTCAAgNQAA1AgAIEIAANUIACBDAADWCAAgRAAA1wgAIEUAANgIACC7BQAAywgAMLwFAAADABC9BQAAywgAML4FAQAAAAG_BQEAAAABwAUBAMwIACHBBQEAAAABwgUBAMwIACHDBQEAzAgAIcQFAQDMCAAhxQUBAM0IACHHBQAAzgjHBSLJBQAAzwjJBSLKBSAA0AgAIcsFIADQCAAhzAUgANAIACHNBQAAuwgAIM4FQADRCAAhzwVAANEIACEBAAAAnQgAIAEAAACdCAAgCQMAAP8QACAiAACAEQAgNQAAgREAIEIAAIIRACBDAACDEQAgRAAAhBEAIEUAAIURACC_BQAAhAsAIMUFAACECwAgAwAAAAMAIAUAAKAIADAGAACdCAAgAwAAAAMAIAUAAKAIADAGAACdCAAgAwAAAAMAIAUAAKAIADAGAACdCAAgFwMAAPgQACAiAAD5EAAgNQAA-hAAIEIAAPsQACBDAAD8EAAgRAAA_RAAIEUAAP4QACC-BQEAAAABvwUBAAAAAcAFAQAAAAHBBQEAAAABwgUBAAAAAcMFAQAAAAHEBQEAAAABxQUBAAAAAccFAAAAxwUCyQUAAADJBQLKBSAAAAABywUgAAAAAcwFIAAAAAHNBQAA9xAAIM4FQAAAAAHPBUAAAAABAVgAAKQIACAQvgUBAAAAAb8FAQAAAAHABQEAAAABwQUBAAAAAcIFAQAAAAHDBQEAAAABxAUBAAAAAcUFAQAAAAHHBQAAAMcFAskFAAAAyQUCygUgAAAAAcsFIAAAAAHMBSAAAAABzQUAAPcQACDOBUAAAAABzwVAAAAAAQFYAACmCAAwAVgAAKYIADAXAwAAjwsAICIAAJALACA1AACRCwAgQgAAkgsAIEMAAJMLACBEAACUCwAgRQAAlQsAIL4FAQCICwAhvwUBAIkLACHABQEAiAsAIcEFAQCICwAhwgUBAIgLACHDBQEAiAsAIcQFAQCICwAhxQUBAIkLACHHBQAAigvHBSLJBQAAiwvJBSLKBSAAjAsAIcsFIACMCwAhzAUgAIwLACHNBQAAjQsAIM4FQACOCwAhzwVAAI4LACECAAAAnQgAIFgAAKkIACAQvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIQIAAAADACBYAACrCAAgAgAAAAMAIFgAAKsIACADAAAAnQgAIF8AAKQIACBgAACpCAAgAQAAAJ0IACABAAAAAwAgBQ0AAIULACBnAACHCwAgaAAAhgsAIL8FAACECwAgxQUAAIQLACATuwUAALUIADC8BQAAsggAEL0FAAC1CAAwvgUBALYIACG_BQEAtwgAIcAFAQC2CAAhwQUBALYIACHCBQEAtggAIcMFAQC2CAAhxAUBALYIACHFBQEAtwgAIccFAAC4CMcFIskFAAC5CMkFIsoFIAC6CAAhywUgALoIACHMBSAAuggAIc0FAAC7CAAgzgVAALwIACHPBUAAvAgAIQMAAAADACAFAACxCAAwZAAAsggAIAMAAAADACAFAACgCAAwBgAAnQgAIBO7BQAAtQgAMLwFAACyCAAQvQUAALUIADC-BQEAtggAIb8FAQC3CAAhwAUBALYIACHBBQEAtggAIcIFAQC2CAAhwwUBALYIACHEBQEAtggAIcUFAQC3CAAhxwUAALgIxwUiyQUAALkIyQUiygUgALoIACHLBSAAuggAIcwFIAC6CAAhzQUAALsIACDOBUAAvAgAIc8FQAC8CAAhDg0AAL4IACBnAADKCAAgaAAAyggAINAFAQAAAAHRBQEAAAAE0gUBAAAABNMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAyQgAIdwFAQAAAAHdBQEAAAAB3gUBAAAAAQ4NAADHCAAgZwAAyAgAIGgAAMgIACDQBQEAAAAB0QUBAAAABdIFAQAAAAXTBQEAAAAB1AUBAAAAAdUFAQAAAAHWBQEAAAAB1wUBAMYIACHcBQEAAAAB3QUBAAAAAd4FAQAAAAEHDQAAvggAIGcAAMUIACBoAADFCAAg0AUAAADHBQLRBQAAAMcFCNIFAAAAxwUI1wUAAMQIxwUiBw0AAL4IACBnAADDCAAgaAAAwwgAINAFAAAAyQUC0QUAAADJBQjSBQAAAMkFCNcFAADCCMkFIgUNAAC-CAAgZwAAwQgAIGgAAMEIACDQBSAAAAAB1wUgAMAIACEE0AUAAADZBQnZBQAAANkFA9oFAAAA2QUI2wUAAADZBQgLDQAAvggAIGcAAL8IACBoAAC_CAAg0AVAAAAAAdEFQAAAAATSBUAAAAAE0wVAAAAAAdQFQAAAAAHVBUAAAAAB1gVAAAAAAdcFQAC9CAAhCw0AAL4IACBnAAC_CAAgaAAAvwgAINAFQAAAAAHRBUAAAAAE0gVAAAAABNMFQAAAAAHUBUAAAAAB1QVAAAAAAdYFQAAAAAHXBUAAvQgAIQjQBQIAAAAB0QUCAAAABNIFAgAAAATTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAL4IACEI0AVAAAAAAdEFQAAAAATSBUAAAAAE0wVAAAAAAdQFQAAAAAHVBUAAAAAB1gVAAAAAAdcFQAC_CAAhBQ0AAL4IACBnAADBCAAgaAAAwQgAINAFIAAAAAHXBSAAwAgAIQLQBSAAAAAB1wUgAMEIACEHDQAAvggAIGcAAMMIACBoAADDCAAg0AUAAADJBQLRBQAAAMkFCNIFAAAAyQUI1wUAAMIIyQUiBNAFAAAAyQUC0QUAAADJBQjSBQAAAMkFCNcFAADDCMkFIgcNAAC-CAAgZwAAxQgAIGgAAMUIACDQBQAAAMcFAtEFAAAAxwUI0gUAAADHBQjXBQAAxAjHBSIE0AUAAADHBQLRBQAAAMcFCNIFAAAAxwUI1wUAAMUIxwUiDg0AAMcIACBnAADICAAgaAAAyAgAINAFAQAAAAHRBQEAAAAF0gUBAAAABdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAxggAIdwFAQAAAAHdBQEAAAAB3gUBAAAAAQjQBQIAAAAB0QUCAAAABdIFAgAAAAXTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAMcIACEL0AUBAAAAAdEFAQAAAAXSBQEAAAAF0wUBAAAAAdQFAQAAAAHVBQEAAAAB1gUBAAAAAdcFAQDICAAh3AUBAAAAAd0FAQAAAAHeBQEAAAABDg0AAL4IACBnAADKCAAgaAAAyggAINAFAQAAAAHRBQEAAAAE0gUBAAAABNMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAyQgAIdwFAQAAAAHdBQEAAAAB3gUBAAAAAQvQBQEAAAAB0QUBAAAABNIFAQAAAATTBQEAAAAB1AUBAAAAAdUFAQAAAAHWBQEAAAAB1wUBAMoIACHcBQEAAAAB3QUBAAAAAd4FAQAAAAEaAwAA0ggAICIAANMIACA1AADUCAAgQgAA1QgAIEMAANYIACBEAADXCAAgRQAA2AgAILsFAADLCAAwvAUAAAMAEL0FAADLCAAwvgUBAMwIACG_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-AUBALYIACH6BUAA2wgAIfsFQADbCAAh_AUBALcIACEHDQAAvggAIGcAAOoIACBoAADqCAAg0AUAAAD6BQLRBQAAAPoFCNIFAAAA-gUI1wUAAOkI-gUiBw0AAL4IACBnAADqCAAgaAAA6ggAINAFAAAA-gUC0QUAAAD6BQjSBQAAAPoFCNcFAADpCPoFIgTQBQAAAPoFAtEFAAAA-gUI0gUAAAD6BQjXBQAA6gj6BSIOuwUAAOsIADC8BQAA2AcAEL0FAADrCAAwvgUBALYIACHJBQAA7Aj_BSLOBUAAvAgAIc8FQAC8CAAh8gUBALYIACH9BQEAtggAIf8FEADtCAAhgAYQAO0IACGBBhAA7QgAIYIGEADtCAAhgwZAANsIACEHDQAAvggAIGcAAPEIACBoAADxCAAg0AUAAAD_BQLRBQAAAP8FCNIFAAAA_wUI1wUAAPAI_wUiDQ0AAMcIACBlAADvCAAgZgAA7wgAIGcAAO8IACBoAADvCAAg0AUQAAAAAdEFEAAAAAXSBRAAAAAF0wUQAAAAAdQFEAAAAAHVBRAAAAAB1gUQAAAAAdcFEADuCAAhDQ0AAMcIACBlAADvCAAgZgAA7wgAIGcAAO8IACBoAADvCAAg0AUQAAAAAdEFEAAAAAXSBRAAAAAF0wUQAAAAAdQFEAAAAAHVBRAAAAAB1gUQAAAAAdcFEADuCAAhCNAFEAAAAAHRBRAAAAAF0gUQAAAABdMFEAAAAAHUBRAAAAAB1QUQAAAAAdYFEAAAAAHXBRAA7wgAIQcNAAC-CAAgZwAA8QgAIGgAAPEIACDQBQAAAP8FAtEFAAAA_wUI0gUAAAD_BQjXBQAA8Aj_BSIE0AUAAAD_BQLRBQAAAP8FCNIFAAAA_wUI1wUAAPEI_wUiC7sFAADyCAAwvAUAAMIHABC9BQAA8ggAML4FAQC2CAAhzgVAALwIACHPBUAAvAgAIfIFAQC2CAAhhQYAAPMIhQYihgYCAPQIACGHBhAA9QgAIYgGAQC3CAAhBw0AAL4IACBnAAD7CAAgaAAA-wgAINAFAAAAhQYC0QUAAACFBgjSBQAAAIUGCNcFAAD6CIUGIg0NAAC-CAAgZQAA-QgAIGYAAL4IACBnAAC-CAAgaAAAvggAINAFAgAAAAHRBQIAAAAE0gUCAAAABNMFAgAAAAHUBQIAAAAB1QUCAAAAAdYFAgAAAAHXBQIA-AgAIQ0NAAC-CAAgZQAA9wgAIGYAAPcIACBnAAD3CAAgaAAA9wgAINAFEAAAAAHRBRAAAAAE0gUQAAAABNMFEAAAAAHUBRAAAAAB1QUQAAAAAdYFEAAAAAHXBRAA9ggAIQ0NAAC-CAAgZQAA9wgAIGYAAPcIACBnAAD3CAAgaAAA9wgAINAFEAAAAAHRBRAAAAAE0gUQAAAABNMFEAAAAAHUBRAAAAAB1QUQAAAAAdYFEAAAAAHXBRAA9ggAIQjQBRAAAAAB0QUQAAAABNIFEAAAAATTBRAAAAAB1AUQAAAAAdUFEAAAAAHWBRAAAAAB1wUQAPcIACENDQAAvggAIGUAAPkIACBmAAC-CAAgZwAAvggAIGgAAL4IACDQBQIAAAAB0QUCAAAABNIFAgAAAATTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAPgIACEI0AUIAAAAAdEFCAAAAATSBQgAAAAE0wUIAAAAAdQFCAAAAAHVBQgAAAAB1gUIAAAAAdcFCAD5CAAhBw0AAL4IACBnAAD7CAAgaAAA-wgAINAFAAAAhQYC0QUAAACFBgjSBQAAAIUGCNcFAAD6CIUGIgTQBQAAAIUGAtEFAAAAhQYI0gUAAACFBgjXBQAA-wiFBiITuwUAAPwIADC8BQAArAcAEL0FAAD8CAAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAhggYQAO0IACGJBgEAtggAIYoGAQC2CAAhiwYQAO0IACGMBhAA7QgAIY0GEADtCAAhjgYBALcIACGPBkAA2wgAIZAGEADtCAAhkQYQAO0IACGSBgEAtwgAIZMGIAC6CAAhlAZAANsIACENuwUAAP0IADC8BQAAlgcAEL0FAAD9CAAwvgUBALYIACHJBQAA_giXBiLOBUAAvAgAIc8FQAC8CAAh8gUBALYIACH8BQEAtwgAIZUGAQC2CAAhmAYAAP8ImAYimQYBALcIACGaBkAA2wgAIQcNAAC-CAAgZwAAgwkAIGgAAIMJACDQBQAAAJcGAtEFAAAAlwYI0gUAAACXBgjXBQAAggmXBiIHDQAAvggAIGcAAIEJACBoAACBCQAg0AUAAACYBgLRBQAAAJgGCNIFAAAAmAYI1wUAAIAJmAYiBw0AAL4IACBnAACBCQAgaAAAgQkAINAFAAAAmAYC0QUAAACYBgjSBQAAAJgGCNcFAACACZgGIgTQBQAAAJgGAtEFAAAAmAYI0gUAAACYBgjXBQAAgQmYBiIHDQAAvggAIGcAAIMJACBoAACDCQAg0AUAAACXBgLRBQAAAJcGCNIFAAAAlwYI1wUAAIIJlwYiBNAFAAAAlwYC0QUAAACXBgjSBQAAAJcGCNcFAACDCZcGIgu7BQAAhAkAMLwFAAD-BgAQvQUAAIQJADC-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_BkAAvAgAIcAGQAC8CAAhwQYCAKYJACHCBgIA9AgAIcMGIAC6CAAhxAYgALoIACENDQAAxwgAIGUAAKsJACBmAADHCAAgZwAAxwgAIGgAAMcIACDQBQIAAAAB0QUCAAAABdIFAgAAAAXTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAKoJACEHDQAAvggAIGcAAKkJACBoAACpCQAg0AUAAADGBgLRBQAAAMYGCNIFAAAAxgYI1wUAAKgJxgYiBw0AAL4IACBnAACpCQAgaAAAqQkAINAFAAAAxgYC0QUAAADGBgjSBQAAAMYGCNcFAACoCcYGIgTQBQAAAMYGAtEFAAAAxgYI0gUAAADGBgjXBQAAqQnGBiINDQAAxwgAIGUAAKsJACBmAADHCAAgZwAAxwgAIGgAAMcIACDQBQIAAAAB0QUCAAAABdIFAgAAAAXTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAKoJACEI0AUIAAAAAdEFCAAAAAXSBQgAAAAF0wUIAAAAAdQFCAAAAAHVBQgAAAAB1gUIAAAAAdcFCACrCQAhFCgAALAJACAyAACxCQAgMwAAsgkAILsFAACsCQAwvAUAAM8BABC9BQAArAkAML4FAQDMCAAhyQUAAK8JxgYizgVAANEIACHPBUAA0QgAIaIGAQDNCAAhvAYBAMwIACG9BgEAzAgAIb4GAQDNCAAhvwZAANEIACHABkAA0QgAIcEGAgCtCQAhwgYCAK4JACHDBiAA0AgAIcQGIADQCAAhCNAFAgAAAAHRBQIAAAAF0gUCAAAABdMFAgAAAAHUBQIAAAAB1QUCAAAAAdYFAgAAAAHXBQIAxwgAIQjQBQIAAAAB0QUCAAAABNIFAgAAAATTBQIAAAAB1AUCAAAAAdUFAgAAAAHWBQIAAAAB1wUCAL4IACEE0AUAAADGBgLRBQAAAMYGCNIFAAAAxgYI1wUAAKkJxgYiFAsAAOkJACApAACSCgAgUgAAkQoAILsFAACNCgAwvAUAAMABABC9BQAAjQoAML4FAQDMCAAhwAUBAMwIACHJBQAAkAqfByLOBUAA0QgAIc8FQADRCAAhigYBAMwIACGoBgIArgkAIawGAACOCpsHIq4GIADQCAAhmQcBAMwIACGbBxAAiQkAIZ0HAACPCp0HI7MHAADAAQAgtAcAAMABACAD3wUAAFsAIOAFAABbACDhBQAAWwAgA98FAABXACDgBQAAVwAg4QUAAFcAIA8JAQC2CAAhuwUAALMJADC8BQAAsAUAEL0FAACzCQAwvgUBALYIACHJBQAAtQnKBiLOBUAAvAgAIc8FQAC8CAAh8QUBALYIACH3BQEAtggAIf0FAQC2CAAhxgYBALYIACHHBgAAtAkAIMgGAgCmCQAhygYgALoIACEE0AUBAAAABdkFAQAAAAHaBQEAAAAE2wUBAAAABAcNAAC-CAAgZwAAtwkAIGgAALcJACDQBQAAAMoGAtEFAAAAygYI0gUAAADKBgjXBQAAtgnKBiIHDQAAvggAIGcAALcJACBoAAC3CQAg0AUAAADKBgLRBQAAAMoGCNIFAAAAygYI1wUAALYJygYiBNAFAAAAygYC0QUAAADKBgjSBQAAAMoGCNcFAAC3CcoGIge7BQAAuAkAMLwFAACaBQAQvQUAALgJADC-BQEAtggAIcsGAQC2CAAhzAYBALYIACHNBkAAvAgAIQe7BQAAuQkAMLwFAACEBQAQvQUAALkJADC-BQEAtggAIYoGAQC2CAAhzgYBALYIACHQBgAAugnQBiIHDQAAvggAIGcAALwJACBoAAC8CQAg0AUAAADQBgLRBQAAANAGCNIFAAAA0AYI1wUAALsJ0AYiBw0AAL4IACBnAAC8CQAgaAAAvAkAINAFAAAA0AYC0QUAAADQBgjSBQAAANAGCNcFAAC7CdAGIgTQBQAAANAGAtEFAAAA0AYI0gUAAADQBgjXBQAAvAnQBiIMuwUAAL0JADC8BQAA7gQAEL0FAAC9CQAwvgUBALYIACHJBQAAvgnWBiLOBUAAvAgAIc8FQAC8CAAhvQYBALcIACHRBgEAtggAIdIGQAC8CAAh0wZAALwIACHUBkAAvAgAIQcNAAC-CAAgZwAAwAkAIGgAAMAJACDQBQAAANYGAtEFAAAA1gYI0gUAAADWBgjXBQAAvwnWBiIHDQAAvggAIGcAAMAJACBoAADACQAg0AUAAADWBgLRBQAAANYGCNIFAAAA1gYI1wUAAL8J1gYiBNAFAAAA1gYC0QUAAADWBgjSBQAAANYGCNcFAADACdYGIgq7BQAAwQkAMLwFAADYBAAQvQUAAMEJADC-BQEAtggAIc4FQAC8CAAhzwVAALwIACHIBgIA9AgAIdYGAQC2CAAh1wYBALYIACHYBiAAuggAIQq7BQAAwgkAMLwFAADFBAAQvQUAAMIJADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHIBgIArgkAIdYGAQDMCAAh1wYBAMwIACHYBiAA0AgAIQLWBgEAAAAB1wYBAAAAAQ67BQAAxAkAMLwFAAC_BAAQvQUAAMQJADC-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_AYAAN0J_AYi_QYBALcIACEHDQAAvggAIGcAAN8JACBoAADfCQAg0AUAAAD8BgLRBQAAAPwGCNIFAAAA_AYI1wUAAN4J_AYiBw0AAL4IACBnAADfCQAgaAAA3wkAINAFAAAA_AYC0QUAAAD8BgjSBQAAAPwGCNcFAADeCfwGIgTQBQAAAPwGAtEFAAAA_AYI0gUAAAD8BgjXBQAA3wn8BiINuwUAAOAJADC8BQAAnwMAEL0FAADgCQAwvgUBALYIACHHBQAA4Qn_BiLJBQAA4gmAByLOBUAAvAgAIc8FQAC8CAAh4gUBALYIACHuBgEAtggAIYAHIAC6CAAhgQdAALwIACGCB0AA2wgAIQcNAAC-CAAgZwAA5gkAIGgAAOYJACDQBQAAAP8GAtEFAAAA_wYI0gUAAAD_BgjXBQAA5Qn_BiIHDQAAvggAIGcAAOQJACBoAADkCQAg0AUAAACABwLRBQAAAIAHCNIFAAAAgAcI1wUAAOMJgAciBw0AAL4IACBnAADkCQAgaAAA5AkAINAFAAAAgAcC0QUAAACABwjSBQAAAIAHCNcFAADjCYAHIgTQBQAAAIAHAtEFAAAAgAcI0gUAAACABwjXBQAA5AmAByIHDQAAvggAIGcAAOYJACBoAADmCQAg0AUAAAD_BgLRBQAAAP8GCNIFAAAA_wYI1wUAAOUJ_wYiBNAFAAAA_wYC0QUAAAD_BgjSBQAAAP8GCNcFAADmCf8GIgu7BQAA5wkAMLwFAACJAwAQvQUAAOcJADC-BQEAtggAIcAFAQC2CAAhzgVAALwIACHPBUAAvAgAIYoGAQC2CAAhogYBALcIACHYBiAAuggAIYMHAQC3CAAhDwsAAOkJACA2AADVCAAgPgAA6gkAIEAAAOsJACC7BQAA6AkAMLwFAADGAQAQvQUAAOgJADC-BQEAzAgAIcAFAQDMCAAhzgVAANEIACHPBUAA0QgAIYoGAQDMCAAhogYBAM0IACHYBiAA0AgAIYMHAQDNCAAhGwEAAJUKACAJAQDMCAAhDwAA9woAIBoAAOEKACA3AAD_CgAgTAAA_AoAIE0AAKEKACBOAAD9CgAgTwAA_goAIFAAAPgKACBRAADYCgAguwUAAPoKADC8BQAADQAQvQUAAPoKADC-BQEAzAgAIckFAAD7CsoGIs4FQADRCAAhzwVAANEIACHxBQEAzAgAIfcFAQDMCAAh_QUBAMwIACHGBgEAzAgAIccGAAC0CQAgyAYCAK0JACHKBiAA0AgAIbMHAAANACC0BwAADQAgA98FAACCAQAg4AUAAIIBACDhBQAAggEAIA03AACqCgAgPwAAkwkAILsFAACoCgAwvAUAAI4BABC9BQAAqAoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIe4GAQDMCAAh_AYAAKkK_AYi_QYBAM0IACGzBwAAjgEAILQHAACOAQAgELsFAADsCQAwvAUAAPECABC9BQAA7AkAML4FAQC2CAAhwAUBALYIACHJBQAA7QmMByLOBUAAvAgAIc8FQAC8CAAhhAcBALYIACGFBwEAtggAIYYHAQC2CAAhhwdAALwIACGIB0AA2wgAIYkHQADbCAAhigdAANsIACGMByAAuggAIQcNAAC-CAAgZwAA7wkAIGgAAO8JACDQBQAAAIwHAtEFAAAAjAcI0gUAAACMBwjXBQAA7gmMByIHDQAAvggAIGcAAO8JACBoAADvCQAg0AUAAACMBwLRBQAAAIwHCNIFAAAAjAcI1wUAAO4JjAciBNAFAAAAjAcC0QUAAACMBwjSBQAAAIwHCNcFAADvCYwHIhMHAADzCQAgCAAA9AkAIA4AAPUJACC7BQAA8AkAMLwFAADeAgAQvQUAAPAJADC-BQEAzAgAIcAFAQDMCAAhyQUAAPIJjAcizgVAANEIACHPBUAA0QgAIYQHAQDMCAAhhQcBAMwIACGGBwEAzAgAIYcHQADRCAAhiAdAAPEJACGJB0AA8QkAIYoHQADxCQAhjAcgANAIACEI0AVAAAAAAdEFQAAAAAXSBUAAAAAF0wVAAAAAAdQFQAAAAAHVBUAAAAAB1gVAAAAAAdcFQADgCAAhBNAFAAAAjAcC0QUAAACMBwjSBQAAAIwHCNcFAADvCYwHIgPfBQAADQAg4AUAAA0AIOEFAAANACAD3wUAAAkAIOAFAAAJACDhBQAACQAgA98FAAASACDgBQAAEgAg4QUAABIAIAOEBwEAAAABhQcBAAAAAYYHAQAAAAEKuwUAAPcJADC8BQAA2AIAEL0FAAD3CQAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAhrAYAAPgJkAcivQYBALcIACHYBiAAuggAIY4HQAC8CAAhBw0AAL4IACBnAAD6CQAgaAAA-gkAINAFAAAAkAcC0QUAAACQBwjSBQAAAJAHCNcFAAD5CZAHIgcNAAC-CAAgZwAA-gkAIGgAAPoJACDQBQAAAJAHAtEFAAAAkAcI0gUAAACQBwjXBQAA-QmQByIE0AUAAACQBwLRBQAAAJAHCNIFAAAAkAcI1wUAAPoJkAciCrsFAAD7CQAwvAUAAMUCABC9BQAA-wkAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIawGAAD8CZAHIr0GAQDNCAAh2AYgANAIACGOB0AA0QgAIQTQBQAAAJAHAtEFAAAAkAcI0gUAAACQBwjXBQAA-gmQByILuwUAAP0JADC8BQAAvwIAEL0FAAD9CQAwvgUBALYIACHABQEAtggAIc4FQAC8CAAhzwVAALwIACGhBgEAtggAIaIGAQC3CAAhkAcCAPQIACGRBwEAtggAIQwYAAD_CQAguwUAAP4JADC8BQAArAIAEL0FAAD-CQAwvgUBAMwIACHABQEAzAgAIc4FQADRCAAhzwVAANEIACGhBgEAzAgAIaIGAQDNCAAhkAcCAK4JACGRBwEAzAgAIQPfBQAAMQAg4AUAADEAIOEFAAAxACAJuwUAAIAKADC8BQAApgIAEL0FAACACgAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh-gVAALwIACGKBgEAtggAIZIHAQC2CAAhCLsFAACBCgAwvAUAAJACABC9BQAAgQoAML4FAQC2CAAhigYBALYIACHgBgEAtggAIZMHIAC6CAAhlAdAALwIACELuwUAAIIKADC8BQAA-gEAEL0FAACCCgAwvgUBALYIACHOBUAAvAgAIc8FQAC8CAAh_AUBALcIACGVBwEAtggAIZYHAQC2CAAhlwcQAO0IACGYB0AA2wgAIQ-7BQAAgwoAMLwFAADkAQAQvQUAAIMKADC-BQEAtggAIcAFAQC2CAAhyQUAAIYKnwcizgVAALwIACHPBUAAvAgAIYoGAQC2CAAhqAYCAPQIACGsBgAAhAqbByKuBiAAuggAIZkHAQC2CAAhmwcQAPUIACGdBwAAhQqdByMHDQAAvggAIGcAAIwKACBoAACMCgAg0AUAAACbBwLRBQAAAJsHCNIFAAAAmwcI1wUAAIsKmwciBw0AAMcIACBnAACKCgAgaAAAigoAINAFAAAAnQcD0QUAAACdBwnSBQAAAJ0HCdcFAACJCp0HIwcNAAC-CAAgZwAAiAoAIGgAAIgKACDQBQAAAJ8HAtEFAAAAnwcI0gUAAACfBwjXBQAAhwqfByIHDQAAvggAIGcAAIgKACBoAACICgAg0AUAAACfBwLRBQAAAJ8HCNIFAAAAnwcI1wUAAIcKnwciBNAFAAAAnwcC0QUAAACfBwjSBQAAAJ8HCNcFAACICp8HIgcNAADHCAAgZwAAigoAIGgAAIoKACDQBQAAAJ0HA9EFAAAAnQcJ0gUAAACdBwnXBQAAiQqdByME0AUAAACdBwPRBQAAAJ0HCdIFAAAAnQcJ1wUAAIoKnQcjBw0AAL4IACBnAACMCgAgaAAAjAoAINAFAAAAmwcC0QUAAACbBwjSBQAAAJsHCNcFAACLCpsHIgTQBQAAAJsHAtEFAAAAmwcI0gUAAACbBwjXBQAAjAqbByISCwAA6QkAICkAAJIKACBSAACRCgAguwUAAI0KADC8BQAAwAEAEL0FAACNCgAwvgUBAMwIACHABQEAzAgAIckFAACQCp8HIs4FQADRCAAhzwVAANEIACGKBgEAzAgAIagGAgCuCQAhrAYAAI4KmwcirgYgANAIACGZBwEAzAgAIZsHEACJCQAhnQcAAI8KnQcjBNAFAAAAmwcC0QUAAACbBwjSBQAAAJsHCNcFAACMCpsHIgTQBQAAAJ0HA9EFAAAAnQcJ0gUAAACdBwnXBQAAigqdByME0AUAAACfBwLRBQAAAJ8HCNIFAAAAnwcI1wUAAIgKnwciA98FAAAiACDgBQAAIgAg4QUAACIAIBYoAACwCQAgMgAAsQkAIDMAALIJACC7BQAArAkAMLwFAADPAQAQvQUAAKwJADC-BQEAzAgAIckFAACvCcYGIs4FQADRCAAhzwVAANEIACGiBgEAzQgAIbwGAQDMCAAhvQYBAMwIACG-BgEAzQgAIb8GQADRCAAhwAZAANEIACHBBgIArQkAIcIGAgCuCQAhwwYgANAIACHEBiAA0AgAIbMHAADPAQAgtAcAAM8BACAaAQAAlQoAIAIAAJYKACAEAACXCgAgFQAA9AkAIBYAAJgKACAXAAD1CQAgJQAAmQoAIDQAALIJACC7BQAAkwoAMLwFAAAFABC9BQAAkwoAML4FAQDMCAAhyQUAAJQK9gUizgVAANEIACHPBUAA0QgAIeIFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIesFQADRCAAh8QUBAMwIACHyBQEAzAgAIfMFAQDNCAAh9AVAANEIACEE0AUAAAD2BQLRBQAAAPYFCNIFAAAA9gUI1wUAAOYI9gUiFwcAAPMJACAMAACmCgAgIQAAngoAIEgAAJUJACBJAACWCQAgSgAAkwkAIEsAAKcKACC7BQAApQoAMLwFAACcAQAQvQUAAKUKADC-BQEAzAgAIcAFAQDMCAAhwQUBAM0IACHDBQEAzQgAIckFAACSCaQGIs4FQADRCAAhzwVAANEIACHwBQEAzAgAIaEGAQDMCAAhogYBAM0IACHaBgEAzQgAIbMHAACcAQAgtAcAAJwBACAcAwAA0ggAICIAANMIACA1AADUCAAgQgAA1QgAIEMAANYIACBEAADXCAAgRQAA2AgAILsFAADLCAAwvAUAAAMAEL0FAADLCAAwvgUBAMwIACG_BQEAzQgAIcAFAQDMCAAhwQUBAMwIACHCBQEAzAgAIcMFAQDMCAAhxAUBAMwIACHFBQEAzQgAIccFAADOCMcFIskFAADPCMkFIsoFIADQCAAhywUgANAIACHMBSAA0AgAIc0FAAC7CAAgzgVAANEIACHPBUAA0QgAIbMHAAADACC0BwAAAwAgDgMAAIsJACC7BQAAiAkAMLwFAAAHABC9BQAAiAkAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIfIFAQDMCAAhgAYQAIkJACGbBhAAiQkAIZwGEACJCQAhngYAAIoJngYiswcAAAcAILQHAAAHACAD3wUAACgAIOAFAAAoACDhBQAAKAAgA98FAAAtACDgBQAALQAg4QUAAC0AIBABAACVCgAgBwAA8wkAILsFAACaCgAwvAUAAK8BABC9BQAAmgoAML4FAQDMCAAhyQUAAJsK3wYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAhogYBAM0IACGsBgEAzQgAIb0GAQDMCAAh2wYBAMwIACHcBhAAiQkAId0GIADQCAAhBNAFAAAA3wYC0QUAAADfBgjSBQAAAN8GCNcFAADICd8GIhYBAACVCgAgAgAAlgoAICEAAJ4KACC7BQAAnAoAMLwFAAB7ABC9BQAAnAoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIeIFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIesFQADRCAAh7AVAAPEJACHuBQAAnQruBSLwBQEAzAgAIfEFAQDMCAAhnwYBAMwIACGgBgEAzAgAIQTQBQAAAO4FAtEFAAAA7gUI0gUAAADuBQjXBQAA3gjuBSITRgAAkwkAIEcAAJQJACBIAACVCQAgSQAAlgkAILsFAACRCQAwvAUAAJoBABC9BQAAkQkAML4FAQDMCAAhwAUBAMwIACHBBQEAzQgAIcMFAQDNCAAhyQUAAJIJpAYizgVAANEIACHPBUAA0QgAIaEGAQDMCAAhogYBAM0IACGkBgEAzQgAIbMHAACaAQAgtAcAAJoBACAaAQAAlQoAIAIAAJYKACAfAACiCgAgIQAAngoAICMAAKEKACAkAACZCgAguwUAAJ8KADC8BQAAVQAQvQUAAJ8KADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHiBQEAzAgAIeMFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIeoFAACgCuoFI-sFQADRCAAh7AVAAPEJACHuBQAAnQruBSLvBQEAzQgAIfAFAQDMCAAh8QUBAMwIACEE0AUAAADqBQPRBQAAAOoFCdIFAAAA6gUJ1wUAAOII6gUjA98FAABKACDgBQAASgAg4QUAAEoAIAPfBQAARQAg4AUAAEUAIOEFAABFACACwAUBAAAAAfAFAQAAAAEC8AUBAAAAAaEGAQAAAAEVBwAA8wkAIAwAAKYKACAhAACeCgAgSAAAlQkAIEkAAJYJACBKAACTCQAgSwAApwoAILsFAAClCgAwvAUAAJwBABC9BQAApQoAML4FAQDMCAAhwAUBAMwIACHBBQEAzQgAIcMFAQDNCAAhyQUAAJIJpAYizgVAANEIACHPBUAA0QgAIfAFAQDMCAAhoQYBAMwIACGiBgEAzQgAIdoGAQDNCAAhA98FAACvAQAg4AUAAK8BACDhBQAArwEAIAPfBQAABQAg4AUAAAUAIOEFAAAFACALNwAAqgoAID8AAJMJACC7BQAAqAoAMLwFAACOAQAQvQUAAKgKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHuBgEAzAgAIfwGAACpCvwGIv0GAQDNCAAhBNAFAAAA_AYC0QUAAAD8BgjSBQAAAPwGCNcFAADfCfwGIhELAADpCQAgNgAA1QgAID4AAOoJACBAAADrCQAguwUAAOgJADC8BQAAxgEAEL0FAADoCQAwvgUBAMwIACHABQEAzAgAIc4FQADRCAAhzwVAANEIACGKBgEAzAgAIaIGAQDNCAAh2AYgANAIACGDBwEAzQgAIbMHAADGAQAgtAcAAMYBACACywYBAAAAAcwGAQAAAAEJOwAArQoAIDwAAK4KACC7BQAArAoAMLwFAACIAQAQvQUAAKwKADC-BQEAzAgAIcsGAQDMCAAhzAYBAMwIACHNBkAA0QgAIRo3AACqCgAgOAAArgoAIDkAALEKACA6AADqCQAgPQAAsgoAILsFAACvCgAwvAUAAIIBABC9BQAArwoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIawGAACwCvIGIu4GAQDMCAAh7wYBAMwIACHwBgEAzQgAIfIGAQDNCAAh8wYBAM0IACH0BgEAzQgAIfUGAQDNCAAh9gYCAK0JACH3BgEAzQgAIfgGAQDNCAAh-QZAAPEJACH6BkAA8QkAIbMHAACCAQAgtAcAAIIBACATAgAAlgoAIDcAAKoKACA9AACyCgAgQQAA6gkAILsFAAC0CgAwvAUAAH0AEL0FAAC0CgAwvgUBAMwIACHHBQAAtQr_BiLJBQAAtgqAByLOBUAA0QgAIc8FQADRCAAh4gUBAMwIACHuBgEAzAgAIYAHIADQCAAhgQdAANEIACGCB0AA8QkAIbMHAAB9ACC0BwAAfQAgGDcAAKoKACA4AACuCgAgOQAAsQoAIDoAAOoJACA9AACyCgAguwUAAK8KADC8BQAAggEAEL0FAACvCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhrAYAALAK8gYi7gYBAMwIACHvBgEAzAgAIfAGAQDNCAAh8gYBAM0IACHzBgEAzQgAIfQGAQDNCAAh9QYBAM0IACH2BgIArQkAIfcGAQDNCAAh-AYBAM0IACH5BkAA8QkAIfoGQADxCQAhBNAFAAAA8gYC0QUAAADyBgjSBQAAAPIGCNcFAADbCfIGIho3AACqCgAgOAAArgoAIDkAALEKACA6AADqCQAgPQAAsgoAILsFAACvCgAwvAUAAIIBABC9BQAArwoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIawGAACwCvIGIu4GAQDMCAAh7wYBAMwIACHwBgEAzQgAIfIGAQDNCAAh8wYBAM0IACH0BgEAzQgAIfUGAQDNCAAh9gYCAK0JACH3BgEAzQgAIfgGAQDNCAAh-QZAAPEJACH6BkAA8QkAIbMHAACCAQAgtAcAAIIBACAD3wUAAIgBACDgBQAAiAEAIOEFAACIAQAgAuIFAQAAAAHuBgEAAAABEQIAAJYKACA3AACqCgAgPQAAsgoAIEEAAOoJACC7BQAAtAoAMLwFAAB9ABC9BQAAtAoAML4FAQDMCAAhxwUAALUK_wYiyQUAALYKgAcizgVAANEIACHPBUAA0QgAIeIFAQDMCAAh7gYBAMwIACGAByAA0AgAIYEHQADRCAAhggdAAPEJACEE0AUAAAD_BgLRBQAAAP8GCNIFAAAA_wYI1wUAAOYJ_wYiBNAFAAAAgAcC0QUAAACABwjSBQAAAIAHCNcFAADkCYAHIgKlBgEAAAABsQYBAAAAAQ0qAAC7CgAgKwAAugoAICwAALwKACC7BQAAuAoAMLwFAABqABC9BQAAuAoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpwYgALkKACGxBgEAzAgAIbIGEACJCQAhAtAFIAAAAAHXBSAAoAkAIRYDAACLCQAgKQAAxAoAIDEAAMYKACC7BQAAyAoAMLwFAABXABC9BQAAyAoAML4FAQDMCAAhyQUAAMkKtwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAhqQYBAMwIACGzBgIArgkAIbQGQADRCAAhtQZAAPEJACG3BgIArgkAIbgGAgCuCQAhuQYCAK4JACG6BgIArgkAIbsGEADKCgAhswcAAFcAILQHAABXACARKQAAxAoAIDAAAMUKACAxAADGCgAguwUAAMIKADC8BQAAWwAQvQUAAMIKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGoBgIArgkAIakGAQDMCAAhqgYBAMwIACGsBgAAwwqsBiKtBhAAiQkAIa4GIADQCAAhswcAAFsAILQHAABbACAD3wUAAGMAIOAFAABjACDhBQAAYwAgAq8GAQAAAAGwBgEAAAABCC0AAL8KACAuAADACgAguwUAAL4KADC8BQAAYwAQvQUAAL4KADC-BQEAzAgAIa8GAQDMCAAhsAYBAMwIACEPKgAAuwoAICsAALoKACAsAAC8CgAguwUAALgKADC8BQAAagAQvQUAALgKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGlBgEAzAgAIacGIAC5CgAhsQYBAMwIACGyBhAAiQkAIbMHAABqACC0BwAAagAgDioAALsKACAvAAC8CgAguwUAAMEKADC8BQAAXwAQvQUAAMEKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGlBgEAzAgAIaYGAQDMCAAhpwYgANAIACGoBgIArgkAIbMHAABfACC0BwAAXwAgDCoAALsKACAvAAC8CgAguwUAAMEKADC8BQAAXwAQvQUAAMEKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGlBgEAzAgAIaYGAQDMCAAhpwYgANAIACGoBgIArgkAIQ8pAADECgAgMAAAxQoAIDEAAMYKACC7BQAAwgoAMLwFAABbABC9BQAAwgoAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIagGAgCuCQAhqQYBAMwIACGqBgEAzAgAIawGAADDCqwGIq0GEACJCQAhrgYgANAIACEE0AUAAACsBgLRBQAAAKwGCNIFAAAArAYI1wUAAJsJrAYiFigAALAJACAyAACxCQAgMwAAsgkAILsFAACsCQAwvAUAAM8BABC9BQAArAkAML4FAQDMCAAhyQUAAK8JxgYizgVAANEIACHPBUAA0QgAIaIGAQDNCAAhvAYBAMwIACG9BgEAzAgAIb4GAQDNCAAhvwZAANEIACHABkAA0QgAIcEGAgCtCQAhwgYCAK4JACHDBiAA0AgAIcQGIADQCAAhswcAAM8BACC0BwAAzwEAIAPfBQAAXwAg4AUAAF8AIOEFAABfACAD3wUAAGoAIOAFAABqACDhBQAAagAgA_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_CQAguwUAAP4JADC8BQAArAIAEL0FAAD-CQAwvgUBAMwIACHABQEAzAgAIc4FQADRCAAhzwVAANEIACGhBgEAzAgAIaIGAQDNCAAhkAcCAK4JACGRBwEAzAgAIbMHAACsAgAgtAcAAKwCACAD3wUAADYAIOAFAAA2ACDhBQAANgAgA98FAAA6ACDgBQAAOgAg4QUAADoAIALyBQEAAAABlQYBAAAAARADAACLCQAgJgAA5woAICcAANMIACC7BQAA5AoAMLwFAAAtABC9BQAA5AoAML4FAQDMCAAhyQUAAOUKlwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_AUBAM0IACGVBgEAzAgAIZgGAADmCpgGIpkGAQDNCAAhmgZAAPEJACEE0AUAAACXBgLRBQAAAJcGCNIFAAAAlwYI1wUAAIMJlwYiBNAFAAAAmAYC0QUAAACYBgjSBQAAAJgGCNcFAACBCZgGIhUgAADRCgAgIgAAzQoAICUAAJkKACC7BQAAzwoAMLwFAABFABC9BQAAzwoAML4FAQDMCAAhyQUAANAK4wYizgVAANEIACHPBUAA0QgAIfwFAQDNCAAhlAZAAPEJACHTBgEAzAgAIdQGAQDMCAAh3wYBAMwIACHgBgEAzAgAIeEGQADRCAAh4wZAAPEJACHkBkAA8QkAIbMHAABFACC0BwAARQAgA_IFAQAAAAGFBgAAAIUGAoYGAgAAAAEMAwAAiwkAILsFAADpCgAwvAUAACgAEL0FAADpCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGFBgAA6gqFBiKGBgIArgkAIYcGEACJCQAhiAYBAM0IACEE0AUAAACFBgLRBQAAAIUGCNIFAAAAhQYI1wUAAPsIhQYiApUHAQAAAAGWBwEAAAABDREAAO0KACASAACwCQAguwUAAOwKADC8BQAAIgAQvQUAAOwKADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACH8BQEAzQgAIZUHAQDMCAAhlgcBAMwIACGXBxAAygoAIZgHQADxCQAhGAsAAOkJACAQAADwCgAgEwAAkQoAILsFAADvCgAwvAUAAB4AEL0FAADvCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhggYQAMoKACGJBgEAzAgAIYoGAQDMCAAhiwYQAMoKACGMBhAAygoAIY0GEADKCgAhjgYBAM0IACGPBkAA8QkAIZAGEADKCgAhkQYQAMoKACGSBgEAzQgAIZMGIADQCAAhlAZAAPEJACGzBwAAHgAgtAcAAB4AIAKJBgEAAAABigYBAAAAARYLAADpCQAgEAAA8AoAIBMAAJEKACC7BQAA7woAMLwFAAAeABC9BQAA7woAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIYIGEADKCgAhiQYBAMwIACGKBgEAzAgAIYsGEADKCgAhjAYQAMoKACGNBhAAygoAIY4GAQDNCAAhjwZAAPEJACGQBhAAygoAIZEGEADKCgAhkgYBAM0IACGTBiAA0AgAIZQGQADxCQAhEwMAAIsJACAPAAD3CgAgFAAA_QoAILsFAACBCwAwvAUAAAkAEL0FAACBCwAwvgUBAMwIACHJBQAAggv_BSLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH9BQEAzAgAIf8FEADKCgAhgAYQAMoKACGBBhAAygoAIYIGEADKCgAhgwZAAPEJACGzBwAACQAgtAcAAAkAIAKKBgEAAAABkgcBAAAAAQsKAADzCgAgCwAA6QkAILsFAADyCgAwvAUAABYAEL0FAADyCgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh-gVAANEIACGKBgEAzAgAIZIHAQDMCAAhEwMAAIsJACAJAAD3CgAgDAAA-AoAILsFAAD1CgAwvAUAABIAEL0FAAD1CgAwvgUBAMwIACHJBQAA9gr6BSLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH2BQEAzAgAIfcFAQDMCAAh-AUBAMwIACH6BUAA8QkAIfsFQADxCQAh_AUBAM0IACGzBwAAEgAgtAcAABIAIALyBQEAAAAB9gUBAAAAAREDAACLCQAgCQAA9woAIAwAAPgKACC7BQAA9QoAMLwFAAASABC9BQAA9QoAML4FAQDMCAAhyQUAAPYK-gUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh9gUBAMwIACH3BQEAzAgAIfgFAQDMCAAh-gVAAPEJACH7BUAA8QkAIfwFAQDNCAAhBNAFAAAA-gUC0QUAAAD6BQjSBQAAAPoFCNcFAADqCPoFIhUHAADzCQAgCAAA9AkAIA4AAPUJACC7BQAA8AkAMLwFAADeAgAQvQUAAPAJADC-BQEAzAgAIcAFAQDMCAAhyQUAAPIJjAcizgVAANEIACHPBUAA0QgAIYQHAQDMCAAhhQcBAMwIACGGBwEAzAgAIYcHQADRCAAhiAdAAPEJACGJB0AA8QkAIYoHQADxCQAhjAcgANAIACGzBwAA3gIAILQHAADeAgAgA98FAAAWACDgBQAAFgAg4QUAABYAIAPxBQEAAAAB_QUBAAAAAcYGAQAAAAEZAQAAlQoAIAkBAMwIACEPAAD3CgAgGgAA4QoAIDcAAP8KACBMAAD8CgAgTQAAoQoAIE4AAP0KACBPAAD-CgAgUAAA-AoAIFEAANgKACC7BQAA-goAMLwFAAANABC9BQAA-goAML4FAQDMCAAhyQUAAPsKygYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAh9wUBAMwIACH9BQEAzAgAIcYGAQDMCAAhxwYAALQJACDIBgIArQkAIcoGIADQCAAhBNAFAAAAygYC0QUAAADKBgjSBQAAAMoGCNcFAAC3CcoGIhIBAACVCgAgBwAA8wkAILsFAACaCgAwvAUAAK8BABC9BQAAmgoAML4FAQDMCAAhyQUAAJsK3wYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAhogYBAM0IACGsBgEAzQgAIb0GAQDMCAAh2wYBAMwIACHcBhAAiQkAId0GIADQCAAhswcAAK8BACC0BwAArwEAIAPfBQAAHgAg4AUAAB4AIOEFAAAeACAD3wUAAMABACDgBQAAwAEAIOEFAADAAQAgEQsAAOkJACA2AADVCAAgPgAA6gkAIEAAAOsJACC7BQAA6AkAMLwFAADGAQAQvQUAAOgJADC-BQEAzAgAIcAFAQDMCAAhzgVAANEIACHPBUAA0QgAIYoGAQDMCAAhogYBAM0IACHYBiAA0AgAIYMHAQDNCAAhswcAAMYBACC0BwAAxgEAIALyBQEAAAAB_QUBAAAAAREDAACLCQAgDwAA9woAIBQAAP0KACC7BQAAgQsAMLwFAAAJABC9BQAAgQsAML4FAQDMCAAhyQUAAIIL_wUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_QUBAMwIACH_BRAAygoAIYAGEADKCgAhgQYQAMoKACGCBhAAygoAIYMGQADxCQAhBNAFAAAA_wUC0QUAAAD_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-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfIFAQCICwAh8wUBAIkLACH0BUAAjgsAIQG7BwAAAPYFAhUCAACuCwAgBAAArwsAIBUAALALACAWAACxCwAgFwAAsgsAICUAALMLACA0AAC0CwAgvgUBAIgLACHJBQAArAv2BSLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6wVAAI4LACHyBQEAiAsAIfMFAQCJCwAh9AVAAI4LACEFXwAA2RUAIGAAAJgWACC1BwAA2hUAILYHAACXFgAguQcAAJ0IACAHXwAA1gwAIGAAANkMACC1BwAA1wwAILYHAADYDAAgtwcAAAcAILgHAAAHACC5BwAA6QYAIAtfAACnDAAwYAAArAwAMLUHAACoDAAwtgcAAKkMADC3BwAAqwwAMLgHAACrDAAwuQcAAKsMADC6BwAAqgwAILsHAACrDAAwvAcAAK0MADC9BwAArgwAMAtfAACaDAAwYAAAnwwAMLUHAACbDAAwtgcAAJwMADC3BwAAngwAMLgHAACeDAAwuQcAAJ4MADC6BwAAnQwAILsHAACeDAAwvAcAAKAMADC9BwAAoQwAMAtfAAD7CwAwYAAAgAwAMLUHAAD8CwAwtgcAAP0LADC3BwAA_wsAMLgHAAD_CwAwuQcAAP8LADC6BwAA_gsAILsHAAD_CwAwvAcAAIEMADC9BwAAggwAMAtfAADpCwAwYAAA7gsAMLUHAADqCwAwtgcAAOsLADC3BwAA7QsAMLgHAADtCwAwuQcAAO0LADC6BwAA7AsAILsHAADtCwAwvAcAAO8LADC9BwAA8AsAMAtfAAC1CwAwYAAAugsAMLUHAAC2CwAwtgcAALcLADC3BwAAuQsAMLgHAAC5CwAwuQcAALkLADC6BwAAuAsAILsHAAC5CwAwvAcAALsLADC9BwAAvAsAMA8pAADnCwAgMQAA6AsAIL4FAQAAAAHJBQAAALcGAs4FQAAAAAHPBUAAAAABqQYBAAAAAbMGAgAAAAG0BkAAAAABtQZAAAAAAbcGAgAAAAG4BgIAAAABuQYCAAAAAboGAgAAAAG7BhAAAAABAgAAAFkAIF8AAOYLACADAAAAWQAgXwAA5gsAIGAAAMMLACABWAAAlhYAMBUDAACLCQAgKQAAxAoAIDEAAMYKACC7BQAAyAoAMLwFAABXABC9BQAAyAoAML4FAQAAAAHJBQAAyQq3BiLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGpBgEAzAgAIbMGAgCuCQAhtAZAANEIACG1BkAA8QkAIbcGAgCuCQAhuAYCAK4JACG5BgIArgkAIboGAgCuCQAhuwYQAMoKACGlBwAAxwoAIAIAAABZACBYAADDCwAgAgAAAL0LACBYAAC-CwAgEbsFAAC8CwAwvAUAAL0LABC9BQAAvAsAML4FAQDMCAAhyQUAAMkKtwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAhqQYBAMwIACGzBgIArgkAIbQGQADRCAAhtQZAAPEJACG3BgIArgkAIbgGAgCuCQAhuQYCAK4JACG6BgIArgkAIbsGEADKCgAhEbsFAAC8CwAwvAUAAL0LABC9BQAAvAsAML4FAQDMCAAhyQUAAMkKtwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAhqQYBAMwIACGzBgIArgkAIbQGQADRCAAhtQZAAPEJACG3BgIArgkAIbgGAgCuCQAhuQYCAK4JACG6BgIArgkAIbsGEADKCgAhDb4FAQCICwAhyQUAAMELtwYizgVAAI4LACHPBUAAjgsAIakGAQCICwAhswYCAL8LACG0BkAAjgsAIbUGQADACwAhtwYCAL8LACG4BgIAvwsAIbkGAgC_CwAhugYCAL8LACG7BhAAwgsAIQW7BwIAAAABvgcCAAAAAb8HAgAAAAHABwIAAAABwQcCAAAAAQG7B0AAAAABAbsHAAAAtwYCBbsHEAAAAAG-BxAAAAABvwcQAAAAAcAHEAAAAAHBBxAAAAABDykAAMQLACAxAADFCwAgvgUBAIgLACHJBQAAwQu3BiLOBUAAjgsAIc8FQACOCwAhqQYBAIgLACGzBgIAvwsAIbQGQACOCwAhtQZAAMALACG3BgIAvwsAIbgGAgC_CwAhuQYCAL8LACG6BgIAvwsAIbsGEADCCwAhBV8AAIUWACBgAACUFgAgtQcAAIYWACC2BwAAkxYAILkHAACzBQAgC18AAMYLADBgAADLCwAwtQcAAMcLADC2BwAAyAsAMLcHAADKCwAwuAcAAMoLADC5BwAAygsAMLoHAADJCwAguwcAAMoLADC8BwAAzAsAML0HAADNCwAwCCoAAOQLACAsAADlCwAgvgUBAAAAAc4FQAAAAAHPBUAAAAABpQYBAAAAAacGIAAAAAGyBhAAAAABAgAAAGwAIF8AAOMLACADAAAAbAAgXwAA4wsAIGAAANILACABWAAAkhYAMA4qAAC7CgAgKwAAugoAICwAALwKACC7BQAAuAoAMLwFAABqABC9BQAAuAoAML4FAQAAAAHOBUAA0QgAIc8FQADRCAAhpQYBAMwIACGnBiAAuQoAIbEGAQDMCAAhsgYQAIkJACGjBwAAtwoAIAIAAABsACBYAADSCwAgAgAAAM4LACBYAADPCwAgCrsFAADNCwAwvAUAAM4LABC9BQAAzQsAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpwYgALkKACGxBgEAzAgAIbIGEACJCQAhCrsFAADNCwAwvAUAAM4LABC9BQAAzQsAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpwYgALkKACGxBgEAzAgAIbIGEACJCQAhBr4FAQCICwAhzgVAAI4LACHPBUAAjgsAIaUGAQCICwAhpwYgANALACGyBhAA0QsAIQG7ByAAAAABBbsHEAAAAAG-BxAAAAABvwcQAAAAAcAHEAAAAAHBBxAAAAABCCoAANMLACAsAADUCwAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhpQYBAIgLACGnBiAA0AsAIbIGEADRCwAhBV8AAIcWACBgAACQFgAgtQcAAIgWACC2BwAAjxYAILkHAABdACALXwAA1QsAMGAAANoLADC1BwAA1gsAMLYHAADXCwAwtwcAANkLADC4BwAA2QsAMLkHAADZCwAwugcAANgLACC7BwAA2QsAMLwHAADbCwAwvQcAANwLADADLgAA4gsAIL4FAQAAAAGwBgEAAAABAgAAAGUAIF8AAOELACADAAAAZQAgXwAA4QsAIGAAAN8LACABWAAAjhYAMAktAAC_CgAgLgAAwAoAILsFAAC-CgAwvAUAAGMAEL0FAAC-CgAwvgUBAAAAAa8GAQDMCAAhsAYBAMwIACGkBwAAvQoAIAIAAABlACBYAADfCwAgAgAAAN0LACBYAADeCwAgBrsFAADcCwAwvAUAAN0LABC9BQAA3AsAML4FAQDMCAAhrwYBAMwIACGwBgEAzAgAIQa7BQAA3AsAMLwFAADdCwAQvQUAANwLADC-BQEAzAgAIa8GAQDMCAAhsAYBAMwIACECvgUBAIgLACGwBgEAiAsAIQMuAADgCwAgvgUBAIgLACGwBgEAiAsAIQVfAACJFgAgYAAAjBYAILUHAACKFgAgtgcAAIsWACC5BwAAYQAgAy4AAOILACC-BQEAAAABsAYBAAAAAQNfAACJFgAgtQcAAIoWACC5BwAAYQAgCCoAAOQLACAsAADlCwAgvgUBAAAAAc4FQAAAAAHPBUAAAAABpQYBAAAAAacGIAAAAAGyBhAAAAABA18AAIcWACC1BwAAiBYAILkHAABdACAEXwAA1QsAMLUHAADWCwAwuQcAANkLADC6BwAA2AsAIA8pAADnCwAgMQAA6AsAIL4FAQAAAAHJBQAAALcGAs4FQAAAAAHPBUAAAAABqQYBAAAAAbMGAgAAAAG0BkAAAAABtQZAAAAAAbcGAgAAAAG4BgIAAAABuQYCAAAAAboGAgAAAAG7BhAAAAABA18AAIUWACC1BwAAhhYAILkHAACzBQAgBF8AAMYLADC1BwAAxwsAMLkHAADKCwAwugcAAMkLACALJgAA-QsAICcAAPoLACC-BQEAAAAByQUAAACXBgLOBUAAAAABzwVAAAAAAfwFAQAAAAGVBgEAAAABmAYAAACYBgKZBgEAAAABmgZAAAAAAQIAAAAvACBfAAD4CwAgAwAAAC8AIF8AAPgLACBgAAD1CwAgAVgAAIQWADARAwAAiwkAICYAAOcKACAnAADTCAAguwUAAOQKADC8BQAALQAQvQUAAOQKADC-BQEAAAAByQUAAOUKlwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_AUBAM0IACGVBgEAzAgAIZgGAADmCpgGIpkGAQDNCAAhmgZAAPEJACGqBwAA4woAIAIAAAAvACBYAAD1CwAgAgAAAPELACBYAADyCwAgDbsFAADwCwAwvAUAAPELABC9BQAA8AsAML4FAQDMCAAhyQUAAOUKlwYizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_AUBAM0IACGVBgEAzAgAIZgGAADmCpgGIpkGAQDNCAAhmgZAAPEJACENuwUAAPALADC8BQAA8QsAEL0FAADwCwAwvgUBAMwIACHJBQAA5QqXBiLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH8BQEAzQgAIZUGAQDMCAAhmAYAAOYKmAYimQYBAM0IACGaBkAA8QkAIQm-BQEAiAsAIckFAADzC5cGIs4FQACOCwAhzwVAAI4LACH8BQEAiQsAIZUGAQCICwAhmAYAAPQLmAYimQYBAIkLACGaBkAAwAsAIQG7BwAAAJcGAgG7BwAAAJgGAgsmAAD2CwAgJwAA9wsAIL4FAQCICwAhyQUAAPMLlwYizgVAAI4LACHPBUAAjgsAIfwFAQCJCwAhlQYBAIgLACGYBgAA9AuYBiKZBgEAiQsAIZoGQADACwAhBV8AAPwVACBgAACCFgAgtQcAAP0VACC2BwAAgRYAILkHAABHACAHXwAA-hUAIGAAAP8VACC1BwAA-xUAILYHAAD-FQAgtwcAAFUAILgHAABVACC5BwAApAEAIAsmAAD5CwAgJwAA-gsAIL4FAQAAAAHJBQAAAJcGAs4FQAAAAAHPBUAAAAAB_AUBAAAAAZUGAQAAAAGYBgAAAJgGApkGAQAAAAGaBkAAAAABA18AAPwVACC1BwAA_RUAILkHAABHACADXwAA-hUAILUHAAD7FQAguQcAAKQBACAMCQAAmAwAIAwAAJkMACC-BQEAAAAByQUAAAD6BQLOBUAAAAABzwVAAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfoFQAAAAAH7BUAAAAAB_AUBAAAAAQIAAAAUACBfAACXDAAgAwAAABQAIF8AAJcMACBgAACGDAAgAVgAAPkVADASAwAAiwkAIAkAAPcKACAMAAD4CgAguwUAAPUKADC8BQAAEgAQvQUAAPUKADC-BQEAAAAByQUAAPYK-gUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh9gUBAMwIACH3BQEAzAgAIfgFAQDMCAAh-gVAAPEJACH7BUAA8QkAIfwFAQDNCAAhrwcAAPQKACACAAAAFAAgWAAAhgwAIAIAAACDDAAgWAAAhAwAIA67BQAAggwAMLwFAACDDAAQvQUAAIIMADC-BQEAzAgAIckFAAD2CvoFIs4FQADRCAAhzwVAANEIACHyBQEAzAgAIfYFAQDMCAAh9wUBAMwIACH4BQEAzAgAIfoFQADxCQAh-wVAAPEJACH8BQEAzQgAIQ67BQAAggwAMLwFAACDDAAQvQUAAIIMADC-BQEAzAgAIckFAAD2CvoFIs4FQADRCAAhzwVAANEIACHyBQEAzAgAIfYFAQDMCAAh9wUBAMwIACH4BQEAzAgAIfoFQADxCQAh-wVAAPEJACH8BQEAzQgAIQq-BQEAiAsAIckFAACFDPoFIs4FQACOCwAhzwVAAI4LACH2BQEAiAsAIfcFAQCICwAh-AUBAIgLACH6BUAAwAsAIfsFQADACwAh_AUBAIkLACEBuwcAAAD6BQIMCQAAhwwAIAwAAIgMACC-BQEAiAsAIckFAACFDPoFIs4FQACOCwAhzwVAAI4LACH2BQEAiAsAIfcFAQCICwAh-AUBAIgLACH6BUAAwAsAIfsFQADACwAh_AUBAIkLACEFXwAA7hUAIGAAAPcVACC1BwAA7xUAILYHAAD2FQAguQcAANsCACALXwAAiQwAMGAAAI4MADC1BwAAigwAMLYHAACLDAAwtwcAAI0MADC4BwAAjQwAMLkHAACNDAAwugcAAIwMACC7BwAAjQwAMLwHAACPDAAwvQcAAJAMADAGCwAAlgwAIL4FAQAAAAHOBUAAAAABzwVAAAAAAfoFQAAAAAGKBgEAAAABAgAAABgAIF8AAJUMACADAAAAGAAgXwAAlQwAIGAAAJMMACABWAAA9RUAMAwKAADzCgAgCwAA6QkAILsFAADyCgAwvAUAABYAEL0FAADyCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACH6BUAA0QgAIYoGAQDMCAAhkgcBAMwIACGuBwAA8QoAIAIAAAAYACBYAACTDAAgAgAAAJEMACBYAACSDAAgCbsFAACQDAAwvAUAAJEMABC9BQAAkAwAML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIfoFQADRCAAhigYBAMwIACGSBwEAzAgAIQm7BQAAkAwAMLwFAACRDAAQvQUAAJAMADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACH6BUAA0QgAIYoGAQDMCAAhkgcBAMwIACEFvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh-gVAAI4LACGKBgEAiAsAIQYLAACUDAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh-gVAAI4LACGKBgEAiAsAIQVfAADwFQAgYAAA8xUAILUHAADxFQAgtgcAAPIVACC5BwAADwAgBgsAAJYMACC-BQEAAAABzgVAAAAAAc8FQAAAAAH6BUAAAAABigYBAAAAAQNfAADwFQAgtQcAAPEVACC5BwAADwAgDAkAAJgMACAMAACZDAAgvgUBAAAAAckFAAAA-gUCzgVAAAAAAc8FQAAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAEDXwAA7hUAILUHAADvFQAguQcAANsCACAEXwAAiQwAMLUHAACKDAAwuQcAAI0MADC6BwAAjAwAIAe-BQEAAAABzgVAAAAAAc8FQAAAAAGFBgAAAIUGAoYGAgAAAAGHBhAAAAABiAYBAAAAAQIAAAAqACBfAACmDAAgAwAAACoAIF8AAKYMACBgAAClDAAgAVgAAO0VADANAwAAiwkAILsFAADpCgAwvAUAACgAEL0FAADpCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACHyBQEAzAgAIYUGAADqCoUGIoYGAgCuCQAhhwYQAIkJACGIBgEAzQgAIasHAADoCgAgAgAAACoAIFgAAKUMACACAAAAogwAIFgAAKMMACALuwUAAKEMADC8BQAAogwAEL0FAAChDAAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGFBgAA6gqFBiKGBgIArgkAIYcGEACJCQAhiAYBAM0IACELuwUAAKEMADC8BQAAogwAEL0FAAChDAAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh8gUBAMwIACGFBgAA6gqFBiKGBgIArgkAIYcGEACJCQAhiAYBAM0IACEHvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhhQYAAKQMhQYihgYCAL8LACGHBhAA0QsAIYgGAQCJCwAhAbsHAAAAhQYCB74FAQCICwAhzgVAAI4LACHPBUAAjgsAIYUGAACkDIUGIoYGAgC_CwAhhwYQANELACGIBgEAiQsAIQe-BQEAAAABzgVAAAAAAc8FQAAAAAGFBgAAAIUGAoYGAgAAAAGHBhAAAAABiAYBAAAAAQwPAADUDAAgFAAA1QwAIL4FAQAAAAHJBQAAAP8FAs4FQAAAAAHPBUAAAAAB_QUBAAAAAf8FEAAAAAGABhAAAAABgQYQAAAAAYIGEAAAAAGDBkAAAAABAgAAAAsAIF8AANMMACADAAAACwAgXwAA0wwAIGAAALIMACABWAAA7BUAMBIDAACLCQAgDwAA9woAIBQAAP0KACC7BQAAgQsAMLwFAAAJABC9BQAAgQsAML4FAQAAAAHJBQAAggv_BSLOBUAA0QgAIc8FQADRCAAh8gUBAMwIACH9BQEAzAgAIf8FEADKCgAhgAYQAMoKACGBBhAAygoAIYIGEADKCgAhgwZAAPEJACGxBwAAgAsAIAIAAAALACBYAACyDAAgAgAAAK8MACBYAACwDAAgDrsFAACuDAAwvAUAAK8MABC9BQAArgwAML4FAQDMCAAhyQUAAIIL_wUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_QUBAMwIACH_BRAAygoAIYAGEADKCgAhgQYQAMoKACGCBhAAygoAIYMGQADxCQAhDrsFAACuDAAwvAUAAK8MABC9BQAArgwAML4FAQDMCAAhyQUAAIIL_wUizgVAANEIACHPBUAA0QgAIfIFAQDMCAAh_QUBAMwIACH_BRAAygoAIYAGEADKCgAhgQYQAMoKACGCBhAAygoAIYMGQADxCQAhCr4FAQCICwAhyQUAALEM_wUizgVAAI4LACHPBUAAjgsAIf0FAQCICwAh_wUQAMILACGABhAAwgsAIYEGEADCCwAhggYQAMILACGDBkAAwAsAIQG7BwAAAP8FAgwPAACzDAAgFAAAtAwAIL4FAQCICwAhyQUAALEM_wUizgVAAI4LACHPBUAAjgsAIf0FAQCICwAh_wUQAMILACGABhAAwgsAIYEGEADCCwAhggYQAMILACGDBkAAwAsAIQVfAADbFQAgYAAA6hUAILUHAADcFQAgtgcAAOkVACC5BwAA2wIAIAtfAAC1DAAwYAAAugwAMLUHAAC2DAAwtgcAALcMADC3BwAAuQwAMLgHAAC5DAAwuQcAALkMADC6BwAAuAwAILsHAAC5DAAwvAcAALsMADC9BwAAvAwAMBELAADRDAAgEwAA0gwAIL4FAQAAAAHOBUAAAAABzwVAAAAAAYIGEAAAAAGKBgEAAAABiwYQAAAAAYwGEAAAAAGNBhAAAAABjgYBAAAAAY8GQAAAAAGQBhAAAAABkQYQAAAAAZIGAQAAAAGTBiAAAAABlAZAAAAAAQIAAAAgACBfAADQDAAgAwAAACAAIF8AANAMACBgAAC_DAAgAVgAAOgVADAXCwAA6QkAIBAAAPAKACATAACRCgAguwUAAO8KADC8BQAAHgAQvQUAAO8KADC-BQEAAAABzgVAANEIACHPBUAA0QgAIYIGEADKCgAhiQYBAMwIACGKBgEAzAgAIYsGEADKCgAhjAYQAMoKACGNBhAAygoAIY4GAQDNCAAhjwZAAPEJACGQBhAAygoAIZEGEADKCgAhkgYBAM0IACGTBiAA0AgAIZQGQADxCQAhrQcAAO4KACACAAAAIAAgWAAAvwwAIAIAAAC9DAAgWAAAvgwAIBO7BQAAvAwAMLwFAAC9DAAQvQUAALwMADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGCBhAAygoAIYkGAQDMCAAhigYBAMwIACGLBhAAygoAIYwGEADKCgAhjQYQAMoKACGOBgEAzQgAIY8GQADxCQAhkAYQAMoKACGRBhAAygoAIZIGAQDNCAAhkwYgANAIACGUBkAA8QkAIRO7BQAAvAwAMLwFAAC9DAAQvQUAALwMADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGCBhAAygoAIYkGAQDMCAAhigYBAMwIACGLBhAAygoAIYwGEADKCgAhjQYQAMoKACGOBgEAzQgAIY8GQADxCQAhkAYQAMoKACGRBhAAygoAIZIGAQDNCAAhkwYgANAIACGUBkAA8QkAIQ--BQEAiAsAIc4FQACOCwAhzwVAAI4LACGCBhAAwgsAIYoGAQCICwAhiwYQAMILACGMBhAAwgsAIY0GEADCCwAhjgYBAIkLACGPBkAAwAsAIZAGEADCCwAhkQYQAMILACGSBgEAiQsAIZMGIACMCwAhlAZAAMALACERCwAAwAwAIBMAAMEMACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGCBhAAwgsAIYoGAQCICwAhiwYQAMILACGMBhAAwgsAIY0GEADCCwAhjgYBAIkLACGPBkAAwAsAIZAGEADCCwAhkQYQAMILACGSBgEAiQsAIZMGIACMCwAhlAZAAMALACEFXwAA3RUAIGAAAOYVACC1BwAA3hUAILYHAADlFQAguQcAAA8AIAtfAADCDAAwYAAAxwwAMLUHAADDDAAwtgcAAMQMADC3BwAAxgwAMLgHAADGDAAwuQcAAMYMADC6BwAAxQwAILsHAADGDAAwvAcAAMgMADC9BwAAyQwAMAgSAADPDAAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB_AUBAAAAAZYHAQAAAAGXBxAAAAABmAdAAAAAAQIAAAAkACBfAADODAAgAwAAACQAIF8AAM4MACBgAADMDAAgAVgAAOQVADAOEQAA7QoAIBIAALAJACC7BQAA7AoAMLwFAAAiABC9BQAA7AoAML4FAQAAAAHOBUAA0QgAIc8FQADRCAAh_AUBAM0IACGVBwEAzAgAIZYHAQDMCAAhlwcQAMoKACGYB0AA8QkAIawHAADrCgAgAgAAACQAIFgAAMwMACACAAAAygwAIFgAAMsMACALuwUAAMkMADC8BQAAygwAEL0FAADJDAAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh_AUBAM0IACGVBwEAzAgAIZYHAQDMCAAhlwcQAMoKACGYB0AA8QkAIQu7BQAAyQwAMLwFAADKDAAQvQUAAMkMADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACH8BQEAzQgAIZUHAQDMCAAhlgcBAMwIACGXBxAAygoAIZgHQADxCQAhB74FAQCICwAhzgVAAI4LACHPBUAAjgsAIfwFAQCJCwAhlgcBAIgLACGXBxAAwgsAIZgHQADACwAhCBIAAM0MACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACH8BQEAiQsAIZYHAQCICwAhlwcQAMILACGYB0AAwAsAIQVfAADfFQAgYAAA4hUAILUHAADgFQAgtgcAAOEVACC5BwAAAQAgCBIAAM8MACC-BQEAAAABzgVAAAAAAc8FQAAAAAH8BQEAAAABlgcBAAAAAZcHEAAAAAGYB0AAAAABA18AAN8VACC1BwAA4BUAILkHAAABACARCwAA0QwAIBMAANIMACC-BQEAAAABzgVAAAAAAc8FQAAAAAGCBhAAAAABigYBAAAAAYsGEAAAAAGMBhAAAAABjQYQAAAAAY4GAQAAAAGPBkAAAAABkAYQAAAAAZEGEAAAAAGSBgEAAAABkwYgAAAAAZQGQAAAAAEDXwAA3RUAILUHAADeFQAguQcAAA8AIARfAADCDAAwtQcAAMMMADC5BwAAxgwAMLoHAADFDAAgDA8AANQMACAUAADVDAAgvgUBAAAAAckFAAAA_wUCzgVAAAAAAc8FQAAAAAH9BQEAAAAB_wUQAAAAAYAGEAAAAAGBBhAAAAABggYQAAAAAYMGQAAAAAEDXwAA2xUAILUHAADcFQAguQcAANsCACAEXwAAtQwAMLUHAAC2DAAwuQcAALkMADC6BwAAuAwAIAe-BQEAAAABzgVAAAAAAc8FQAAAAAGABhAAAAABmwYQAAAAAZwGEAAAAAGeBgAAAJ4GAgIAAADpBgAgXwAA1gwAIAMAAAAHACBfAADWDAAgYAAA2gwAIAkAAAAHACBYAADaDAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhgAYQANELACGbBhAA0QsAIZwGEADRCwAhngYAANsMngYiB74FAQCICwAhzgVAAI4LACHPBUAAjgsAIYAGEADRCwAhmwYQANELACGcBhAA0QsAIZ4GAADbDJ4GIgG7BwAAAJ4GAhUCAADdDAAgBAAA3gwAIBUAAN8MACAWAADgDAAgFwAA4QwAICUAAOIMACA0AADjDAAgvgUBAAAAAckFAAAA9gUCzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB8gUBAAAAAfMFAQAAAAH0BUAAAAABA18AANkVACC1BwAA2hUAILkHAACdCAAgA18AANYMACC1BwAA1wwAILkHAADpBgAgBF8AAKcMADC1BwAAqAwAMLkHAACrDAAwugcAAKoMACAEXwAAmgwAMLUHAACbDAAwuQcAAJ4MADC6BwAAnQwAIARfAAD7CwAwtQcAAPwLADC5BwAA_wsAMLoHAAD-CwAgBF8AAOkLADC1BwAA6gsAMLkHAADtCwAwugcAAOwLACAEXwAAtQsAMLUHAAC2CwAwuQcAALkLADC6BwAAuAsAIBQJAQAAAAEPAACuDwAgGgAAtA8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfcFAQAAAAH9BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAArA8AIAMAAAAPACBfAACsDwAgYAAA8QwAIAFYAADYFQAwGgEAAJUKACAJAQDMCAAhDwAA9woAIBoAAOEKACA3AAD_CgAgTAAA_AoAIE0AAKEKACBOAAD9CgAgTwAA_goAIFAAAPgKACBRAADYCgAguwUAAPoKADC8BQAADQAQvQUAAPoKADC-BQEAAAAByQUAAPsKygYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAh9wUBAMwIACH9BQEAzAgAIcYGAQDMCAAhxwYAALQJACDIBgIArQkAIcoGIADQCAAhsAcAAPkKACACAAAADwAgWAAA8QwAIAIAAADsDAAgWAAA7QwAIA8JAQDMCAAhuwUAAOsMADC8BQAA7AwAEL0FAADrDAAwvgUBAMwIACHJBQAA-wrKBiLOBUAA0QgAIc8FQADRCAAh8QUBAMwIACH3BQEAzAgAIf0FAQDMCAAhxgYBAMwIACHHBgAAtAkAIMgGAgCtCQAhygYgANAIACEPCQEAzAgAIbsFAADrDAAwvAUAAOwMABC9BQAA6wwAML4FAQDMCAAhyQUAAPsKygYizgVAANEIACHPBUAA0QgAIfEFAQDMCAAh9wUBAMwIACH9BQEAzAgAIcYGAQDMCAAhxwYAALQJACDIBgIArQkAIcoGIADQCAAhCwkBAIgLACG-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACH3BQEAiAsAIf0FAQCICwAhxgYBAIgLACHHBgAA7gwAIMgGAgDvDAAhygYgAIwLACECuwcBAAAABMIHAQAAAAUFuwcCAAAAAb4HAgAAAAG_BwIAAAABwAcCAAAAAcEHAgAAAAEBuwcAAADKBgIUCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTgAA9QwAIE8AAPYMACBQAAD3DAAgUQAA-QwAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQVfAADiFAAgYAAA1hUAILUHAADjFAAgtgcAANUVACC5BwAA2wIAIAVfAADgFAAgYAAA0xUAILUHAADhFAAgtgcAANIVACC5BwAAsQEAIAtfAACeDwAwYAAAow8AMLUHAACfDwAwtgcAAKAPADC3BwAAog8AMLgHAACiDwAwuQcAAKIPADC6BwAAoQ8AILsHAACiDwAwvAcAAKQPADC9BwAApQ8AMAtfAACTDwAwYAAAlw8AMLUHAACUDwAwtgcAAJUPADC3BwAAuQwAMLgHAAC5DAAwuQcAALkMADC6BwAAlg8AILsHAAC5DAAwvAcAAJgPADC9BwAAvAwAMAtfAACrDgAwYAAAsA4AMLUHAACsDgAwtgcAAK0OADC3BwAArw4AMLgHAACvDgAwuQcAAK8OADC6BwAArg4AILsHAACvDgAwvAcAALEOADC9BwAAsg4AMAtfAACgDgAwYAAApA4AMLUHAAChDgAwtgcAAKIOADC3BwAAjQwAMLgHAACNDAAwuQcAAI0MADC6BwAAow4AILsHAACNDAAwvAcAAKUOADC9BwAAkAwAMAtfAADzDQAwYAAA-A0AMLUHAAD0DQAwtgcAAPUNADC3BwAA9w0AMLgHAAD3DQAwuQcAAPcNADC6BwAA9g0AILsHAAD3DQAwvAcAAPkNADC9BwAA-g0AMAtfAADkDQAwYAAA6Q0AMLUHAADlDQAwtgcAAOYNADC3BwAA6A0AMLgHAADoDQAwuQcAAOgNADC6BwAA5w0AILsHAADoDQAwvAcAAOoNADC9BwAA6w0AMAdfAAD7DAAgYAAA_gwAILUHAAD8DAAgtgcAAP0MACC3BwAAxgEAILgHAADGAQAguQcAAPQCACAKNgAA4Q0AID4AAOINACBAAADjDQAgvgUBAAAAAcAFAQAAAAHOBUAAAAABzwVAAAAAAaIGAQAAAAHYBiAAAAABgwcBAAAAAQIAAAD0AgAgXwAA-wwAIAMAAADGAQAgXwAA-wwAIGAAAP8MACAMAAAAxgEAIDYAAIANACA-AACBDQAgQAAAgg0AIFgAAP8MACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIaIGAQCJCwAh2AYgAIwLACGDBwEAiQsAIQo2AACADQAgPgAAgQ0AIEAAAIINACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIaIGAQCJCwAh2AYgAIwLACGDBwEAiQsAIQtfAAC5DQAwYAAAvg0AMLUHAAC6DQAwtgcAALsNADC3BwAAvQ0AMLgHAAC9DQAwuQcAAL0NADC6BwAAvA0AILsHAAC9DQAwvAcAAL8NADC9BwAAwA0AMAtfAACLDQAwYAAAkA0AMLUHAACMDQAwtgcAAI0NADC3BwAAjw0AMLgHAACPDQAwuQcAAI8NADC6BwAAjg0AILsHAACPDQAwvAcAAJENADC9BwAAkg0AMAdfAACDDQAgYAAAhg0AILUHAACEDQAgtgcAAIUNACC3BwAAjgEAILgHAACOAQAguQcAAJgBACAGPwAAig0AIL4FAQAAAAHOBUAAAAABzwVAAAAAAfwGAAAA_AYC_QYBAAAAAQIAAACYAQAgXwAAgw0AIAMAAACOAQAgXwAAgw0AIGAAAIcNACAIAAAAjgEAID8AAIkNACBYAACHDQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh_AYAAIgN_AYi_QYBAIkLACEGPwAAiQ0AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIfwGAACIDfwGIv0GAQCJCwAhAbsHAAAA_AYCB18AAM0VACBgAADQFQAgtQcAAM4VACC2BwAAzxUAILcHAAADACC4BwAAAwAguQcAAJ0IACADXwAAzRUAILUHAADOFQAguQcAAJ0IACATOAAAtA0AIDkAALgNACA6AAC1DQAgPQAAtg0AIL4FAQAAAAHOBUAAAAABzwVAAAAAAawGAAAA8gYC7wYBAAAAAfAGAQAAAAHyBgEAAAAB8wYBAAAAAfQGAQAAAAH1BgEAAAAB9gYCAAAAAfcGAQAAAAH4BgEAAAAB-QZAAAAAAfoGQAAAAAECAAAAhAEAIF8AALcNACADAAAAhAEAIF8AALcNACBgAACWDQAgAVgAAMwVADAYNwAAqgoAIDgAAK4KACA5AACxCgAgOgAA6gkAID0AALIKACC7BQAArwoAMLwFAACCAQAQvQUAAK8KADC-BQEAAAABzgVAANEIACHPBUAA0QgAIawGAACwCvIGIu4GAQDMCAAh7wYBAMwIACHwBgEAzQgAIfIGAQDNCAAh8wYBAM0IACH0BgEAzQgAIfUGAQDNCAAh9gYCAK0JACH3BgEAzQgAIfgGAQDNCAAh-QZAAPEJACH6BkAA8QkAIQIAAACEAQAgWAAAlg0AIAIAAACTDQAgWAAAlA0AIBO7BQAAkg0AMLwFAACTDQAQvQUAAJINADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGsBgAAsAryBiLuBgEAzAgAIe8GAQDMCAAh8AYBAM0IACHyBgEAzQgAIfMGAQDNCAAh9AYBAM0IACH1BgEAzQgAIfYGAgCtCQAh9wYBAM0IACH4BgEAzQgAIfkGQADxCQAh-gZAAPEJACETuwUAAJINADC8BQAAkw0AEL0FAACSDQAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhrAYAALAK8gYi7gYBAMwIACHvBgEAzAgAIfAGAQDNCAAh8gYBAM0IACHzBgEAzQgAIfQGAQDNCAAh9QYBAM0IACH2BgIArQkAIfcGAQDNCAAh-AYBAM0IACH5BkAA8QkAIfoGQADxCQAhD74FAQCICwAhzgVAAI4LACHPBUAAjgsAIawGAACVDfIGIu8GAQCICwAh8AYBAIkLACHyBgEAiQsAIfMGAQCJCwAh9AYBAIkLACH1BgEAiQsAIfYGAgDvDAAh9wYBAIkLACH4BgEAiQsAIfkGQADACwAh-gZAAMALACEBuwcAAADyBgITOAAAlw0AIDkAAJgNACA6AACZDQAgPQAAmg0AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIawGAACVDfIGIu8GAQCICwAh8AYBAIkLACHyBgEAiQsAIfMGAQCJCwAh9AYBAIkLACH1BgEAiQsAIfYGAgDvDAAh9wYBAIkLACH4BgEAiQsAIfkGQADACwAh-gZAAMALACEFXwAAuBUAIGAAAMoVACC1BwAAuRUAILYHAADJFQAguQcAAH8AIAdfAAC2FQAgYAAAxxUAILUHAAC3FQAgtgcAAMYVACC3BwAAggEAILgHAACCAQAguQcAAIQBACALXwAAqQ0AMGAAAK0NADC1BwAAqg0AMLYHAACrDQAwtwcAAI8NADC4BwAAjw0AMLkHAACPDQAwugcAAKwNACC7BwAAjw0AMLwHAACuDQAwvQcAAJINADALXwAAmw0AMGAAAKANADC1BwAAnA0AMLYHAACdDQAwtwcAAJ8NADC4BwAAnw0AMLkHAACfDQAwugcAAJ4NACC7BwAAnw0AMLwHAAChDQAwvQcAAKINADAEPAAAqA0AIL4FAQAAAAHMBgEAAAABzQZAAAAAAQIAAACKAQAgXwAApw0AIAMAAACKAQAgXwAApw0AIGAAAKUNACABWAAAxRUAMAo7AACtCgAgPAAArgoAILsFAACsCgAwvAUAAIgBABC9BQAArAoAML4FAQAAAAHLBgEAzAgAIcwGAQDMCAAhzQZAANEIACGhBwAAqwoAIAIAAACKAQAgWAAApQ0AIAIAAACjDQAgWAAApA0AIAe7BQAAog0AMLwFAACjDQAQvQUAAKINADC-BQEAzAgAIcsGAQDMCAAhzAYBAMwIACHNBkAA0QgAIQe7BQAAog0AMLwFAACjDQAQvQUAAKINADC-BQEAzAgAIcsGAQDMCAAhzAYBAMwIACHNBkAA0QgAIQO-BQEAiAsAIcwGAQCICwAhzQZAAI4LACEEPAAApg0AIL4FAQCICwAhzAYBAIgLACHNBkAAjgsAIQVfAADAFQAgYAAAwxUAILUHAADBFQAgtgcAAMIVACC5BwAAfwAgBDwAAKgNACC-BQEAAAABzAYBAAAAAc0GQAAAAAEDXwAAwBUAILUHAADBFQAguQcAAH8AIBM3AACzDQAgOAAAtA0AIDoAALUNACA9AAC2DQAgvgUBAAAAAc4FQAAAAAHPBUAAAAABrAYAAADyBgLuBgEAAAAB7wYBAAAAAfAGAQAAAAHyBgEAAAAB8wYBAAAAAfQGAQAAAAH1BgEAAAAB9gYCAAAAAfcGAQAAAAH5BkAAAAAB-gZAAAAAAQIAAACEAQAgXwAAsg0AIAMAAACEAQAgXwAAsg0AIGAAALANACABWAAAvxUAMAIAAACEAQAgWAAAsA0AIAIAAACTDQAgWAAArw0AIA--BQEAiAsAIc4FQACOCwAhzwVAAI4LACGsBgAAlQ3yBiLuBgEAiAsAIe8GAQCICwAh8AYBAIkLACHyBgEAiQsAIfMGAQCJCwAh9AYBAIkLACH1BgEAiQsAIfYGAgDvDAAh9wYBAIkLACH5BkAAwAsAIfoGQADACwAhEzcAALENACA4AACXDQAgOgAAmQ0AID0AAJoNACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGsBgAAlQ3yBiLuBgEAiAsAIe8GAQCICwAh8AYBAIkLACHyBgEAiQsAIfMGAQCJCwAh9AYBAIkLACH1BgEAiQsAIfYGAgDvDAAh9wYBAIkLACH5BkAAwAsAIfoGQADACwAhBV8AALoVACBgAAC9FQAgtQcAALsVACC2BwAAvBUAILkHAAD0AgAgEzcAALMNACA4AAC0DQAgOgAAtQ0AID0AALYNACC-BQEAAAABzgVAAAAAAc8FQAAAAAGsBgAAAPIGAu4GAQAAAAHvBgEAAAAB8AYBAAAAAfIGAQAAAAHzBgEAAAAB9AYBAAAAAfUGAQAAAAH2BgIAAAAB9wYBAAAAAfkGQAAAAAH6BkAAAAABA18AALoVACC1BwAAuxUAILkHAAD0AgAgA18AALgVACC1BwAAuRUAILkHAAB_ACAEXwAAqQ0AMLUHAACqDQAwuQcAAI8NADC6BwAArA0AIARfAACbDQAwtQcAAJwNADC5BwAAnw0AMLoHAACeDQAgEzgAALQNACA5AAC4DQAgOgAAtQ0AID0AALYNACC-BQEAAAABzgVAAAAAAc8FQAAAAAGsBgAAAPIGAu8GAQAAAAHwBgEAAAAB8gYBAAAAAfMGAQAAAAH0BgEAAAAB9QYBAAAAAfYGAgAAAAH3BgEAAAAB-AYBAAAAAfkGQAAAAAH6BkAAAAABA18AALYVACC1BwAAtxUAILkHAACEAQAgDAIAAN4NACA9AADgDQAgQQAA3w0AIL4FAQAAAAHHBQAAAP8GAskFAAAAgAcCzgVAAAAAAc8FQAAAAAHiBQEAAAABgAcgAAAAAYEHQAAAAAGCB0AAAAABAgAAAH8AIF8AAN0NACADAAAAfwAgXwAA3Q0AIGAAAMUNACABWAAAtRUAMBICAACWCgAgNwAAqgoAID0AALIKACBBAADqCQAguwUAALQKADC8BQAAfQAQvQUAALQKADC-BQEAAAABxwUAALUK_wYiyQUAALYKgAcizgVAANEIACHPBUAA0QgAIeIFAQDMCAAh7gYBAMwIACGAByAA0AgAIYEHQADRCAAhggdAAPEJACGiBwAAswoAIAIAAAB_ACBYAADFDQAgAgAAAMENACBYAADCDQAgDbsFAADADQAwvAUAAMENABC9BQAAwA0AML4FAQDMCAAhxwUAALUK_wYiyQUAALYKgAcizgVAANEIACHPBUAA0QgAIeIFAQDMCAAh7gYBAMwIACGAByAA0AgAIYEHQADRCAAhggdAAPEJACENuwUAAMANADC8BQAAwQ0AEL0FAADADQAwvgUBAMwIACHHBQAAtQr_BiLJBQAAtgqAByLOBUAA0QgAIc8FQADRCAAh4gUBAMwIACHuBgEAzAgAIYAHIADQCAAhgQdAANEIACGCB0AA8QkAIQm-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQG7BwAAAP8GAgG7BwAAAIAHAgwCAADGDQAgPQAAyA0AIEEAAMcNACC-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQVfAACpFQAgYAAAsxUAILUHAACqFQAgtgcAALIVACC5BwAAnQgAIAtfAADUDQAwYAAA2A0AMLUHAADVDQAwtgcAANYNADC3BwAAjw0AMLgHAACPDQAwuQcAAI8NADC6BwAA1w0AILsHAACPDQAwvAcAANkNADC9BwAAkg0AMAtfAADJDQAwYAAAzQ0AMLUHAADKDQAwtgcAAMsNADC3BwAAnw0AMLgHAACfDQAwuQcAAJ8NADC6BwAAzA0AILsHAACfDQAwvAcAAM4NADC9BwAAog0AMAQ7AADTDQAgvgUBAAAAAcsGAQAAAAHNBkAAAAABAgAAAIoBACBfAADSDQAgAwAAAIoBACBfAADSDQAgYAAA0A0AIAFYAACxFQAwAgAAAIoBACBYAADQDQAgAgAAAKMNACBYAADPDQAgA74FAQCICwAhywYBAIgLACHNBkAAjgsAIQQ7AADRDQAgvgUBAIgLACHLBgEAiAsAIc0GQACOCwAhBV8AAKwVACBgAACvFQAgtQcAAK0VACC2BwAArhUAILkHAACEAQAgBDsAANMNACC-BQEAAAABywYBAAAAAc0GQAAAAAEDXwAArBUAILUHAACtFQAguQcAAIQBACATNwAAsw0AIDkAALgNACA6AAC1DQAgPQAAtg0AIL4FAQAAAAHOBUAAAAABzwVAAAAAAawGAAAA8gYC7gYBAAAAAfAGAQAAAAHyBgEAAAAB8wYBAAAAAfQGAQAAAAH1BgEAAAAB9gYCAAAAAfcGAQAAAAH4BgEAAAAB-QZAAAAAAfoGQAAAAAECAAAAhAEAIF8AANwNACADAAAAhAEAIF8AANwNACBgAADbDQAgAVgAAKsVADACAAAAhAEAIFgAANsNACACAAAAkw0AIFgAANoNACAPvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhrAYAAJUN8gYi7gYBAIgLACHwBgEAiQsAIfIGAQCJCwAh8wYBAIkLACH0BgEAiQsAIfUGAQCJCwAh9gYCAO8MACH3BgEAiQsAIfgGAQCJCwAh-QZAAMALACH6BkAAwAsAIRM3AACxDQAgOQAAmA0AIDoAAJkNACA9AACaDQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhrAYAAJUN8gYi7gYBAIgLACHwBgEAiQsAIfIGAQCJCwAh8wYBAIkLACH0BgEAiQsAIfUGAQCJCwAh9gYCAO8MACH3BgEAiQsAIfgGAQCJCwAh-QZAAMALACH6BkAAwAsAIRM3AACzDQAgOQAAuA0AIDoAALUNACA9AAC2DQAgvgUBAAAAAc4FQAAAAAHPBUAAAAABrAYAAADyBgLuBgEAAAAB8AYBAAAAAfIGAQAAAAHzBgEAAAAB9AYBAAAAAfUGAQAAAAH2BgIAAAAB9wYBAAAAAfgGAQAAAAH5BkAAAAAB-gZAAAAAAQwCAADeDQAgPQAA4A0AIEEAAN8NACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB4gUBAAAAAYAHIAAAAAGBB0AAAAABggdAAAAAAQNfAACpFQAgtQcAAKoVACC5BwAAnQgAIARfAADUDQAwtQcAANUNADC5BwAAjw0AMLoHAADXDQAgBF8AAMkNADC1BwAAyg0AMLkHAACfDQAwugcAAMwNACAEXwAAuQ0AMLUHAAC6DQAwuQcAAL0NADC6BwAAvA0AIARfAACLDQAwtQcAAIwNADC5BwAAjw0AMLoHAACODQAgA18AAIMNACC1BwAAhA0AILkHAACYAQAgBBsAAPINACC-BQEAAAABzgYBAAAAAdAGAAAA0AYCAgAAAEAAIF8AAPENACADAAAAQAAgXwAA8Q0AIGAAAO8NACABWAAAqBUAMAoLAADpCQAgGwAA1QoAILsFAADTCgAwvAUAAD4AEL0FAADTCgAwvgUBAAAAAYoGAQDMCAAhzgYBAMwIACHQBgAA1ArQBiKoBwAA0goAIAIAAABAACBYAADvDQAgAgAAAOwNACBYAADtDQAgB7sFAADrDQAwvAUAAOwNABC9BQAA6w0AML4FAQDMCAAhigYBAMwIACHOBgEAzAgAIdAGAADUCtAGIge7BQAA6w0AMLwFAADsDQAQvQUAAOsNADC-BQEAzAgAIYoGAQDMCAAhzgYBAMwIACHQBgAA1ArQBiIDvgUBAIgLACHOBgEAiAsAIdAGAADuDdAGIgG7BwAAANAGAgQbAADwDQAgvgUBAIgLACHOBgEAiAsAIdAGAADuDdAGIgVfAACjFQAgYAAAphUAILUHAACkFQAgtgcAAKUVACC5BwAAPAAgBBsAAPINACC-BQEAAAABzgYBAAAAAdAGAAAA0AYCA18AAKMVACC1BwAApBUAILkHAAA8ACAKHgAAng4AIB8AAJ8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAHTBgEAAAAB1AYBAAAAAdgGIAAAAAHlBgEAAAAB5wYAAADnBgICAAAAOAAgXwAAnQ4AIAMAAAA4ACBfAACdDgAgYAAA_g0AIAFYAACiFQAwDwsAAOkJACAeAADZCgAgHwAAogoAILsFAADaCgAwvAUAADYAEL0FAADaCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACGKBgEAzAgAIdMGAQDMCAAh1AYBAMwIACHYBiAA0AgAIeUGAQDMCAAh5wYAANsK5wYiAgAAADgAIFgAAP4NACACAAAA-w0AIFgAAPwNACAMuwUAAPoNADC8BQAA-w0AEL0FAAD6DQAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhigYBAMwIACHTBgEAzAgAIdQGAQDMCAAh2AYgANAIACHlBgEAzAgAIecGAADbCucGIgy7BQAA-g0AMLwFAAD7DQAQvQUAAPoNADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGKBgEAzAgAIdMGAQDMCAAh1AYBAMwIACHYBiAA0AgAIeUGAQDMCAAh5wYAANsK5wYiCL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIdMGAQCICwAh1AYBAIgLACHYBiAAjAsAIeUGAQCICwAh5wYAAP0N5wYiAbsHAAAA5wYCCh4AAP8NACAfAACADgAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh0wYBAIgLACHUBgEAiAsAIdgGIACMCwAh5QYBAIgLACHnBgAA_Q3nBiIFXwAAkRUAIGAAAKAVACC1BwAAkhUAILYHAACfFQAguQcAADMAIAtfAACBDgAwYAAAhg4AMLUHAACCDgAwtgcAAIMOADC3BwAAhQ4AMLgHAACFDgAwuQcAAIUOADC6BwAAhA4AILsHAACFDgAwvAcAAIcOADC9BwAAiA4AMA4iAACbDgAgJQAAnA4AIL4FAQAAAAHJBQAAAOMGAs4FQAAAAAHPBUAAAAAB_AUBAAAAAZQGQAAAAAHTBgEAAAAB1AYBAAAAAeAGAQAAAAHhBkAAAAAB4wZAAAAAAeQGQAAAAAECAAAARwAgXwAAmg4AIAMAAABHACBfAACaDgAgYAAAjA4AIAFYAACeFQAwFCAAANEKACAiAADNCgAgJQAAmQoAILsFAADPCgAwvAUAAEUAEL0FAADPCgAwvgUBAAAAAckFAADQCuMGIs4FQADRCAAhzwVAANEIACH8BQEAzQgAIZQGQADxCQAh0wYBAMwIACHUBgEAzAgAId8GAQDMCAAh4AYBAMwIACHhBkAA0QgAIeMGQADxCQAh5AZAAPEJACGnBwAAzgoAIAIAAABHACBYAACMDgAgAgAAAIkOACBYAACKDgAgELsFAACIDgAwvAUAAIkOABC9BQAAiA4AML4FAQDMCAAhyQUAANAK4wYizgVAANEIACHPBUAA0QgAIfwFAQDNCAAhlAZAAPEJACHTBgEAzAgAIdQGAQDMCAAh3wYBAMwIACHgBgEAzAgAIeEGQADRCAAh4wZAAPEJACHkBkAA8QkAIRC7BQAAiA4AMLwFAACJDgAQvQUAAIgOADC-BQEAzAgAIckFAADQCuMGIs4FQADRCAAhzwVAANEIACH8BQEAzQgAIZQGQADxCQAh0wYBAMwIACHUBgEAzAgAId8GAQDMCAAh4AYBAMwIACHhBkAA0QgAIeMGQADxCQAh5AZAAPEJACEMvgUBAIgLACHJBQAAiw7jBiLOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGUBkAAwAsAIdMGAQCICwAh1AYBAIgLACHgBgEAiAsAIeEGQACOCwAh4wZAAMALACHkBkAAwAsAIQG7BwAAAOMGAg4iAACNDgAgJQAAjg4AIL4FAQCICwAhyQUAAIsO4wYizgVAAI4LACHPBUAAjgsAIfwFAQCJCwAhlAZAAMALACHTBgEAiAsAIdQGAQCICwAh4AYBAIgLACHhBkAAjgsAIeMGQADACwAh5AZAAMALACEFXwAAkxUAIGAAAJwVACC1BwAAlBUAILYHAACbFQAguQcAAKQBACALXwAAjw4AMGAAAJMOADC1BwAAkA4AMLYHAACRDgAwtwcAAO0LADC4BwAA7QsAMLkHAADtCwAwugcAAJIOACC7BwAA7QsAMLwHAACUDgAwvQcAAPALADALAwAAmQ4AICcAAPoLACC-BQEAAAAByQUAAACXBgLOBUAAAAABzwVAAAAAAfIFAQAAAAH8BQEAAAABmAYAAACYBgKZBgEAAAABmgZAAAAAAQIAAAAvACBfAACYDgAgAwAAAC8AIF8AAJgOACBgAACWDgAgAVgAAJoVADACAAAALwAgWAAAlg4AIAIAAADxCwAgWAAAlQ4AIAm-BQEAiAsAIckFAADzC5cGIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIfwFAQCJCwAhmAYAAPQLmAYimQYBAIkLACGaBkAAwAsAIQsDAACXDgAgJwAA9wsAIL4FAQCICwAhyQUAAPMLlwYizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh_AUBAIkLACGYBgAA9AuYBiKZBgEAiQsAIZoGQADACwAhBV8AAJUVACBgAACYFQAgtQcAAJYVACC2BwAAlxUAILkHAAC3AQAgCwMAAJkOACAnAAD6CwAgvgUBAAAAAckFAAAAlwYCzgVAAAAAAc8FQAAAAAHyBQEAAAAB_AUBAAAAAZgGAAAAmAYCmQYBAAAAAZoGQAAAAAEDXwAAlRUAILUHAACWFQAguQcAALcBACAOIgAAmw4AICUAAJwOACC-BQEAAAAByQUAAADjBgLOBUAAAAABzwVAAAAAAfwFAQAAAAGUBkAAAAAB0wYBAAAAAdQGAQAAAAHgBgEAAAAB4QZAAAAAAeMGQAAAAAHkBkAAAAABA18AAJMVACC1BwAAlBUAILkHAACkAQAgBF8AAI8OADC1BwAAkA4AMLkHAADtCwAwugcAAJIOACAKHgAAng4AIB8AAJ8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAHTBgEAAAAB1AYBAAAAAdgGIAAAAAHlBgEAAAAB5wYAAADnBgIDXwAAkRUAILUHAACSFQAguQcAADMAIARfAACBDgAwtQcAAIIOADC5BwAAhQ4AMLoHAACEDgAgBgoAAKoOACC-BQEAAAABzgVAAAAAAc8FQAAAAAH6BUAAAAABkgcBAAAAAQIAAAAYACBfAACpDgAgAwAAABgAIF8AAKkOACBgAACnDgAgAVgAAJAVADACAAAAGAAgWAAApw4AIAIAAACRDAAgWAAApg4AIAW-BQEAiAsAIc4FQACOCwAhzwVAAI4LACH6BUAAjgsAIZIHAQCICwAhBgoAAKgOACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACH6BUAAjgsAIZIHAQCICwAhBV8AAIsVACBgAACOFQAgtQcAAIwVACC2BwAAjRUAILkHAAAUACAGCgAAqg4AIL4FAQAAAAHOBUAAAAABzwVAAAAAAfoFQAAAAAGSBwEAAAABA18AAIsVACC1BwAAjBUAILkHAAAUACANKQAAkg8AIFIAAJEPACC-BQEAAAABwAUBAAAAAckFAAAAnwcCzgVAAAAAAc8FQAAAAAGoBgIAAAABrAYAAACbBwKuBiAAAAABmQcBAAAAAZsHEAAAAAGdBwAAAJ0HAwIAAAABACBfAACQDwAgAwAAAAEAIF8AAJAPACBgAAC4DgAgAVgAAIoVADATCwAA6QkAICkAAJIKACBSAACRCgAguwUAAI0KADC8BQAAwAEAEL0FAACNCgAwvgUBAAAAAcAFAQDMCAAhyQUAAJAKnwcizgVAANEIACHPBUAA0QgAIYoGAQDMCAAhqAYCAK4JACGsBgAAjgqbByKuBiAA0AgAIZkHAQDMCAAhmwcQAIkJACGdBwAAjwqdByOyBwAAgwsAIAIAAAABACBYAAC4DgAgAgAAALMOACBYAAC0DgAgD7sFAACyDgAwvAUAALMOABC9BQAAsg4AML4FAQDMCAAhwAUBAMwIACHJBQAAkAqfByLOBUAA0QgAIc8FQADRCAAhigYBAMwIACGoBgIArgkAIawGAACOCpsHIq4GIADQCAAhmQcBAMwIACGbBxAAiQkAIZ0HAACPCp0HIw-7BQAAsg4AMLwFAACzDgAQvQUAALIOADC-BQEAzAgAIcAFAQDMCAAhyQUAAJAKnwcizgVAANEIACHPBUAA0QgAIYoGAQDMCAAhqAYCAK4JACGsBgAAjgqbByKuBiAA0AgAIZkHAQDMCAAhmwcQAIkJACGdBwAAjwqdByMLvgUBAIgLACHABQEAiAsAIckFAAC3Dp8HIs4FQACOCwAhzwVAAI4LACGoBgIAvwsAIawGAAC1DpsHIq4GIACMCwAhmQcBAIgLACGbBxAA0QsAIZ0HAAC2Dp0HIwG7BwAAAJsHAgG7BwAAAJ0HAwG7BwAAAJ8HAg0pAAC6DgAgUgAAuQ4AIL4FAQCICwAhwAUBAIgLACHJBQAAtw6fByLOBUAAjgsAIc8FQACOCwAhqAYCAL8LACGsBgAAtQ6bByKuBiAAjAsAIZkHAQCICwAhmwcQANELACGdBwAAtg6dByMLXwAAhQ8AMGAAAIkPADC1BwAAhg8AMLYHAACHDwAwtwcAAMYMADC4BwAAxgwAMLkHAADGDAAwugcAAIgPACC7BwAAxgwAMLwHAACKDwAwvQcAAMkMADAHXwAAuw4AIGAAAL4OACC1BwAAvA4AILYHAAC9DgAgtwcAAM8BACC4BwAAzwEAILkHAACzBQAgDzIAAIMPACAzAACEDwAgvgUBAAAAAckFAAAAxgYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvQYBAAAAAb4GAQAAAAG_BkAAAAABwAZAAAAAAcEGAgAAAAHCBgIAAAABwwYgAAAAAcQGIAAAAAECAAAAswUAIF8AALsOACADAAAAzwEAIF8AALsOACBgAAC_DgAgEQAAAM8BACAyAADBDgAgMwAAwg4AIFgAAL8OACC-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIb0GAQCICwAhvgYBAIkLACG_BkAAjgsAIcAGQACOCwAhwQYCAO8MACHCBgIAvwsAIcMGIACMCwAhxAYgAIwLACEPMgAAwQ4AIDMAAMIOACC-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIb0GAQCICwAhvgYBAIkLACG_BkAAjgsAIcAGQACOCwAhwQYCAO8MACHCBgIAvwsAIcMGIACMCwAhxAYgAIwLACEBuwcAAADGBgILXwAAzg4AMGAAANMOADC1BwAAzw4AMLYHAADQDgAwtwcAANIOADC4BwAA0g4AMLkHAADSDgAwugcAANEOACC7BwAA0g4AMLwHAADUDgAwvQcAANUOADALXwAAww4AMGAAAMcOADC1BwAAxA4AMLYHAADFDgAwtwcAALkLADC4BwAAuQsAMLkHAAC5CwAwugcAAMYOACC7BwAAuQsAMLwHAADIDgAwvQcAALwLADAPAwAAzQ4AIDEAAOgLACC-BQEAAAAByQUAAAC3BgLOBUAAAAABzwVAAAAAAfIFAQAAAAGzBgIAAAABtAZAAAAAAbUGQAAAAAG3BgIAAAABuAYCAAAAAbkGAgAAAAG6BgIAAAABuwYQAAAAAQIAAABZACBfAADMDgAgAwAAAFkAIF8AAMwOACBgAADKDgAgAVgAAIkVADACAAAAWQAgWAAAyg4AIAIAAAC9CwAgWAAAyQ4AIA2-BQEAiAsAIckFAADBC7cGIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIbMGAgC_CwAhtAZAAI4LACG1BkAAwAsAIbcGAgC_CwAhuAYCAL8LACG5BgIAvwsAIboGAgC_CwAhuwYQAMILACEPAwAAyw4AIDEAAMULACC-BQEAiAsAIckFAADBC7cGIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIbMGAgC_CwAhtAZAAI4LACG1BkAAwAsAIbcGAgC_CwAhuAYCAL8LACG5BgIAvwsAIboGAgC_CwAhuwYQAMILACEFXwAAhBUAIGAAAIcVACC1BwAAhRUAILYHAACGFQAguQcAALcBACAPAwAAzQ4AIDEAAOgLACC-BQEAAAAByQUAAAC3BgLOBUAAAAABzwVAAAAAAfIFAQAAAAGzBgIAAAABtAZAAAAAAbUGQAAAAAG3BgIAAAABuAYCAAAAAbkGAgAAAAG6BgIAAAABuwYQAAAAAQNfAACEFQAgtQcAAIUVACC5BwAAtwEAIAowAACBDwAgMQAAgg8AIL4FAQAAAAHOBUAAAAABzwVAAAAAAagGAgAAAAGqBgEAAAABrAYAAACsBgKtBhAAAAABrgYgAAAAAQIAAABdACBfAACADwAgAwAAAF0AIF8AAIAPACBgAADZDgAgAVgAAIMVADAPKQAAxAoAIDAAAMUKACAxAADGCgAguwUAAMIKADC8BQAAWwAQvQUAAMIKADC-BQEAAAABzgVAANEIACHPBUAA0QgAIagGAgCuCQAhqQYBAMwIACGqBgEAzAgAIawGAADDCqwGIq0GEACJCQAhrgYgANAIACECAAAAXQAgWAAA2Q4AIAIAAADWDgAgWAAA1w4AIAy7BQAA1Q4AMLwFAADWDgAQvQUAANUOADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACGoBgIArgkAIakGAQDMCAAhqgYBAMwIACGsBgAAwwqsBiKtBhAAiQkAIa4GIADQCAAhDLsFAADVDgAwvAUAANYOABC9BQAA1Q4AML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIagGAgCuCQAhqQYBAMwIACGqBgEAzAgAIawGAADDCqwGIq0GEACJCQAhrgYgANAIACEIvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhqAYCAL8LACGqBgEAiAsAIawGAADYDqwGIq0GEADRCwAhrgYgAIwLACEBuwcAAACsBgIKMAAA2g4AIDEAANsOACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGoBgIAvwsAIaoGAQCICwAhrAYAANgOrAYirQYQANELACGuBiAAjAsAIQtfAADnDgAwYAAA7A4AMLUHAADoDgAwtgcAAOkOADC3BwAA6w4AMLgHAADrDgAwuQcAAOsOADC6BwAA6g4AILsHAADrDgAwvAcAAO0OADC9BwAA7g4AMAtfAADcDgAwYAAA4A4AMLUHAADdDgAwtgcAAN4OADC3BwAAygsAMLgHAADKCwAwuQcAAMoLADC6BwAA3w4AILsHAADKCwAwvAcAAOEOADC9BwAAzQsAMAgrAADmDgAgLAAA5QsAIL4FAQAAAAHOBUAAAAABzwVAAAAAAacGIAAAAAGxBgEAAAABsgYQAAAAAQIAAABsACBfAADlDgAgAwAAAGwAIF8AAOUOACBgAADjDgAgAVgAAIIVADACAAAAbAAgWAAA4w4AIAIAAADOCwAgWAAA4g4AIAa-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGnBiAA0AsAIbEGAQCICwAhsgYQANELACEIKwAA5A4AICwAANQLACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGnBiAA0AsAIbEGAQCICwAhsgYQANELACEFXwAA_RQAIGAAAIAVACC1BwAA_hQAILYHAAD_FAAguQcAAFkAIAgrAADmDgAgLAAA5QsAIL4FAQAAAAHOBUAAAAABzwVAAAAAAacGIAAAAAGxBgEAAAABsgYQAAAAAQNfAAD9FAAgtQcAAP4UACC5BwAAWQAgBy8AAP8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAGmBgEAAAABpwYgAAAAAagGAgAAAAECAAAAYQAgXwAA_g4AIAMAAABhACBfAAD-DgAgYAAA8Q4AIAFYAAD8FAAwDCoAALsKACAvAAC8CgAguwUAAMEKADC8BQAAXwAQvQUAAMEKADC-BQEAAAABzgVAANEIACHPBUAA0QgAIaUGAQDMCAAhpgYBAMwIACGnBiAA0AgAIagGAgCuCQAhAgAAAGEAIFgAAPEOACACAAAA7w4AIFgAAPAOACAKuwUAAO4OADC8BQAA7w4AEL0FAADuDgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhpQYBAMwIACGmBgEAzAgAIacGIADQCAAhqAYCAK4JACEKuwUAAO4OADC8BQAA7w4AEL0FAADuDgAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAhpQYBAMwIACGmBgEAzAgAIacGIADQCAAhqAYCAK4JACEGvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhpgYBAIgLACGnBiAAjAsAIagGAgC_CwAhBy8AAPIOACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGmBgEAiAsAIacGIACMCwAhqAYCAL8LACELXwAA8w4AMGAAAPcOADC1BwAA9A4AMLYHAAD1DgAwtwcAANkLADC4BwAA2QsAMLkHAADZCwAwugcAAPYOACC7BwAA2QsAMLwHAAD4DgAwvQcAANwLADADLQAA_Q4AIL4FAQAAAAGvBgEAAAABAgAAAGUAIF8AAPwOACADAAAAZQAgXwAA_A4AIGAAAPoOACABWAAA-xQAMAIAAABlACBYAAD6DgAgAgAAAN0LACBYAAD5DgAgAr4FAQCICwAhrwYBAIgLACEDLQAA-w4AIL4FAQCICwAhrwYBAIgLACEFXwAA9hQAIGAAAPkUACC1BwAA9xQAILYHAAD4FAAguQcAAGwAIAMtAAD9DgAgvgUBAAAAAa8GAQAAAAEDXwAA9hQAILUHAAD3FAAguQcAAGwAIAcvAAD_DgAgvgUBAAAAAc4FQAAAAAHPBUAAAAABpgYBAAAAAacGIAAAAAGoBgIAAAABBF8AAPMOADC1BwAA9A4AMLkHAADZCwAwugcAAPYOACAKMAAAgQ8AIDEAAIIPACC-BQEAAAABzgVAAAAAAc8FQAAAAAGoBgIAAAABqgYBAAAAAawGAAAArAYCrQYQAAAAAa4GIAAAAAEEXwAA5w4AMLUHAADoDgAwuQcAAOsOADC6BwAA6g4AIARfAADcDgAwtQcAAN0OADC5BwAAygsAMLoHAADfDgAgBF8AAM4OADC1BwAAzw4AMLkHAADSDgAwugcAANEOACAEXwAAww4AMLUHAADEDgAwuQcAALkLADC6BwAAxg4AIAgRAACPDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB_AUBAAAAAZUHAQAAAAGXBxAAAAABmAdAAAAAAQIAAAAkACBfAACODwAgAwAAACQAIF8AAI4PACBgAACMDwAgAVgAAPUUADACAAAAJAAgWAAAjA8AIAIAAADKDAAgWAAAiw8AIAe-BQEAiAsAIc4FQACOCwAhzwVAAI4LACH8BQEAiQsAIZUHAQCICwAhlwcQAMILACGYB0AAwAsAIQgRAACNDwAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGVBwEAiAsAIZcHEADCCwAhmAdAAMALACEFXwAA8BQAIGAAAPMUACC1BwAA8RQAILYHAADyFAAguQcAACAAIAgRAACPDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB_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_AwAILkHAAD0AgAgCwcAANAPACC-BQEAAAAByQUAAADfBgLOBUAAAAABzwVAAAAAAaIGAQAAAAGsBgEAAAABvQYBAAAAAdsGAQAAAAHcBhAAAAAB3QYgAAAAAQIAAACxAQAgXwAAzw8AIAMAAACxAQAgXwAAzw8AIGAAAMIPACABWAAA3xQAMBABAACVCgAgBwAA8wkAILsFAACaCgAwvAUAAK8BABC9BQAAmgoAML4FAQAAAAHJBQAAmwrfBiLOBUAA0QgAIc8FQADRCAAh8QUBAMwIACGiBgEAzQgAIawGAQDNCAAhvQYBAMwIACHbBgEAzAgAIdwGEACJCQAh3QYgANAIACECAAAAsQEAIFgAAMIPACACAAAAvw8AIFgAAMAPACAOuwUAAL4PADC8BQAAvw8AEL0FAAC-DwAwvgUBAMwIACHJBQAAmwrfBiLOBUAA0QgAIc8FQADRCAAh8QUBAMwIACGiBgEAzQgAIawGAQDNCAAhvQYBAMwIACHbBgEAzAgAIdwGEACJCQAh3QYgANAIACEOuwUAAL4PADC8BQAAvw8AEL0FAAC-DwAwvgUBAMwIACHJBQAAmwrfBiLOBUAA0QgAIc8FQADRCAAh8QUBAMwIACGiBgEAzQgAIawGAQDNCAAhvQYBAMwIACHbBgEAzAgAIdwGEACJCQAh3QYgANAIACEKvgUBAIgLACHJBQAAwQ_fBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACGsBgEAiQsAIb0GAQCICwAh2wYBAIgLACHcBhAA0QsAId0GIACMCwAhAbsHAAAA3wYCCwcAAMMPACC-BQEAiAsAIckFAADBD98GIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIawGAQCJCwAhvQYBAIgLACHbBgEAiAsAIdwGEADRCwAh3QYgAIwLACELXwAAxA8AMGAAAMgPADC1BwAAxQ8AMLYHAADGDwAwtwcAAOgMADC4BwAA6AwAMLkHAADoDAAwugcAAMcPACC7BwAA6AwAMLwHAADJDwAwvQcAAOsMADAUAQAAzg8AIAkBAAAAAQ8AAK4PACAaAAC0DwAgNwAAtg8AIE0AALAPACBOAACxDwAgTwAAsg8AIFAAALMPACBRAAC1DwAgvgUBAAAAAckFAAAAygYCzgVAAAAAAc8FQAAAAAHxBQEAAAAB9wUBAAAAAf0FAQAAAAHHBgAArQ8AIMgGAgAAAAHKBiAAAAABAgAAAA8AIF8AAM0PACADAAAADwAgXwAAzQ8AIGAAAMsPACABWAAA3hQAMAIAAAAPACBYAADLDwAgAgAAAOwMACBYAADKDwAgCwkBAIgLACG-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHHBgAA7gwAIMgGAgDvDAAhygYgAIwLACEUAQAAzA8AIAkBAIgLACEPAADyDAAgGgAA-AwAIDcAAPoMACBNAAD0DAAgTgAA9QwAIE8AAPYMACBQAAD3DAAgUQAA-QwAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQVfAADZFAAgYAAA3BQAILUHAADaFAAgtgcAANsUACC5BwAAoQEAIBQBAADODwAgCQEAAAABDwAArg8AIBoAALQPACA3AAC2DwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAAB_QUBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAEDXwAA2RQAILUHAADaFAAguQcAAKEBACALBwAA0A8AIL4FAQAAAAHJBQAAAN8GAs4FQAAAAAHPBUAAAAABogYBAAAAAawGAQAAAAG9BgEAAAAB2wYBAAAAAdwGEAAAAAHdBiAAAAABBF8AAMQPADC1BwAAxQ8AMLkHAADoDAAwugcAAMcPACARAgAA4A8AICEAAOEPACC-BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB7AVAAAAAAe4FAAAA7gUC8AUBAAAAAZ8GAQAAAAGgBgEAAAABAgAAAKcBACBfAADfDwAgAwAAAKcBACBfAADfDwAgYAAA3A8AIAFYAADYFAAwFgEAAJUKACACAACWCgAgIQAAngoAILsFAACcCgAwvAUAAHsAEL0FAACcCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACHiBQEAAAAB5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIesFQADRCAAh7AVAAPEJACHuBQAAnQruBSLwBQEAzAgAIfEFAQDMCAAhnwYBAAAAAaAGAQDMCAAhAgAAAKcBACBYAADcDwAgAgAAANkPACBYAADaDwAgE7sFAADYDwAwvAUAANkPABC9BQAA2A8AML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIeIFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIesFQADRCAAh7AVAAPEJACHuBQAAnQruBSLwBQEAzAgAIfEFAQDMCAAhnwYBAMwIACGgBgEAzAgAIRO7BQAA2A8AMLwFAADZDwAQvQUAANgPADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHiBQEAzAgAIeQFAQDMCAAh5QUBAMwIACHmBQEAzAgAIecFAQDMCAAh6AUBAM0IACHrBUAA0QgAIewFQADxCQAh7gUAAJ0K7gUi8AUBAMwIACHxBQEAzAgAIZ8GAQDMCAAhoAYBAMwIACEPvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6wVAAI4LACHsBUAAwAsAIe4FAADbD-4FIvAFAQCICwAhnwYBAIgLACGgBgEAiAsAIQG7BwAAAO4FAhECAADdDwAgIQAA3g8AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIeIFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh7AVAAMALACHuBQAA2w_uBSLwBQEAiAsAIZ8GAQCICwAhoAYBAIgLACEFXwAA0BQAIGAAANYUACC1BwAA0RQAILYHAADVFAAguQcAAJ0IACAFXwAAzhQAIGAAANMUACC1BwAAzxQAILYHAADSFAAguQcAALkGACARAgAA4A8AICEAAOEPACC-BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB7AVAAAAAAe4FAAAA7gUC8AUBAAAAAZ8GAQAAAAGgBgEAAAABA18AANAUACC1BwAA0RQAILkHAACdCAAgA18AAM4UACC1BwAAzxQAILkHAAC5BgAgFQIAAJMQACAfAACWEAAgIQAAlBAAICMAAJUQACAkAACXEAAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB4gUBAAAAAeMFAQAAAAHkBQEAAAAB5QUBAAAAAeYFAQAAAAHnBQEAAAAB6AUBAAAAAeoFAAAA6gUD6wVAAAAAAewFQAAAAAHuBQAAAO4FAu8FAQAAAAHwBQEAAAABAgAAAKQBACBfAACSEAAgAwAAAKQBACBfAACSEAAgYAAA7Q8AIAFYAADNFAAwGgEAAJUKACACAACWCgAgHwAAogoAICEAAJ4KACAjAAChCgAgJAAAmQoAILsFAACfCgAwvAUAAFUAEL0FAACfCgAwvgUBAAAAAc4FQADRCAAhzwVAANEIACHiBQEAAAAB4wUBAAAAAeQFAQDMCAAh5QUBAMwIACHmBQEAzAgAIecFAQDMCAAh6AUBAM0IACHqBQAAoArqBSPrBUAA0QgAIewFQADxCQAh7gUAAJ0K7gUi7wUBAM0IACHwBQEAzAgAIfEFAQDMCAAhAgAAAKQBACBYAADtDwAgAgAAAOoPACBYAADrDwAgFLsFAADpDwAwvAUAAOoPABC9BQAA6Q8AML4FAQDMCAAhzgVAANEIACHPBUAA0QgAIeIFAQDMCAAh4wUBAMwIACHkBQEAzAgAIeUFAQDMCAAh5gUBAMwIACHnBQEAzAgAIegFAQDNCAAh6gUAAKAK6gUj6wVAANEIACHsBUAA8QkAIe4FAACdCu4FIu8FAQDNCAAh8AUBAMwIACHxBQEAzAgAIRS7BQAA6Q8AMLwFAADqDwAQvQUAAOkPADC-BQEAzAgAIc4FQADRCAAhzwVAANEIACHiBQEAzAgAIeMFAQDMCAAh5AUBAMwIACHlBQEAzAgAIeYFAQDMCAAh5wUBAMwIACHoBQEAzQgAIeoFAACgCuoFI-sFQADRCAAh7AVAAPEJACHuBQAAnQruBSLvBQEAzQgAIfAFAQDMCAAh8QUBAMwIACEQvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHjBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHqBQAA7A_qBSPrBUAAjgsAIewFQADACwAh7gUAANsP7gUi7wUBAIkLACHwBQEAiAsAIQG7BwAAAOoFAxUCAADuDwAgHwAA8Q8AICEAAO8PACAjAADwDwAgJAAA8g8AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIeIFAQCICwAh4wUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6gUAAOwP6gUj6wVAAI4LACHsBUAAwAsAIe4FAADbD-4FIu8FAQCJCwAh8AUBAIgLACEFXwAAuBQAIGAAAMsUACC1BwAAuRQAILYHAADKFAAguQcAAJ0IACAFXwAAthQAIGAAAMgUACC1BwAAtxQAILYHAADHFAAguQcAALkGACALXwAAhxAAMGAAAIsQADC1BwAAiBAAMLYHAACJEAAwtwcAAKIPADC4BwAAog8AMLkHAACiDwAwugcAAIoQACC7BwAAog8AMLwHAACMEAAwvQcAAKUPADALXwAA_A8AMGAAAIAQADC1BwAA_Q8AMLYHAAD-DwAwtwcAAIUOADC4BwAAhQ4AMLkHAACFDgAwugcAAP8PACC7BwAAhQ4AMLwHAACBEAAwvQcAAIgOADALXwAA8w8AMGAAAPcPADC1BwAA9A8AMLYHAAD1DwAwtwcAAO0LADC4BwAA7QsAMLkHAADtCwAwugcAAPYPACC7BwAA7QsAMLwHAAD4DwAwvQcAAPALADALAwAAmQ4AICYAAPkLACC-BQEAAAAByQUAAACXBgLOBUAAAAABzwVAAAAAAfIFAQAAAAH8BQEAAAABlQYBAAAAAZgGAAAAmAYCmgZAAAAAAQIAAAAvACBfAAD7DwAgAwAAAC8AIF8AAPsPACBgAAD6DwAgAVgAAMYUADACAAAALwAgWAAA-g8AIAIAAADxCwAgWAAA-Q8AIAm-BQEAiAsAIckFAADzC5cGIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIfwFAQCJCwAhlQYBAIgLACGYBgAA9AuYBiKaBkAAwAsAIQsDAACXDgAgJgAA9gsAIL4FAQCICwAhyQUAAPMLlwYizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh_AUBAIkLACGVBgEAiAsAIZgGAAD0C5gGIpoGQADACwAhCwMAAJkOACAmAAD5CwAgvgUBAAAAAckFAAAAlwYCzgVAAAAAAc8FQAAAAAHyBQEAAAAB_AUBAAAAAZUGAQAAAAGYBgAAAJgGApoGQAAAAAEOIAAAhhAAICUAAJwOACC-BQEAAAAByQUAAADjBgLOBUAAAAABzwVAAAAAAfwFAQAAAAGUBkAAAAAB0wYBAAAAAdQGAQAAAAHfBgEAAAAB4QZAAAAAAeMGQAAAAAHkBkAAAAABAgAAAEcAIF8AAIUQACADAAAARwAgXwAAhRAAIGAAAIMQACABWAAAxRQAMAIAAABHACBYAACDEAAgAgAAAIkOACBYAACCEAAgDL4FAQCICwAhyQUAAIsO4wYizgVAAI4LACHPBUAAjgsAIfwFAQCJCwAhlAZAAMALACHTBgEAiAsAIdQGAQCICwAh3wYBAIgLACHhBkAAjgsAIeMGQADACwAh5AZAAMALACEOIAAAhBAAICUAAI4OACC-BQEAiAsAIckFAACLDuMGIs4FQACOCwAhzwVAAI4LACH8BQEAiQsAIZQGQADACwAh0wYBAIgLACHUBgEAiAsAId8GAQCICwAh4QZAAI4LACHjBkAAwAsAIeQGQADACwAhBV8AAMAUACBgAADDFAAgtQcAAMEUACC2BwAAwhQAILkHAAA4ACAOIAAAhhAAICUAAJwOACC-BQEAAAAByQUAAADjBgLOBUAAAAABzwVAAAAAAfwFAQAAAAGUBkAAAAAB0wYBAAAAAdQGAQAAAAHfBgEAAAAB4QZAAAAAAeMGQAAAAAHkBkAAAAABA18AAMAUACC1BwAAwRQAILkHAAA4ACAFCwAAkRAAIL4FAQAAAAGKBgEAAAABkwcgAAAAAZQHQAAAAAECAAAATAAgXwAAkBAAIAMAAABMACBfAACQEAAgYAAAjhAAIAFYAAC_FAAwAgAAAEwAIFgAAI4QACACAAAApg8AIFgAAI0QACAEvgUBAIgLACGKBgEAiAsAIZMHIACMCwAhlAdAAI4LACEFCwAAjxAAIL4FAQCICwAhigYBAIgLACGTByAAjAsAIZQHQACOCwAhBV8AALoUACBgAAC9FAAgtQcAALsUACC2BwAAvBQAILkHAAAPACAFCwAAkRAAIL4FAQAAAAGKBgEAAAABkwcgAAAAAZQHQAAAAAEDXwAAuhQAILUHAAC7FAAguQcAAA8AIBUCAACTEAAgHwAAlhAAICEAAJQQACAjAACVEAAgJAAAlxAAIL4FAQAAAAHOBUAAAAABzwVAAAAAAeIFAQAAAAHjBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHqBQAAAOoFA-sFQAAAAAHsBUAAAAAB7gUAAADuBQLvBQEAAAAB8AUBAAAAAQNfAAC4FAAgtQcAALkUACC5BwAAnQgAIANfAAC2FAAgtQcAALcUACC5BwAAuQYAIARfAACHEAAwtQcAAIgQADC5BwAAog8AMLoHAACKEAAgBF8AAPwPADC1BwAA_Q8AMLkHAACFDgAwugcAAP8PACAEXwAA8w8AMLUHAAD0DwAwuQcAAO0LADC6BwAA9g8AIANfAAC0FAAgtQcAALUUACC5BwAAuQYAIARfAADiDwAwtQcAAOMPADC5BwAA5g8AMLoHAADlDwAgBF8AANEPADC1BwAA0g8AMLkHAADVDwAwugcAANQPACAEXwAAtw8AMLUHAAC4DwAwuQcAALsPADC6BwAAug8AIARfAADkDAAwtQcAAOUMADC5BwAA6AwAMLoHAADnDAAgBF8AAKILADC1BwAAowsAMLkHAACmCwAwugcAAKULACAMRwAAyhAAIEgAAMsQACBJAADMEAAgvgUBAAAAAcAFAQAAAAHBBQEAAAABwwUBAAAAAckFAAAApAYCzgVAAAAAAc8FQAAAAAGhBgEAAAABogYBAAAAAQIAAAC5BgAgXwAAnhAAIAMAAACaAQAgXwAAnhAAIGAAAKIQACAOAAAAmgEAIEcAAKMQACBIAACkEAAgSQAApRAAIFgAAKIQACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACGhBgEAiAsAIaIGAQCJCwAhDEcAAKMQACBIAACkEAAgSQAApRAAIL4FAQCICwAhwAUBAIgLACHBBQEAiQsAIcMFAQCJCwAhyQUAAJsLpAYizgVAAI4LACHPBUAAjgsAIaEGAQCICwAhogYBAIkLACELXwAAvBAAMGAAAMEQADC1BwAAvRAAMLYHAAC-EAAwtwcAAMAQADC4BwAAwBAAMLkHAADAEAAwugcAAL8QACC7BwAAwBAAMLwHAADCEAAwvQcAAMMQADALXwAAsRAAMGAAALUQADC1BwAAshAAMLYHAACzEAAwtwcAAOYPADC4BwAA5g8AMLkHAADmDwAwugcAALQQACC7BwAA5g8AMLwHAAC2EAAwvQcAAOkPADALXwAAphAAMGAAAKoQADC1BwAApxAAMLYHAACoEAAwtwcAANUPADC4BwAA1Q8AMLkHAADVDwAwugcAAKkQACC7BwAA1Q8AMLwHAACrEAAwvQcAANgPADARAQAAsBAAIAIAAOAPACC-BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB7AVAAAAAAe4FAAAA7gUC8QUBAAAAAZ8GAQAAAAGgBgEAAAABAgAAAKcBACBfAACvEAAgAwAAAKcBACBfAACvEAAgYAAArRAAIAFYAACzFAAwAgAAAKcBACBYAACtEAAgAgAAANkPACBYAACsEAAgD74FAQCICwAhzgVAAI4LACHPBUAAjgsAIeIFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh7AVAAMALACHuBQAA2w_uBSLxBQEAiAsAIZ8GAQCICwAhoAYBAIgLACERAQAArhAAIAIAAN0PACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIewFQADACwAh7gUAANsP7gUi8QUBAIgLACGfBgEAiAsAIaAGAQCICwAhBV8AAK4UACBgAACxFAAgtQcAAK8UACC2BwAAsBQAILkHAAChAQAgEQEAALAQACACAADgDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB4gUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6wVAAAAAAewFQAAAAAHuBQAAAO4FAvEFAQAAAAGfBgEAAAABoAYBAAAAAQNfAACuFAAgtQcAAK8UACC5BwAAoQEAIBUBAAC7EAAgAgAAkxAAIB8AAJYQACAjAACVEAAgJAAAlxAAIL4FAQAAAAHOBUAAAAABzwVAAAAAAeIFAQAAAAHjBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHqBQAAAOoFA-sFQAAAAAHsBUAAAAAB7gUAAADuBQLvBQEAAAAB8QUBAAAAAQIAAACkAQAgXwAAuhAAIAMAAACkAQAgXwAAuhAAIGAAALgQACABWAAArRQAMAIAAACkAQAgWAAAuBAAIAIAAADqDwAgWAAAtxAAIBC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfEFAQCICwAhFQEAALkQACACAADuDwAgHwAA8Q8AICMAAPAPACAkAADyDwAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHjBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHqBQAA7A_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_AYAAKkK_AYi_QYBAM0IACEJuwUAANQQADC8BQAA1RAAEL0FAADUEAAwvgUBAMwIACHOBUAA0QgAIc8FQADRCAAh7gYBAMwIACH8BgAAqQr8BiL9BgEAzQgAIQW-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHuBgEAiAsAIfwGAACIDfwGIgY3AADYEAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh7gYBAIgLACH8BgAAiA38BiIFXwAAnBQAIGAAAJ8UACC1BwAAnRQAILYHAACeFAAguQcAAPQCACAGNwAA2hAAIL4FAQAAAAHOBUAAAAABzwVAAAAAAe4GAQAAAAH8BgAAAPwGAgNfAACcFAAgtQcAAJ0UACC5BwAA9AIAIAw3AADlEAAgPQAA4A0AIEEAAN8NACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB7gYBAAAAAYAHIAAAAAGBB0AAAAABggdAAAAAAQIAAAB_ACBfAADkEAAgAwAAAH8AIF8AAOQQACBgAADiEAAgAVgAAJsUADACAAAAfwAgWAAA4hAAIAIAAADBDQAgWAAA4RAAIAm-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHuBgEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQw3AADjEAAgPQAAyA0AIEEAAMcNACC-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHuBgEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQVfAACWFAAgYAAAmRQAILUHAACXFAAgtgcAAJgUACC5BwAA9AIAIAw3AADlEAAgPQAA4A0AIEEAAN8NACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB7gYBAAAAAYAHIAAAAAGBB0AAAAABggdAAAAAAQNfAACWFAAgtQcAAJcUACC5BwAA9AIAIBEBAACwEAAgIQAA4Q8AIL4FAQAAAAHOBUAAAAABzwVAAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6wVAAAAAAewFQAAAAAHuBQAAAO4FAvAFAQAAAAHxBQEAAAABnwYBAAAAAaAGAQAAAAECAAAApwEAIF8AAOYQACADAAAAewAgXwAA5hAAIGAAAOoQACATAAAAewAgAQAArhAAICEAAN4PACBYAADqEAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh7AVAAMALACHuBQAA2w_uBSLwBQEAiAsAIfEFAQCICwAhnwYBAIgLACGgBgEAiAsAIREBAACuEAAgIQAA3g8AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIewFQADACwAh7gUAANsP7gUi8AUBAIgLACHxBQEAiAsAIZ8GAQCICwAhoAYBAIgLACEVAQAAuxAAIB8AAJYQACAhAACUEAAgIwAAlRAAICQAAJcQACC-BQEAAAABzgVAAAAAAc8FQAAAAAHjBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHqBQAAAOoFA-sFQAAAAAHsBUAAAAAB7gUAAADuBQLvBQEAAAAB8AUBAAAAAfEFAQAAAAECAAAApAEAIF8AAOsQACADAAAAVQAgXwAA6xAAIGAAAO8QACAXAAAAVQAgAQAAuRAAIB8AAPEPACAhAADvDwAgIwAA8A8AICQAAPIPACBYAADvEAAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4wUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6gUAAOwP6gUj6wVAAI4LACHsBUAAwAsAIe4FAADbD-4FIu8FAQCJCwAh8AUBAIgLACHxBQEAiAsAIRUBAAC5EAAgHwAA8Q8AICEAAO8PACAjAADwDwAgJAAA8g8AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACEVAQAA9hAAIAQAAN4MACAVAADfDAAgFgAA4AwAIBcAAOEMACAlAADiDAAgNAAA4wwAIL4FAQAAAAHJBQAAAPYFAs4FQAAAAAHPBUAAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB8QUBAAAAAfIFAQAAAAHzBQEAAAAB9AVAAAAAAQIAAAC3AQAgXwAA8BAAIAMAAAAFACBfAADwEAAgYAAA9BAAIBcAAAAFACABAAD1EAAgBAAArwsAIBUAALALACAWAACxCwAgFwAAsgsAICUAALMLACA0AAC0CwAgWAAA9BAAIL4FAQCICwAhyQUAAKwL9gUizgVAAI4LACHPBUAAjgsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhFQEAAPUQACAEAACvCwAgFQAAsAsAIBYAALELACAXAACyCwAgJQAAswsAIDQAALQLACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6wVAAI4LACHxBQEAiAsAIfIFAQCICwAh8wUBAIkLACH0BUAAjgsAIQVfAACRFAAgYAAAlBQAILUHAACSFAAgtgcAAJMUACC5BwAAoQEAIANfAACRFAAgtQcAAJIUACC5BwAAoQEAIAG7BwAAANkFCANfAADwEAAgtQcAAPEQACC5BwAAtwEAIANfAADrEAAgtQcAAOwQACC5BwAApAEAIANfAADmEAAgtQcAAOcQACC5BwAApwEAIARfAADbEAAwtQcAANwQADC5BwAAvQ0AMLoHAADeEAAgBF8AAM0QADC1BwAAzhAAMLkHAADREAAwugcAANAQACADXwAAnhAAILUHAACfEAAguQcAALkGACADXwAAlgsAILUHAACXCwAguQcAAKEBACAKAQAAhREAIAIAALYRACAEAACdEwAgFQAA7xIAIBYAAJ4TACAXAADwEgAgJQAAnxMAIDQAAN4RACDoBQAAhAsAIPMFAACECwAgCgEAAIURACACAAC2EQAgHwAAoRMAICEAAIQRACAjAACgEwAgJAAAnxMAIOgFAACECwAg6gUAAIQLACDsBQAAhAsAIO8FAACECwAgBQEAAIURACACAAC2EQAgIQAAhBEAIOgFAACECwAg7AUAAIQLACAAAAhGAAC2EQAgRwAAtxEAIEgAALgRACBJAAC5EQAgwQUAAIQLACDDBQAAhAsAIKIGAACECwAgpAYAAIQLACALBwAA7hIAIAwAAKITACAhAACEEQAgSAAAuBEAIEkAALkRACBKAAC2EQAgSwAAoxMAIMEFAACECwAgwwUAAIQLACCiBgAAhAsAINoGAACECwAgAAAAAAAAAAAABV8AAIwUACBgAACPFAAgtQcAAI0UACC2BwAAjhQAILkHAAC3AQAgA18AAIwUACC1BwAAjRQAILkHAAC3AQAgAAAAAAAFXwAAhxQAIGAAAIoUACC1BwAAiBQAILYHAACJFAAguQcAALcBACADXwAAhxQAILUHAACIFAAguQcAALcBACAAAAAAAAVfAACCFAAgYAAAhRQAILUHAACDFAAgtgcAAIQUACC5BwAAtwEAIANfAACCFAAgtQcAAIMUACC5BwAAtwEAIAAAAAAAAAAAAAAAAAAFXwAA_RMAIGAAAIAUACC1BwAA_hMAILYHAAD_EwAguQcAALcBACADXwAA_RMAILUHAAD-EwAguQcAALcBACAAAAAAAAAHXwAA-BMAIGAAAPsTACC1BwAA-RMAILYHAAD6EwAgtwcAAAMAILgHAAADACC5BwAAnQgAIANfAAD4EwAgtQcAAPkTACC5BwAAnQgAIAkDAAD_EAAgIgAAgBEAIDUAAIERACBCAACCEQAgQwAAgxEAIEQAAIQRACBFAACFEQAgvwUAAIQLACDFBQAAhAsAIAAAAAAAAAAABV8AAPMTACBgAAD2EwAgtQcAAPQTACC2BwAA9RMAILkHAABdACADXwAA8xMAILUHAAD0EwAguQcAAF0AIAAAAAAABV8AAO4TACBgAADxEwAgtQcAAO8TACC2BwAA8BMAILkHAACzBQAgA18AAO4TACC1BwAA7xMAILkHAACzBQAgAAAAAAAAAAAAAAAAAAAAAAAABV8AAOkTACBgAADsEwAgtQcAAOoTACC2BwAA6xMAILkHAAABACADXwAA6RMAILUHAADqEwAguQcAAAEAIAQLAADGEgAgKQAAnBMAIFIAAJsTACCdBwAAhAsAIAAAAAAAAAAAAAAAAAAFXwAA5BMAIGAAAOcTACC1BwAA5RMAILYHAADmEwAguQcAAA8AIANfAADkEwAgtQcAAOUTACC5BwAADwAgAAAAAbsHAAAA1gYCC18AAPIRADBgAAD2EQAwtQcAAPMRADC2BwAA9BEAMLcHAADoDQAwuAcAAOgNADC5BwAA6A0AMLoHAAD1EQAguwcAAOgNADC8BwAA9xEAML0HAADrDQAwBV8AAN4TACBgAADiEwAgtQcAAN8TACC2BwAA4RMAILkHAAAzACAECwAA6xEAIL4FAQAAAAGKBgEAAAAB0AYAAADQBgICAAAAQAAgXwAA-hEAIAMAAABAACBfAAD6EQAgYAAA-REAIAFYAADgEwAwAgAAAEAAIFgAAPkRACACAAAA7A0AIFgAAPgRACADvgUBAIgLACGKBgEAiAsAIdAGAADuDdAGIgQLAADqEQAgvgUBAIgLACGKBgEAiAsAIdAGAADuDdAGIgQLAADrEQAgvgUBAAAAAYoGAQAAAAHQBgAAANAGAgRfAADyEQAwtQcAAPMRADC5BwAA6A0AMLoHAAD1EQAgA18AAN4TACC1BwAA3xMAILkHAAAzACAAAAAAAAAAAAAAAAAABV8AANkTACBgAADcEwAgtQcAANoTACC2BwAA2xMAILkHAAChAQAgA18AANkTACC1BwAA2hMAILkHAAChAQAgAAAAAAAABV8AANQTACBgAADXEwAgtQcAANUTACC2BwAA1hMAILkHAAAPACADXwAA1BMAILUHAADVEwAguQcAAA8AIAAAAAAAAbsHAAAA6gYCAbsHAAAA7QYCBV8AAM0TACBgAADSEwAgtQcAAM4TACC2BwAA0RMAILkHAACpAgAgC18AAKoSADBgAACuEgAwtQcAAKsSADC2BwAArBIAMLcHAAD3DQAwuAcAAPcNADC5BwAA9w0AMLoHAACtEgAguwcAAPcNADC8BwAArxIAML0HAAD6DQAwC18AAJ4SADBgAACjEgAwtQcAAJ8SADC2BwAAoBIAMLcHAACiEgAwuAcAAKISADC5BwAAohIAMLoHAAChEgAguwcAAKISADC8BwAApBIAML0HAAClEgAwCQwAAPsRACC-BQEAAAAByQUAAADWBgLOBUAAAAABzwVAAAAAAb0GAQAAAAHSBkAAAAAB0wZAAAAAAdQGQAAAAAECAAAAPAAgXwAAqRIAIAMAAAA8ACBfAACpEgAgYAAAqBIAIAFYAADQEwAwDgwAANgKACAcAADZCgAguwUAANYKADC8BQAAOgAQvQUAANYKADC-BQEAAAAByQUAANcK1gYizgVAANEIACHPBUAA0QgAIb0GAQDNCAAh0QYBAMwIACHSBkAA0QgAIdMGQADRCAAh1AZAANEIACECAAAAPAAgWAAAqBIAIAIAAACmEgAgWAAApxIAIAy7BQAApRIAMLwFAACmEgAQvQUAAKUSADC-BQEAzAgAIckFAADXCtYGIs4FQADRCAAhzwVAANEIACG9BgEAzQgAIdEGAQDMCAAh0gZAANEIACHTBkAA0QgAIdQGQADRCAAhDLsFAAClEgAwvAUAAKYSABC9BQAApRIAML4FAQDMCAAhyQUAANcK1gYizgVAANEIACHPBUAA0QgAIb0GAQDNCAAh0QYBAMwIACHSBkAA0QgAIdMGQADRCAAh1AZAANEIACEIvgUBAIgLACHJBQAA7xHWBiLOBUAAjgsAIc8FQACOCwAhvQYBAIkLACHSBkAAjgsAIdMGQACOCwAh1AZAAI4LACEJDAAA8BEAIL4FAQCICwAhyQUAAO8R1gYizgVAAI4LACHPBUAAjgsAIb0GAQCJCwAh0gZAAI4LACHTBkAAjgsAIdQGQACOCwAhCQwAAPsRACC-BQEAAAAByQUAAADWBgLOBUAAAAABzwVAAAAAAb0GAQAAAAHSBkAAAAAB0wZAAAAAAdQGQAAAAAEKCwAAkxIAIB8AAJ8OACC-BQEAAAABzgVAAAAAAc8FQAAAAAGKBgEAAAAB0wYBAAAAAdQGAQAAAAHYBiAAAAAB5wYAAADnBgICAAAAOAAgXwAAshIAIAMAAAA4ACBfAACyEgAgYAAAsRIAIAFYAADPEwAwAgAAADgAIFgAALESACACAAAA-w0AIFgAALASACAIvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhigYBAIgLACHTBgEAiAsAIdQGAQCICwAh2AYgAIwLACHnBgAA_Q3nBiIKCwAAkhIAIB8AAIAOACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGKBgEAiAsAIdMGAQCICwAh1AYBAIgLACHYBiAAjAsAIecGAAD9DecGIgoLAACTEgAgHwAAnw4AIL4FAQAAAAHOBUAAAAABzwVAAAAAAYoGAQAAAAHTBgEAAAAB1AYBAAAAAdgGIAAAAAHnBgAAAOcGAgNfAADNEwAgtQcAAM4TACC5BwAAqQIAIARfAACqEgAwtQcAAKsSADC5BwAA9w0AMLoHAACtEgAgBF8AAJ4SADC1BwAAnxIAMLkHAACiEgAwugcAAKESACAAAAAAAAAAAAAAAAAAAAVfAADIEwAgYAAAyxMAILUHAADJEwAgtgcAAMoTACC5BwAADwAgA18AAMgTACC1BwAAyRMAILkHAAAPACALAQAAhREAIA8AALoTACAaAAC0EwAgNwAApBMAIEwAALwTACBNAACgEwAgTgAAvRMAIE8AAL4TACBQAAC7EwAgUQAAsRMAIMgGAACECwAgAAM3AACkEwAgPwAAthEAIP0GAACECwAgAAAAAbsHAAAAjAcCC18AAOISADBgAADmEgAwtQcAAOMSADC2BwAA5BIAMLcHAADoDAAwuAcAAOgMADC5BwAA6AwAMLoHAADlEgAguwcAAOgMADC8BwAA5xIAML0HAADrDAAwC18AANkSADBgAADdEgAwtQcAANoSADC2BwAA2xIAMLcHAACrDAAwuAcAAKsMADC5BwAAqwwAMLoHAADcEgAguwcAAKsMADC8BwAA3hIAML0HAACuDAAwC18AANASADBgAADUEgAwtQcAANESADC2BwAA0hIAMLcHAAD_CwAwuAcAAP8LADC5BwAA_wsAMLoHAADTEgAguwcAAP8LADC8BwAA1RIAML0HAACCDAAwDAMAAJARACAMAACZDAAgvgUBAAAAAckFAAAA-gUCzgVAAAAAAc8FQAAAAAHyBQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAECAAAAFAAgXwAA2BIAIAMAAAAUACBfAADYEgAgYAAA1xIAIAFYAADHEwAwAgAAABQAIFgAANcSACACAAAAgwwAIFgAANYSACAKvgUBAIgLACHJBQAAhQz6BSLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACH3BQEAiAsAIfgFAQCICwAh-gVAAMALACH7BUAAwAsAIfwFAQCJCwAhDAMAAI8RACAMAACIDAAgvgUBAIgLACHJBQAAhQz6BSLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACH3BQEAiAsAIfgFAQCICwAh-gVAAMALACH7BUAAwAsAIfwFAQCJCwAhDAMAAJARACAMAACZDAAgvgUBAAAAAckFAAAA-gUCzgVAAAAAAc8FQAAAAAHyBQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAEMAwAAlxEAIBQAANUMACC-BQEAAAAByQUAAAD_BQLOBUAAAAABzwVAAAAAAfIFAQAAAAH_BRAAAAABgAYQAAAAAYEGEAAAAAGCBhAAAAABgwZAAAAAAQIAAAALACBfAADhEgAgAwAAAAsAIF8AAOESACBgAADgEgAgAVgAAMYTADACAAAACwAgWAAA4BIAIAIAAACvDAAgWAAA3xIAIAq-BQEAiAsAIckFAACxDP8FIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIf8FEADCCwAhgAYQAMILACGBBhAAwgsAIYIGEADCCwAhgwZAAMALACEMAwAAlhEAIBQAALQMACC-BQEAiAsAIckFAACxDP8FIs4FQACOCwAhzwVAAI4LACHyBQEAiAsAIf8FEADCCwAhgAYQAMILACGBBhAAwgsAIYIGEADCCwAhgwZAAMALACEMAwAAlxEAIBQAANUMACC-BQEAAAAByQUAAAD_BQLOBUAAAAABzwVAAAAAAfIFAQAAAAH_BRAAAAABgAYQAAAAAYEGEAAAAAGCBhAAAAABgwZAAAAAARQBAADODwAgCQEAAAABGgAAtA8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAA6hIAIAMAAAAPACBfAADqEgAgYAAA6RIAIAFYAADFEwAwAgAAAA8AIFgAAOkSACACAAAA7AwAIFgAAOgSACALCQEAiAsAIb4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIRQBAADMDwAgCQEAiAsAIRoAAPgMACA3AAD6DAAgTAAA8wwAIE0AAPQMACBOAAD1DAAgTwAA9gwAIFAAAPcMACBRAAD5DAAgvgUBAIgLACHJBQAA8AzKBiLOBUAAjgsAIc8FQACOCwAh8QUBAIgLACH3BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFAEAAM4PACAJAQAAAAEaAAC0DwAgNwAAtg8AIEwAAK8PACBNAACwDwAgTgAAsQ8AIE8AALIPACBQAACzDwAgUQAAtQ8AIL4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB8QUBAAAAAfcFAQAAAAHGBgEAAAABxwYAAK0PACDIBgIAAAABygYgAAAAAQRfAADiEgAwtQcAAOMSADC5BwAA6AwAMLoHAADlEgAgBF8AANkSADC1BwAA2hIAMLkHAACrDAAwugcAANwSACAEXwAA0BIAMLUHAADREgAwuQcAAP8LADC6BwAA0xIAIAAAAAAAAAG7BwAAAJAHAgAAAAAAC18AAPsSADBgAACAEwAwtQcAAPwSADC2BwAA_RIAMLcHAAD_EgAwuAcAAP8SADC5BwAA_xIAMLoHAAD-EgAguwcAAP8SADC8BwAAgRMAML0HAACCEwAwDBoAALQSACAdAAC1EgAgvgUBAAAAAckFAAAA7QYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvQYBAAAAAcgGAgAAAAHoBgEAAAAB6gYAAADqBgLrBgIAAAABAgAAADMAIF8AAIYTACADAAAAMwAgXwAAhhMAIGAAAIUTACABWAAAxBMAMBIZAADgCgAgGgAA4QoAIB0AAOIKACC7BQAA3QoAMLwFAAAxABC9BQAA3QoAML4FAQAAAAHJBQAA3wrtBiLOBUAA0QgAIc8FQADRCAAhogYBAM0IACG9BgEAzAgAIcgGAgCtCQAh6AYBAMwIACHqBgAA3grqBiLrBgIArgkAIe0GAQDMCAAhqQcAANwKACACAAAAMwAgWAAAhRMAIAIAAACDEwAgWAAAhBMAIA67BQAAghMAMLwFAACDEwAQvQUAAIITADC-BQEAzAgAIckFAADfCu0GIs4FQADRCAAhzwVAANEIACGiBgEAzQgAIb0GAQDMCAAhyAYCAK0JACHoBgEAzAgAIeoGAADeCuoGIusGAgCuCQAh7QYBAMwIACEOuwUAAIITADC8BQAAgxMAEL0FAACCEwAwvgUBAMwIACHJBQAA3wrtBiLOBUAA0QgAIc8FQADRCAAhogYBAM0IACG9BgEAzAgAIcgGAgCtCQAh6AYBAMwIACHqBgAA3grqBiLrBgIArgkAIe0GAQDMCAAhCr4FAQCICwAhyQUAAJoS7QYizgVAAI4LACHPBUAAjgsAIaIGAQCJCwAhvQYBAIgLACHIBgIA7wwAIegGAQCICwAh6gYAAJkS6gYi6wYCAL8LACEMGgAAnBIAIB0AAJ0SACC-BQEAiAsAIckFAACaEu0GIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIb0GAQCICwAhyAYCAO8MACHoBgEAiAsAIeoGAACZEuoGIusGAgC_CwAhDBoAALQSACAdAAC1EgAgvgUBAAAAAckFAAAA7QYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvQYBAAAAAcgGAgAAAAHoBgEAAAAB6gYAAADqBgLrBgIAAAABBF8AAPsSADC1BwAA_BIAMLkHAAD_EgAwugcAAP4SACAAAAAAAAAAAAAAAAAAAAAAAAVfAAC_EwAgYAAAwhMAILUHAADAEwAgtgcAAMETACC5BwAADwAgA18AAL8TACC1BwAAwBMAILkHAAAPACAABigAANwRACAyAADdEQAgMwAA3hEAIKIGAACECwAgvgYAAIQLACDBBgAAhAsAIAEDAAD_EAAgAAAAAAAABgsAAMYSACA2AACCEQAgPgAAxxIAIEAAAMgSACCiBgAAhAsAIIMHAACECwAgDzcAAKQTACA4AACmEwAgOQAApRMAIDoAAMcSACA9AACnEwAg8AYAAIQLACDyBgAAhAsAIPMGAACECwAg9AYAAIQLACD1BgAAhAsAIPYGAACECwAg9wYAAIQLACD4BgAAhAsAIPkGAACECwAg-gYAAIQLACAFAgAAthEAIDcAAKQTACA9AACnEwAgQQAAxxIAIIIHAACECwAgAAUDAAD_EAAgKQAAnBMAIDEAAK4TACC1BgAAhAsAILsGAACECwAgAykAAJwTACAwAACtEwAgMQAArhMAIAAEKgAAqRMAICsAAKgTACAsAACqEwAgpwYAAIQLACACKgAAqRMAIC8AAKoTACAAAAMLAADGEgAgHgAAshMAIB8AAKETACADDAAAsRMAIBwAALITACC9BgAAhAsAIAAFGQAAsxMAIBoAALQTACAdAAC1EwAgogYAAIQLACDIBgAAhAsAIAIYAACIEwAgogYAAIQLACAAAAcgAACvEwAgIgAAgBEAICUAAJ8TACD8BQAAhAsAIJQGAACECwAg4wYAAIQLACDkBgAAhAsAIA0LAADGEgAgEAAAuBMAIBMAAJsTACCCBgAAhAsAIIsGAACECwAgjAYAAIQLACCNBgAAhAsAII4GAACECwAgjwYAAIQLACCQBgAAhAsAIJEGAACECwAgkgYAAIQLACCUBgAAhAsAIAgDAAD_EAAgDwAAuhMAIBQAAL0TACD_BQAAhAsAIIAGAACECwAggQYAAIQLACCCBgAAhAsAIIMGAACECwAgBgMAAP8QACAJAAC6EwAgDAAAuxMAIPoFAACECwAg-wUAAIQLACD8BQAAhAsAIAYHAADuEgAgCAAA7xIAIA4AAPASACCIBwAAhAsAIIkHAACECwAgigcAAIQLACAABAEAAIURACAHAADuEgAgogYAAIQLACCsBgAAhAsAIAAAFQEAAM4PACAJAQAAAAEPAACuDwAgGgAAtA8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBQAACzDwAgUQAAtQ8AIL4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB8QUBAAAAAfcFAQAAAAH9BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAAvxMAIAMAAAANACBfAAC_EwAgYAAAwxMAIBcAAAANACABAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTgAA9QwAIFAAAPcMACBRAAD5DAAgWAAAwxMAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFQEAAMwPACAJAQCICwAhDwAA8gwAIBoAAPgMACA3AAD6DAAgTAAA8wwAIE0AAPQMACBOAAD1DAAgUAAA9wwAIFEAAPkMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQq-BQEAAAAByQUAAADtBgLOBUAAAAABzwVAAAAAAaIGAQAAAAG9BgEAAAAByAYCAAAAAegGAQAAAAHqBgAAAOoGAusGAgAAAAELCQEAAAABvgUBAAAAAckFAAAAygYCzgVAAAAAAc8FQAAAAAHxBQEAAAAB9wUBAAAAAcYGAQAAAAHHBgAArQ8AIMgGAgAAAAHKBiAAAAABCr4FAQAAAAHJBQAAAP8FAs4FQAAAAAHPBUAAAAAB8gUBAAAAAf8FEAAAAAGABhAAAAABgQYQAAAAAYIGEAAAAAGDBkAAAAABCr4FAQAAAAHJBQAAAPoFAs4FQAAAAAHPBUAAAAAB8gUBAAAAAfcFAQAAAAH4BQEAAAAB-gVAAAAAAfsFQAAAAAH8BQEAAAABFQEAAM4PACAJAQAAAAEPAACuDwAgGgAAtA8AIEwAAK8PACBNAACwDwAgTgAAsQ8AIE8AALIPACBQAACzDwAgUQAAtQ8AIL4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB8QUBAAAAAfcFAQAAAAH9BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAAyBMAIAMAAAANACBfAADIEwAgYAAAzBMAIBcAAAANACABAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgTAAA8wwAIE0AAPQMACBOAAD1DAAgTwAA9gwAIFAAAPcMACBRAAD5DAAgWAAAzBMAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFQEAAMwPACAJAQCICwAhDwAA8gwAIBoAAPgMACBMAADzDAAgTQAA9AwAIE4AAPUMACBPAAD2DAAgUAAA9wwAIFEAAPkMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQi-BQEAAAABwAUBAAAAAc4FQAAAAAHPBUAAAAABoQYBAAAAAaIGAQAAAAGQBwIAAAABkQcBAAAAAQIAAACpAgAgXwAAzRMAIAi-BQEAAAABzgVAAAAAAc8FQAAAAAGKBgEAAAAB0wYBAAAAAdQGAQAAAAHYBiAAAAAB5wYAAADnBgIIvgUBAAAAAckFAAAA1gYCzgVAAAAAAc8FQAAAAAG9BgEAAAAB0gZAAAAAAdMGQAAAAAHUBkAAAAABAwAAAKwCACBfAADNEwAgYAAA0xMAIAoAAACsAgAgWAAA0xMAIL4FAQCICwAhwAUBAIgLACHOBUAAjgsAIc8FQACOCwAhoQYBAIgLACGiBgEAiQsAIZAHAgC_CwAhkQcBAIgLACEIvgUBAIgLACHABQEAiAsAIc4FQACOCwAhzwVAAI4LACGhBgEAiAsAIaIGAQCJCwAhkAcCAL8LACGRBwEAiAsAIRUBAADODwAgCQEAAAABDwAArg8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAAB_QUBAAAAAcYGAQAAAAHHBgAArQ8AIMgGAgAAAAHKBiAAAAABAgAAAA8AIF8AANQTACADAAAADQAgXwAA1BMAIGAAANgTACAXAAAADQAgAQAAzA8AIAkBAIgLACEPAADyDAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTgAA9QwAIE8AAPYMACBQAAD3DAAgUQAA-QwAIFgAANgTACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIRUBAADMDwAgCQEAiAsAIQ8AAPIMACA3AAD6DAAgTAAA8wwAIE0AAPQMACBOAAD1DAAgTwAA9gwAIFAAAPcMACBRAAD5DAAgvgUBAIgLACHJBQAA8AzKBiLOBUAAjgsAIc8FQACOCwAh8QUBAIgLACH3BQEAiAsAIf0FAQCICwAhxgYBAIgLACHHBgAA7gwAIMgGAgDvDAAhygYgAIwLACERBwAAnBAAICEAAJgQACBIAACZEAAgSQAAmhAAIEoAAMkQACBLAACdEAAgvgUBAAAAAcAFAQAAAAHBBQEAAAABwwUBAAAAAckFAAAApAYCzgVAAAAAAc8FQAAAAAHwBQEAAAABoQYBAAAAAaIGAQAAAAHaBgEAAAABAgAAAKEBACBfAADZEwAgAwAAAJwBACBfAADZEwAgYAAA3RMAIBMAAACcAQAgBwAAoAsAICEAAJwLACBIAACdCwAgSQAAngsAIEoAAMcQACBLAAChCwAgWAAA3RMAIL4FAQCICwAhwAUBAIgLACHBBQEAiQsAIcMFAQCJCwAhyQUAAJsLpAYizgVAAI4LACHPBUAAjgsAIfAFAQCICwAhoQYBAIgLACGiBgEAiQsAIdoGAQCJCwAhEQcAAKALACAhAACcCwAgSAAAnQsAIEkAAJ4LACBKAADHEAAgSwAAoQsAIL4FAQCICwAhwAUBAIgLACHBBQEAiQsAIcMFAQCJCwAhyQUAAJsLpAYizgVAAI4LACHPBUAAjgsAIfAFAQCICwAhoQYBAIgLACGiBgEAiQsAIdoGAQCJCwAhDRkAALMSACAaAAC0EgAgvgUBAAAAAckFAAAA7QYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvQYBAAAAAcgGAgAAAAHoBgEAAAAB6gYAAADqBgLrBgIAAAAB7QYBAAAAAQIAAAAzACBfAADeEwAgA74FAQAAAAGKBgEAAAAB0AYAAADQBgIDAAAAMQAgXwAA3hMAIGAAAOMTACAPAAAAMQAgGQAAmxIAIBoAAJwSACBYAADjEwAgvgUBAIgLACHJBQAAmhLtBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG9BgEAiAsAIcgGAgDvDAAh6AYBAIgLACHqBgAAmRLqBiLrBgIAvwsAIe0GAQCICwAhDRkAAJsSACAaAACcEgAgvgUBAIgLACHJBQAAmhLtBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG9BgEAiAsAIcgGAgDvDAAh6AYBAIgLACHqBgAAmRLqBiLrBgIAvwsAIe0GAQCICwAhFQEAAM4PACAJAQAAAAEPAACuDwAgGgAAtA8AIDcAALYPACBMAACvDwAgTQAAsA8AIE4AALEPACBPAACyDwAgUAAAsw8AIL4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB8QUBAAAAAfcFAQAAAAH9BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAA5BMAIAMAAAANACBfAADkEwAgYAAA6BMAIBcAAAANACABAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTgAA9QwAIE8AAPYMACBQAAD3DAAgWAAA6BMAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFQEAAMwPACAJAQCICwAhDwAA8gwAIBoAAPgMACA3AAD6DAAgTAAA8wwAIE0AAPQMACBOAAD1DAAgTwAA9gwAIFAAAPcMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQ4LAACaEwAgUgAAkQ8AIL4FAQAAAAHABQEAAAAByQUAAACfBwLOBUAAAAABzwVAAAAAAYoGAQAAAAGoBgIAAAABrAYAAACbBwKuBiAAAAABmQcBAAAAAZsHEAAAAAGdBwAAAJ0HAwIAAAABACBfAADpEwAgAwAAAMABACBfAADpEwAgYAAA7RMAIBAAAADAAQAgCwAAmRMAIFIAALkOACBYAADtEwAgvgUBAIgLACHABQEAiAsAIckFAAC3Dp8HIs4FQACOCwAhzwVAAI4LACGKBgEAiAsAIagGAgC_CwAhrAYAALUOmwcirgYgAIwLACGZBwEAiAsAIZsHEADRCwAhnQcAALYOnQcjDgsAAJkTACBSAAC5DgAgvgUBAIgLACHABQEAiAsAIckFAAC3Dp8HIs4FQACOCwAhzwVAAI4LACGKBgEAiAsAIagGAgC_CwAhrAYAALUOmwcirgYgAIwLACGZBwEAiAsAIZsHEADRCwAhnQcAALYOnQcjECgAANsRACAzAACEDwAgvgUBAAAAAckFAAAAxgYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvAYBAAAAAb0GAQAAAAG-BgEAAAABvwZAAAAAAcAGQAAAAAHBBgIAAAABwgYCAAAAAcMGIAAAAAHEBiAAAAABAgAAALMFACBfAADuEwAgAwAAAM8BACBfAADuEwAgYAAA8hMAIBIAAADPAQAgKAAA2hEAIDMAAMIOACBYAADyEwAgvgUBAIgLACHJBQAAwA7GBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG8BgEAiAsAIb0GAQCICwAhvgYBAIkLACG_BkAAjgsAIcAGQACOCwAhwQYCAO8MACHCBgIAvwsAIcMGIACMCwAhxAYgAIwLACEQKAAA2hEAIDMAAMIOACC-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIbwGAQCICwAhvQYBAIgLACG-BgEAiQsAIb8GQACOCwAhwAZAAI4LACHBBgIA7wwAIcIGAgC_CwAhwwYgAIwLACHEBiAAjAsAIQspAADHEQAgMQAAgg8AIL4FAQAAAAHOBUAAAAABzwVAAAAAAagGAgAAAAGpBgEAAAABqgYBAAAAAawGAAAArAYCrQYQAAAAAa4GIAAAAAECAAAAXQAgXwAA8xMAIAMAAABbACBfAADzEwAgYAAA9xMAIA0AAABbACApAADGEQAgMQAA2w4AIFgAAPcTACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGoBgIAvwsAIakGAQCICwAhqgYBAIgLACGsBgAA2A6sBiKtBhAA0QsAIa4GIACMCwAhCykAAMYRACAxAADbDgAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhqAYCAL8LACGpBgEAiAsAIaoGAQCICwAhrAYAANgOrAYirQYQANELACGuBiAAjAsAIRYDAAD4EAAgIgAA-RAAIDUAAPoQACBCAAD7EAAgQwAA_BAAIEUAAP4QACC-BQEAAAABvwUBAAAAAcAFAQAAAAHBBQEAAAABwgUBAAAAAcMFAQAAAAHEBQEAAAABxQUBAAAAAccFAAAAxwUCyQUAAADJBQLKBSAAAAABywUgAAAAAcwFIAAAAAHNBQAA9xAAIM4FQAAAAAHPBUAAAAABAgAAAJ0IACBfAAD4EwAgAwAAAAMAIF8AAPgTACBgAAD8EwAgGAAAAAMAIAMAAI8LACAiAACQCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRQAAlQsAIFgAAPwTACC-BQEAiAsAIb8FAQCJCwAhwAUBAIgLACHBBQEAiAsAIcIFAQCICwAhwwUBAIgLACHEBQEAiAsAIcUFAQCJCwAhxwUAAIoLxwUiyQUAAIsLyQUiygUgAIwLACHLBSAAjAsAIcwFIACMCwAhzQUAAI0LACDOBUAAjgsAIc8FQACOCwAhFgMAAI8LACAiAACQCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRQAAlQsAIL4FAQCICwAhvwUBAIkLACHABQEAiAsAIcEFAQCICwAhwgUBAIgLACHDBQEAiAsAIcQFAQCICwAhxQUBAIkLACHHBQAAigvHBSLJBQAAiwvJBSLKBSAAjAsAIcsFIACMCwAhzAUgAIwLACHNBQAAjQsAIM4FQACOCwAhzwVAAI4LACEWAQAA9hAAIAIAAN0MACAVAADfDAAgFgAA4AwAIBcAAOEMACAlAADiDAAgNAAA4wwAIL4FAQAAAAHJBQAAAPYFAs4FQAAAAAHPBUAAAAAB4gUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6wVAAAAAAfEFAQAAAAHyBQEAAAAB8wUBAAAAAfQFQAAAAAECAAAAtwEAIF8AAP0TACADAAAABQAgXwAA_RMAIGAAAIEUACAYAAAABQAgAQAA9RAAIAIAAK4LACAVAACwCwAgFgAAsQsAIBcAALILACAlAACzCwAgNAAAtAsAIFgAAIEUACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhFgEAAPUQACACAACuCwAgFQAAsAsAIBYAALELACAXAACyCwAgJQAAswsAIDQAALQLACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhFgEAAPYQACACAADdDAAgBAAA3gwAIBUAAN8MACAXAADhDAAgJQAA4gwAIDQAAOMMACC-BQEAAAAByQUAAAD2BQLOBUAAAAABzwVAAAAAAeIFAQAAAAHkBQEAAAAB5QUBAAAAAeYFAQAAAAHnBQEAAAAB6AUBAAAAAesFQAAAAAHxBQEAAAAB8gUBAAAAAfMFAQAAAAH0BUAAAAABAgAAALcBACBfAACCFAAgAwAAAAUAIF8AAIIUACBgAACGFAAgGAAAAAUAIAEAAPUQACACAACuCwAgBAAArwsAIBUAALALACAXAACyCwAgJQAAswsAIDQAALQLACBYAACGFAAgvgUBAIgLACHJBQAArAv2BSLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6wVAAI4LACHxBQEAiAsAIfIFAQCICwAh8wUBAIkLACH0BUAAjgsAIRYBAAD1EAAgAgAArgsAIAQAAK8LACAVAACwCwAgFwAAsgsAICUAALMLACA0AAC0CwAgvgUBAIgLACHJBQAArAv2BSLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHkBQEAiAsAIeUFAQCICwAh5gUBAIgLACHnBQEAiAsAIegFAQCJCwAh6wVAAI4LACHxBQEAiAsAIfIFAQCICwAh8wUBAIkLACH0BUAAjgsAIRYBAAD2EAAgAgAA3QwAIAQAAN4MACAWAADgDAAgFwAA4QwAICUAAOIMACA0AADjDAAgvgUBAAAAAckFAAAA9gUCzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB8QUBAAAAAfIFAQAAAAHzBQEAAAAB9AVAAAAAAQIAAAC3AQAgXwAAhxQAIAMAAAAFACBfAACHFAAgYAAAixQAIBgAAAAFACABAAD1EAAgAgAArgsAIAQAAK8LACAWAACxCwAgFwAAsgsAICUAALMLACA0AAC0CwAgWAAAixQAIL4FAQCICwAhyQUAAKwL9gUizgVAAI4LACHPBUAAjgsAIeIFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh8QUBAIgLACHyBQEAiAsAIfMFAQCJCwAh9AVAAI4LACEWAQAA9RAAIAIAAK4LACAEAACvCwAgFgAAsQsAIBcAALILACAlAACzCwAgNAAAtAsAIL4FAQCICwAhyQUAAKwL9gUizgVAAI4LACHPBUAAjgsAIeIFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIesFQACOCwAh8QUBAIgLACHyBQEAiAsAIfMFAQCJCwAh9AVAAI4LACEWAQAA9hAAIAIAAN0MACAEAADeDAAgFQAA3wwAIBYAAOAMACAlAADiDAAgNAAA4wwAIL4FAQAAAAHJBQAAAPYFAs4FQAAAAAHPBUAAAAAB4gUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6wVAAAAAAfEFAQAAAAHyBQEAAAAB8wUBAAAAAfQFQAAAAAECAAAAtwEAIF8AAIwUACADAAAABQAgXwAAjBQAIGAAAJAUACAYAAAABQAgAQAA9RAAIAIAAK4LACAEAACvCwAgFQAAsAsAIBYAALELACAlAACzCwAgNAAAtAsAIFgAAJAUACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhFgEAAPUQACACAACuCwAgBAAArwsAIBUAALALACAWAACxCwAgJQAAswsAIDQAALQLACC-BQEAiAsAIckFAACsC_YFIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHrBUAAjgsAIfEFAQCICwAh8gUBAIgLACHzBQEAiQsAIfQFQACOCwAhEQcAAJwQACAMAACbEAAgIQAAmBAAIEgAAJkQACBJAACaEAAgSgAAyRAAIL4FAQAAAAHABQEAAAABwQUBAAAAAcMFAQAAAAHJBQAAAKQGAs4FQAAAAAHPBUAAAAAB8AUBAAAAAaEGAQAAAAGiBgEAAAAB2gYBAAAAAQIAAAChAQAgXwAAkRQAIAMAAACcAQAgXwAAkRQAIGAAAJUUACATAAAAnAEAIAcAAKALACAMAACfCwAgIQAAnAsAIEgAAJ0LACBJAACeCwAgSgAAxxAAIFgAAJUUACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACHwBQEAiAsAIaEGAQCICwAhogYBAIkLACHaBgEAiQsAIREHAACgCwAgDAAAnwsAICEAAJwLACBIAACdCwAgSQAAngsAIEoAAMcQACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACHwBQEAiAsAIaEGAQCICwAhogYBAIkLACHaBgEAiQsAIQsLAADFEgAgPgAA4g0AIEAAAOMNACC-BQEAAAABwAUBAAAAAc4FQAAAAAHPBUAAAAABigYBAAAAAaIGAQAAAAHYBiAAAAABgwcBAAAAAQIAAAD0AgAgXwAAlhQAIAMAAADGAQAgXwAAlhQAIGAAAJoUACANAAAAxgEAIAsAAMQSACA-AACBDQAgQAAAgg0AIFgAAJoUACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAhogYBAIkLACHYBiAAjAsAIYMHAQCJCwAhCwsAAMQSACA-AACBDQAgQAAAgg0AIL4FAQCICwAhwAUBAIgLACHOBUAAjgsAIc8FQACOCwAhigYBAIgLACGiBgEAiQsAIdgGIACMCwAhgwcBAIkLACEJvgUBAAAAAccFAAAA_wYCyQUAAACABwLOBUAAAAABzwVAAAAAAe4GAQAAAAGAByAAAAABgQdAAAAAAYIHQAAAAAELCwAAxRIAIDYAAOENACA-AADiDQAgvgUBAAAAAcAFAQAAAAHOBUAAAAABzwVAAAAAAYoGAQAAAAGiBgEAAAAB2AYgAAAAAYMHAQAAAAECAAAA9AIAIF8AAJwUACADAAAAxgEAIF8AAJwUACBgAACgFAAgDQAAAMYBACALAADEEgAgNgAAgA0AID4AAIENACBYAACgFAAgvgUBAIgLACHABQEAiAsAIc4FQACOCwAhzwVAAI4LACGKBgEAiAsAIaIGAQCJCwAh2AYgAIwLACGDBwEAiQsAIQsLAADEEgAgNgAAgA0AID4AAIENACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAhogYBAIkLACHYBiAAjAsAIYMHAQCJCwAhBb4FAQAAAAHOBUAAAAABzwVAAAAAAe4GAQAAAAH8BgAAAPwGAhYDAAD4EAAgIgAA-RAAIDUAAPoQACBCAAD7EAAgQwAA_BAAIEQAAP0QACC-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-hAAIEIAAPsQACBDAAD8EAAgRAAA_RAAIEUAAP4QACC-BQEAAAABvwUBAAAAAcAFAQAAAAHBBQEAAAABwgUBAAAAAcMFAQAAAAHEBQEAAAABxQUBAAAAAccFAAAAxwUCyQUAAADJBQLKBSAAAAABywUgAAAAAcwFIAAAAAHNBQAA9xAAIM4FQAAAAAHPBUAAAAABAgAAAJ0IACBfAAC4FAAgFQEAAM4PACAJAQAAAAEPAACuDwAgGgAAtA8AIDcAALYPACBMAACvDwAgTgAAsQ8AIE8AALIPACBQAACzDwAgUQAAtQ8AIL4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB8QUBAAAAAfcFAQAAAAH9BQEAAAABxgYBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAECAAAADwAgXwAAuhQAIAMAAAANACBfAAC6FAAgYAAAvhQAIBcAAAANACABAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBOAAD1DAAgTwAA9gwAIFAAAPcMACBRAAD5DAAgWAAAvhQAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFQEAAMwPACAJAQCICwAhDwAA8gwAIBoAAPgMACA3AAD6DAAgTAAA8wwAIE4AAPUMACBPAAD2DAAgUAAA9wwAIFEAAPkMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQS-BQEAAAABigYBAAAAAZMHIAAAAAGUB0AAAAABCwsAAJMSACAeAACeDgAgvgUBAAAAAc4FQAAAAAHPBUAAAAABigYBAAAAAdMGAQAAAAHUBgEAAAAB2AYgAAAAAeUGAQAAAAHnBgAAAOcGAgIAAAA4ACBfAADAFAAgAwAAADYAIF8AAMAUACBgAADEFAAgDQAAADYAIAsAAJISACAeAAD_DQAgWAAAxBQAIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAh0wYBAIgLACHUBgEAiAsAIdgGIACMCwAh5QYBAIgLACHnBgAA_Q3nBiILCwAAkhIAIB4AAP8NACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGKBgEAiAsAIdMGAQCICwAh1AYBAIgLACHYBiAAjAsAIeUGAQCICwAh5wYAAP0N5wYiDL4FAQAAAAHJBQAAAOMGAs4FQAAAAAHPBUAAAAAB_AUBAAAAAZQGQAAAAAHTBgEAAAAB1AYBAAAAAd8GAQAAAAHhBkAAAAAB4wZAAAAAAeQGQAAAAAEJvgUBAAAAAckFAAAAlwYCzgVAAAAAAc8FQAAAAAHyBQEAAAAB_AUBAAAAAZUGAQAAAAGYBgAAAJgGApoGQAAAAAEDAAAAmgEAIF8AALYUACBgAADJFAAgDwAAAJoBACBGAAC0EQAgRwAAoxAAIEkAAKUQACBYAADJFAAgvgUBAIgLACHABQEAiAsAIcEFAQCJCwAhwwUBAIkLACHJBQAAmwukBiLOBUAAjgsAIc8FQACOCwAhoQYBAIgLACGiBgEAiQsAIaQGAQCJCwAhDUYAALQRACBHAACjEAAgSQAApRAAIL4FAQCICwAhwAUBAIgLACHBBQEAiQsAIcMFAQCJCwAhyQUAAJsLpAYizgVAAI4LACHPBUAAjgsAIaEGAQCICwAhogYBAIkLACGkBgEAiQsAIQMAAAADACBfAAC4FAAgYAAAzBQAIBgAAAADACADAACPCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRAAAlAsAIEUAAJULACBYAADMFAAgvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIRYDAACPCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRAAAlAsAIEUAAJULACC-BQEAiAsAIb8FAQCJCwAhwAUBAIgLACHBBQEAiAsAIcIFAQCICwAhwwUBAIgLACHEBQEAiAsAIcUFAQCJCwAhxwUAAIoLxwUiyQUAAIsLyQUiygUgAIwLACHLBSAAjAsAIcwFIACMCwAhzQUAAI0LACDOBUAAjgsAIc8FQACOCwAhEL4FAQAAAAHOBUAAAAABzwVAAAAAAeIFAQAAAAHjBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHqBQAAAOoFA-sFQAAAAAHsBUAAAAAB7gUAAADuBQLvBQEAAAAB8AUBAAAAAQ1GAAC1EQAgRwAAyhAAIEgAAMsQACC-BQEAAAABwAUBAAAAAcEFAQAAAAHDBQEAAAAByQUAAACkBgLOBUAAAAABzwVAAAAAAaEGAQAAAAGiBgEAAAABpAYBAAAAAQIAAAC5BgAgXwAAzhQAIBYDAAD4EAAgIgAA-RAAIEIAAPsQACBDAAD8EAAgRAAA_RAAIEUAAP4QACC-BQEAAAABvwUBAAAAAcAFAQAAAAHBBQEAAAABwgUBAAAAAcMFAQAAAAHEBQEAAAABxQUBAAAAAccFAAAAxwUCyQUAAADJBQLKBSAAAAABywUgAAAAAcwFIAAAAAHNBQAA9xAAIM4FQAAAAAHPBUAAAAABAgAAAJ0IACBfAADQFAAgAwAAAJoBACBfAADOFAAgYAAA1BQAIA8AAACaAQAgRgAAtBEAIEcAAKMQACBIAACkEAAgWAAA1BQAIL4FAQCICwAhwAUBAIgLACHBBQEAiQsAIcMFAQCJCwAhyQUAAJsLpAYizgVAAI4LACHPBUAAjgsAIaEGAQCICwAhogYBAIkLACGkBgEAiQsAIQ1GAAC0EQAgRwAAoxAAIEgAAKQQACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACGhBgEAiAsAIaIGAQCJCwAhpAYBAIkLACEDAAAAAwAgXwAA0BQAIGAAANcUACAYAAAAAwAgAwAAjwsAICIAAJALACBCAACSCwAgQwAAkwsAIEQAAJQLACBFAACVCwAgWAAA1xQAIL4FAQCICwAhvwUBAIkLACHABQEAiAsAIcEFAQCICwAhwgUBAIgLACHDBQEAiAsAIcQFAQCICwAhxQUBAIkLACHHBQAAigvHBSLJBQAAiwvJBSLKBSAAjAsAIcsFIACMCwAhzAUgAIwLACHNBQAAjQsAIM4FQACOCwAhzwVAAI4LACEWAwAAjwsAICIAAJALACBCAACSCwAgQwAAkwsAIEQAAJQLACBFAACVCwAgvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIQ--BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB5AUBAAAAAeUFAQAAAAHmBQEAAAAB5wUBAAAAAegFAQAAAAHrBUAAAAAB7AVAAAAAAe4FAAAA7gUC8AUBAAAAAZ8GAQAAAAGgBgEAAAABEQwAAJsQACAhAACYEAAgSAAAmRAAIEkAAJoQACBKAADJEAAgSwAAnRAAIL4FAQAAAAHABQEAAAABwQUBAAAAAcMFAQAAAAHJBQAAAKQGAs4FQAAAAAHPBUAAAAAB8AUBAAAAAaEGAQAAAAGiBgEAAAAB2gYBAAAAAQIAAAChAQAgXwAA2RQAIAMAAACcAQAgXwAA2RQAIGAAAN0UACATAAAAnAEAIAwAAJ8LACAhAACcCwAgSAAAnQsAIEkAAJ4LACBKAADHEAAgSwAAoQsAIFgAAN0UACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACHwBQEAiAsAIaEGAQCICwAhogYBAIkLACHaBgEAiQsAIREMAACfCwAgIQAAnAsAIEgAAJ0LACBJAACeCwAgSgAAxxAAIEsAAKELACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACHwBQEAiAsAIaEGAQCICwAhogYBAIkLACHaBgEAiQsAIQsJAQAAAAG-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAAB_QUBAAAAAccGAACtDwAgyAYCAAAAAcoGIAAAAAEKvgUBAAAAAckFAAAA3wYCzgVAAAAAAc8FQAAAAAGiBgEAAAABrAYBAAAAAb0GAQAAAAHbBgEAAAAB3AYQAAAAAd0GIAAAAAEMAQAAixIAIL4FAQAAAAHJBQAAAN8GAs4FQAAAAAHPBUAAAAAB8QUBAAAAAaIGAQAAAAGsBgEAAAABvQYBAAAAAdsGAQAAAAHcBhAAAAAB3QYgAAAAAQIAAACxAQAgXwAA4BQAIA8IAADsEgAgDgAA7RIAIL4FAQAAAAHABQEAAAAByQUAAACMBwLOBUAAAAABzwVAAAAAAYQHAQAAAAGFBwEAAAABhgcBAAAAAYcHQAAAAAGIB0AAAAABiQdAAAAAAYoHQAAAAAGMByAAAAABAgAAANsCACBfAADiFAAgFgEAALsQACACAACTEAAgHwAAlhAAICEAAJQQACAkAACXEAAgvgUBAAAAAc4FQAAAAAHPBUAAAAAB4gUBAAAAAeMFAQAAAAHkBQEAAAAB5QUBAAAAAeYFAQAAAAHnBQEAAAAB6AUBAAAAAeoFAAAA6gUD6wVAAAAAAewFQAAAAAHuBQAAAO4FAu8FAQAAAAHwBQEAAAAB8QUBAAAAAQIAAACkAQAgXwAA5BQAIAMAAABVACBfAADkFAAgYAAA6BQAIBgAAABVACABAAC5EAAgAgAA7g8AIB8AAPEPACAhAADvDwAgJAAA8g8AIFgAAOgUACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACEWAQAAuRAAIAIAAO4PACAfAADxDwAgIQAA7w8AICQAAPIPACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACEEvgUBAAAAAeAGAQAAAAGTByAAAAABlAdAAAAAAQ0DAACXEQAgDwAA1AwAIL4FAQAAAAHJBQAAAP8FAs4FQAAAAAHPBUAAAAAB8gUBAAAAAf0FAQAAAAH_BRAAAAABgAYQAAAAAYEGEAAAAAGCBhAAAAABgwZAAAAAAQIAAAALACBfAADqFAAgAwAAAAkAIF8AAOoUACBgAADuFAAgDwAAAAkAIAMAAJYRACAPAACzDAAgWAAA7hQAIL4FAQCICwAhyQUAALEM_wUizgVAAI4LACHPBUAAjgsAIfIFAQCICwAh_QUBAIgLACH_BRAAwgsAIYAGEADCCwAhgQYQAMILACGCBhAAwgsAIYMGQADACwAhDQMAAJYRACAPAACzDAAgvgUBAIgLACHJBQAAsQz_BSLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACH9BQEAiAsAIf8FEADCCwAhgAYQAMILACGBBhAAwgsAIYIGEADCCwAhgwZAAMALACEPvgUBAAAAAc4FQAAAAAHPBUAAAAABggYQAAAAAYkGAQAAAAGLBhAAAAABjAYQAAAAAY0GEAAAAAGOBgEAAAABjwZAAAAAAZAGEAAAAAGRBhAAAAABkgYBAAAAAZMGIAAAAAGUBkAAAAABEgsAANEMACAQAACdDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAABggYQAAAAAYkGAQAAAAGKBgEAAAABiwYQAAAAAYwGEAAAAAGNBhAAAAABjgYBAAAAAY8GQAAAAAGQBhAAAAABkQYQAAAAAZIGAQAAAAGTBiAAAAABlAZAAAAAAQIAAAAgACBfAADwFAAgAwAAAB4AIF8AAPAUACBgAAD0FAAgFAAAAB4AIAsAAMAMACAQAACbDwAgWAAA9BQAIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIYIGEADCCwAhiQYBAIgLACGKBgEAiAsAIYsGEADCCwAhjAYQAMILACGNBhAAwgsAIY4GAQCJCwAhjwZAAMALACGQBhAAwgsAIZEGEADCCwAhkgYBAIkLACGTBiAAjAsAIZQGQADACwAhEgsAAMAMACAQAACbDwAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhggYQAMILACGJBgEAiAsAIYoGAQCICwAhiwYQAMILACGMBhAAwgsAIY0GEADCCwAhjgYBAIkLACGPBkAAwAsAIZAGEADCCwAhkQYQAMILACGSBgEAiQsAIZMGIACMCwAhlAZAAMALACEHvgUBAAAAAc4FQAAAAAHPBUAAAAAB_AUBAAAAAZUHAQAAAAGXBxAAAAABmAdAAAAAAQkqAADkCwAgKwAA5g4AIL4FAQAAAAHOBUAAAAABzwVAAAAAAaUGAQAAAAGnBiAAAAABsQYBAAAAAbIGEAAAAAECAAAAbAAgXwAA9hQAIAMAAABqACBfAAD2FAAgYAAA-hQAIAsAAABqACAqAADTCwAgKwAA5A4AIFgAAPoUACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGlBgEAiAsAIacGIADQCwAhsQYBAIgLACGyBhAA0QsAIQkqAADTCwAgKwAA5A4AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIaUGAQCICwAhpwYgANALACGxBgEAiAsAIbIGEADRCwAhAr4FAQAAAAGvBgEAAAABBr4FAQAAAAHOBUAAAAABzwVAAAAAAaYGAQAAAAGnBiAAAAABqAYCAAAAARADAADNDgAgKQAA5wsAIL4FAQAAAAHJBQAAALcGAs4FQAAAAAHPBUAAAAAB8gUBAAAAAakGAQAAAAGzBgIAAAABtAZAAAAAAbUGQAAAAAG3BgIAAAABuAYCAAAAAbkGAgAAAAG6BgIAAAABuwYQAAAAAQIAAABZACBfAAD9FAAgAwAAAFcAIF8AAP0UACBgAACBFQAgEgAAAFcAIAMAAMsOACApAADECwAgWAAAgRUAIL4FAQCICwAhyQUAAMELtwYizgVAAI4LACHPBUAAjgsAIfIFAQCICwAhqQYBAIgLACGzBgIAvwsAIbQGQACOCwAhtQZAAMALACG3BgIAvwsAIbgGAgC_CwAhuQYCAL8LACG6BgIAvwsAIbsGEADCCwAhEAMAAMsOACApAADECwAgvgUBAIgLACHJBQAAwQu3BiLOBUAAjgsAIc8FQACOCwAh8gUBAIgLACGpBgEAiAsAIbMGAgC_CwAhtAZAAI4LACG1BkAAwAsAIbcGAgC_CwAhuAYCAL8LACG5BgIAvwsAIboGAgC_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_AUBAAAAAZgGAAAAmAYCmQYBAAAAAZoGQAAAAAEDAAAAVQAgXwAAkxUAIGAAAJ0VACAYAAAAVQAgAQAAuRAAIAIAAO4PACAhAADvDwAgIwAA8A8AICQAAPIPACBYAACdFQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHjBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHqBQAA7A_qBSPrBUAAjgsAIewFQADACwAh7gUAANsP7gUi7wUBAIkLACHwBQEAiAsAIfEFAQCICwAhFgEAALkQACACAADuDwAgIQAA7w8AICMAAPAPACAkAADyDwAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHjBQEAiAsAIeQFAQCICwAh5QUBAIgLACHmBQEAiAsAIecFAQCICwAh6AUBAIkLACHqBQAA7A_qBSPrBUAAjgsAIewFQADACwAh7gUAANsP7gUi7wUBAIkLACHwBQEAiAsAIfEFAQCICwAhDL4FAQAAAAHJBQAAAOMGAs4FQAAAAAHPBUAAAAAB_AUBAAAAAZQGQAAAAAHTBgEAAAAB1AYBAAAAAeAGAQAAAAHhBkAAAAAB4wZAAAAAAeQGQAAAAAEDAAAAMQAgXwAAkRUAIGAAAKEVACAPAAAAMQAgGQAAmxIAIB0AAJ0SACBYAAChFQAgvgUBAIgLACHJBQAAmhLtBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG9BgEAiAsAIcgGAgDvDAAh6AYBAIgLACHqBgAAmRLqBiLrBgIAvwsAIe0GAQCICwAhDRkAAJsSACAdAACdEgAgvgUBAIgLACHJBQAAmhLtBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG9BgEAiAsAIcgGAgDvDAAh6AYBAIgLACHqBgAAmRLqBiLrBgIAvwsAIe0GAQCICwAhCL4FAQAAAAHOBUAAAAABzwVAAAAAAdMGAQAAAAHUBgEAAAAB2AYgAAAAAeUGAQAAAAHnBgAAAOcGAgocAAD8EQAgvgUBAAAAAckFAAAA1gYCzgVAAAAAAc8FQAAAAAG9BgEAAAAB0QYBAAAAAdIGQAAAAAHTBkAAAAAB1AZAAAAAAQIAAAA8ACBfAACjFQAgAwAAADoAIF8AAKMVACBgAACnFQAgDAAAADoAIBwAAPERACBYAACnFQAgvgUBAIgLACHJBQAA7xHWBiLOBUAAjgsAIc8FQACOCwAhvQYBAIkLACHRBgEAiAsAIdIGQACOCwAh0wZAAI4LACHUBkAAjgsAIQocAADxEQAgvgUBAIgLACHJBQAA7xHWBiLOBUAAjgsAIc8FQACOCwAhvQYBAIkLACHRBgEAiAsAIdIGQACOCwAh0wZAAI4LACHUBkAAjgsAIQO-BQEAAAABzgYBAAAAAdAGAAAA0AYCFgMAAPgQACAiAAD5EAAgNQAA-hAAIEMAAPwQACBEAAD9EAAgRQAA_hAAIL4FAQAAAAG_BQEAAAABwAUBAAAAAcEFAQAAAAHCBQEAAAABwwUBAAAAAcQFAQAAAAHFBQEAAAABxwUAAADHBQLJBQAAAMkFAsoFIAAAAAHLBSAAAAABzAUgAAAAAc0FAAD3EAAgzgVAAAAAAc8FQAAAAAECAAAAnQgAIF8AAKkVACAPvgUBAAAAAc4FQAAAAAHPBUAAAAABrAYAAADyBgLuBgEAAAAB8AYBAAAAAfIGAQAAAAHzBgEAAAAB9AYBAAAAAfUGAQAAAAH2BgIAAAAB9wYBAAAAAfgGAQAAAAH5BkAAAAAB-gZAAAAAARQ3AACzDQAgOAAAtA0AIDkAALgNACA6AAC1DQAgvgUBAAAAAc4FQAAAAAHPBUAAAAABrAYAAADyBgLuBgEAAAAB7wYBAAAAAfAGAQAAAAHyBgEAAAAB8wYBAAAAAfQGAQAAAAH1BgEAAAAB9gYCAAAAAfcGAQAAAAH4BgEAAAAB-QZAAAAAAfoGQAAAAAECAAAAhAEAIF8AAKwVACADAAAAggEAIF8AAKwVACBgAACwFQAgFgAAAIIBACA3AACxDQAgOAAAlw0AIDkAAJgNACA6AACZDQAgWAAAsBUAIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIawGAACVDfIGIu4GAQCICwAh7wYBAIgLACHwBgEAiQsAIfIGAQCJCwAh8wYBAIkLACH0BgEAiQsAIfUGAQCJCwAh9gYCAO8MACH3BgEAiQsAIfgGAQCJCwAh-QZAAMALACH6BkAAwAsAIRQ3AACxDQAgOAAAlw0AIDkAAJgNACA6AACZDQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhrAYAAJUN8gYi7gYBAIgLACHvBgEAiAsAIfAGAQCJCwAh8gYBAIkLACHzBgEAiQsAIfQGAQCJCwAh9QYBAIkLACH2BgIA7wwAIfcGAQCJCwAh-AYBAIkLACH5BkAAwAsAIfoGQADACwAhA74FAQAAAAHLBgEAAAABzQZAAAAAAQMAAAADACBfAACpFQAgYAAAtBUAIBgAAAADACADAACPCwAgIgAAkAsAIDUAAJELACBDAACTCwAgRAAAlAsAIEUAAJULACBYAAC0FQAgvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIRYDAACPCwAgIgAAkAsAIDUAAJELACBDAACTCwAgRAAAlAsAIEUAAJULACC-BQEAiAsAIb8FAQCJCwAhwAUBAIgLACHBBQEAiAsAIcIFAQCICwAhwwUBAIgLACHEBQEAiAsAIcUFAQCJCwAhxwUAAIoLxwUiyQUAAIsLyQUiygUgAIwLACHLBSAAjAsAIcwFIACMCwAhzQUAAI0LACDOBUAAjgsAIc8FQACOCwAhCb4FAQAAAAHHBQAAAP8GAskFAAAAgAcCzgVAAAAAAc8FQAAAAAHiBQEAAAABgAcgAAAAAYEHQAAAAAGCB0AAAAABFDcAALMNACA4AAC0DQAgOQAAuA0AID0AALYNACC-BQEAAAABzgVAAAAAAc8FQAAAAAGsBgAAAPIGAu4GAQAAAAHvBgEAAAAB8AYBAAAAAfIGAQAAAAHzBgEAAAAB9AYBAAAAAfUGAQAAAAH2BgIAAAAB9wYBAAAAAfgGAQAAAAH5BkAAAAAB-gZAAAAAAQIAAACEAQAgXwAAthUAIA0CAADeDQAgNwAA5RAAID0AAOANACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB4gUBAAAAAe4GAQAAAAGAByAAAAABgQdAAAAAAYIHQAAAAAECAAAAfwAgXwAAuBUAIAsLAADFEgAgNgAA4Q0AIEAAAOMNACC-BQEAAAABwAUBAAAAAc4FQAAAAAHPBUAAAAABigYBAAAAAaIGAQAAAAHYBiAAAAABgwcBAAAAAQIAAAD0AgAgXwAAuhUAIAMAAADGAQAgXwAAuhUAIGAAAL4VACANAAAAxgEAIAsAAMQSACA2AACADQAgQAAAgg0AIFgAAL4VACC-BQEAiAsAIcAFAQCICwAhzgVAAI4LACHPBUAAjgsAIYoGAQCICwAhogYBAIkLACHYBiAAjAsAIYMHAQCJCwAhCwsAAMQSACA2AACADQAgQAAAgg0AIL4FAQCICwAhwAUBAIgLACHOBUAAjgsAIc8FQACOCwAhigYBAIgLACGiBgEAiQsAIdgGIACMCwAhgwcBAIkLACEPvgUBAAAAAc4FQAAAAAHPBUAAAAABrAYAAADyBgLuBgEAAAAB7wYBAAAAAfAGAQAAAAHyBgEAAAAB8wYBAAAAAfQGAQAAAAH1BgEAAAAB9gYCAAAAAfcGAQAAAAH5BkAAAAAB-gZAAAAAAQ0CAADeDQAgNwAA5RAAIEEAAN8NACC-BQEAAAABxwUAAAD_BgLJBQAAAIAHAs4FQAAAAAHPBUAAAAAB4gUBAAAAAe4GAQAAAAGAByAAAAABgQdAAAAAAYIHQAAAAAECAAAAfwAgXwAAwBUAIAMAAAB9ACBfAADAFQAgYAAAxBUAIA8AAAB9ACACAADGDQAgNwAA4xAAIEEAAMcNACBYAADEFQAgvgUBAIgLACHHBQAAww3_BiLJBQAAxA2AByLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHuBgEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQ0CAADGDQAgNwAA4xAAIEEAAMcNACC-BQEAiAsAIccFAADDDf8GIskFAADEDYAHIs4FQACOCwAhzwVAAI4LACHiBQEAiAsAIe4GAQCICwAhgAcgAIwLACGBB0AAjgsAIYIHQADACwAhA74FAQAAAAHMBgEAAAABzQZAAAAAAQMAAACCAQAgXwAAthUAIGAAAMgVACAWAAAAggEAIDcAALENACA4AACXDQAgOQAAmA0AID0AAJoNACBYAADIFQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhrAYAAJUN8gYi7gYBAIgLACHvBgEAiAsAIfAGAQCJCwAh8gYBAIkLACHzBgEAiQsAIfQGAQCJCwAh9QYBAIkLACH2BgIA7wwAIfcGAQCJCwAh-AYBAIkLACH5BkAAwAsAIfoGQADACwAhFDcAALENACA4AACXDQAgOQAAmA0AID0AAJoNACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGsBgAAlQ3yBiLuBgEAiAsAIe8GAQCICwAh8AYBAIkLACHyBgEAiQsAIfMGAQCJCwAh9AYBAIkLACH1BgEAiQsAIfYGAgDvDAAh9wYBAIkLACH4BgEAiQsAIfkGQADACwAh-gZAAMALACEDAAAAfQAgXwAAuBUAIGAAAMsVACAPAAAAfQAgAgAAxg0AIDcAAOMQACA9AADIDQAgWAAAyxUAIL4FAQCICwAhxwUAAMMN_wYiyQUAAMQNgAcizgVAAI4LACHPBUAAjgsAIeIFAQCICwAh7gYBAIgLACGAByAAjAsAIYEHQACOCwAhggdAAMALACENAgAAxg0AIDcAAOMQACA9AADIDQAgvgUBAIgLACHHBQAAww3_BiLJBQAAxA2AByLOBUAAjgsAIc8FQACOCwAh4gUBAIgLACHuBgEAiAsAIYAHIACMCwAhgQdAAI4LACGCB0AAwAsAIQ--BQEAAAABzgVAAAAAAc8FQAAAAAGsBgAAAPIGAu8GAQAAAAHwBgEAAAAB8gYBAAAAAfMGAQAAAAH0BgEAAAAB9QYBAAAAAfYGAgAAAAH3BgEAAAAB-AYBAAAAAfkGQAAAAAH6BkAAAAABFgMAAPgQACAiAAD5EAAgNQAA-hAAIEIAAPsQACBEAAD9EAAgRQAA_hAAIL4FAQAAAAG_BQEAAAABwAUBAAAAAcEFAQAAAAHCBQEAAAABwwUBAAAAAcQFAQAAAAHFBQEAAAABxwUAAADHBQLJBQAAAMkFAsoFIAAAAAHLBSAAAAABzAUgAAAAAc0FAAD3EAAgzgVAAAAAAc8FQAAAAAECAAAAnQgAIF8AAM0VACADAAAAAwAgXwAAzRUAIGAAANEVACAYAAAAAwAgAwAAjwsAICIAAJALACA1AACRCwAgQgAAkgsAIEQAAJQLACBFAACVCwAgWAAA0RUAIL4FAQCICwAhvwUBAIkLACHABQEAiAsAIcEFAQCICwAhwgUBAIgLACHDBQEAiAsAIcQFAQCICwAhxQUBAIkLACHHBQAAigvHBSLJBQAAiwvJBSLKBSAAjAsAIcsFIACMCwAhzAUgAIwLACHNBQAAjQsAIM4FQACOCwAhzwVAAI4LACEWAwAAjwsAICIAAJALACA1AACRCwAgQgAAkgsAIEQAAJQLACBFAACVCwAgvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIQMAAACvAQAgXwAA4BQAIGAAANQVACAOAAAArwEAIAEAAIoSACBYAADUFQAgvgUBAIgLACHJBQAAwQ_fBiLOBUAAjgsAIc8FQACOCwAh8QUBAIgLACGiBgEAiQsAIawGAQCJCwAhvQYBAIgLACHbBgEAiAsAIdwGEADRCwAh3QYgAIwLACEMAQAAihIAIL4FAQCICwAhyQUAAMEP3wYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAhogYBAIkLACGsBgEAiQsAIb0GAQCICwAh2wYBAIgLACHcBhAA0QsAId0GIACMCwAhAwAAAN4CACBfAADiFAAgYAAA1xUAIBEAAADeAgAgCAAAzhIAIA4AAM8SACBYAADXFQAgvgUBAIgLACHABQEAiAsAIckFAADMEowHIs4FQACOCwAhzwVAAI4LACGEBwEAiAsAIYUHAQCICwAhhgcBAIgLACGHB0AAjgsAIYgHQADACwAhiQdAAMALACGKB0AAwAsAIYwHIACMCwAhDwgAAM4SACAOAADPEgAgvgUBAIgLACHABQEAiAsAIckFAADMEowHIs4FQACOCwAhzwVAAI4LACGEBwEAiAsAIYUHAQCICwAhhgcBAIgLACGHB0AAjgsAIYgHQADACwAhiQdAAMALACGKB0AAwAsAIYwHIACMCwAhCwkBAAAAAb4FAQAAAAHJBQAAAMoGAs4FQAAAAAHPBUAAAAAB9wUBAAAAAf0FAQAAAAHGBgEAAAABxwYAAK0PACDIBgIAAAABygYgAAAAARYiAAD5EAAgNQAA-hAAIEIAAPsQACBDAAD8EAAgRAAA_RAAIEUAAP4QACC-BQEAAAABvwUBAAAAAcAFAQAAAAHBBQEAAAABwgUBAAAAAcMFAQAAAAHEBQEAAAABxQUBAAAAAccFAAAAxwUCyQUAAADJBQLKBSAAAAABywUgAAAAAcwFIAAAAAHNBQAA9xAAIM4FQAAAAAHPBUAAAAABAgAAAJ0IACBfAADZFQAgDwcAAOsSACAOAADtEgAgvgUBAAAAAcAFAQAAAAHJBQAAAIwHAs4FQAAAAAHPBUAAAAABhAcBAAAAAYUHAQAAAAGGBwEAAAABhwdAAAAAAYgHQAAAAAGJB0AAAAABigdAAAAAAYwHIAAAAAECAAAA2wIAIF8AANsVACAVAQAAzg8AIAkBAAAAAQ8AAK4PACAaAAC0DwAgNwAAtg8AIEwAAK8PACBNAACwDwAgTwAAsg8AIFAAALMPACBRAAC1DwAgvgUBAAAAAckFAAAAygYCzgVAAAAAAc8FQAAAAAHxBQEAAAAB9wUBAAAAAf0FAQAAAAHGBgEAAAABxwYAAK0PACDIBgIAAAABygYgAAAAAQIAAAAPACBfAADdFQAgDgsAAJoTACApAACSDwAgvgUBAAAAAcAFAQAAAAHJBQAAAJ8HAs4FQAAAAAHPBUAAAAABigYBAAAAAagGAgAAAAGsBgAAAJsHAq4GIAAAAAGZBwEAAAABmwcQAAAAAZ0HAAAAnQcDAgAAAAEAIF8AAN8VACADAAAAwAEAIF8AAN8VACBgAADjFQAgEAAAAMABACALAACZEwAgKQAAug4AIFgAAOMVACC-BQEAiAsAIcAFAQCICwAhyQUAALcOnwcizgVAAI4LACHPBUAAjgsAIYoGAQCICwAhqAYCAL8LACGsBgAAtQ6bByKuBiAAjAsAIZkHAQCICwAhmwcQANELACGdBwAAtg6dByMOCwAAmRMAICkAALoOACC-BQEAiAsAIcAFAQCICwAhyQUAALcOnwcizgVAAI4LACHPBUAAjgsAIYoGAQCICwAhqAYCAL8LACGsBgAAtQ6bByKuBiAAjAsAIZkHAQCICwAhmwcQANELACGdBwAAtg6dByMHvgUBAAAAAc4FQAAAAAHPBUAAAAAB_AUBAAAAAZYHAQAAAAGXBxAAAAABmAdAAAAAAQMAAAANACBfAADdFQAgYAAA5xUAIBcAAAANACABAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTwAA9gwAIFAAAPcMACBRAAD5DAAgWAAA5xUAIL4FAQCICwAhyQUAAPAMygYizgVAAI4LACHPBUAAjgsAIfEFAQCICwAh9wUBAIgLACH9BQEAiAsAIcYGAQCICwAhxwYAAO4MACDIBgIA7wwAIcoGIACMCwAhFQEAAMwPACAJAQCICwAhDwAA8gwAIBoAAPgMACA3AAD6DAAgTAAA8wwAIE0AAPQMACBPAAD2DAAgUAAA9wwAIFEAAPkMACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIQ--BQEAAAABzgVAAAAAAc8FQAAAAAGCBhAAAAABigYBAAAAAYsGEAAAAAGMBhAAAAABjQYQAAAAAY4GAQAAAAGPBkAAAAABkAYQAAAAAZEGEAAAAAGSBgEAAAABkwYgAAAAAZQGQAAAAAEDAAAA3gIAIF8AANsVACBgAADrFQAgEQAAAN4CACAHAADNEgAgDgAAzxIAIFgAAOsVACC-BQEAiAsAIcAFAQCICwAhyQUAAMwSjAcizgVAAI4LACHPBUAAjgsAIYQHAQCICwAhhQcBAIgLACGGBwEAiAsAIYcHQACOCwAhiAdAAMALACGJB0AAwAsAIYoHQADACwAhjAcgAIwLACEPBwAAzRIAIA4AAM8SACC-BQEAiAsAIcAFAQCICwAhyQUAAMwSjAcizgVAAI4LACHPBUAAjgsAIYQHAQCICwAhhQcBAIgLACGGBwEAiAsAIYcHQACOCwAhiAdAAMALACGJB0AAwAsAIYoHQADACwAhjAcgAIwLACEKvgUBAAAAAckFAAAA_wUCzgVAAAAAAc8FQAAAAAH9BQEAAAAB_wUQAAAAAYAGEAAAAAGBBhAAAAABggYQAAAAAYMGQAAAAAEHvgUBAAAAAc4FQAAAAAHPBUAAAAABhQYAAACFBgKGBgIAAAABhwYQAAAAAYgGAQAAAAEPBwAA6xIAIAgAAOwSACC-BQEAAAABwAUBAAAAAckFAAAAjAcCzgVAAAAAAc8FQAAAAAGEBwEAAAABhQcBAAAAAYYHAQAAAAGHB0AAAAABiAdAAAAAAYkHQAAAAAGKB0AAAAABjAcgAAAAAQIAAADbAgAgXwAA7hUAIBUBAADODwAgCQEAAAABDwAArg8AIBoAALQPACA3AAC2DwAgTAAArw8AIE0AALAPACBOAACxDwAgTwAAsg8AIFEAALUPACC-BQEAAAAByQUAAADKBgLOBUAAAAABzwVAAAAAAfEFAQAAAAH3BQEAAAAB_QUBAAAAAcYGAQAAAAHHBgAArQ8AIMgGAgAAAAHKBiAAAAABAgAAAA8AIF8AAPAVACADAAAADQAgXwAA8BUAIGAAAPQVACAXAAAADQAgAQAAzA8AIAkBAIgLACEPAADyDAAgGgAA-AwAIDcAAPoMACBMAADzDAAgTQAA9AwAIE4AAPUMACBPAAD2DAAgUQAA-QwAIFgAAPQVACC-BQEAiAsAIckFAADwDMoGIs4FQACOCwAhzwVAAI4LACHxBQEAiAsAIfcFAQCICwAh_QUBAIgLACHGBgEAiAsAIccGAADuDAAgyAYCAO8MACHKBiAAjAsAIRUBAADMDwAgCQEAiAsAIQ8AAPIMACAaAAD4DAAgNwAA-gwAIEwAAPMMACBNAAD0DAAgTgAA9QwAIE8AAPYMACBRAAD5DAAgvgUBAIgLACHJBQAA8AzKBiLOBUAAjgsAIc8FQACOCwAh8QUBAIgLACH3BQEAiAsAIf0FAQCICwAhxgYBAIgLACHHBgAA7gwAIMgGAgDvDAAhygYgAIwLACEFvgUBAAAAAc4FQAAAAAHPBUAAAAAB-gVAAAAAAYoGAQAAAAEDAAAA3gIAIF8AAO4VACBgAAD4FQAgEQAAAN4CACAHAADNEgAgCAAAzhIAIFgAAPgVACC-BQEAiAsAIcAFAQCICwAhyQUAAMwSjAcizgVAAI4LACHPBUAAjgsAIYQHAQCICwAhhQcBAIgLACGGBwEAiAsAIYcHQACOCwAhiAdAAMALACGJB0AAwAsAIYoHQADACwAhjAcgAIwLACEPBwAAzRIAIAgAAM4SACC-BQEAiAsAIcAFAQCICwAhyQUAAMwSjAcizgVAAI4LACHPBUAAjgsAIYQHAQCICwAhhQcBAIgLACGGBwEAiAsAIYcHQACOCwAhiAdAAMALACGJB0AAwAsAIYoHQADACwAhjAcgAIwLACEKvgUBAAAAAckFAAAA-gUCzgVAAAAAAc8FQAAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH6BUAAAAAB-wVAAAAAAfwFAQAAAAEWAQAAuxAAIAIAAJMQACAfAACWEAAgIQAAlBAAICMAAJUQACC-BQEAAAABzgVAAAAAAc8FQAAAAAHiBQEAAAAB4wUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6gUAAADqBQPrBUAAAAAB7AVAAAAAAe4FAAAA7gUC7wUBAAAAAfAFAQAAAAHxBQEAAAABAgAAAKQBACBfAAD6FQAgDyAAAIYQACAiAACbDgAgvgUBAAAAAckFAAAA4wYCzgVAAAAAAc8FQAAAAAH8BQEAAAABlAZAAAAAAdMGAQAAAAHUBgEAAAAB3wYBAAAAAeAGAQAAAAHhBkAAAAAB4wZAAAAAAeQGQAAAAAECAAAARwAgXwAA_BUAIAMAAABVACBfAAD6FQAgYAAAgBYAIBgAAABVACABAAC5EAAgAgAA7g8AIB8AAPEPACAhAADvDwAgIwAA8A8AIFgAAIAWACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACEWAQAAuRAAIAIAAO4PACAfAADxDwAgIQAA7w8AICMAAPAPACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACHiBQEAiAsAIeMFAQCICwAh5AUBAIgLACHlBQEAiAsAIeYFAQCICwAh5wUBAIgLACHoBQEAiQsAIeoFAADsD-oFI-sFQACOCwAh7AVAAMALACHuBQAA2w_uBSLvBQEAiQsAIfAFAQCICwAh8QUBAIgLACEDAAAARQAgXwAA_BUAIGAAAIMWACARAAAARQAgIAAAhBAAICIAAI0OACBYAACDFgAgvgUBAIgLACHJBQAAiw7jBiLOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGUBkAAwAsAIdMGAQCICwAh1AYBAIgLACHfBgEAiAsAIeAGAQCICwAh4QZAAI4LACHjBkAAwAsAIeQGQADACwAhDyAAAIQQACAiAACNDgAgvgUBAIgLACHJBQAAiw7jBiLOBUAAjgsAIc8FQACOCwAh_AUBAIkLACGUBkAAwAsAIdMGAQCICwAh1AYBAIgLACHfBgEAiAsAIeAGAQCICwAh4QZAAI4LACHjBkAAwAsAIeQGQADACwAhCb4FAQAAAAHJBQAAAJcGAs4FQAAAAAHPBUAAAAAB_AUBAAAAAZUGAQAAAAGYBgAAAJgGApkGAQAAAAGaBkAAAAABECgAANsRACAyAACDDwAgvgUBAAAAAckFAAAAxgYCzgVAAAAAAc8FQAAAAAGiBgEAAAABvAYBAAAAAb0GAQAAAAG-BgEAAAABvwZAAAAAAcAGQAAAAAHBBgIAAAABwgYCAAAAAcMGIAAAAAHEBiAAAAABAgAAALMFACBfAACFFgAgCykAAMcRACAwAACBDwAgvgUBAAAAAc4FQAAAAAHPBUAAAAABqAYCAAAAAakGAQAAAAGqBgEAAAABrAYAAACsBgKtBhAAAAABrgYgAAAAAQIAAABdACBfAACHFgAgCCoAAMARACC-BQEAAAABzgVAAAAAAc8FQAAAAAGlBgEAAAABpgYBAAAAAacGIAAAAAGoBgIAAAABAgAAAGEAIF8AAIkWACADAAAAXwAgXwAAiRYAIGAAAI0WACAKAAAAXwAgKgAAvxEAIFgAAI0WACC-BQEAiAsAIc4FQACOCwAhzwVAAI4LACGlBgEAiAsAIaYGAQCICwAhpwYgAIwLACGoBgIAvwsAIQgqAAC_EQAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhpQYBAIgLACGmBgEAiAsAIacGIACMCwAhqAYCAL8LACECvgUBAAAAAbAGAQAAAAEDAAAAWwAgXwAAhxYAIGAAAJEWACANAAAAWwAgKQAAxhEAIDAAANoOACBYAACRFgAgvgUBAIgLACHOBUAAjgsAIc8FQACOCwAhqAYCAL8LACGpBgEAiAsAIaoGAQCICwAhrAYAANgOrAYirQYQANELACGuBiAAjAsAIQspAADGEQAgMAAA2g4AIL4FAQCICwAhzgVAAI4LACHPBUAAjgsAIagGAgC_CwAhqQYBAIgLACGqBgEAiAsAIawGAADYDqwGIq0GEADRCwAhrgYgAIwLACEGvgUBAAAAAc4FQAAAAAHPBUAAAAABpQYBAAAAAacGIAAAAAGyBhAAAAABAwAAAM8BACBfAACFFgAgYAAAlRYAIBIAAADPAQAgKAAA2hEAIDIAAMEOACBYAACVFgAgvgUBAIgLACHJBQAAwA7GBiLOBUAAjgsAIc8FQACOCwAhogYBAIkLACG8BgEAiAsAIb0GAQCICwAhvgYBAIkLACG_BkAAjgsAIcAGQACOCwAhwQYCAO8MACHCBgIAvwsAIcMGIACMCwAhxAYgAIwLACEQKAAA2hEAIDIAAMEOACC-BQEAiAsAIckFAADADsYGIs4FQACOCwAhzwVAAI4LACGiBgEAiQsAIbwGAQCICwAhvQYBAIgLACG-BgEAiQsAIb8GQACOCwAhwAZAAI4LACHBBgIA7wwAIcIGAgC_CwAhwwYgAIwLACHEBiAAjAsAIQ2-BQEAAAAByQUAAAC3BgLOBUAAAAABzwVAAAAAAakGAQAAAAGzBgIAAAABtAZAAAAAAbUGQAAAAAG3BgIAAAABuAYCAAAAAbkGAgAAAAG6BgIAAAABuwYQAAAAAQMAAAADACBfAADZFQAgYAAAmRYAIBgAAAADACAiAACQCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRAAAlAsAIEUAAJULACBYAACZFgAgvgUBAIgLACG_BQEAiQsAIcAFAQCICwAhwQUBAIgLACHCBQEAiAsAIcMFAQCICwAhxAUBAIgLACHFBQEAiQsAIccFAACKC8cFIskFAACLC8kFIsoFIACMCwAhywUgAIwLACHMBSAAjAsAIc0FAACNCwAgzgVAAI4LACHPBUAAjgsAIRYiAACQCwAgNQAAkQsAIEIAAJILACBDAACTCwAgRAAAlAsAIEUAAJULACC-BQEAiAsAIb8FAQCJCwAhwAUBAIgLACHBBQEAiAsAIcIFAQCICwAhwwUBAIgLACHEBQEAiAsAIcUFAQCJCwAhxwUAAIoLxwUiyQUAAIsLyQUiygUgAIwLACHLBSAAjAsAIcwFIACMCwAhzQUAAI0LACDOBUAAjgsAIc8FQACOCwAhDr4FAQAAAAHJBQAAAPYFAs4FQAAAAAHPBUAAAAAB4gUBAAAAAeQFAQAAAAHlBQEAAAAB5gUBAAAAAecFAQAAAAHoBQEAAAAB6wVAAAAAAfIFAQAAAAHzBQEAAAAB9AVAAAAAAQMAAACaAQAgXwAAtBQAIGAAAJ0WACAPAAAAmgEAIEYAALQRACBIAACkEAAgSQAApRAAIFgAAJ0WACC-BQEAiAsAIcAFAQCICwAhwQUBAIkLACHDBQEAiQsAIckFAACbC6QGIs4FQACOCwAhzwVAAI4LACGhBgEAiAsAIaIGAQCJCwAhpAYBAIkLACENRgAAtBEAIEgAAKQQACBJAAClEAAgvgUBAIgLACHABQEAiAsAIcEFAQCJCwAhwwUBAIkLACHJBQAAmwukBiLOBUAAjgsAIc8FQACOCwAhoQYBAIgLACGiBgEAiQsAIaQGAQCJCwAhBAsAAg0APSnQASNSzgEPCwEAAw0APA8ACRrEARU3xwEwTAA5Tb4BH06_AQ5PwgEBUMMBC1HFARoIB7UBAgyyATkNADshAARIrQEeSa4BLkqsAQVLuAEGBQ0AOEYEBUeiAQNIpQEeSagBLggDBgYNADcieh41fC5CgAEvQ5kBNESbAQRFnQEDCQEAAwIABQQIBw0ALRUMCBYrEhcsCiUwEzRaIgEDAAYEAwAGDQARDwAJFCEOBAcQAggRCA0ADQ4VCgQDAAYJAAkMGQsNAAwCCgAKCwACAQwaAAMHGwAIHAAOHQAECwACDQAQEAAIEyUPAhEADhIAAQETJgABFCcAAQMABgMDAAYmABQnVh4EDQAhIAAVIgAeJVMTBAsAAg0AHR4AFh9IFAQNABwZABcaORUdPRkCDQAYGDQWARg1AAMMQRoNABscABYCCwACGwAZAQxCAAIaQwAdRAABH0kABwEAAwIABQ0AIB9OFCEABCNNHyRPEwILAAIiAB4DH1EAI1AAJFIAASVUAAQDAAYNACwpACMxcycEDQArKAABMl4kM3AiBA0AKikAIzBiJTFtJwMNACkqACQvZiYCLQAnLgAlBA0AKCoAJCsAIixnJgEsaAABL2kAAjBuADFvAAIycQAzcgABMXQABRV1ABZ2ABd3ACV4ADR5AAMBAAMCAAUhAAQFAgAFDQA2NwAwPZQBMkGTATEFCwACDQA1NoEBLz6FATFAjwE0Bg0AMzcAMDgALzmGATE6hwExPYsBMgI7ADE8AC8COowBAD2NAQACNwAwP5ABBQI2kQEAPpIBAAI9lgEAQZUBAAJCngEAQ58BAANHqQEASKoBAEmrAQADAQADB7MBAg0AOgEHtAEABQe8AQAMuwEASLkBAEm6AQBLvQEABhrMAQBNyAEATskBAE_KAQBQywEAUc0BAAFS0QEAAAELAAIBCwACBQ0AQmUAQ2YARGcARWgARgAAAAAABQ0AQmUAQ2YARGcARWgARgIRAA4SAAECEQAOEgABBQ0AS2UATGYATWcATmgATwAAAAAABQ0AS2UATGYATWcATmgATwILAAIiAB4CCwACIgAeAw0AVGcAVWgAVgAAAAMNAFRnAFVoAFYCCgAKCwACAgoACgsAAgMNAFtnAFxoAF0AAAADDQBbZwBcaABdAAAFDQBiZQBjZgBkZwBlaABmAAAAAAAFDQBiZQBjZgBkZwBlaABmAAAAAw0AbGcAbWgAbgAAAAMNAGxnAG1oAG4AAAMNAHNnAHRoAHUAAAADDQBzZwB0aAB1AQsAAgELAAIDDQB6ZwB7aAB8AAAAAw0AemcAe2gAfAICAAU3ADACAgAFNwAwAw0AgQFnAIIBaACDAQAAAAMNAIEBZwCCAWgAgwECNwAwP6wDBQI3ADA_sgMFAw0AiAFnAIkBaACKAQAAAAMNAIgBZwCJAWgAigEDNwAwOAAvOcQDMQM3ADA4AC85ygMxBQ0AjwFlAJABZgCRAWcAkgFoAJMBAAAAAAAFDQCPAWUAkAFmAJEBZwCSAWgAkwEBGQAXARkAFwUNAJgBZQCZAWYAmgFnAJsBaACcAQAAAAAABQ0AmAFlAJkBZgCaAWcAmwFoAJwBAgsAAh4AFgILAAIeABYDDQChAWcAogFoAKMBAAAAAw0AoQFnAKIBaACjAQIgABUiAB4CIAAVIgAeAw0AqAFnAKkBaACqAQAAAAMNAKgBZwCpAWgAqgEBAQADAQEAAwUNAK8BZQCwAWYAsQFnALIBaACzAQAAAAAABQ0ArwFlALABZgCxAWcAsgFoALMBAiEABEq0BAUCIQAESroEBQMNALgBZwC5AWgAugEAAAADDQC4AWcAuQFoALoBAAAABQ0AwAFlAMEBZgDCAWcAwwFoAMQBAAAAAAAFDQDAAWUAwQFmAMIBZwDDAWgAxAEBHAAWARwAFgMNAMkBZwDKAWgAywEAAAADDQDJAWcAygFoAMsBAgsAAhsAGQILAAIbABkDDQDQAWcA0QFoANIBAAAAAw0A0AFnANEBaADSAQI7ADE8AC8COwAxPAAvAw0A1wFnANgBaADZAQAAAAMNANcBZwDYAWgA2QEDAQADDwAJTAA5AwEAAw8ACUwAOQUNAN4BZQDfAWYA4AFnAOEBaADiAQAAAAAABQ0A3gFlAN8BZgDgAWcA4QFoAOIBASgAAQEoAAEFDQDnAWUA6AFmAOkBZwDqAWgA6wEAAAAAAAUNAOcBZQDoAWYA6QFnAOoBaADrAQIDAAYpACMCAwAGKQAjBQ0A8AFlAPEBZgDyAWcA8wFoAPQBAAAAAAAFDQDwAWUA8QFmAPIBZwDzAWgA9AECKgAkKwAiAioAJCsAIgUNAPkBZQD6AWYA-wFnAPwBaAD9AQAAAAAABQ0A-QFlAPoBZgD7AWcA_AFoAP0BAi0AJy4AJQItACcuACUDDQCCAmcAgwJoAIQCAAAAAw0AggJnAIMCaACEAgEpACMBKQAjBQ0AiQJlAIoCZgCLAmcAjAJoAI0CAAAAAAAFDQCJAmUAigJmAIsCZwCMAmgAjQIBKgAkASoAJAUNAJICZQCTAmYAlAJnAJUCaACWAgAAAAAABQ0AkgJlAJMCZgCUAmcAlQJoAJYCAUbFBgUBRssGBQMNAJsCZwCcAmgAnQIAAAADDQCbAmcAnAJoAJ0CAwEAAwIABSEABAMBAAMCAAUhAAQDDQCiAmcAowJoAKQCAAAAAw0AogJnAKMCaACkAgEDAAYBAwAGBQ0AqQJlAKoCZgCrAmcArAJoAK0CAAAAAAAFDQCpAmUAqgJmAKsCZwCsAmgArQIDAwAGJgAUJ4sHHgMDAAYmABQnkQceAw0AsgJnALMCaAC0AgAAAAMNALICZwCzAmgAtAICCwACEAAIAgsAAhAACAUNALkCZQC6AmYAuwJnALwCaAC9AgAAAAAABQ0AuQJlALoCZgC7AmcAvAJoAL0CAQMABgEDAAYFDQDCAmUAwwJmAMQCZwDFAmgAxgIAAAAAAAUNAMICZQDDAmYAxAJnAMUCaADGAgIDAAYPAAkCAwAGDwAJBQ0AywJlAMwCZgDNAmcAzgJoAM8CAAAAAAAFDQDLAmUAzAJmAM0CZwDOAmgAzwICAwAGCQAJAgMABgkACQMNANQCZwDVAmgA1gIAAAADDQDUAmcA1QJoANYCAgEAAwIABQIBAAMCAAUDDQDbAmcA3AJoAN0CAAAAAw0A2wJnANwCaADdAgMBAAMCAAUhAAQDAQADAgAFIQAEAw0A4gJnAOMCaADkAgAAAAMNAOICZwDjAmgA5AIAAAMNAOkCZwDqAmgA6wIAAAADDQDpAmcA6gJoAOsCUwIBVNIBAVXTAQFW1AEBV9UBAVnXAQFa2QE-W9oBP1zcAQFd3gE-Xt8BQGHgAQFi4QEBY-IBPmnlAUFq5gFHa-cBD2zoAQ9t6QEPbuoBD2_rAQ9w7QEPce8BPnLwAUhz8gEPdPQBPnX1AUl29gEPd_cBD3j4AT55-wFKevwBUHv9AR98_gEfff8BH36AAh9_gQIfgAGDAh-BAYUCPoIBhgJRgwGIAh-EAYoCPoUBiwJShgGMAh-HAY0CH4gBjgI-iQGRAlOKAZICV4sBkwILjAGUAguNAZUCC44BlgILjwGXAguQAZkCC5EBmwI-kgGcAliTAZ4CC5QBoAI-lQGhAlmWAaICC5cBowILmAGkAj6ZAacCWpoBqAJemwGqAhecAasCF50BrgIXngGvAhefAbACF6ABsgIXoQG0Aj6iAbUCX6MBtwIXpAG5Aj6lAboCYKYBuwIXpwG8AheoAb0CPqkBwAJhqgHBAmerAcMCaKwBxAJorQHHAmiuAcgCaK8ByQJosAHLAmixAc0CPrIBzgJpswHQAmi0AdICPrUB0wJqtgHUAmi3AdUCaLgB1gI-uQHZAmu6AdoCb7sB3AIJvAHdAgm9AeACCb4B4QIJvwHiAgnAAeQCCcEB5gI-wgHnAnDDAekCCcQB6wI-xQHsAnHGAe0CCccB7gIJyAHvAj7JAfICcsoB8wJ2ywH1AjDMAfYCMM0B-AIwzgH5AjDPAfoCMNAB_AIw0QH-Aj7SAf8Cd9MBgQMw1AGDAz7VAYQDeNYBhQMw1wGGAzDYAYcDPtkBigN52gGLA33bAYwDL9wBjQMv3QGOAy_eAY8DL98BkAMv4AGSAy_hAZQDPuIBlQN-4wGXAy_kAZkDPuUBmgN_5gGbAy_nAZwDL-gBnQM-6QGgA4AB6gGhA4QB6wGiAzTsAaMDNO0BpAM07gGlAzTvAaYDNPABqAM08QGqAz7yAasDhQHzAa4DNPQBsAM-9QGxA4YB9gGzAzT3AbQDNPgBtQM--QG4A4cB-gG5A4sB-wG6AzH8AbsDMf0BvAMx_gG9AzH_Ab4DMYACwAMxgQLCAz6CAsMDjAGDAsYDMYQCyAM-hQLJA40BhgLLAzGHAswDMYgCzQM-iQLQA44BigLRA5QBiwLSAxaMAtMDFo0C1AMWjgLVAxaPAtYDFpAC2AMWkQLaAz6SAtsDlQGTAt0DFpQC3wM-lQLgA5YBlgLhAxaXAuIDFpgC4wM-mQLmA5cBmgLnA50BmwLoAxWcAukDFZ0C6gMVngLrAxWfAuwDFaAC7gMVoQLwAz6iAvEDngGjAvMDFaQC9QM-pQL2A58BpgL3AxWnAvgDFagC-QM-qQL8A6ABqgL9A6QBqwL-AxSsAv8DFK0CgAQUrgKBBBSvAoIEFLAChAQUsQKGBD6yAocEpQGzAokEFLQCiwQ-tQKMBKYBtgKNBBS3Ao4EFLgCjwQ-uQKSBKcBugKTBKsBuwKUBDm8ApUEOb0ClgQ5vgKXBDm_ApgEOcACmgQ5wQKcBD7CAp0ErAHDAp8EOcQCoQQ-xQKiBK0BxgKjBDnHAqQEOcgCpQQ-yQKoBK4BygKpBLQBywKqBAPMAqsEA80CrAQDzgKtBAPPAq4EA9ACsAQD0QKyBD7SArMEtQHTArYEA9QCuAQ-1QK5BLYB1gK7BAPXArwEA9gCvQQ-2QLABLcB2gLBBLsB2wLDBLwB3ALEBLwB3QLHBLwB3gLIBLwB3wLJBLwB4ALLBLwB4QLNBD7iAs4EvQHjAtAEvAHkAtIEPuUC0wS-AeYC1AS8AecC1QS8AegC1gQ-6QLZBL8B6gLaBMUB6wLbBBnsAtwEGe0C3QQZ7gLeBBnvAt8EGfAC4QQZ8QLjBD7yAuQExgHzAuYEGfQC6AQ-9QLpBMcB9gLqBBn3AusEGfgC7AQ--QLvBMgB-gLwBMwB-wLxBBr8AvIEGv0C8wQa_gL0BBr_AvUEGoAD9wQagQP5BD6CA_oEzQGDA_wEGoQD_gQ-hQP_BM4BhgOABRqHA4EFGogDggU-iQOFBc8BigOGBdMBiwOHBTKMA4gFMo0DiQUyjgOKBTKPA4sFMpADjQUykQOPBT6SA5AF1AGTA5IFMpQDlAU-lQOVBdUBlgOWBTKXA5cFMpgDmAU-mQObBdYBmgOcBdoBmwOdBQKcA54FAp0DnwUCngOgBQKfA6EFAqADowUCoQOlBT6iA6YF2wGjA6gFAqQDqgU-pQOrBdwBpgOsBQKnA60FAqgDrgU-qQOxBd0BqgOyBeMBqwO0BSOsA7UFI60DtwUjrgO4BSOvA7kFI7ADuwUjsQO9BT6yA74F5AGzA8AFI7QDwgU-tQPDBeUBtgPEBSO3A8UFI7gDxgU-uQPJBeYBugPKBewBuwPLBSK8A8wFIr0DzQUivgPOBSK_A88FIsAD0QUiwQPTBT7CA9QF7QHDA9YFIsQD2AU-xQPZBe4BxgPaBSLHA9sFIsgD3AU-yQPfBe8BygPgBfUBywPhBSfMA-IFJ80D4wUnzgPkBSfPA-UFJ9AD5wUn0QPpBT7SA-oF9gHTA-wFJ9QD7gU-1QPvBfcB1gPwBSfXA_EFJ9gD8gU-2QP1BfgB2gP2Bf4B2wP3BSbcA_gFJt0D-QUm3gP6BSbfA_sFJuAD_QUm4QP_BT7iA4AG_wHjA4IGJuQDhAY-5QOFBoAC5gOGBibnA4cGJugDiAY-6QOLBoEC6gOMBoUC6wONBiTsA44GJO0DjwYk7gOQBiTvA5EGJPADkwYk8QOVBj7yA5YGhgLzA5gGJPQDmgY-9QObBocC9gOcBiT3A50GJPgDngY--QOhBogC-gOiBo4C-wOjBiX8A6QGJf0DpQYl_gOmBiX_A6cGJYAEqQYlgQSrBj6CBKwGjwKDBK4GJYQEsAY-hQSxBpAChgSyBiWHBLMGJYgEtAY-iQS3BpECigS4BpcCiwS6BgSMBLsGBI0EvQYEjgS-BgSPBL8GBJAEwQYEkQTDBj6SBMQGmAKTBMcGBJQEyQY-lQTKBpkClgTMBgSXBM0GBJgEzgY-mQTRBpoCmgTSBp4CmwTTBi6cBNQGLp0E1QYungTWBi6fBNcGLqAE2QYuoQTbBj6iBNwGnwKjBN4GLqQE4AY-pQThBqACpgTiBi6nBOMGLqgE5AY-qQTnBqECqgToBqUCqwTqBgesBOsGB60E7QYHrgTuBgevBO8GB7AE8QYHsQTzBj6yBPQGpgKzBPYGB7QE-AY-tQT5BqcCtgT6Bge3BPsGB7gE_AY-uQT_BqgCugSAB64CuwSBBxO8BIIHE70EgwcTvgSEBxO_BIUHE8AEhwcTwQSJBz7CBIoHrwLDBI0HE8QEjwc-xQSQB7ACxgSSBxPHBJMHE8gElAc-yQSXB7ECygSYB7UCywSZBw7MBJoHDs0EmwcOzgScBw7PBJ0HDtAEnwcO0QShBz7SBKIHtgLTBKQHDtQEpgc-1QSnB7cC1gSoBw7XBKkHDtgEqgc-2QStB7gC2gSuB74C2wSvBxLcBLAHEt0EsQcS3gSyBxLfBLMHEuAEtQcS4QS3Bz7iBLgHvwLjBLoHEuQEvAc-5QS9B8AC5gS-BxLnBL8HEugEwAc-6QTDB8EC6gTEB8cC6wTFBwjsBMYHCO0ExwcI7gTIBwjvBMkHCPAEywcI8QTNBz7yBM4HyALzBNAHCPQE0gc-9QTTB8kC9gTUBwj3BNUHCPgE1gc--QTZB8oC-gTaB9AC-wTbBwr8BNwHCv0E3QcK_gTeBwr_BN8HCoAF4QcKgQXjBz6CBeQH0QKDBeYHCoQF6Ac-hQXpB9IChgXqBwqHBesHCogF7Ac-iQXvB9MCigXwB9cCiwXxBwaMBfIHBo0F8wcGjgX0BwaPBfUHBpAF9wcGkQX5Bz6SBfoH2AKTBfwHBpQF_gc-lQX_B9kClgWACAaXBYEIBpgFggg-mQWFCNoCmgWGCN4CmwWHCB6cBYgIHp0FiQgengWKCB6fBYsIHqAFjQgeoQWPCD6iBZAI3wKjBZIIHqQFlAg-pQWVCOACpgWWCB6nBZcIHqgFmAg-qQWbCOECqgWcCOUCqwWeCAWsBZ8IBa0FoQgFrgWiCAWvBaMIBbAFpQgFsQWnCD6yBagI5gKzBaoIBbQFrAg-tQWtCOcCtgWuCAW3Ba8IBbgFsAg-uQWzCOgCugW0COwC"
+  strings: JSON.parse('["where","discipline","user","student","academicProfile","orderBy","cursor","offeredCourses","studentEnrollments","academicTerm","registration","offeredCourse","courses","_count","studentTermRegistrations","term","disciplineResults","enrollment","studentCourseResult","assessmentComponent","assessmentMarks","courseResults","termEnrollments","pastAcademicProfile","termRegistrations","classrooms","academicBuilding","classSchedules","examSession","room","examSessions","classroom","classSessions","classSchedule","school","teacher","offeredCourseAssignments","markedAttendances","attendances","classSession","markedByTeacher","assessment","quiz","question","attempt","selectedOptions","answer","option","selectedBy","options","answers","questions","attempts","quizAttempts","staffProfile","members","chatGroup","sender","replyTo","replies","message","member","readReceipts","messages","updatedBy","policy","sentMessages","chatMemberships","updatedChatPolicies","schoolAsDean","disciplineAsHead","dean","disciplines","teachers","staffs","head","termResults","students","course","instructors","studentResults","assessmentComponents","studentRegistrations","examSessionCourses","studentMarks","CourseAssessmentComponent.findUnique","CourseAssessmentComponent.findUniqueOrThrow","CourseAssessmentComponent.findFirst","CourseAssessmentComponent.findFirstOrThrow","CourseAssessmentComponent.findMany","data","CourseAssessmentComponent.createOne","CourseAssessmentComponent.createMany","CourseAssessmentComponent.createManyAndReturn","CourseAssessmentComponent.updateOne","CourseAssessmentComponent.updateMany","CourseAssessmentComponent.updateManyAndReturn","create","update","CourseAssessmentComponent.upsertOne","CourseAssessmentComponent.deleteOne","CourseAssessmentComponent.deleteMany","having","_avg","_sum","_min","_max","CourseAssessmentComponent.groupBy","CourseAssessmentComponent.aggregate","CourseAssessmentMark.findUnique","CourseAssessmentMark.findUniqueOrThrow","CourseAssessmentMark.findFirst","CourseAssessmentMark.findFirstOrThrow","CourseAssessmentMark.findMany","CourseAssessmentMark.createOne","CourseAssessmentMark.createMany","CourseAssessmentMark.createManyAndReturn","CourseAssessmentMark.updateOne","CourseAssessmentMark.updateMany","CourseAssessmentMark.updateManyAndReturn","CourseAssessmentMark.upsertOne","CourseAssessmentMark.deleteOne","CourseAssessmentMark.deleteMany","CourseAssessmentMark.groupBy","CourseAssessmentMark.aggregate","OfferedCourseInstructor.findUnique","OfferedCourseInstructor.findUniqueOrThrow","OfferedCourseInstructor.findFirst","OfferedCourseInstructor.findFirstOrThrow","OfferedCourseInstructor.findMany","OfferedCourseInstructor.createOne","OfferedCourseInstructor.createMany","OfferedCourseInstructor.createManyAndReturn","OfferedCourseInstructor.updateOne","OfferedCourseInstructor.updateMany","OfferedCourseInstructor.updateManyAndReturn","OfferedCourseInstructor.upsertOne","OfferedCourseInstructor.deleteOne","OfferedCourseInstructor.deleteMany","OfferedCourseInstructor.groupBy","OfferedCourseInstructor.aggregate","StudentTermRegistrationCourse.findUnique","StudentTermRegistrationCourse.findUniqueOrThrow","StudentTermRegistrationCourse.findFirst","StudentTermRegistrationCourse.findFirstOrThrow","StudentTermRegistrationCourse.findMany","StudentTermRegistrationCourse.createOne","StudentTermRegistrationCourse.createMany","StudentTermRegistrationCourse.createManyAndReturn","StudentTermRegistrationCourse.updateOne","StudentTermRegistrationCourse.updateMany","StudentTermRegistrationCourse.updateManyAndReturn","StudentTermRegistrationCourse.upsertOne","StudentTermRegistrationCourse.deleteOne","StudentTermRegistrationCourse.deleteMany","StudentTermRegistrationCourse.groupBy","StudentTermRegistrationCourse.aggregate","AcademicBuilding.findUnique","AcademicBuilding.findUniqueOrThrow","AcademicBuilding.findFirst","AcademicBuilding.findFirstOrThrow","AcademicBuilding.findMany","AcademicBuilding.createOne","AcademicBuilding.createMany","AcademicBuilding.createManyAndReturn","AcademicBuilding.updateOne","AcademicBuilding.updateMany","AcademicBuilding.updateManyAndReturn","AcademicBuilding.upsertOne","AcademicBuilding.deleteOne","AcademicBuilding.deleteMany","AcademicBuilding.groupBy","AcademicBuilding.aggregate","AcademicCalendarDay.findUnique","AcademicCalendarDay.findUniqueOrThrow","AcademicCalendarDay.findFirst","AcademicCalendarDay.findFirstOrThrow","AcademicCalendarDay.findMany","AcademicCalendarDay.createOne","AcademicCalendarDay.createMany","AcademicCalendarDay.createManyAndReturn","AcademicCalendarDay.updateOne","AcademicCalendarDay.updateMany","AcademicCalendarDay.updateManyAndReturn","AcademicCalendarDay.upsertOne","AcademicCalendarDay.deleteOne","AcademicCalendarDay.deleteMany","AcademicCalendarDay.groupBy","AcademicCalendarDay.aggregate","AcademicTerm.findUnique","AcademicTerm.findUniqueOrThrow","AcademicTerm.findFirst","AcademicTerm.findFirstOrThrow","AcademicTerm.findMany","AcademicTerm.createOne","AcademicTerm.createMany","AcademicTerm.createManyAndReturn","AcademicTerm.updateOne","AcademicTerm.updateMany","AcademicTerm.updateManyAndReturn","AcademicTerm.upsertOne","AcademicTerm.deleteOne","AcademicTerm.deleteMany","AcademicTerm.groupBy","AcademicTerm.aggregate","ChatGroup.findUnique","ChatGroup.findUniqueOrThrow","ChatGroup.findFirst","ChatGroup.findFirstOrThrow","ChatGroup.findMany","ChatGroup.createOne","ChatGroup.createMany","ChatGroup.createManyAndReturn","ChatGroup.updateOne","ChatGroup.updateMany","ChatGroup.updateManyAndReturn","ChatGroup.upsertOne","ChatGroup.deleteOne","ChatGroup.deleteMany","ChatGroup.groupBy","ChatGroup.aggregate","ChatGroupMember.findUnique","ChatGroupMember.findUniqueOrThrow","ChatGroupMember.findFirst","ChatGroupMember.findFirstOrThrow","ChatGroupMember.findMany","ChatGroupMember.createOne","ChatGroupMember.createMany","ChatGroupMember.createManyAndReturn","ChatGroupMember.updateOne","ChatGroupMember.updateMany","ChatGroupMember.updateManyAndReturn","ChatGroupMember.upsertOne","ChatGroupMember.deleteOne","ChatGroupMember.deleteMany","ChatGroupMember.groupBy","ChatGroupMember.aggregate","ChatGroupPolicy.findUnique","ChatGroupPolicy.findUniqueOrThrow","ChatGroupPolicy.findFirst","ChatGroupPolicy.findFirstOrThrow","ChatGroupPolicy.findMany","ChatGroupPolicy.createOne","ChatGroupPolicy.createMany","ChatGroupPolicy.createManyAndReturn","ChatGroupPolicy.updateOne","ChatGroupPolicy.updateMany","ChatGroupPolicy.updateManyAndReturn","ChatGroupPolicy.upsertOne","ChatGroupPolicy.deleteOne","ChatGroupPolicy.deleteMany","ChatGroupPolicy.groupBy","ChatGroupPolicy.aggregate","ChatMessage.findUnique","ChatMessage.findUniqueOrThrow","ChatMessage.findFirst","ChatMessage.findFirstOrThrow","ChatMessage.findMany","ChatMessage.createOne","ChatMessage.createMany","ChatMessage.createManyAndReturn","ChatMessage.updateOne","ChatMessage.updateMany","ChatMessage.updateManyAndReturn","ChatMessage.upsertOne","ChatMessage.deleteOne","ChatMessage.deleteMany","ChatMessage.groupBy","ChatMessage.aggregate","Classroom.findUnique","Classroom.findUniqueOrThrow","Classroom.findFirst","Classroom.findFirstOrThrow","Classroom.findMany","Classroom.createOne","Classroom.createMany","Classroom.createManyAndReturn","Classroom.updateOne","Classroom.updateMany","Classroom.updateManyAndReturn","Classroom.upsertOne","Classroom.deleteOne","Classroom.deleteMany","Classroom.groupBy","Classroom.aggregate","ClassSchedule.findUnique","ClassSchedule.findUniqueOrThrow","ClassSchedule.findFirst","ClassSchedule.findFirstOrThrow","ClassSchedule.findMany","ClassSchedule.createOne","ClassSchedule.createMany","ClassSchedule.createManyAndReturn","ClassSchedule.updateOne","ClassSchedule.updateMany","ClassSchedule.updateManyAndReturn","ClassSchedule.upsertOne","ClassSchedule.deleteOne","ClassSchedule.deleteMany","ClassSchedule.groupBy","ClassSchedule.aggregate","ClassSession.findUnique","ClassSession.findUniqueOrThrow","ClassSession.findFirst","ClassSession.findFirstOrThrow","ClassSession.findMany","ClassSession.createOne","ClassSession.createMany","ClassSession.createManyAndReturn","ClassSession.updateOne","ClassSession.updateMany","ClassSession.updateManyAndReturn","ClassSession.upsertOne","ClassSession.deleteOne","ClassSession.deleteMany","ClassSession.groupBy","ClassSession.aggregate","Course.findUnique","Course.findUniqueOrThrow","Course.findFirst","Course.findFirstOrThrow","Course.findMany","Course.createOne","Course.createMany","Course.createManyAndReturn","Course.updateOne","Course.updateMany","Course.updateManyAndReturn","Course.upsertOne","Course.deleteOne","Course.deleteMany","Course.groupBy","Course.aggregate","DisciplineTermResult.findUnique","DisciplineTermResult.findUniqueOrThrow","DisciplineTermResult.findFirst","DisciplineTermResult.findFirstOrThrow","DisciplineTermResult.findMany","DisciplineTermResult.createOne","DisciplineTermResult.createMany","DisciplineTermResult.createManyAndReturn","DisciplineTermResult.updateOne","DisciplineTermResult.updateMany","DisciplineTermResult.updateManyAndReturn","DisciplineTermResult.upsertOne","DisciplineTermResult.deleteOne","DisciplineTermResult.deleteMany","DisciplineTermResult.groupBy","DisciplineTermResult.aggregate","Discipline.findUnique","Discipline.findUniqueOrThrow","Discipline.findFirst","Discipline.findFirstOrThrow","Discipline.findMany","Discipline.createOne","Discipline.createMany","Discipline.createManyAndReturn","Discipline.updateOne","Discipline.updateMany","Discipline.updateManyAndReturn","Discipline.upsertOne","Discipline.deleteOne","Discipline.deleteMany","Discipline.groupBy","Discipline.aggregate","ExamRoom.findUnique","ExamRoom.findUniqueOrThrow","ExamRoom.findFirst","ExamRoom.findFirstOrThrow","ExamRoom.findMany","ExamRoom.createOne","ExamRoom.createMany","ExamRoom.createManyAndReturn","ExamRoom.updateOne","ExamRoom.updateMany","ExamRoom.updateManyAndReturn","ExamRoom.upsertOne","ExamRoom.deleteOne","ExamRoom.deleteMany","ExamRoom.groupBy","ExamRoom.aggregate","ExamSession.findUnique","ExamSession.findUniqueOrThrow","ExamSession.findFirst","ExamSession.findFirstOrThrow","ExamSession.findMany","ExamSession.createOne","ExamSession.createMany","ExamSession.createManyAndReturn","ExamSession.updateOne","ExamSession.updateMany","ExamSession.updateManyAndReturn","ExamSession.upsertOne","ExamSession.deleteOne","ExamSession.deleteMany","ExamSession.groupBy","ExamSession.aggregate","ExamSessionCourse.findUnique","ExamSessionCourse.findUniqueOrThrow","ExamSessionCourse.findFirst","ExamSessionCourse.findFirstOrThrow","ExamSessionCourse.findMany","ExamSessionCourse.createOne","ExamSessionCourse.createMany","ExamSessionCourse.createManyAndReturn","ExamSessionCourse.updateOne","ExamSessionCourse.updateMany","ExamSessionCourse.updateManyAndReturn","ExamSessionCourse.upsertOne","ExamSessionCourse.deleteOne","ExamSessionCourse.deleteMany","ExamSessionCourse.groupBy","ExamSessionCourse.aggregate","MessageReadReceipt.findUnique","MessageReadReceipt.findUniqueOrThrow","MessageReadReceipt.findFirst","MessageReadReceipt.findFirstOrThrow","MessageReadReceipt.findMany","MessageReadReceipt.createOne","MessageReadReceipt.createMany","MessageReadReceipt.createManyAndReturn","MessageReadReceipt.updateOne","MessageReadReceipt.updateMany","MessageReadReceipt.updateManyAndReturn","MessageReadReceipt.upsertOne","MessageReadReceipt.deleteOne","MessageReadReceipt.deleteMany","MessageReadReceipt.groupBy","MessageReadReceipt.aggregate","OfferedCourse.findUnique","OfferedCourse.findUniqueOrThrow","OfferedCourse.findFirst","OfferedCourse.findFirstOrThrow","OfferedCourse.findMany","OfferedCourse.createOne","OfferedCourse.createMany","OfferedCourse.createManyAndReturn","OfferedCourse.updateOne","OfferedCourse.updateMany","OfferedCourse.updateManyAndReturn","OfferedCourse.upsertOne","OfferedCourse.deleteOne","OfferedCourse.deleteMany","OfferedCourse.groupBy","OfferedCourse.aggregate","Quiz.findUnique","Quiz.findUniqueOrThrow","Quiz.findFirst","Quiz.findFirstOrThrow","Quiz.findMany","Quiz.createOne","Quiz.createMany","Quiz.createManyAndReturn","Quiz.updateOne","Quiz.updateMany","Quiz.updateManyAndReturn","Quiz.upsertOne","Quiz.deleteOne","Quiz.deleteMany","Quiz.groupBy","Quiz.aggregate","QuizAttempt.findUnique","QuizAttempt.findUniqueOrThrow","QuizAttempt.findFirst","QuizAttempt.findFirstOrThrow","QuizAttempt.findMany","QuizAttempt.createOne","QuizAttempt.createMany","QuizAttempt.createManyAndReturn","QuizAttempt.updateOne","QuizAttempt.updateMany","QuizAttempt.updateManyAndReturn","QuizAttempt.upsertOne","QuizAttempt.deleteOne","QuizAttempt.deleteMany","QuizAttempt.groupBy","QuizAttempt.aggregate","QuizAttemptAnswer.findUnique","QuizAttemptAnswer.findUniqueOrThrow","QuizAttemptAnswer.findFirst","QuizAttemptAnswer.findFirstOrThrow","QuizAttemptAnswer.findMany","QuizAttemptAnswer.createOne","QuizAttemptAnswer.createMany","QuizAttemptAnswer.createManyAndReturn","QuizAttemptAnswer.updateOne","QuizAttemptAnswer.updateMany","QuizAttemptAnswer.updateManyAndReturn","QuizAttemptAnswer.upsertOne","QuizAttemptAnswer.deleteOne","QuizAttemptAnswer.deleteMany","QuizAttemptAnswer.groupBy","QuizAttemptAnswer.aggregate","QuizAttemptAnswerOption.findUnique","QuizAttemptAnswerOption.findUniqueOrThrow","QuizAttemptAnswerOption.findFirst","QuizAttemptAnswerOption.findFirstOrThrow","QuizAttemptAnswerOption.findMany","QuizAttemptAnswerOption.createOne","QuizAttemptAnswerOption.createMany","QuizAttemptAnswerOption.createManyAndReturn","QuizAttemptAnswerOption.updateOne","QuizAttemptAnswerOption.updateMany","QuizAttemptAnswerOption.updateManyAndReturn","QuizAttemptAnswerOption.upsertOne","QuizAttemptAnswerOption.deleteOne","QuizAttemptAnswerOption.deleteMany","QuizAttemptAnswerOption.groupBy","QuizAttemptAnswerOption.aggregate","QuizQuestion.findUnique","QuizQuestion.findUniqueOrThrow","QuizQuestion.findFirst","QuizQuestion.findFirstOrThrow","QuizQuestion.findMany","QuizQuestion.createOne","QuizQuestion.createMany","QuizQuestion.createManyAndReturn","QuizQuestion.updateOne","QuizQuestion.updateMany","QuizQuestion.updateManyAndReturn","QuizQuestion.upsertOne","QuizQuestion.deleteOne","QuizQuestion.deleteMany","QuizQuestion.groupBy","QuizQuestion.aggregate","QuizQuestionOption.findUnique","QuizQuestionOption.findUniqueOrThrow","QuizQuestionOption.findFirst","QuizQuestionOption.findFirstOrThrow","QuizQuestionOption.findMany","QuizQuestionOption.createOne","QuizQuestionOption.createMany","QuizQuestionOption.createManyAndReturn","QuizQuestionOption.updateOne","QuizQuestionOption.updateMany","QuizQuestionOption.updateManyAndReturn","QuizQuestionOption.upsertOne","QuizQuestionOption.deleteOne","QuizQuestionOption.deleteMany","QuizQuestionOption.groupBy","QuizQuestionOption.aggregate","School.findUnique","School.findUniqueOrThrow","School.findFirst","School.findFirstOrThrow","School.findMany","School.createOne","School.createMany","School.createManyAndReturn","School.updateOne","School.updateMany","School.updateManyAndReturn","School.upsertOne","School.deleteOne","School.deleteMany","School.groupBy","School.aggregate","StaffProfile.findUnique","StaffProfile.findUniqueOrThrow","StaffProfile.findFirst","StaffProfile.findFirstOrThrow","StaffProfile.findMany","StaffProfile.createOne","StaffProfile.createMany","StaffProfile.createManyAndReturn","StaffProfile.updateOne","StaffProfile.updateMany","StaffProfile.updateManyAndReturn","StaffProfile.upsertOne","StaffProfile.deleteOne","StaffProfile.deleteMany","StaffProfile.groupBy","StaffProfile.aggregate","StudentAcademicProfile.findUnique","StudentAcademicProfile.findUniqueOrThrow","StudentAcademicProfile.findFirst","StudentAcademicProfile.findFirstOrThrow","StudentAcademicProfile.findMany","StudentAcademicProfile.createOne","StudentAcademicProfile.createMany","StudentAcademicProfile.createManyAndReturn","StudentAcademicProfile.updateOne","StudentAcademicProfile.updateMany","StudentAcademicProfile.updateManyAndReturn","StudentAcademicProfile.upsertOne","StudentAcademicProfile.deleteOne","StudentAcademicProfile.deleteMany","StudentAcademicProfile.groupBy","StudentAcademicProfile.aggregate","StudentAttendance.findUnique","StudentAttendance.findUniqueOrThrow","StudentAttendance.findFirst","StudentAttendance.findFirstOrThrow","StudentAttendance.findMany","StudentAttendance.createOne","StudentAttendance.createMany","StudentAttendance.createManyAndReturn","StudentAttendance.updateOne","StudentAttendance.updateMany","StudentAttendance.updateManyAndReturn","StudentAttendance.upsertOne","StudentAttendance.deleteOne","StudentAttendance.deleteMany","StudentAttendance.groupBy","StudentAttendance.aggregate","StudentCourseResult.findUnique","StudentCourseResult.findUniqueOrThrow","StudentCourseResult.findFirst","StudentCourseResult.findFirstOrThrow","StudentCourseResult.findMany","StudentCourseResult.createOne","StudentCourseResult.createMany","StudentCourseResult.createManyAndReturn","StudentCourseResult.updateOne","StudentCourseResult.updateMany","StudentCourseResult.updateManyAndReturn","StudentCourseResult.upsertOne","StudentCourseResult.deleteOne","StudentCourseResult.deleteMany","StudentCourseResult.groupBy","StudentCourseResult.aggregate","StudentPastAcademicProfile.findUnique","StudentPastAcademicProfile.findUniqueOrThrow","StudentPastAcademicProfile.findFirst","StudentPastAcademicProfile.findFirstOrThrow","StudentPastAcademicProfile.findMany","StudentPastAcademicProfile.createOne","StudentPastAcademicProfile.createMany","StudentPastAcademicProfile.createManyAndReturn","StudentPastAcademicProfile.updateOne","StudentPastAcademicProfile.updateMany","StudentPastAcademicProfile.updateManyAndReturn","StudentPastAcademicProfile.upsertOne","StudentPastAcademicProfile.deleteOne","StudentPastAcademicProfile.deleteMany","StudentPastAcademicProfile.groupBy","StudentPastAcademicProfile.aggregate","StudentTermEnrollment.findUnique","StudentTermEnrollment.findUniqueOrThrow","StudentTermEnrollment.findFirst","StudentTermEnrollment.findFirstOrThrow","StudentTermEnrollment.findMany","StudentTermEnrollment.createOne","StudentTermEnrollment.createMany","StudentTermEnrollment.createManyAndReturn","StudentTermEnrollment.updateOne","StudentTermEnrollment.updateMany","StudentTermEnrollment.updateManyAndReturn","StudentTermEnrollment.upsertOne","StudentTermEnrollment.deleteOne","StudentTermEnrollment.deleteMany","StudentTermEnrollment.groupBy","StudentTermEnrollment.aggregate","StudentTermRegistration.findUnique","StudentTermRegistration.findUniqueOrThrow","StudentTermRegistration.findFirst","StudentTermRegistration.findFirstOrThrow","StudentTermRegistration.findMany","StudentTermRegistration.createOne","StudentTermRegistration.createMany","StudentTermRegistration.createManyAndReturn","StudentTermRegistration.updateOne","StudentTermRegistration.updateMany","StudentTermRegistration.updateManyAndReturn","StudentTermRegistration.upsertOne","StudentTermRegistration.deleteOne","StudentTermRegistration.deleteMany","StudentTermRegistration.groupBy","StudentTermRegistration.aggregate","Student.findUnique","Student.findUniqueOrThrow","Student.findFirst","Student.findFirstOrThrow","Student.findMany","Student.createOne","Student.createMany","Student.createManyAndReturn","Student.updateOne","Student.updateMany","Student.updateManyAndReturn","Student.upsertOne","Student.deleteOne","Student.deleteMany","Student.groupBy","Student.aggregate","Teacher.findUnique","Teacher.findUniqueOrThrow","Teacher.findFirst","Teacher.findFirstOrThrow","Teacher.findMany","Teacher.createOne","Teacher.createMany","Teacher.createManyAndReturn","Teacher.updateOne","Teacher.updateMany","Teacher.updateManyAndReturn","Teacher.upsertOne","Teacher.deleteOne","Teacher.deleteMany","Teacher.groupBy","Teacher.aggregate","User.findUnique","User.findUniqueOrThrow","User.findFirst","User.findFirstOrThrow","User.findMany","User.createOne","User.createMany","User.createManyAndReturn","User.updateOne","User.updateMany","User.updateManyAndReturn","User.upsertOne","User.deleteOne","User.deleteMany","User.groupBy","User.aggregate","AND","OR","NOT","id","uid","name","email","passwordHash","phone","profileImage","imagePublicId","UserRole","role","UserStatus","status","isEmailVerified","isPhoneVerified","isFirstPasswordChanged","accessList","createdAt","updatedAt","equals","in","notIn","lt","lte","gt","gte","not","AccessList","has","hasEvery","hasSome","contains","startsWith","endsWith","every","some","none","userId","employeeOId","fatherName","motherName","district","upazilla","address","DesignationType","designation","dateOfBirth","joiningDate","EmploymentStatus","employmentStatus","officeLocation","schoolId","disciplineId","studentId","admissionSession","admissionDate","ProfileStatus","academicTermId","academicYear","academicRegTerm","TermRegistrationStatus","registeredAt","approvedAt","remarks","termId","EnrollmentStatus","termGpa","cumulativeGpa","creditsAttempted","creditsEarned","resultPublishedAt","ResultReviewStatus","reviewStatus","reviewedById","reviewedAt","reviewRemarks","PreviousExamType","examName","passingYear","gpa","board","enrollmentId","offeredCourseId","courseCode","courseTitle","courseCredit","assessmentBreakdown","returnRemarks","finalExamMarks","autoAttendanceMarks","attendanceMarksOverride","attendanceOverriddenById","attendanceOverriddenAt","totalMarks","gradePoint","letterGrade","isFinalized","finalizedAt","string_contains","string_starts_with","string_ends_with","array_starts_with","array_ends_with","array_contains","classSessionId","AttendanceStatus","AttendanceSource","source","markedByTeacherId","markedAt","totalCreditsAttempted","totalCreditsEarned","AcademicStanding","academicStanding","employeeNumber","jobTitle","code","description","OrganizationStatus","deanId","questionId","optionText","isCorrect","displayOrder","quizId","questionText","QuizQuestionType","type","marks","isRequired","answerId","optionId","attemptId","marksAwarded","attemptNumber","startedAt","submittedAt","QuizAttemptStatus","totalQuestions","attemptedCount","correctCount","wrongCount","obtainedMarks","assessmentId","title","instructions","startAt","endAt","durationMinutes","maxAttempts","shuffleQuestions","shuffleOptions","QuizStatus","courseId","instructorIds","capacity","OfferedCourseStatus","isCompulsory","messageId","memberId","seenAt","examSessionId","ExamType","examType","roomId","examDate","startTime","endTime","ExamScheduleStatus","buildingNumber","roomNumber","isActive","buildingNumber_roomNumber","headId","DisciplineResultStatus","submittedById","returnedById","returnedAt","credit","isOffered","CourseStatus","classScheduleId","teacherId","sessionDate","ClassSessionStatus","attendanceStartedAt","attendanceSubmittedAt","classroomId","WeekDay","day","roomNo","RoomType","roomType","floorNo","RoomStatus","academicBuildingId","chatGroupId","senderId","content","ChatMessageType","fileUrl","fileName","filePublicId","fileMimeType","fileSize","fileResourceType","replyToMessageId","editedAt","deletedAt","ChatMessagePolicy","messagePolicy","updatedById","ChatGroupRole","ChatMemberStatus","canSendMessage","joinedAt","removedAt","image","year","termNo","academicSession","startDate","endDate","registrationStart","registrationEnd","TermStatus","isCurrent","resultsPublishedAt","resultsPublishedById","completedAt","year_termNo_academicSession","date","AcademicCalendarDayType","floors","location","registrationId","isLeadInstructor","assignedAt","studentCourseResultId","assessmentComponentId","marksObtained","evaluatedAt","createdById","AssessmentType","maxMarks","AssessmentSection","section","AssignmentStatus","schoolId_name","schoolId_code","messageId_memberId","chatGroupId_userId","attemptId_questionId","answerId_optionId","quizId_studentId_attemptNumber","offeredCourseId_teacherId","classScheduleId_sessionDate","offeredCourseId_examType","academicBuildingId_roomNo","classSessionId_studentId","studentId_examName_passingYear","studentCourseResultId_assessmentComponentId","enrollmentId_offeredCourseId","termId_disciplineId","registrationId_offeredCourseId","studentId_academicTermId","disciplineId_courseId_termId","studentId_termId","offeredCourseId_name","is","isNot","connectOrCreate","upsert","disconnect","delete","connect","createMany","set","updateMany","deleteMany","increment","decrement","multiply","divide","push"]'),
+  graph: "_xb0AvAEEwsAAL4KACAqAADACgAgVAAAvwoAIM0FAAC6CgAwzgUAAMkBABDPBQAAugoAMNAFAQAAAAHSBQEA7wgAIdsFAAC9CscHIuAFQAD0CAAh4QVAAPQIACGhBgEA7wgAIcoGAgDWCQAhzgYAALsKwwci0AYgAPMIACHBBwEA7wgAIcMHEACxCQAhxQcAALwKxQcj2wcAALYLACABAAAAAQAgGgMAAPUIACAjAAD2CAAgNgAA9wgAIEMAAPgIACBEAAD5CAAgRQAA-ggAIEYAAPsIACDNBQAA7ggAMM4FAAADABDPBQAA7ggAMNAFAQDvCAAh0QUBAPAIACHSBQEA7wgAIdMFAQDvCAAh1AUBAO8IACHVBQEA7wgAIdYFAQDvCAAh1wUBAPAIACHZBQAA8QjZBSLbBQAA8gjbBSLcBSAA8wgAId0FIADzCAAh3gUgAPMIACHfBQAA3ggAIOAFQAD0CAAh4QVAAPQIACEBAAAAAwAgGgEAAMMKACACAADECgAgBAAAxQoAIBYAAKAKACAXAADGCgAgGAAAoQoAICYAAMcKACA1AADaCQAgzQUAAMEKADDOBQAABQAQzwUAAMEKADDQBQEA7wgAIdsFAADCCogGIuAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH9BUAA9AgAIYMGAQDvCAAhhAYBAO8IACGFBgEA8AgAIYYGQAD0CAAhAQAAAAUAIAwDAACzCQAgzQUAALAJADDOBQAABwAQzwUAALAJADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIZIGEACxCQAhvQYQALEJACG-BhAAsQkAIcAGAACyCcAGIgEAAAAHACAVAwAAswkAIA8AAKMLACAVAACvCwAgzQUAALMLADDOBQAACQAQzwUAALMLADDQBQEA7wgAIdsFAAC0C5EGIuAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIY8GAQDvCAAhkQYQAPgKACGSBhAA-AoAIZMGEAD4CgAhlAYQAPgKACGVBkAAnQoAIZcGAAC1C5cGIpgGAQDwCAAhmQZAAJ0KACGaBgEA8AgAIQsDAADEEQAgDwAAjxQAIBUAAJMUACCRBgAAtwsAIJIGAAC3CwAgkwYAALcLACCUBgAAtwsAIJUGAAC3CwAgmAYAALcLACCZBgAAtwsAIJoGAAC3CwAgFgMAALMJACAPAACjCwAgFQAArwsAIM0FAACzCwAwzgUAAAkAEM8FAACzCwAw0AUBAAAAAdsFAAC0C5EGIuAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIY8GAQDvCAAhkQYQAPgKACGSBhAA-AoAIZMGEAD4CgAhlAYQAPgKACGVBkAAnQoAIZcGAAC1C5cGIpgGAQDwCAAhmQZAAJ0KACGaBgEA8AgAIdoHAACyCwAgAwAAAAkAIAUAAAoAMAYAAAsAIBkBAADDCgAgCQEA7wgAIQ8AAKMLACAbAACPCwAgOAAAsQsAIE4AAK4LACBPAADPCgAgUAAArwsAIFEAALALACBSAACqCwAgUwAAhgsAIM0FAACsCwAwzgUAAA0AEM8FAACsCwAw0AUBAO8IACHbBQAArQvsBiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGJBgEA7wgAIY8GAQDvCAAh6AYBAO8IACHpBgAA3AkAIOoGAgDVCQAh7AYgAPMIACELAQAAyhEAIA8AAI8UACAbAACKFAAgOAAA-hMAIE4AAJIUACBPAAD2EwAgUAAAkxQAIFEAAJQUACBSAACRFAAgUwAAhxQAIOoGAAC3CwAgGgEAAMMKACAJAQDvCAAhDwAAowsAIBsAAI8LACA4AACxCwAgTgAArgsAIE8AAM8KACBQAACvCwAgUQAAsAsAIFIAAKoLACBTAACGCwAgzQUAAKwLADDOBQAADQAQzwUAAKwLADDQBQEAAAAB2wUAAK0L7AYi4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhiQYBAO8IACGPBgEA7wgAIegGAQDvCAAh6QYAANwJACDqBgIA1QkAIewGIADzCAAh2QcAAKsLACADAAAADQAgBQAADgAwBgAADwAgAwAAAAkAIAUAAAoAMAYAAAsAIBEDAACzCQAgCQAAowsAIAwAAKoLACDNBQAAqAsAMM4FAAASABDPBQAAqAsAMNAFAQDvCAAh2wUAAKkLjAYi4AVAAPQIACHhBUAA9AgAIYQGAQDvCAAhiAYBAO8IACGJBgEA7wgAIYoGAQDvCAAhjAZAAJ0KACGNBkAAnQoAIY4GAQDwCAAhBgMAAMQRACAJAACPFAAgDAAAkRQAIIwGAAC3CwAgjQYAALcLACCOBgAAtwsAIBIDAACzCQAgCQAAowsAIAwAAKoLACDNBQAAqAsAMM4FAAASABDPBQAAqAsAMNAFAQAAAAHbBQAAqQuMBiLgBUAA9AgAIeEFQAD0CAAhhAYBAO8IACGIBgEA7wgAIYkGAQDvCAAhigYBAO8IACGMBkAAnQoAIY0GQACdCgAhjgYBAPAIACHYBwAApwsAIAMAAAASACAFAAATADAGAAAUACALCgAApgsAIAsAAL4KACDNBQAApQsAMM4FAAAWABDPBQAApQsAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIYwGQAD0CAAhoQYBAO8IACG6BwEA7wgAIQIKAACQFAAgCwAAkBMAIAwKAACmCwAgCwAAvgoAIM0FAAClCwAwzgUAABYAEM8FAAClCwAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACGMBkAA9AgAIaEGAQDvCAAhugcBAO8IACHXBwAApAsAIAMAAAAWACAFAAAXADAGAAAYACABAAAAFgAgEAEAAMMKACAPAACjCwAgzQUAAKELADDOBQAAGwAQzwUAAKELADDQBQEA7wgAIdsFAACiC_4GIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIY4GAQDwCAAhjwYBAO8IACHXBkAAnQoAIf4GAQDwCAAh_wYBAPAIACGAB0AAnQoAIQcBAADKEQAgDwAAjxQAII4GAAC3CwAg1wYAALcLACD-BgAAtwsAIP8GAAC3CwAggAcAALcLACARAQAAwwoAIA8AAKMLACDNBQAAoQsAMM4FAAAbABDPBQAAoQsAMNAFAQAAAAHbBQAAogv-BiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGOBgEA8AgAIY8GAQDvCAAh1wZAAJ0KACH-BgEA8AgAIf8GAQDwCAAhgAdAAJ0KACHWBwAAoAsAIAMAAAAbACAFAAAcADAGAAAdACABAAAADQAgAQAAAAkAIAEAAAASACABAAAAGwAgGwsAAJUKACARAACfCwAgFAAAvwoAIM0FAACdCwAwzgUAACMAEM8FAACdCwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhlAYQAPgKACGgBgEA7wgAIaEGAQDwCAAhogYBAPAIACGjBgEA8AgAIaQGEAD4CgAhpQYAAJ4LACCmBgEA8AgAIacGEAD4CgAhqAYQAPgKACGpBhAA-AoAIaoGAQDwCAAhqwZAAJ0KACGsBhAA-AoAIa0GEAD4CgAhrgYBAPAIACGvBiAA8wgAIbAGQACdCgAhEwsAAJATACARAACOFAAgFAAA8RMAIJQGAAC3CwAgoQYAALcLACCiBgAAtwsAIKMGAAC3CwAgpAYAALcLACClBgAAtwsAIKYGAAC3CwAgpwYAALcLACCoBgAAtwsAIKkGAAC3CwAgqgYAALcLACCrBgAAtwsAIKwGAAC3CwAgrQYAALcLACCuBgAAtwsAILAGAAC3CwAgHAsAAJUKACARAACfCwAgFAAAvwoAIM0FAACdCwAwzgUAACMAEM8FAACdCwAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACGUBhAA-AoAIaAGAQDvCAAhoQYBAPAIACGiBgEA8AgAIaMGAQDwCAAhpAYQAPgKACGlBgAAngsAIKYGAQDwCAAhpwYQAPgKACGoBhAA-AoAIakGEAD4CgAhqgYBAPAIACGrBkAAnQoAIawGEAD4CgAhrQYQAPgKACGuBgEA8AgAIa8GIADzCAAhsAZAAJ0KACHVBwAAnAsAIAMAAAAjACAFAAAkADAGAAAlACABAAAADQAgDRIAAJsLACATAADYCQAgzQUAAJoLADDOBQAAKAAQzwUAAJoLADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGOBgEA8AgAIb0HAQDvCAAhvgcBAO8IACG_BxAA-AoAIcAHQACdCgAhBRIAAI0UACATAAChEgAgjgYAALcLACC_BwAAtwsAIMAHAAC3CwAgDhIAAJsLACATAADYCQAgzQUAAJoLADDOBQAAKAAQzwUAAJoLADDQBQEAAAAB4AVAAPQIACHhBUAA9AgAIY4GAQDwCAAhvQcBAO8IACG-BwEA7wgAIb8HEAD4CgAhwAdAAJ0KACHUBwAAmQsAIAMAAAAoACAFAAApADAGAAAqACABAAAAKAAgAQAAACMAIAwDAACzCQAgzQUAAJcLADDOBQAALgAQzwUAAJcLADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIZwGAACYC5wGIp0GAgDWCQAhngYQALEJACGfBgEA8AgAIQIDAADEEQAgnwYAALcLACANAwAAswkAIM0FAACXCwAwzgUAAC4AEM8FAACXCwAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIZwGAACYC5wGIp0GAgDWCQAhngYQALEJACGfBgEA8AgAIdMHAACWCwAgAwAAAC4AIAUAAC8AMAYAADAAIAMAAAASACAFAAATADAGAAAUACAQAwAAswkAICcAAJULACAoAAD2CAAgzQUAAJILADDOBQAAMwAQzwUAAJILADDQBQEA7wgAIdsFAACTC7kGIuAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIY4GAQDwCAAhtwYBAO8IACG6BgAAlAu6BiK7BgEA8AgAIbwGQACdCgAhBgMAAMQRACAnAACMFAAgKAAAxREAII4GAAC3CwAguwYAALcLACC8BgAAtwsAIBEDAACzCQAgJwAAlQsAICgAAPYIACDNBQAAkgsAMM4FAAAzABDPBQAAkgsAMNAFAQAAAAHbBQAAkwu5BiLgBUAA9AgAIeEFQAD0CAAhhAYBAO8IACGOBgEA8AgAIbcGAQDvCAAhugYAAJQLugYiuwYBAPAIACG8BkAAnQoAIdIHAACRCwAgAwAAADMAIAUAADQAMAYAADUAIBEaAACOCwAgGwAAjwsAIB4AAJALACDNBQAAiwsAMM4FAAA3ABDPBQAAiwsAMNAFAQDvCAAh2wUAAI0Lkgci4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3wYBAO8IACHqBgIA1QkAIY0HAQDvCAAhjwcAAIwLjwcikAcCANYJACGSBwEA7wgAIQUaAACJFAAgGwAAihQAIB4AAIsUACDEBgAAtwsAIOoGAAC3CwAgEhoAAI4LACAbAACPCwAgHgAAkAsAIM0FAACLCwAwzgUAADcAEM8FAACLCwAw0AUBAAAAAdsFAACNC5IHIuAFQAD0CAAh4QVAAPQIACHEBgEA8AgAId8GAQDvCAAh6gYCANUJACGNBwEA7wgAIY8HAACMC48HIpAHAgDWCQAhkgcBAO8IACHRBwAAigsAIAMAAAA3ACAFAAA4ADAGAAA5ACABAAAANwAgDwsAAL4KACAfAACHCwAgIAAA0AoAIM0FAACICwAwzgUAADwAEM8FAACICwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhoQYBAO8IACH1BgEA7wgAIfYGAQDvCAAh-gYgAPMIACGKBwEA7wgAIYwHAACJC4wHIgMLAACQEwAgHwAAiBQAICAAAPcTACAPCwAAvgoAIB8AAIcLACAgAADQCgAgzQUAAIgLADDOBQAAPAAQzwUAAIgLADDQBQEAAAAB4AVAAPQIACHhBUAA9AgAIaEGAQDvCAAh9QYBAO8IACH2BgEA7wgAIfoGIADzCAAhigcBAO8IACGMBwAAiQuMByIDAAAAPAAgBQAAPQAwBgAAPgAgDgwAAIYLACAdAACHCwAgzQUAAIQLADDOBQAAQAAQzwUAAIQLADDQBQEA7wgAIdsFAACFC_gGIuAFQAD0CAAh4QVAAPQIACHfBgEA8AgAIfMGAQDvCAAh9AZAAPQIACH1BkAA9AgAIfYGQAD0CAAhAwwAAIcUACAdAACIFAAg3wYAALcLACAODAAAhgsAIB0AAIcLACDNBQAAhAsAMM4FAABAABDPBQAAhAsAMNAFAQAAAAHbBQAAhQv4BiLgBUAA9AgAIeEFQAD0CAAh3wYBAPAIACHzBgEA7wgAIfQGQAD0CAAh9QZAAPQIACH2BkAA9AgAIQMAAABAACAFAABBADAGAABCACAJCwAAvgoAIBwAAIMLACDNBQAAgQsAMM4FAABEABDPBQAAgQsAMNAFAQDvCAAhoQYBAO8IACHwBgEA7wgAIfIGAACCC_IGIgILAACQEwAgHAAAhhQAIAoLAAC-CgAgHAAAgwsAIM0FAACBCwAwzgUAAEQAEM8FAACBCwAw0AUBAAAAAaEGAQDvCAAh8AYBAO8IACHyBgAAggvyBiLQBwAAgAsAIAMAAABEACAFAABFADAGAABGACABAAAARAAgAQAAADwAIAEAAABAACATIQAA_woAICMAAPsKACAmAADHCgAgzQUAAP0KADDOBQAASwAQzwUAAP0KADDQBQEA7wgAIdsFAAD-CogHIuAFQAD0CAAh4QVAAPQIACGOBgEA8AgAIbAGQACdCgAh9QYBAO8IACH2BgEA7wgAIYQHAQDvCAAhhQcBAO8IACGGB0AA9AgAIYgHQACdCgAhiQdAAJ0KACEHIQAAhRQAICMAAMURACAmAAD1EwAgjgYAALcLACCwBgAAtwsAIIgHAAC3CwAgiQcAALcLACAUIQAA_woAICMAAPsKACAmAADHCgAgzQUAAP0KADDOBQAASwAQzwUAAP0KADDQBQEAAAAB2wUAAP4KiAci4AVAAPQIACHhBUAA9AgAIY4GAQDwCAAhsAZAAJ0KACH1BgEA7wgAIfYGAQDvCAAhhAcBAO8IACGFBwEA7wgAIYYHQAD0CAAhiAdAAJ0KACGJB0AAnQoAIc8HAAD8CgAgAwAAAEsAIAUAAEwAMAYAAE0AIAEAAABLACAKCwAAvgoAICMAAPsKACDNBQAA-goAMM4FAABQABDPBQAA-goAMNAFAQDvCAAhoQYBAO8IACGFBwEA7wgAIbsHIADzCAAhvAdAAPQIACECCwAAkBMAICMAAMURACALCwAAvgoAICMAAPsKACDNBQAA-goAMM4FAABQABDPBQAA-goAMNAFAQAAAAGhBgEA7wgAIYUHAQDvCAAhuwcgAPMIACG8B0AA9AgAIc4HAAD5CgAgAwAAAFAAIAUAAFEAMAYAAFIAIAMAAABLACAFAABMADAGAABNACADAAAAMwAgBQAANAAwBgAANQAgAQAAAFAAIAEAAABLACABAAAAMwAgAwAAADMAIAUAADQAMAYAADUAIAEAAAAzACAaAQAAwwoAIAIAAMQKACAgAADQCgAgIgAAzAoAICQAAM8KACAlAADHCgAgzQUAAM0KADDOBQAAWwAQzwUAAM0KADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfUFAQDvCAAh9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIfwFAADOCvwFI_0FQAD0CAAh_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-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_QVAAPQIACH-BUAAnQoAIYAGAADLCoAGIoIGAQDvCAAhgwYBAO8IACHBBgEA7wgAIcIGAQDvCAAhAQAAAIEBACARAgAAxAoAIDgAANgKACA-AADgCgAgQgAAlgoAIM0FAADiCgAwzgUAAIMBABDPBQAA4goAMNAFAQDvCAAh2QUAAOMKpAci2wUAAOQKpQci4AVAAPQIACHhBUAA9AgAIfQFAQDvCAAhkwcBAO8IACGlByAA8wgAIaYHQAD0CAAhpwdAAJ0KACEFAgAA-xEAIDgAAPoTACA-AAD9EwAgQgAAkRMAIKcHAAC3CwAgEgIAAMQKACA4AADYCgAgPgAA4AoAIEIAAJYKACDNBQAA4goAMM4FAACDAQAQzwUAAOIKADDQBQEAAAAB2QUAAOMKpAci2wUAAOQKpQci4AVAAPQIACHhBUAA9AgAIfQFAQDvCAAhkwcBAO8IACGlByAA8wgAIaYHQAD0CAAhpwdAAJ0KACHKBwAA4QoAIAMAAACDAQAgBQAAhAEAMAYAAIUBACABAAAADQAgAwAAAIMBACAFAACEAQAwBgAAhQEAIBg4AADYCgAgOQAA3AoAIDoAAN8KACA7AACWCgAgPgAA4AoAIM0FAADdCgAwzgUAAIkBABDPBQAA3QoAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIc4GAADeCpcHIpMHAQDvCAAhlAcBAO8IACGVBwEA8AgAIZcHAQDwCAAhmAcBAPAIACGZBwEA8AgAIZoHAQDwCAAhmwcCANUJACGcBwEA8AgAIZ0HAQDwCAAhngdAAJ0KACGfB0AAnQoAIQ84AAD6EwAgOQAA_BMAIDoAAPsTACA7AACREwAgPgAA_RMAIJUHAAC3CwAglwcAALcLACCYBwAAtwsAIJkHAAC3CwAgmgcAALcLACCbBwAAtwsAIJwHAAC3CwAgnQcAALcLACCeBwAAtwsAIJ8HAAC3CwAgGDgAANgKACA5AADcCgAgOgAA3woAIDsAAJYKACA-AADgCgAgzQUAAN0KADDOBQAAiQEAEM8FAADdCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACHOBgAA3gqXByKTBwEA7wgAIZQHAQDvCAAhlQcBAPAIACGXBwEA8AgAIZgHAQDwCAAhmQcBAPAIACGaBwEA8AgAIZsHAgDVCQAhnAcBAPAIACGdBwEA8AgAIZ4HQACdCgAhnwdAAJ0KACEDAAAAiQEAIAUAAIoBADAGAACLAQAgAQAAAIkBACADAAAAiQEAIAUAAIoBADAGAACLAQAgCTwAANsKACA9AADcCgAgzQUAANoKADDOBQAAjwEAEM8FAADaCgAw0AUBAO8IACHtBgEA7wgAIe4GAQDvCAAh7wZAAPQIACECPAAA-xMAID0AAPwTACAKPAAA2woAID0AANwKACDNBQAA2goAMM4FAACPAQAQzwUAANoKADDQBQEAAAAB7QYBAO8IACHuBgEA7wgAIe8GQAD0CAAhyQcAANkKACADAAAAjwEAIAUAAJABADAGAACRAQAgAQAAAIkBACABAAAAjwEAIAs4AADYCgAgQAAAuwkAIM0FAADWCgAwzgUAAJUBABDPBQAA1goAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIZMHAQDvCAAhoQcAANcKoQciogcBAPAIACEBAAAAlQEAIAEAAAADACABAAAAgwEAIAEAAACJAQAgAwAAAIkBACAFAACKAQAwBgAAiwEAIAMAAACPAQAgBQAAkAEAMAYAAJEBACABAAAAiQEAIAEAAACPAQAgAzgAAPoTACBAAAD7EQAgogcAALcLACALOAAA2AoAIEAAALsJACDNBQAA1goAMM4FAACVAQAQzwUAANYKADDQBQEAAAAB4AVAAPQIACHhBUAA9AgAIZMHAQAAAAGhBwAA1wqhByKiBwEA8AgAIQMAAACVAQAgBQAAngEAMAYAAJ8BACARRwAAuwkAIEgAALwJACBJAAC9CQAgSgAAvgkAIM0FAAC5CQAwzgUAAKEBABDPBQAAuQkAMNAFAQDvCAAh0gUBAO8IACHTBQEA8AgAIdUFAQDwCAAh2wUAALoJxgYi4AVAAPQIACHhBUAA9AgAIcMGAQDvCAAhxAYBAPAIACHGBgEA8AgAIQEAAAChAQAgFgcAAJ8KACAMAADUCgAgIgAAzAoAIEkAAL0JACBKAAC-CQAgSwAAuwkAIEwAAKIKACBNAADVCgAgzQUAANMKADDOBQAAowEAEM8FAADTCgAw0AUBAO8IACHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAPAIACEBAAAAowEAIAEAAACDAQAgAQAAAJUBACAMBwAAwxMAIAwAAPgTACAiAADJEQAgSQAA_REAIEoAAP4RACBLAAD7EQAgTAAAxhMAIE0AAPkTACDTBQAAtwsAINUFAAC3CwAgxAYAALcLACD8BgAAtwsAIBgHAACfCgAgDAAA1AoAICIAAMwKACBJAAC9CQAgSgAAvgkAIEsAALsJACBMAACiCgAgTQAA1QoAIM0FAADTCgAwzgUAAKMBABDPBQAA0woAMNAFAQAAAAHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAAAAAccHAADRCgAgyAcAANIKACADAAAAowEAIAUAAKcBADAGAACoAQAgCgEAAMoRACACAAD7EQAgIAAA9xMAICIAAMkRACAkAAD2EwAgJQAA9RMAIPoFAAC3CwAg_AUAALcLACD-BQAAtwsAIIEGAAC3CwAgGgEAAMMKACACAADECgAgIAAA0AoAICIAAMwKACAkAADPCgAgJQAAxwoAIM0FAADNCgAwzgUAAFsAEM8FAADNCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACH0BQEAAAAB9QUBAAAAAfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH8BQAAzgr8BSP9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYigQYBAPAIACGCBgEA7wgAIYMGAQDvCAAhAwAAAFsAIAUAAKoBADAGAACrAQAgBQEAAMoRACACAAD7EQAgIgAAyREAIPoFAAC3CwAg_gUAALcLACAWAQAAwwoAIAIAAMQKACAiAADMCgAgzQUAAMoKADDOBQAAgQEAEM8FAADKCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACH0BQEAAAAB9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIf0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKCBgEA7wgAIYMGAQDvCAAhwQYBAAAAAcIGAQDvCAAhAwAAAIEBACAFAACtAQAwBgAArgEAIAEAAACjAQAgAQAAAFsAIAEAAACBAQAgAQAAAAMAIAMAAABbACAFAACqAQAwBgAAqwEAIAMAAACBAQAgBQAArQEAMAYAAK4BACAQAQAAwwoAIAcAAJ8KACDNBQAAyAoAMM4FAAC2AQAQzwUAAMgKADDQBQEA7wgAIdsFAADJCoQHIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIaIGAQDvCAAhxAYBAPAIACHOBgEA8AgAId8GAQDvCAAhgQcQALEJACGCByAA8wgAIQQBAADKEQAgBwAAwxMAIMQGAAC3CwAgzgYAALcLACAQAQAAwwoAIAcAAJ8KACDNBQAAyAoAMM4FAAC2AQAQzwUAAMgKADDQBQEAAAAB2wUAAMkKhAci4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhogYBAO8IACHEBgEA8AgAIc4GAQDwCAAh3wYBAO8IACGBBxAAsQkAIYIHIADzCAAhAwAAALYBACAFAAC3AQAwBgAAuAEAIAMAAAANACAFAAAOADAGAAAPACABAAAADQAgAwAAAA0AIAUAAA4AMAYAAA8AIAMAAAAbACAFAAAcADAGAAAdACAKAQAAyhEAIAIAAPsRACAEAADzEwAgFgAAxBMAIBcAAPQTACAYAADFEwAgJgAA9RMAIDUAAKMSACD6BQAAtwsAIIUGAAC3CwAgGgEAAMMKACACAADECgAgBAAAxQoAIBYAAKAKACAXAADGCgAgGAAAoQoAICYAAMcKACA1AADaCQAgzQUAAMEKADDOBQAABQAQzwUAAMEKADDQBQEAAAAB2wUAAMIKiAYi4AVAAPQIACHhBUAA9AgAIfQFAQAAAAH2BQEA7wgAIfcFAQDvCAAh-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_QVAAPQIACGDBgEA7wgAIYQGAQAAAAGFBgEA8AgAIYYGQAD0CAAhAwAAAAUAIAUAAL4BADAGAAC_AQAgAQAAAFsAIAEAAACBAQAgAQAAALYBACABAAAADQAgAQAAABsAIAEAAAAFACADAAAAUAAgBQAAUQAwBgAAUgAgAwAAACMAIAUAACQAMAYAACUAIBILAAC-CgAgKgAAwAoAIFQAAL8KACDNBQAAugoAMM4FAADJAQAQzwUAALoKADDQBQEA7wgAIdIFAQDvCAAh2wUAAL0Kxwci4AVAAPQIACHhBUAA9AgAIaEGAQDvCAAhygYCANYJACHOBgAAuwrDByLQBiAA8wgAIcEHAQDvCAAhwwcQALEJACHFBwAAvArFByMECwAAkBMAICoAAPITACBUAADxEwAgxQcAALcLACADAAAAyQEAIAUAAMoBADAGAAABACADAAAAFgAgBQAAFwAwBgAAGAAgAwAAADwAIAUAAD0AMAYAAD4AIAMAAABEACAFAABFADAGAABGACAPCwAAlQoAIDcAAPgIACA_AACWCgAgQQAAlwoAIM0FAACUCgAwzgUAAM8BABDPBQAAlAoAMNAFAQDvCAAh0gUBAO8IACHgBUAA9AgAIeEFQAD0CAAhoQYBAPAIACHEBgEA8AgAIfoGIADzCAAhqAcBAPAIACEBAAAAzwEAIAEAAABQACABAAAAIwAgAQAAAMkBACABAAAAFgAgAQAAADwAIAEAAABEACADAAAAKAAgBQAAKQAwBgAAKgAgFCkAANgJACAzAADZCQAgNAAA2gkAIM0FAADUCQAwzgUAANgBABDPBQAA1AkAMNAFAQDvCAAh2wUAANcJ6AYi4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3gYBAO8IACHfBgEA7wgAIeAGAQDwCAAh4QZAAPQIACHiBkAA9AgAIeMGAgDVCQAh5AYCANYJACHlBiAA8wgAIeYGIADzCAAhAQAAANgBACABAAAAKAAgAQAAAAEAIAMAAADJAQAgBQAAygEAMAYAAAEAIAMAAADJAQAgBQAAygEAMAYAAAEAIAMAAADJAQAgBQAAygEAMAYAAAEAIA8LAADwEwAgKgAA1g8AIFQAANUPACDQBQEAAAAB0gUBAAAAAdsFAAAAxwcC4AVAAAAAAeEFQAAAAAGhBgEAAAABygYCAAAAAc4GAAAAwwcC0AYgAAAAAcEHAQAAAAHDBxAAAAABxQcAAADFBwMBWgAA3wEAIAzQBQEAAAAB0gUBAAAAAdsFAAAAxwcC4AVAAAAAAeEFQAAAAAGhBgEAAAABygYCAAAAAc4GAAAAwwcC0AYgAAAAAcEHAQAAAAHDBxAAAAABxQcAAADFBwMBWgAA4QEAMAFaAADhAQAwDwsAAO8TACAqAAD-DgAgVAAA_Q4AINAFAQC7CwAh0gUBALsLACHbBQAA-w7HByLgBUAAwQsAIeEFQADBCwAhoQYBALsLACHKBgIA8wsAIc4GAAD5DsMHItAGIAC_CwAhwQcBALsLACHDBxAAhQwAIcUHAAD6DsUHIwIAAAABACBaAADkAQAgDNAFAQC7CwAh0gUBALsLACHbBQAA-w7HByLgBUAAwQsAIeEFQADBCwAhoQYBALsLACHKBgIA8wsAIc4GAAD5DsMHItAGIAC_CwAhwQcBALsLACHDBxAAhQwAIcUHAAD6DsUHIwIAAADJAQAgWgAA5gEAIAIAAADJAQAgWgAA5gEAIAMAAAABACBhAADfAQAgYgAA5AEAIAEAAAABACABAAAAyQEAIAYNAADqEwAgZwAA6xMAIGgAAO4TACBpAADtEwAgagAA7BMAIMUHAAC3CwAgD80FAACwCgAwzgUAAO0BABDPBQAAsAoAMNAFAQDZCAAh0gUBANkIACHbBQAAswrHByLgBUAA3wgAIeEFQADfCAAhoQYBANkIACHKBgIAmgkAIc4GAACxCsMHItAGIADdCAAhwQcBANkIACHDBxAAmwkAIcUHAACyCsUHIwMAAADJAQAgBQAA7AEAMGYAAO0BACADAAAAyQEAIAUAAMoBADAGAAABACABAAAAKgAgAQAAACoAIAMAAAAoACAFAAApADAGAAAqACADAAAAKAAgBQAAKQAwBgAAKgAgAwAAACgAIAUAACkAMAYAACoAIAoSAADTDwAgEwAAhA0AINAFAQAAAAHgBUAAAAAB4QVAAAAAAY4GAQAAAAG9BwEAAAABvgcBAAAAAb8HEAAAAAHAB0AAAAABAVoAAPUBACAI0AUBAAAAAeAFQAAAAAHhBUAAAAABjgYBAAAAAb0HAQAAAAG-BwEAAAABvwcQAAAAAcAHQAAAAAEBWgAA9wEAMAFaAAD3AQAwChIAANEPACATAACCDQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhjgYBALwLACG9BwEAuwsAIb4HAQC7CwAhvwcQAPYLACHAB0AA9AsAIQIAAAAqACBaAAD6AQAgCNAFAQC7CwAh4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhvQcBALsLACG-BwEAuwsAIb8HEAD2CwAhwAdAAPQLACECAAAAKAAgWgAA_AEAIAIAAAAoACBaAAD8AQAgAwAAACoAIGEAAPUBACBiAAD6AQAgAQAAACoAIAEAAAAoACAIDQAA5RMAIGcAAOYTACBoAADpEwAgaQAA6BMAIGoAAOcTACCOBgAAtwsAIL8HAAC3CwAgwAcAALcLACALzQUAAK8KADDOBQAAgwIAEM8FAACvCgAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhjgYBANoIACG9BwEA2QgAIb4HAQDZCAAhvwcQAJAJACHAB0AA_ggAIQMAAAAoACAFAACCAgAwZgAAgwIAIAMAAAAoACAFAAApADAGAAAqACABAAAAUgAgAQAAAFIAIAMAAABQACAFAABRADAGAABSACADAAAAUAAgBQAAUQAwBgAAUgAgAwAAAFAAIAUAAFEAMAYAAFIAIAcLAADVEAAgIwAA7w8AINAFAQAAAAGhBgEAAAABhQcBAAAAAbsHIAAAAAG8B0AAAAABAVoAAIsCACAF0AUBAAAAAaEGAQAAAAGFBwEAAAABuwcgAAAAAbwHQAAAAAEBWgAAjQIAMAFaAACNAgAwBwsAANMQACAjAADtDwAg0AUBALsLACGhBgEAuwsAIYUHAQC7CwAhuwcgAL8LACG8B0AAwQsAIQIAAABSACBaAACQAgAgBdAFAQC7CwAhoQYBALsLACGFBwEAuwsAIbsHIAC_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_CwAhtgdAAMELACECAAAAzgIAIFoAANoCACACAAAAzgIAIFoAANoCACADAAAAywIAIGEAANMCACBiAADYAgAgAQAAAMsCACABAAAAzgIAIAQNAADHEwAgaQAAyRMAIGoAAMgTACDfBgAAtwsAIArNBQAApAoAMM4FAADhAgAQzwUAAKQKADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACHOBgAApQq4ByLfBgEA2ggAIfoGIADdCAAhtgdAAN8IACEDAAAAzgIAIAUAAOACADBmAADhAgAgAwAAAM4CACAFAADPAgAwBgAAywIAIBgHAACfCgAgCAAAoAoAIA4AAKEKACAQAACiCgAgzQUAAJwKADDOBQAA5wIAEM8FAACcCgAw0AUBAAAAAdIFAQDvCAAh2wUAAJ4KsQci4AVAAPQIACHhBUAA9AgAIakHAQDvCAAhqgcBAO8IACGrBwEA7wgAIawHQAD0CAAhrQdAAJ0KACGuB0AAnQoAIa8HQACdCgAhsQcgAPMIACGyB0AAnQoAIbMHAQDwCAAhtAdAAJ0KACG1BwAAowoAIAEAAADkAgAgAQAAAOQCACAXBwAAnwoAIAgAAKAKACAOAAChCgAgEAAAogoAIM0FAACcCgAwzgUAAOcCABDPBQAAnAoAMNAFAQDvCAAh0gUBAO8IACHbBQAAngqxByLgBUAA9AgAIeEFQAD0CAAhqQcBAO8IACGqBwEA7wgAIasHAQDvCAAhrAdAAPQIACGtB0AAnQoAIa4HQACdCgAhrwdAAJ0KACGxByAA8wgAIbIHQACdCgAhswcBAPAIACG0B0AAnQoAIQoHAADDEwAgCAAAxBMAIA4AAMUTACAQAADGEwAgrQcAALcLACCuBwAAtwsAIK8HAAC3CwAgsgcAALcLACCzBwAAtwsAILQHAAC3CwAgAwAAAOcCACAFAADoAgAwBgAA5AIAIAMAAADnAgAgBQAA6AIAMAYAAOQCACADAAAA5wIAIAUAAOgCADAGAADkAgAgFAcAAL8TACAIAADAEwAgDgAAwRMAIBAAAMITACDQBQEAAAAB0gUBAAAAAdsFAAAAsQcC4AVAAAAAAeEFQAAAAAGpBwEAAAABqgcBAAAAAasHAQAAAAGsB0AAAAABrQdAAAAAAa4HQAAAAAGvB0AAAAABsQcgAAAAAbIHQAAAAAGzBwEAAAABtAdAAAAAAQFaAADsAgAgENAFAQAAAAHSBQEAAAAB2wUAAACxBwLgBUAAAAAB4QVAAAAAAakHAQAAAAGqBwEAAAABqwcBAAAAAawHQAAAAAGtB0AAAAABrgdAAAAAAa8HQAAAAAGxByAAAAABsgdAAAAAAbMHAQAAAAG0B0AAAAABAVoAAO4CADABWgAA7gIAMBQHAACXEwAgCAAAmBMAIA4AAJkTACAQAACaEwAg0AUBALsLACHSBQEAuwsAIdsFAACWE7EHIuAFQADBCwAh4QVAAMELACGpBwEAuwsAIaoHAQC7CwAhqwcBALsLACGsB0AAwQsAIa0HQAD0CwAhrgdAAPQLACGvB0AA9AsAIbEHIAC_CwAhsgdAAPQLACGzBwEAvAsAIbQHQAD0CwAhAgAAAOQCACBaAADxAgAgENAFAQC7CwAh0gUBALsLACHbBQAAlhOxByLgBUAAwQsAIeEFQADBCwAhqQcBALsLACGqBwEAuwsAIasHAQC7CwAhrAdAAMELACGtB0AA9AsAIa4HQAD0CwAhrwdAAPQLACGxByAAvwsAIbIHQAD0CwAhswcBALwLACG0B0AA9AsAIQIAAADnAgAgWgAA8wIAIAIAAADnAgAgWgAA8wIAIAMAAADkAgAgYQAA7AIAIGIAAPECACABAAAA5AIAIAEAAADnAgAgCQ0AAJMTACBpAACVEwAgagAAlBMAIK0HAAC3CwAgrgcAALcLACCvBwAAtwsAILIHAAC3CwAgswcAALcLACC0BwAAtwsAIBPNBQAAmAoAMM4FAAD6AgAQzwUAAJgKADDQBQEA2QgAIdIFAQDZCAAh2wUAAJkKsQci4AVAAN8IACHhBUAA3wgAIakHAQDZCAAhqgcBANkIACGrBwEA2QgAIawHQADfCAAhrQdAAP4IACGuB0AA_ggAIa8HQAD-CAAhsQcgAN0IACGyB0AA_ggAIbMHAQDaCAAhtAdAAP4IACEDAAAA5wIAIAUAAPkCADBmAAD6AgAgAwAAAOcCACAFAADoAgAwBgAA5AIAIA8LAACVCgAgNwAA-AgAID8AAJYKACBBAACXCgAgzQUAAJQKADDOBQAAzwEAEM8FAACUCgAw0AUBAAAAAdIFAQDvCAAh4AVAAPQIACHhBUAA9AgAIaEGAQAAAAHEBgEA8AgAIfoGIADzCAAhqAcBAPAIACEBAAAA_QIAIAEAAAD9AgAgBwsAAJATACA3AADHEQAgPwAAkRMAIEEAAJITACChBgAAtwsAIMQGAAC3CwAgqAcAALcLACADAAAAzwEAIAUAAIADADAGAAD9AgAgAwAAAM8BACAFAACAAwAwBgAA_QIAIAMAAADPAQAgBQAAgAMAMAYAAP0CACAMCwAAjxMAIDcAAKUOACA_AACmDgAgQQAApw4AINAFAQAAAAHSBQEAAAAB4AVAAAAAAeEFQAAAAAGhBgEAAAABxAYBAAAAAfoGIAAAAAGoBwEAAAABAVoAAIQDACAI0AUBAAAAAdIFAQAAAAHgBUAAAAAB4QVAAAAAAaEGAQAAAAHEBgEAAAAB-gYgAAAAAagHAQAAAAEBWgAAhgMAMAFaAACGAwAwAQAAAA0AIAwLAACOEwAgNwAAxA0AID8AAMUNACBBAADGDQAg0AUBALsLACHSBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBgEAvAsAIcQGAQC8CwAh-gYgAL8LACGoBwEAvAsAIQIAAAD9AgAgWgAAigMAIAjQBQEAuwsAIdIFAQC7CwAh4AVAAMELACHhBUAAwQsAIaEGAQC8CwAhxAYBALwLACH6BiAAvwsAIagHAQC8CwAhAgAAAM8BACBaAACMAwAgAgAAAM8BACBaAACMAwAgAQAAAA0AIAMAAAD9AgAgYQAAhAMAIGIAAIoDACABAAAA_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_A0AIDsAAPkNACA-AAD6DQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABzgYAAACXBwKTBwEAAAABlAcBAAAAAZUHAQAAAAGXBwEAAAABmAcBAAAAAZkHAQAAAAGaBwEAAAABmwcCAAAAAZwHAQAAAAGdBwEAAAABngdAAAAAAZ8HQAAAAAEBWgAAygMAIBDQBQEAAAAB4AVAAAAAAeEFQAAAAAHOBgAAAJcHApMHAQAAAAGUBwEAAAABlQcBAAAAAZcHAQAAAAGYBwEAAAABmQcBAAAAAZoHAQAAAAGbBwIAAAABnAcBAAAAAZ0HAQAAAAGeB0AAAAABnwdAAAAAAQFaAADMAwAwAVoAAMwDADABAAAAiQEAIBU4AAD1DQAgOQAA2w0AIDoAANwNACA7AADdDQAgPgAA3g0AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIc4GAADZDZcHIpMHAQC7CwAhlAcBALsLACGVBwEAvAsAIZcHAQC8CwAhmAcBALwLACGZBwEAvAsAIZoHAQC8CwAhmwcCALMNACGcBwEAvAsAIZ0HAQC8CwAhngdAAPQLACGfB0AA9AsAIQIAAACLAQAgWgAA0AMAIBDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHOBgAA2Q2XByKTBwEAuwsAIZQHAQC7CwAhlQcBALwLACGXBwEAvAsAIZgHAQC8CwAhmQcBALwLACGaBwEAvAsAIZsHAgCzDQAhnAcBALwLACGdBwEAvAsAIZ4HQAD0CwAhnwdAAPQLACECAAAAiQEAIFoAANIDACACAAAAiQEAIFoAANIDACABAAAAiQEAIAMAAACLAQAgYQAAygMAIGIAANADACABAAAAiwEAIAEAAACJAQAgDw0AAIATACBnAACBEwAgaAAAhBMAIGkAAIMTACBqAACCEwAglQcAALcLACCXBwAAtwsAIJgHAAC3CwAgmQcAALcLACCaBwAAtwsAIJsHAAC3CwAgnAcAALcLACCdBwAAtwsAIJ4HAAC3CwAgnwcAALcLACATzQUAAIQKADDOBQAA2gMAEM8FAACECgAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhzgYAAIUKlwcikwcBANkIACGUBwEA2QgAIZUHAQDaCAAhlwcBANoIACGYBwEA2ggAIZkHAQDaCAAhmgcBANoIACGbBwIAzgkAIZwHAQDaCAAhnQcBANoIACGeB0AA_ggAIZ8HQAD-CAAhAwAAAIkBACAFAADZAwAwZgAA2gMAIAMAAACJAQAgBQAAigEAMAYAAIsBACABAAAAOQAgAQAAADkAIAMAAAA3ACAFAAA4ADAGAAA5ACADAAAANwAgBQAAOAAwBgAAOQAgAwAAADcAIAUAADgAMAYAADkAIA4aAAD9EgAgGwAA_hIAIB4AAP8SACDQBQEAAAAB2wUAAACSBwLgBUAAAAAB4QVAAAAAAcQGAQAAAAHfBgEAAAAB6gYCAAAAAY0HAQAAAAGPBwAAAI8HApAHAgAAAAGSBwEAAAABAVoAAOIDACAL0AUBAAAAAdsFAAAAkgcC4AVAAAAAAeEFQAAAAAHEBgEAAAAB3wYBAAAAAeoGAgAAAAGNBwEAAAABjwcAAACPBwKQBwIAAAABkgcBAAAAAQFaAADkAwAwAVoAAOQDADAOGgAA5RIAIBsAAOYSACAeAADnEgAg0AUBALsLACHbBQAA5BKSByLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeoGAgCzDQAhjQcBALsLACGPBwAA4xKPByKQBwIA8wsAIZIHAQC7CwAhAgAAADkAIFoAAOcDACAL0AUBALsLACHbBQAA5BKSByLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeoGAgCzDQAhjQcBALsLACGPBwAA4xKPByKQBwIA8wsAIZIHAQC7CwAhAgAAADcAIFoAAOkDACACAAAANwAgWgAA6QMAIAMAAAA5ACBhAADiAwAgYgAA5wMAIAEAAAA5ACABAAAANwAgBw0AAN4SACBnAADfEgAgaAAA4hIAIGkAAOESACBqAADgEgAgxAYAALcLACDqBgAAtwsAIA7NBQAA_QkAMM4FAADwAwAQzwUAAP0JADDQBQEA2QgAIdsFAAD_CZIHIuAFQADfCAAh4QVAAN8IACHEBgEA2ggAId8GAQDZCAAh6gYCAM4JACGNBwEA2QgAIY8HAAD-CY8HIpAHAgCaCQAhkgcBANkIACEDAAAANwAgBQAA7wMAMGYAAPADACADAAAANwAgBQAAOAAwBgAAOQAgAQAAAD4AIAEAAAA-ACADAAAAPAAgBQAAPQAwBgAAPgAgAwAAADwAIAUAAD0AMAYAAD4AIAMAAAA8ACAFAAA9ADAGAAA-ACAMCwAA3RIAIB8AAOIOACAgAADjDgAg0AUBAAAAAeAFQAAAAAHhBUAAAAABoQYBAAAAAfUGAQAAAAH2BgEAAAAB-gYgAAAAAYoHAQAAAAGMBwAAAIwHAgFaAAD4AwAgCdAFAQAAAAHgBUAAAAAB4QVAAAAAAaEGAQAAAAH1BgEAAAAB9gYBAAAAAfoGIAAAAAGKBwEAAAABjAcAAACMBwIBWgAA-gMAMAFaAAD6AwAwDAsAANwSACAfAADDDgAgIAAAxA4AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIaEGAQC7CwAh9QYBALsLACH2BgEAuwsAIfoGIAC_CwAhigcBALsLACGMBwAAwQ6MByICAAAAPgAgWgAA_QMAIAnQBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBgEAuwsAIfUGAQC7CwAh9gYBALsLACH6BiAAvwsAIYoHAQC7CwAhjAcAAMEOjAciAgAAADwAIFoAAP8DACACAAAAPAAgWgAA_wMAIAMAAAA-ACBhAAD4AwAgYgAA_QMAIAEAAAA-ACABAAAAPAAgAw0AANkSACBpAADbEgAgagAA2hIAIAzNBQAA-QkAMM4FAACGBAAQzwUAAPkJADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACGhBgEA2QgAIfUGAQDZCAAh9gYBANkIACH6BiAA3QgAIYoHAQDZCAAhjAcAAPoJjAciAwAAADwAIAUAAIUEADBmAACGBAAgAwAAADwAIAUAAD0AMAYAAD4AIAEAAABNACABAAAATQAgAwAAAEsAIAUAAEwAMAYAAE0AIAMAAABLACAFAABMADAGAABNACADAAAASwAgBQAATAAwBgAATQAgECEAAMoQACAjAADfDgAgJgAA4A4AINAFAQAAAAHbBQAAAIgHAuAFQAAAAAHhBUAAAAABjgYBAAAAAbAGQAAAAAH1BgEAAAAB9gYBAAAAAYQHAQAAAAGFBwEAAAABhgdAAAAAAYgHQAAAAAGJB0AAAAABAVoAAI4EACAN0AUBAAAAAdsFAAAAiAcC4AVAAAAAAeEFQAAAAAGOBgEAAAABsAZAAAAAAfUGAQAAAAH2BgEAAAABhAcBAAAAAYUHAQAAAAGGB0AAAAABiAdAAAAAAYkHQAAAAAEBWgAAkAQAMAFaAACQBAAwECEAAMgQACAjAADRDgAgJgAA0g4AINAFAQC7CwAh2wUAAM8OiAci4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhsAZAAPQLACH1BgEAuwsAIfYGAQC7CwAhhAcBALsLACGFBwEAuwsAIYYHQADBCwAhiAdAAPQLACGJB0AA9AsAIQIAAABNACBaAACTBAAgDdAFAQC7CwAh2wUAAM8OiAci4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhsAZAAPQLACH1BgEAuwsAIfYGAQC7CwAhhAcBALsLACGFBwEAuwsAIYYHQADBCwAhiAdAAPQLACGJB0AA9AsAIQIAAABLACBaAACVBAAgAgAAAEsAIFoAAJUEACADAAAATQAgYQAAjgQAIGIAAJMEACABAAAATQAgAQAAAEsAIAcNAADWEgAgaQAA2BIAIGoAANcSACCOBgAAtwsAILAGAAC3CwAgiAcAALcLACCJBwAAtwsAIBDNBQAA9QkAMM4FAACcBAAQzwUAAPUJADDQBQEA2QgAIdsFAAD2CYgHIuAFQADfCAAh4QVAAN8IACGOBgEA2ggAIbAGQAD-CAAh9QYBANkIACH2BgEA2QgAIYQHAQDZCAAhhQcBANkIACGGB0AA3wgAIYgHQAD-CAAhiQdAAP4IACEDAAAASwAgBQAAmwQAMGYAAJwEACADAAAASwAgBQAATAAwBgAATQAgAQAAALgBACABAAAAuAEAIAMAAAC2AQAgBQAAtwEAMAYAALgBACADAAAAtgEAIAUAALcBADAGAAC4AQAgAwAAALYBACAFAAC3AQAwBgAAuAEAIA0BAADVEgAgBwAAlBAAINAFAQAAAAHbBQAAAIQHAuAFQAAAAAHhBUAAAAABgwYBAAAAAaIGAQAAAAHEBgEAAAABzgYBAAAAAd8GAQAAAAGBBxAAAAABggcgAAAAAQFaAACkBAAgC9AFAQAAAAHbBQAAAIQHAuAFQAAAAAHhBUAAAAABgwYBAAAAAaIGAQAAAAHEBgEAAAABzgYBAAAAAd8GAQAAAAGBBxAAAAABggcgAAAAAQFaAACmBAAwAVoAAKYEADANAQAA1BIAIAcAAIcQACDQBQEAuwsAIdsFAACFEIQHIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIaIGAQC7CwAhxAYBALwLACHOBgEAvAsAId8GAQC7CwAhgQcQAIUMACGCByAAvwsAIQIAAAC4AQAgWgAAqQQAIAvQBQEAuwsAIdsFAACFEIQHIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIaIGAQC7CwAhxAYBALwLACHOBgEAvAsAId8GAQC7CwAhgQcQAIUMACGCByAAvwsAIQIAAAC2AQAgWgAAqwQAIAIAAAC2AQAgWgAAqwQAIAMAAAC4AQAgYQAApAQAIGIAAKkEACABAAAAuAEAIAEAAAC2AQAgBw0AAM8SACBnAADQEgAgaAAA0xIAIGkAANISACBqAADREgAgxAYAALcLACDOBgAAtwsAIA7NBQAA8QkAMM4FAACyBAAQzwUAAPEJADDQBQEA2QgAIdsFAADyCYQHIuAFQADfCAAh4QVAAN8IACGDBgEA2QgAIaIGAQDZCAAhxAYBANoIACHOBgEA2ggAId8GAQDZCAAhgQcQAJsJACGCByAA3QgAIQMAAAC2AQAgBQAAsQQAMGYAALIEACADAAAAtgEAIAUAALcBADAGAAC4AQAgAQAAAB0AIAEAAAAdACADAAAAGwAgBQAAHAAwBgAAHQAgAwAAABsAIAUAABwAMAYAAB0AIAMAAAAbACAFAAAcADAGAAAdACANAQAAzhIAIA8AAKcNACDQBQEAAAAB2wUAAAD-BgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGOBgEAAAABjwYBAAAAAdcGQAAAAAH-BgEAAAAB_wYBAAAAAYAHQAAAAAEBWgAAugQAIAvQBQEAAAAB2wUAAAD-BgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGOBgEAAAABjwYBAAAAAdcGQAAAAAH-BgEAAAAB_wYBAAAAAYAHQAAAAAEBWgAAvAQAMAFaAAC8BAAwDQEAAM0SACAPAAClDQAg0AUBALsLACHbBQAAow3-BiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGOBgEAvAsAIY8GAQC7CwAh1wZAAPQLACH-BgEAvAsAIf8GAQC8CwAhgAdAAPQLACECAAAAHQAgWgAAvwQAIAvQBQEAuwsAIdsFAACjDf4GIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIY4GAQC8CwAhjwYBALsLACHXBkAA9AsAIf4GAQC8CwAh_wYBALwLACGAB0AA9AsAIQIAAAAbACBaAADBBAAgAgAAABsAIFoAAMEEACADAAAAHQAgYQAAugQAIGIAAL8EACABAAAAHQAgAQAAABsAIAgNAADKEgAgaQAAzBIAIGoAAMsSACCOBgAAtwsAINcGAAC3CwAg_gYAALcLACD_BgAAtwsAIIAHAAC3CwAgDs0FAADtCQAwzgUAAMgEABDPBQAA7QkAMNAFAQDZCAAh2wUAAO4J_gYi4AVAAN8IACHhBUAA3wgAIYMGAQDZCAAhjgYBANoIACGPBgEA2QgAIdcGQAD-CAAh_gYBANoIACH_BgEA2ggAIYAHQAD-CAAhAwAAABsAIAUAAMcEADBmAADIBAAgAwAAABsAIAUAABwAMAYAAB0AIAEAAACoAQAgAQAAAKgBACADAAAAowEAIAUAAKcBADAGAACoAQAgAwAAAKMBACAFAACnAQAwBgAAqAEAIAMAAACjAQAgBQAApwEAMAYAAKgBACATBwAA4BAAIAwAAN8QACAiAADcEAAgSQAA3RAAIEoAAN4QACBLAACOEQAgTAAA4RAAIE0AAOIQACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAYIGAQAAAAHDBgEAAAABxAYBAAAAAfwGAQAAAAEBWgAA0AQAIAvQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAYIGAQAAAAHDBgEAAAABxAYBAAAAAfwGAQAAAAEBWgAA0gQAMAFaAADSBAAwAQAAAAMAIBMHAADTCwAgDAAA0gsAICIAAM8LACBJAADQCwAgSgAA0QsAIEsAAIwRACBMAADUCwAgTQAA1QsAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhAgAAAKgBACBaAADWBAAgC9AFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhAgAAAKMBACBaAADYBAAgAgAAAKMBACBaAADYBAAgAQAAAAMAIAMAAACoAQAgYQAA0AQAIGIAANYEACABAAAAqAEAIAEAAACjAQAgBw0AAMcSACBpAADJEgAgagAAyBIAINMFAAC3CwAg1QUAALcLACDEBgAAtwsAIPwGAAC3CwAgDs0FAADsCQAwzgUAAOAEABDPBQAA7AkAMNAFAQDZCAAh0gUBANkIACHTBQEA2ggAIdUFAQDaCAAh2wUAALYJxgYi4AVAAN8IACHhBUAA3wgAIYIGAQDZCAAhwwYBANkIACHEBgEA2ggAIfwGAQDaCAAhAwAAAKMBACAFAADfBAAwZgAA4AQAIAMAAACjAQAgBQAApwEAMAYAAKgBACALzQUAAOoJADDOBQAA5gQAEM8FAADqCQAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACHqBgIA1gkAIfgGAQDvCAAh-QYBAO8IACH6BiAA8wgAIfsGAADrCQAgAQAAAOMEACABAAAA4wQAIArNBQAA6gkAMM4FAADmBAAQzwUAAOoJADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACHqBgIA1gkAIfgGAQDvCAAh-QYBAO8IACH6BiAA8wgAIQADAAAA5gQAIAUAAOcEADAGAADjBAAgAwAAAOYEACAFAADnBAAwBgAA4wQAIAMAAADmBAAgBQAA5wQAMAYAAOMEACAH0AUBAAAAAeAFQAAAAAHhBUAAAAAB6gYCAAAAAfgGAQAAAAH5BgEAAAAB-gYgAAAAAQFaAADrBAAgB9AFAQAAAAHgBUAAAAAB4QVAAAAAAeoGAgAAAAH4BgEAAAAB-QYBAAAAAfoGIAAAAAEBWgAA7QQAMAFaAADtBAAwB9AFAQC7CwAh4AVAAMELACHhBUAAwQsAIeoGAgDzCwAh-AYBALsLACH5BgEAuwsAIfoGIAC_CwAhAgAAAOMEACBaAADwBAAgB9AFAQC7CwAh4AVAAMELACHhBUAAwQsAIeoGAgDzCwAh-AYBALsLACH5BgEAuwsAIfoGIAC_CwAhAgAAAOYEACBaAADyBAAgAgAAAOYEACBaAADyBAAgAwAAAOMEACBhAADrBAAgYgAA8AQAIAEAAADjBAAgAQAAAOYEACAFDQAAwhIAIGcAAMMSACBoAADGEgAgaQAAxRIAIGoAAMQSACAKzQUAAOkJADDOBQAA-QQAEM8FAADpCQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAh6gYCAJoJACH4BgEA2QgAIfkGAQDZCAAh-gYgAN0IACEDAAAA5gQAIAUAAPgEADBmAAD5BAAgAwAAAOYEACAFAADnBAAwBgAA4wQAIAEAAABCACABAAAAQgAgAwAAAEAAIAUAAEEAMAYAAEIAIAMAAABAACAFAABBADAGAABCACADAAAAQAAgBQAAQQAwBgAAQgAgCwwAAMASACAdAADBEgAg0AUBAAAAAdsFAAAA-AYC4AVAAAAAAeEFQAAAAAHfBgEAAAAB8wYBAAAAAfQGQAAAAAH1BkAAAAAB9gZAAAAAAQFaAACBBQAgCdAFAQAAAAHbBQAAAPgGAuAFQAAAAAHhBUAAAAAB3wYBAAAAAfMGAQAAAAH0BkAAAAAB9QZAAAAAAfYGQAAAAAEBWgAAgwUAMAFaAACDBQAwCwwAALUSACAdAAC2EgAg0AUBALsLACHbBQAAtBL4BiLgBUAAwQsAIeEFQADBCwAh3wYBALwLACHzBgEAuwsAIfQGQADBCwAh9QZAAMELACH2BkAAwQsAIQIAAABCACBaAACGBQAgCdAFAQC7CwAh2wUAALQS-AYi4AVAAMELACHhBUAAwQsAId8GAQC8CwAh8wYBALsLACH0BkAAwQsAIfUGQADBCwAh9gZAAMELACECAAAAQAAgWgAAiAUAIAIAAABAACBaAACIBQAgAwAAAEIAIGEAAIEFACBiAACGBQAgAQAAAEIAIAEAAABAACAEDQAAsRIAIGkAALMSACBqAACyEgAg3wYAALcLACAMzQUAAOUJADDOBQAAjwUAEM8FAADlCQAw0AUBANkIACHbBQAA5gn4BiLgBUAA3wgAIeEFQADfCAAh3wYBANoIACHzBgEA2QgAIfQGQADfCAAh9QZAAN8IACH2BkAA3wgAIQMAAABAACAFAACOBQAwZgAAjwUAIAMAAABAACAFAABBADAGAABCACABAAAARgAgAQAAAEYAIAMAAABEACAFAABFADAGAABGACADAAAARAAgBQAARQAwBgAARgAgAwAAAEQAIAUAAEUAMAYAAEYAIAYLAACwEgAgHAAAtg4AINAFAQAAAAGhBgEAAAAB8AYBAAAAAfIGAAAA8gYCAVoAAJcFACAE0AUBAAAAAaEGAQAAAAHwBgEAAAAB8gYAAADyBgIBWgAAmQUAMAFaAACZBQAwBgsAAK8SACAcAAC0DgAg0AUBALsLACGhBgEAuwsAIfAGAQC7CwAh8gYAALIO8gYiAgAAAEYAIFoAAJwFACAE0AUBALsLACGhBgEAuwsAIfAGAQC7CwAh8gYAALIO8gYiAgAAAEQAIFoAAJ4FACACAAAARAAgWgAAngUAIAMAAABGACBhAACXBQAgYgAAnAUAIAEAAABGACABAAAARAAgAw0AAKwSACBpAACuEgAgagAArRIAIAfNBQAA4QkAMM4FAAClBQAQzwUAAOEJADDQBQEA2QgAIaEGAQDZCAAh8AYBANkIACHyBgAA4gnyBiIDAAAARAAgBQAApAUAMGYAAKUFACADAAAARAAgBQAARQAwBgAARgAgAQAAAJEBACABAAAAkQEAIAMAAACPAQAgBQAAkAEAMAYAAJEBACADAAAAjwEAIAUAAJABADAGAACRAQAgAwAAAI8BACAFAACQAQAwBgAAkQEAIAY8AACXDgAgPQAA7A0AINAFAQAAAAHtBgEAAAAB7gYBAAAAAe8GQAAAAAEBWgAArQUAIATQBQEAAAAB7QYBAAAAAe4GAQAAAAHvBkAAAAABAVoAAK8FADABWgAArwUAMAY8AACVDgAgPQAA6g0AINAFAQC7CwAh7QYBALsLACHuBgEAuwsAIe8GQADBCwAhAgAAAJEBACBaAACyBQAgBNAFAQC7CwAh7QYBALsLACHuBgEAuwsAIe8GQADBCwAhAgAAAI8BACBaAAC0BQAgAgAAAI8BACBaAAC0BQAgAwAAAJEBACBhAACtBQAgYgAAsgUAIAEAAACRAQAgAQAAAI8BACADDQAAqRIAIGkAAKsSACBqAACqEgAgB80FAADgCQAwzgUAALsFABDPBQAA4AkAMNAFAQDZCAAh7QYBANkIACHuBgEA2QgAIe8GQADfCAAhAwAAAI8BACAFAAC6BQAwZgAAuwUAIAMAAACPAQAgBQAAkAEAMAYAAJEBACABAAAADwAgAQAAAA8AIAMAAAANACAFAAAOADAGAAAPACADAAAADQAgBQAADgAwBgAADwAgAwAAAA0AIAUAAA4AMAYAAA8AIBYBAACSEAAgCQEAAAABDwAA8g8AIBsAAPgPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBQAAD1DwAgUQAA9g8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQFaAADDBQAgDAkBAAAAAdAFAQAAAAHbBQAAAOwGAuAFQAAAAAHhBUAAAAABgwYBAAAAAYkGAQAAAAGPBgEAAAAB6AYBAAAAAekGAADxDwAg6gYCAAAAAewGIAAAAAEBWgAAxQUAMAFaAADFBQAwFgEAAJAQACAJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIE8AALgNACBQAAC5DQAgUQAAug0AIFIAALsNACBTAAC9DQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACECAAAADwAgWgAAyAUAIAwJAQC7CwAh0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACECAAAADQAgWgAAygUAIAIAAAANACBaAADKBQAgAwAAAA8AIGEAAMMFACBiAADIBQAgAQAAAA8AIAEAAAANACAGDQAApBIAIGcAAKUSACBoAACoEgAgaQAApxIAIGoAAKYSACDqBgAAtwsAIA8JAQDZCAAhzQUAANsJADDOBQAA0QUAEM8FAADbCQAw0AUBANkIACHbBQAA3QnsBiLgBUAA3wgAIeEFQADfCAAhgwYBANkIACGJBgEA2QgAIY8GAQDZCAAh6AYBANkIACHpBgAA3AkAIOoGAgDOCQAh7AYgAN0IACEDAAAADQAgBQAA0AUAMGYAANEFACADAAAADQAgBQAADgAwBgAADwAgFCkAANgJACAzAADZCQAgNAAA2gkAIM0FAADUCQAwzgUAANgBABDPBQAA1AkAMNAFAQAAAAHbBQAA1wnoBiLgBUAA9AgAIeEFQAD0CAAhxAYBAPAIACHeBgEAAAAB3wYBAO8IACHgBgEA8AgAIeEGQAD0CAAh4gZAAPQIACHjBgIA1QkAIeQGAgDWCQAh5QYgAPMIACHmBiAA8wgAIQEAAADUBQAgAQAAANQFACAGKQAAoRIAIDMAAKISACA0AACjEgAgxAYAALcLACDgBgAAtwsAIOMGAAC3CwAgAwAAANgBACAFAADXBQAwBgAA1AUAIAMAAADYAQAgBQAA1wUAMAYAANQFACADAAAA2AEAIAUAANcFADAGAADUBQAgESkAAKASACAzAADHDwAgNAAAyA8AINAFAQAAAAHbBQAAAOgGAuAFQAAAAAHhBUAAAAABxAYBAAAAAd4GAQAAAAHfBgEAAAAB4AYBAAAAAeEGQAAAAAHiBkAAAAAB4wYCAAAAAeQGAgAAAAHlBiAAAAAB5gYgAAAAAQFaAADbBQAgDtAFAQAAAAHbBQAAAOgGAuAFQAAAAAHhBUAAAAABxAYBAAAAAd4GAQAAAAHfBgEAAAAB4AYBAAAAAeEGQAAAAAHiBkAAAAAB4wYCAAAAAeQGAgAAAAHlBiAAAAAB5gYgAAAAAQFaAADdBQAwAVoAAN0FADARKQAAnxIAIDMAAIUPACA0AACGDwAg0AUBALsLACHbBQAAhA_oBiLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHeBgEAuwsAId8GAQC7CwAh4AYBALwLACHhBkAAwQsAIeIGQADBCwAh4wYCALMNACHkBgIA8wsAIeUGIAC_CwAh5gYgAL8LACECAAAA1AUAIFoAAOAFACAO0AUBALsLACHbBQAAhA_oBiLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHeBgEAuwsAId8GAQC7CwAh4AYBALwLACHhBkAAwQsAIeIGQADBCwAh4wYCALMNACHkBgIA8wsAIeUGIAC_CwAh5gYgAL8LACECAAAA2AEAIFoAAOIFACACAAAA2AEAIFoAAOIFACADAAAA1AUAIGEAANsFACBiAADgBQAgAQAAANQFACABAAAA2AEAIAgNAACaEgAgZwAAmxIAIGgAAJ4SACBpAACdEgAgagAAnBIAIMQGAAC3CwAg4AYAALcLACDjBgAAtwsAIBHNBQAAzQkAMM4FAADpBQAQzwUAAM0JADDQBQEA2QgAIdsFAADPCegGIuAFQADfCAAh4QVAAN8IACHEBgEA2ggAId4GAQDZCAAh3wYBANkIACHgBgEA2ggAIeEGQADfCAAh4gZAAN8IACHjBgIAzgkAIeQGAgCaCQAh5QYgAN0IACHmBiAA3QgAIQMAAADYAQAgBQAA6AUAMGYAAOkFACADAAAA2AEAIAUAANcFADAGAADUBQAgAQAAAF8AIAEAAABfACADAAAAXQAgBQAAXgAwBgAAXwAgAwAAAF0AIAUAAF4AMAYAAF8AIAMAAABdACAFAABeADAGAABfACARAwAAkQ8AICoAAJsMACAyAACcDAAg0AUBAAAAAdsFAAAA2QYC4AVAAAAAAeEFQAAAAAGEBgEAAAABywYBAAAAAdUGAgAAAAHWBkAAAAAB1wZAAAAAAdkGAgAAAAHaBgIAAAAB2wYCAAAAAdwGAgAAAAHdBhAAAAABAVoAAPEFACAO0AUBAAAAAdsFAAAA2QYC4AVAAAAAAeEFQAAAAAGEBgEAAAABywYBAAAAAdUGAgAAAAHWBkAAAAAB1wZAAAAAAdkGAgAAAAHaBgIAAAAB2wYCAAAAAdwGAgAAAAHdBhAAAAABAVoAAPMFADABWgAA8wUAMBEDAACPDwAgKgAA-AsAIDIAAPkLACDQBQEAuwsAIdsFAAD1C9kGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIcsGAQC7CwAh1QYCAPMLACHWBkAAwQsAIdcGQAD0CwAh2QYCAPMLACHaBgIA8wsAIdsGAgDzCwAh3AYCAPMLACHdBhAA9gsAIQIAAABfACBaAAD2BQAgDtAFAQC7CwAh2wUAAPUL2QYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhywYBALsLACHVBgIA8wsAIdYGQADBCwAh1wZAAPQLACHZBgIA8wsAIdoGAgDzCwAh2wYCAPMLACHcBgIA8wsAId0GEAD2CwAhAgAAAF0AIFoAAPgFACACAAAAXQAgWgAA-AUAIAMAAABfACBhAADxBQAgYgAA9gUAIAEAAABfACABAAAAXQAgBw0AAJUSACBnAACWEgAgaAAAmRIAIGkAAJgSACBqAACXEgAg1wYAALcLACDdBgAAtwsAIBHNBQAAyQkAMM4FAAD_BQAQzwUAAMkJADDQBQEA2QgAIdsFAADKCdkGIuAFQADfCAAh4QVAAN8IACGEBgEA2QgAIcsGAQDZCAAh1QYCAJoJACHWBkAA3wgAIdcGQAD-CAAh2QYCAJoJACHaBgIAmgkAIdsGAgCaCQAh3AYCAJoJACHdBhAAkAkAIQMAAABdACAFAAD-BQAwZgAA_wUAIAMAAABdACAFAABeADAGAABfACABAAAAcgAgAQAAAHIAIAMAAABwACAFAABxADAGAAByACADAAAAcAAgBQAAcQAwBgAAcgAgAwAAAHAAIAUAAHEAMAYAAHIAIAorAACYDAAgLAAAqg8AIC0AAJkMACDQBQEAAAAB4AVAAAAAAeEFQAAAAAHHBgEAAAAByQYgAAAAAdMGAQAAAAHUBhAAAAABAVoAAIcGACAH0AUBAAAAAeAFQAAAAAHhBUAAAAABxwYBAAAAAckGIAAAAAHTBgEAAAAB1AYQAAAAAQFaAACJBgAwAVoAAIkGADAKKwAAhwwAICwAAKgPACAtAACIDAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhxwYBALsLACHJBiAAhAwAIdMGAQC7CwAh1AYQAIUMACECAAAAcgAgWgAAjAYAIAfQBQEAuwsAIeAFQADBCwAh4QVAAMELACHHBgEAuwsAIckGIACEDAAh0wYBALsLACHUBhAAhQwAIQIAAABwACBaAACOBgAgAgAAAHAAIFoAAI4GACADAAAAcgAgYQAAhwYAIGIAAIwGACABAAAAcgAgAQAAAHAAIAYNAACQEgAgZwAAkRIAIGgAAJQSACBpAACTEgAgagAAkhIAIMkGAAC3CwAgCs0FAADFCQAwzgUAAJUGABDPBQAAxQkAMNAFAQDZCAAh4AVAAN8IACHhBUAA3wgAIccGAQDZCAAhyQYgAMYJACHTBgEA2QgAIdQGEACbCQAhAwAAAHAAIAUAAJQGADBmAACVBgAgAwAAAHAAIAUAAHEAMAYAAHIAIAEAAABrACABAAAAawAgAwAAAGkAIAUAAGoAMAYAAGsAIAMAAABpACAFAABqADAGAABrACADAAAAaQAgBQAAagAwBgAAawAgBS4AAMEPACAvAACWDAAg0AUBAAAAAdEGAQAAAAHSBgEAAAABAVoAAJ0GACAD0AUBAAAAAdEGAQAAAAHSBgEAAAABAVoAAJ8GADABWgAAnwYAMAUuAAC_DwAgLwAAlAwAINAFAQC7CwAh0QYBALsLACHSBgEAuwsAIQIAAABrACBaAACiBgAgA9AFAQC7CwAh0QYBALsLACHSBgEAuwsAIQIAAABpACBaAACkBgAgAgAAAGkAIFoAAKQGACADAAAAawAgYQAAnQYAIGIAAKIGACABAAAAawAgAQAAAGkAIAMNAACNEgAgaQAAjxIAIGoAAI4SACAGzQUAAMQJADDOBQAAqwYAEM8FAADECQAw0AUBANkIACHRBgEA2QgAIdIGAQDZCAAhAwAAAGkAIAUAAKoGADBmAACrBgAgAwAAAGkAIAUAAGoAMAYAAGsAIAEAAABjACABAAAAYwAgAwAAAGEAIAUAAGIAMAYAAGMAIAMAAABhACAFAABiADAGAABjACADAAAAYQAgBQAAYgAwBgAAYwAgDCoAAIwSACAxAADFDwAgMgAAxg8AINAFAQAAAAHgBUAAAAAB4QVAAAAAAcoGAgAAAAHLBgEAAAABzAYBAAAAAc4GAAAAzgYCzwYQAAAAAdAGIAAAAAEBWgAAswYAIAnQBQEAAAAB4AVAAAAAAeEFQAAAAAHKBgIAAAABywYBAAAAAcwGAQAAAAHOBgAAAM4GAs8GEAAAAAHQBiAAAAABAVoAALUGADABWgAAtQYAMAwqAACLEgAgMQAAng8AIDIAAJ8PACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHKBgIA8wsAIcsGAQC7CwAhzAYBALsLACHOBgAAnA_OBiLPBhAAhQwAIdAGIAC_CwAhAgAAAGMAIFoAALgGACAJ0AUBALsLACHgBUAAwQsAIeEFQADBCwAhygYCAPMLACHLBgEAuwsAIcwGAQC7CwAhzgYAAJwPzgYizwYQAIUMACHQBiAAvwsAIQIAAABhACBaAAC6BgAgAgAAAGEAIFoAALoGACADAAAAYwAgYQAAswYAIGIAALgGACABAAAAYwAgAQAAAGEAIAUNAACGEgAgZwAAhxIAIGgAAIoSACBpAACJEgAgagAAiBIAIAzNBQAAwAkAMM4FAADBBgAQzwUAAMAJADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACHKBgIAmgkAIcsGAQDZCAAhzAYBANkIACHOBgAAwQnOBiLPBhAAmwkAIdAGIADdCAAhAwAAAGEAIAUAAMAGADBmAADBBgAgAwAAAGEAIAUAAGIAMAYAAGMAIAEAAABnACABAAAAZwAgAwAAAGUAIAUAAGYAMAYAAGcAIAMAAABlACAFAABmADAGAABnACADAAAAZQAgBQAAZgAwBgAAZwAgCSsAAIUSACAwAADDDwAg0AUBAAAAAeAFQAAAAAHhBUAAAAABxwYBAAAAAcgGAQAAAAHJBiAAAAABygYCAAAAAQFaAADJBgAgB9AFAQAAAAHgBUAAAAAB4QVAAAAAAccGAQAAAAHIBgEAAAAByQYgAAAAAcoGAgAAAAEBWgAAywYAMAFaAADLBgAwCSsAAIQSACAwAAC2DwAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhxwYBALsLACHIBgEAuwsAIckGIAC_CwAhygYCAPMLACECAAAAZwAgWgAAzgYAIAfQBQEAuwsAIeAFQADBCwAh4QVAAMELACHHBgEAuwsAIcgGAQC7CwAhyQYgAL8LACHKBgIA8wsAIQIAAABlACBaAADQBgAgAgAAAGUAIFoAANAGACADAAAAZwAgYQAAyQYAIGIAAM4GACABAAAAZwAgAQAAAGUAIAUNAAD_EQAgZwAAgBIAIGgAAIMSACBpAACCEgAgagAAgRIAIArNBQAAvwkAMM4FAADXBgAQzwUAAL8JADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACHHBgEA2QgAIcgGAQDZCAAhyQYgAN0IACHKBgIAmgkAIQMAAABlACAFAADWBgAwZgAA1wYAIAMAAABlACAFAABmADAGAABnACARRwAAuwkAIEgAALwJACBJAAC9CQAgSgAAvgkAIM0FAAC5CQAwzgUAAKEBABDPBQAAuQkAMNAFAQAAAAHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhwwYBAAAAAcQGAQDwCAAhxgYBAAAAAQEAAADaBgAgAQAAANoGACAIRwAA-xEAIEgAAPwRACBJAAD9EQAgSgAA_hEAINMFAAC3CwAg1QUAALcLACDEBgAAtwsAIMYGAAC3CwAgAwAAAKEBACAFAADdBgAwBgAA2gYAIAMAAAChAQAgBQAA3QYAMAYAANoGACADAAAAoQEAIAUAAN0GADAGAADaBgAgDkcAAPoRACBIAACPEQAgSQAAkBEAIEoAAJERACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAcMGAQAAAAHEBgEAAAABxgYBAAAAAQFaAADhBgAgCtAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABwwYBAAAAAcQGAQAAAAHGBgEAAAABAVoAAOMGADABWgAA4wYAMAEAAAADACAORwAA-REAIEgAAOgQACBJAADpEAAgSgAA6hAAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIcMGAQC7CwAhxAYBALwLACHGBgEAvAsAIQIAAADaBgAgWgAA5wYAIArQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACHDBgEAuwsAIcQGAQC8CwAhxgYBALwLACECAAAAoQEAIFoAAOkGACACAAAAoQEAIFoAAOkGACABAAAAAwAgAwAAANoGACBhAADhBgAgYgAA5wYAIAEAAADaBgAgAQAAAKEBACAHDQAA9hEAIGkAAPgRACBqAAD3EQAg0wUAALcLACDVBQAAtwsAIMQGAAC3CwAgxgYAALcLACANzQUAALUJADDOBQAA8QYAEM8FAAC1CQAw0AUBANkIACHSBQEA2QgAIdMFAQDaCAAh1QUBANoIACHbBQAAtgnGBiLgBUAA3wgAIeEFQADfCAAhwwYBANkIACHEBgEA2ggAIcYGAQDaCAAhAwAAAKEBACAFAADwBgAwZgAA8QYAIAMAAAChAQAgBQAA3QYAMAYAANoGACABAAAArgEAIAEAAACuAQAgAwAAAIEBACAFAACtAQAwBgAArgEAIAMAAACBAQAgBQAArQEAMAYAAK4BACADAAAAgQEAIAUAAK0BADAGAACuAQAgEwEAAPUQACACAACkEAAgIgAApRAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAH-BUAAAAABgAYAAACABgKCBgEAAAABgwYBAAAAAcEGAQAAAAHCBgEAAAABAVoAAPkGACAQ0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfkFAQAAAAH6BQEAAAAB_QVAAAAAAf4FQAAAAAGABgAAAIAGAoIGAQAAAAGDBgEAAAABwQYBAAAAAcIGAQAAAAEBWgAA-wYAMAFaAAD7BgAwEwEAAPMQACACAAChEAAgIgAAohAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAh_gVAAPQLACGABgAAnxCABiKCBgEAuwsAIYMGAQC7CwAhwQYBALsLACHCBgEAuwsAIQIAAACuAQAgWgAA_gYAIBDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH0BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH9BUAAwQsAIf4FQAD0CwAhgAYAAJ8QgAYiggYBALsLACGDBgEAuwsAIcEGAQC7CwAhwgYBALsLACECAAAAgQEAIFoAAIAHACACAAAAgQEAIFoAAIAHACADAAAArgEAIGEAAPkGACBiAAD-BgAgAQAAAK4BACABAAAAgQEAIAUNAADzEQAgaQAA9REAIGoAAPQRACD6BQAAtwsAIP4FAAC3CwAgE80FAAC0CQAwzgUAAIcHABDPBQAAtAkAMNAFAQDZCAAh4AVAAN8IACHhBUAA3wgAIfQFAQDZCAAh9gUBANkIACH3BQEA2QgAIfgFAQDZCAAh-QUBANkIACH6BQEA2ggAIf0FQADfCAAh_gVAAP4IACGABgAA_wiABiKCBgEA2QgAIYMGAQDZCAAhwQYBANkIACHCBgEA2QgAIQMAAACBAQAgBQAAhgcAMGYAAIcHACADAAAAgQEAIAUAAK0BADAGAACuAQAgDAMAALMJACDNBQAAsAkAMM4FAAAHABDPBQAAsAkAMNAFAQAAAAHgBUAA9AgAIeEFQAD0CAAhhAYBAAAAAZIGEACxCQAhvQYQALEJACG-BhAAsQkAIcAGAACyCcAGIgEAAACKBwAgAQAAAIoHACABAwAAxBEAIAMAAAAHACAFAACNBwAwBgAAigcAIAMAAAAHACAFAACNBwAwBgAAigcAIAMAAAAHACAFAACNBwAwBgAAigcAIAkDAADyEQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABhAYBAAAAAZIGEAAAAAG9BhAAAAABvgYQAAAAAcAGAAAAwAYCAVoAAJEHACAI0AUBAAAAAeAFQAAAAAHhBUAAAAABhAYBAAAAAZIGEAAAAAG9BhAAAAABvgYQAAAAAcAGAAAAwAYCAVoAAJMHADABWgAAkwcAMAkDAADxEQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhhAYBALsLACGSBhAAhQwAIb0GEACFDAAhvgYQAIUMACHABgAAkA3ABiICAAAAigcAIFoAAJYHACAI0AUBALsLACHgBUAAwQsAIeEFQADBCwAhhAYBALsLACGSBhAAhQwAIb0GEACFDAAhvgYQAIUMACHABgAAkA3ABiICAAAABwAgWgAAmAcAIAIAAAAHACBaAACYBwAgAwAAAIoHACBhAACRBwAgYgAAlgcAIAEAAACKBwAgAQAAAAcAIAUNAADsEQAgZwAA7REAIGgAAPARACBpAADvEQAgagAA7hEAIAvNBQAArAkAMM4FAACfBwAQzwUAAKwJADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACGEBgEA2QgAIZIGEACbCQAhvQYQAJsJACG-BhAAmwkAIcAGAACtCcAGIgMAAAAHACAFAACeBwAwZgAAnwcAIAMAAAAHACAFAACNBwAwBgAAigcAIAEAAAA1ACABAAAANQAgAwAAADMAIAUAADQAMAYAADUAIAMAAAAzACAFAAA0ADAGAAA1ACADAAAAMwAgBQAANAAwBgAANQAgDQMAAN0OACAnAACtDAAgKAAArgwAINAFAQAAAAHbBQAAALkGAuAFQAAAAAHhBUAAAAABhAYBAAAAAY4GAQAAAAG3BgEAAAABugYAAAC6BgK7BgEAAAABvAZAAAAAAQFaAACnBwAgCtAFAQAAAAHbBQAAALkGAuAFQAAAAAHhBUAAAAABhAYBAAAAAY4GAQAAAAG3BgEAAAABugYAAAC6BgK7BgEAAAABvAZAAAAAAQFaAACpBwAwAVoAAKkHADABAAAAWwAgDQMAANsOACAnAACqDAAgKAAAqwwAINAFAQC7CwAh2wUAAKcMuQYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhjgYBALwLACG3BgEAuwsAIboGAACoDLoGIrsGAQC8CwAhvAZAAPQLACECAAAANQAgWgAArQcAIArQBQEAuwsAIdsFAACnDLkGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIY4GAQC8CwAhtwYBALsLACG6BgAAqAy6BiK7BgEAvAsAIbwGQAD0CwAhAgAAADMAIFoAAK8HACACAAAAMwAgWgAArwcAIAEAAABbACADAAAANQAgYQAApwcAIGIAAK0HACABAAAANQAgAQAAADMAIAYNAADpEQAgaQAA6xEAIGoAAOoRACCOBgAAtwsAILsGAAC3CwAgvAYAALcLACANzQUAAKUJADDOBQAAtwcAEM8FAAClCQAw0AUBANkIACHbBQAApgm5BiLgBUAA3wgAIeEFQADfCAAhhAYBANkIACGOBgEA2ggAIbcGAQDZCAAhugYAAKcJugYiuwYBANoIACG8BkAA_ggAIQMAAAAzACAFAAC2BwAwZgAAtwcAIAMAAAAzACAFAAA0ADAGAAA1ACABAAAAJQAgAQAAACUAIAMAAAAjACAFAAAkADAGAAAlACADAAAAIwAgBQAAJAAwBgAAJQAgAwAAACMAIAUAACQAMAYAACUAIBgLAACGDQAgEQAA4Q8AIBQAAIcNACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGUBhAAAAABoAYBAAAAAaEGAQAAAAGiBgEAAAABowYBAAAAAaQGEAAAAAGlBoAAAAABpgYBAAAAAacGEAAAAAGoBhAAAAABqQYQAAAAAaoGAQAAAAGrBkAAAAABrAYQAAAAAa0GEAAAAAGuBgEAAAABrwYgAAAAAbAGQAAAAAEBWgAAvwcAIBXQBQEAAAAB4AVAAAAAAeEFQAAAAAGUBhAAAAABoAYBAAAAAaEGAQAAAAGiBgEAAAABowYBAAAAAaQGEAAAAAGlBoAAAAABpgYBAAAAAacGEAAAAAGoBhAAAAABqQYQAAAAAaoGAQAAAAGrBkAAAAABrAYQAAAAAa0GEAAAAAGuBgEAAAABrwYgAAAAAbAGQAAAAAEBWgAAwQcAMAFaAADBBwAwAQAAAA0AIBgLAAD1DAAgEQAA3w8AIBQAAPYMACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACGUBhAA9gsAIaAGAQC7CwAhoQYBALwLACGiBgEAvAsAIaMGAQC8CwAhpAYQAPYLACGlBoAAAAABpgYBALwLACGnBhAA9gsAIagGEAD2CwAhqQYQAPYLACGqBgEAvAsAIasGQAD0CwAhrAYQAPYLACGtBhAA9gsAIa4GAQC8CwAhrwYgAL8LACGwBkAA9AsAIQIAAAAlACBaAADFBwAgFdAFAQC7CwAh4AVAAMELACHhBUAAwQsAIZQGEAD2CwAhoAYBALsLACGhBgEAvAsAIaIGAQC8CwAhowYBALwLACGkBhAA9gsAIaUGgAAAAAGmBgEAvAsAIacGEAD2CwAhqAYQAPYLACGpBhAA9gsAIaoGAQC8CwAhqwZAAPQLACGsBhAA9gsAIa0GEAD2CwAhrgYBALwLACGvBiAAvwsAIbAGQAD0CwAhAgAAACMAIFoAAMcHACACAAAAIwAgWgAAxwcAIAEAAAANACADAAAAJQAgYQAAvwcAIGIAAMUHACABAAAAJQAgAQAAACMAIBUNAADkEQAgZwAA5REAIGgAAOgRACBpAADnEQAgagAA5hEAIJQGAAC3CwAgoQYAALcLACCiBgAAtwsAIKMGAAC3CwAgpAYAALcLACClBgAAtwsAIKYGAAC3CwAgpwYAALcLACCoBgAAtwsAIKkGAAC3CwAgqgYAALcLACCrBgAAtwsAIKwGAAC3CwAgrQYAALcLACCuBgAAtwsAILAGAAC3CwAgGM0FAACiCQAwzgUAAM8HABDPBQAAogkAMNAFAQDZCAAh4AVAAN8IACHhBUAA3wgAIZQGEACQCQAhoAYBANkIACGhBgEA2ggAIaIGAQDaCAAhowYBANoIACGkBhAAkAkAIaUGAACjCQAgpgYBANoIACGnBhAAkAkAIagGEACQCQAhqQYQAJAJACGqBgEA2ggAIasGQAD-CAAhrAYQAJAJACGtBhAAkAkAIa4GAQDaCAAhrwYgAN0IACGwBkAA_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-CAAhlwYAAJEJlwYimAYBANoIACGZBkAA_ggAIZoGAQDaCAAhAwAAAAkAIAUAAPoHADBmAAD7BwAgAwAAAAkAIAUAAAoAMAYAAAsAIAEAAAAUACABAAAAFAAgAwAAABIAIAUAABMAMAYAABQAIAMAAAASACAFAAATADAGAAAUACADAAAAEgAgBQAAEwAwBgAAFAAgDgMAANURACAJAADMDAAgDAAAzQwAINAFAQAAAAHbBQAAAIwGAuAFQAAAAAHhBUAAAAABhAYBAAAAAYgGAQAAAAGJBgEAAAABigYBAAAAAYwGQAAAAAGNBkAAAAABjgYBAAAAAQFaAACDCAAgC9AFAQAAAAHbBQAAAIwGAuAFQAAAAAHhBUAAAAABhAYBAAAAAYgGAQAAAAGJBgEAAAABigYBAAAAAYwGQAAAAAGNBkAAAAABjgYBAAAAAQFaAACFCAAwAVoAAIUIADAOAwAA1BEAIAkAALsMACAMAAC8DAAg0AUBALsLACHbBQAAuQyMBiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACGIBgEAuwsAIYkGAQC7CwAhigYBALsLACGMBkAA9AsAIY0GQAD0CwAhjgYBALwLACECAAAAFAAgWgAAiAgAIAvQBQEAuwsAIdsFAAC5DIwGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIYgGAQC7CwAhiQYBALsLACGKBgEAuwsAIYwGQAD0CwAhjQZAAPQLACGOBgEAvAsAIQIAAAASACBaAACKCAAgAgAAABIAIFoAAIoIACADAAAAFAAgYQAAgwgAIGIAAIgIACABAAAAFAAgAQAAABIAIAYNAADREQAgaQAA0xEAIGoAANIRACCMBgAAtwsAII0GAAC3CwAgjgYAALcLACAOzQUAAIoJADDOBQAAkQgAEM8FAACKCQAw0AUBANkIACHbBQAAiwmMBiLgBUAA3wgAIeEFQADfCAAhhAYBANkIACGIBgEA2QgAIYkGAQDZCAAhigYBANkIACGMBkAA_ggAIY0GQAD-CAAhjgYBANoIACEDAAAAEgAgBQAAkAgAMGYAAJEIACADAAAAEgAgBQAAEwAwBgAAFAAgAQAAAL8BACABAAAAvwEAIAMAAAAFACAFAAC-AQAwBgAAvwEAIAMAAAAFACAFAAC-AQAwBgAAvwEAIAMAAAAFACAFAAC-AQAwBgAAvwEAIBcBAAC7EQAgAgAAkg0AIAQAAJMNACAWAACUDQAgFwAAlQ0AIBgAAJYNACAmAACXDQAgNQAAmA0AINAFAQAAAAHbBQAAAIgGAuAFQAAAAAHhBUAAAAAB9AUBAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfkFAQAAAAH6BQEAAAAB_QVAAAAAAYMGAQAAAAGEBgEAAAABhQYBAAAAAYYGQAAAAAEBWgAAmQgAIA_QBQEAAAAB2wUAAACIBgLgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAGDBgEAAAABhAYBAAAAAYUGAQAAAAGGBkAAAAABAVoAAJsIADABWgAAmwgAMBcBAAC6EQAgAgAA4gsAIAQAAOMLACAWAADkCwAgFwAA5QsAIBgAAOYLACAmAADnCwAgNQAA6AsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACECAAAAvwEAIFoAAJ4IACAP0AUBALsLACHbBQAA4AuIBiLgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACGDBgEAuwsAIYQGAQC7CwAhhQYBALwLACGGBkAAwQsAIQIAAAAFACBaAACgCAAgAgAAAAUAIFoAAKAIACADAAAAvwEAIGEAAJkIACBiAACeCAAgAQAAAL8BACABAAAABQAgBQ0AAM4RACBpAADQEQAgagAAzxEAIPoFAAC3CwAghQYAALcLACASzQUAAIYJADDOBQAApwgAEM8FAACGCQAw0AUBANkIACHbBQAAhwmIBiLgBUAA3wgAIeEFQADfCAAh9AUBANkIACH2BQEA2QgAIfcFAQDZCAAh-AUBANkIACH5BQEA2QgAIfoFAQDaCAAh_QVAAN8IACGDBgEA2QgAIYQGAQDZCAAhhQYBANoIACGGBkAA3wgAIQMAAAAFACAFAACmCAAwZgAApwgAIAMAAAAFACAFAAC-AQAwBgAAvwEAIAEAAACrAQAgAQAAAKsBACADAAAAWwAgBQAAqgEAMAYAAKsBACADAAAAWwAgBQAAqgEAMAYAAKsBACADAAAAWwAgBQAAqgEAMAYAAKsBACAXAQAAgBEAIAIAANcQACAgAADaEAAgIgAA2BAAICQAANkQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABgwYBAAAAAQFaAACvCAAgEdAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH1BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH8BQAAAPwFA_0FQAAAAAH-BUAAAAABgAYAAACABgKBBgEAAAABggYBAAAAAYMGAQAAAAEBWgAAsQgAMAFaAACxCAAwFwEAAP4QACACAACyEAAgIAAAtRAAICIAALMQACAkAAC0EAAgJQAAthAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhggYBALsLACGDBgEAuwsAIQIAAACrAQAgWgAAtAgAIBHQBQEAuwsAIeAFQADBCwAh4QVAAMELACH0BQEAuwsAIfUFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIfwFAACwEPwFI_0FQADBCwAh_gVAAPQLACGABgAAnxCABiKBBgEAvAsAIYIGAQC7CwAhgwYBALsLACECAAAAWwAgWgAAtggAIAIAAABbACBaAAC2CAAgAwAAAKsBACBhAACvCAAgYgAAtAgAIAEAAACrAQAgAQAAAFsAIAcNAADLEQAgaQAAzREAIGoAAMwRACD6BQAAtwsAIPwFAAC3CwAg_gUAALcLACCBBgAAtwsAIBTNBQAA_AgAMM4FAAC9CAAQzwUAAPwIADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACH0BQEA2QgAIfUFAQDZCAAh9gUBANkIACH3BQEA2QgAIfgFAQDZCAAh-QUBANkIACH6BQEA2ggAIfwFAAD9CPwFI_0FQADfCAAh_gVAAP4IACGABgAA_wiABiKBBgEA2ggAIYIGAQDZCAAhgwYBANkIACEDAAAAWwAgBQAAvAgAMGYAAL0IACADAAAAWwAgBQAAqgEAMAYAAKsBACAaAwAA9QgAICMAAPYIACA2AAD3CAAgQwAA-AgAIEQAAPkIACBFAAD6CAAgRgAA-wgAIM0FAADuCAAwzgUAAAMAEM8FAADuCAAw0AUBAAAAAdEFAQAAAAHSBQEA7wgAIdMFAQAAAAHUBQEA7wgAIdUFAQDvCAAh1gUBAO8IACHXBQEA8AgAIdkFAADxCNkFItsFAADyCNsFItwFIADzCAAh3QUgAPMIACHeBSAA8wgAId8FAADeCAAg4AVAAPQIACHhBUAA9AgAIQEAAADACAAgAQAAAMAIACAJAwAAxBEAICMAAMURACA2AADGEQAgQwAAxxEAIEQAAMgRACBFAADJEQAgRgAAyhEAINEFAAC3CwAg1wUAALcLACADAAAAAwAgBQAAwwgAMAYAAMAIACADAAAAAwAgBQAAwwgAMAYAAMAIACADAAAAAwAgBQAAwwgAMAYAAMAIACAXAwAAvREAICMAAL4RACA2AAC_EQAgQwAAwBEAIEQAAMERACBFAADCEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAEBWgAAxwgAIBDQBQEAAAAB0QUBAAAAAdIFAQAAAAHTBQEAAAAB1AUBAAAAAdUFAQAAAAHWBQEAAAAB1wUBAAAAAdkFAAAA2QUC2wUAAADbBQLcBSAAAAAB3QUgAAAAAd4FIAAAAAHfBQAAvBEAIOAFQAAAAAHhBUAAAAABAVoAAMkIADABWgAAyQgAMBcDAADCCwAgIwAAwwsAIDYAAMQLACBDAADFCwAgRAAAxgsAIEUAAMcLACBGAADICwAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIQIAAADACAAgWgAAzAgAIBDQBQEAuwsAIdEFAQC8CwAh0gUBALsLACHTBQEAuwsAIdQFAQC7CwAh1QUBALsLACHWBQEAuwsAIdcFAQC8CwAh2QUAAL0L2QUi2wUAAL4L2wUi3AUgAL8LACHdBSAAvwsAId4FIAC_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-QUBAO8IACH6BQEA8AgAIfwFAADOCvwFI_0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKBBgEA8AgAIYIGAQDvCAAhgwYBAO8IACHcBwAAWwAg3QcAAFsAIBgBAADDCgAgAgAAxAoAICIAAMwKACDNBQAAygoAMM4FAACBAQAQzwUAAMoKADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYiggYBAO8IACGDBgEA7wgAIcEGAQDvCAAhwgYBAO8IACHcBwAAgQEAIN0HAACBAQAgA_EFAACDAQAg8gUAAIMBACDzBQAAgwEAIAPxBQAAlQEAIPIFAACVAQAg8wUAAJUBACATRwAAuwkAIEgAALwJACBJAAC9CQAgSgAAvgkAIM0FAAC5CQAwzgUAAKEBABDPBQAAuQkAMNAFAQDvCAAh0gUBAO8IACHTBQEA8AgAIdUFAQDwCAAh2wUAALoJxgYi4AVAAPQIACHhBUAA9AgAIcMGAQDvCAAhxAYBAPAIACHGBgEA8AgAIdwHAAChAQAg3QcAAKEBACAYBwAAnwoAIAwAANQKACAiAADMCgAgSQAAvQkAIEoAAL4JACBLAAC7CQAgTAAAogoAIE0AANUKACDNBQAA0woAMM4FAACjAQAQzwUAANMKADDQBQEA7wgAIdIFAQDvCAAh0wUBAPAIACHVBQEA8AgAIdsFAAC6CcYGIuAFQAD0CAAh4QVAAPQIACGCBgEA7wgAIcMGAQDvCAAhxAYBAPAIACH8BgEA8AgAIdwHAACjAQAg3QcAAKMBACAUzQUAAPwIADDOBQAAvQgAEM8FAAD8CAAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAh9AUBANkIACH1BQEA2QgAIfYFAQDZCAAh9wUBANkIACH4BQEA2QgAIfkFAQDZCAAh-gUBANoIACH8BQAA_Qj8BSP9BUAA3wgAIf4FQAD-CAAhgAYAAP8IgAYigQYBANoIACGCBgEA2QgAIYMGAQDZCAAhBw0AAOoIACBpAACFCQAgagAAhQkAIOIFAAAA_AUD4wUAAAD8BQnkBQAAAPwFCekFAACECfwFIwsNAADqCAAgaQAAgwkAIGoAAIMJACDiBUAAAAAB4wVAAAAABeQFQAAAAAXlBUAAAAAB5gVAAAAAAecFQAAAAAHoBUAAAAAB6QVAAIIJACEHDQAA4QgAIGkAAIEJACBqAACBCQAg4gUAAACABgLjBQAAAIAGCOQFAAAAgAYI6QUAAIAJgAYiBw0AAOEIACBpAACBCQAgagAAgQkAIOIFAAAAgAYC4wUAAACABgjkBQAAAIAGCOkFAACACYAGIgTiBQAAAIAGAuMFAAAAgAYI5AUAAACABgjpBQAAgQmABiILDQAA6ggAIGkAAIMJACBqAACDCQAg4gVAAAAAAeMFQAAAAAXkBUAAAAAF5QVAAAAAAeYFQAAAAAHnBUAAAAAB6AVAAAAAAekFQACCCQAhCOIFQAAAAAHjBUAAAAAF5AVAAAAABeUFQAAAAAHmBUAAAAAB5wVAAAAAAegFQAAAAAHpBUAAgwkAIQcNAADqCAAgaQAAhQkAIGoAAIUJACDiBQAAAPwFA-MFAAAA_AUJ5AUAAAD8BQnpBQAAhAn8BSME4gUAAAD8BQPjBQAAAPwFCeQFAAAA_AUJ6QUAAIUJ_AUjEs0FAACGCQAwzgUAAKcIABDPBQAAhgkAMNAFAQDZCAAh2wUAAIcJiAYi4AVAAN8IACHhBUAA3wgAIfQFAQDZCAAh9gUBANkIACH3BQEA2QgAIfgFAQDZCAAh-QUBANkIACH6BQEA2ggAIf0FQADfCAAhgwYBANkIACGEBgEA2QgAIYUGAQDaCAAhhgZAAN8IACEHDQAA4QgAIGkAAIkJACBqAACJCQAg4gUAAACIBgLjBQAAAIgGCOQFAAAAiAYI6QUAAIgJiAYiBw0AAOEIACBpAACJCQAgagAAiQkAIOIFAAAAiAYC4wUAAACIBgjkBQAAAIgGCOkFAACICYgGIgTiBQAAAIgGAuMFAAAAiAYI5AUAAACIBgjpBQAAiQmIBiIOzQUAAIoJADDOBQAAkQgAEM8FAACKCQAw0AUBANkIACHbBQAAiwmMBiLgBUAA3wgAIeEFQADfCAAhhAYBANkIACGIBgEA2QgAIYkGAQDZCAAhigYBANkIACGMBkAA_ggAIY0GQAD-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_ggAIQcNAADhCAAgaQAAqwkAIGoAAKsJACDiBQAAALkGAuMFAAAAuQYI5AUAAAC5BgjpBQAAqgm5BiIHDQAA4QgAIGkAAKkJACBqAACpCQAg4gUAAAC6BgLjBQAAALoGCOQFAAAAugYI6QUAAKgJugYiBw0AAOEIACBpAACpCQAgagAAqQkAIOIFAAAAugYC4wUAAAC6BgjkBQAAALoGCOkFAACoCboGIgTiBQAAALoGAuMFAAAAugYI5AUAAAC6BgjpBQAAqQm6BiIHDQAA4QgAIGkAAKsJACBqAACrCQAg4gUAAAC5BgLjBQAAALkGCOQFAAAAuQYI6QUAAKoJuQYiBOIFAAAAuQYC4wUAAAC5BgjkBQAAALkGCOkFAACrCbkGIgvNBQAArAkAMM4FAACfBwAQzwUAAKwJADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACGEBgEA2QgAIZIGEACbCQAhvQYQAJsJACG-BhAAmwkAIcAGAACtCcAGIgcNAADhCAAgaQAArwkAIGoAAK8JACDiBQAAAMAGAuMFAAAAwAYI5AUAAADABgjpBQAArgnABiIHDQAA4QgAIGkAAK8JACBqAACvCQAg4gUAAADABgLjBQAAAMAGCOQFAAAAwAYI6QUAAK4JwAYiBOIFAAAAwAYC4wUAAADABgjkBQAAAMAGCOkFAACvCcAGIgwDAACzCQAgzQUAALAJADDOBQAABwAQzwUAALAJADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIZIGEACxCQAhvQYQALEJACG-BhAAsQkAIcAGAACyCcAGIgjiBRAAAAAB4wUQAAAABOQFEAAAAATlBRAAAAAB5gUQAAAAAecFEAAAAAHoBRAAAAAB6QUQAJ0JACEE4gUAAADABgLjBQAAAMAGCOQFAAAAwAYI6QUAAK8JwAYiHAEAAMMKACACAADECgAgBAAAxQoAIBYAAKAKACAXAADGCgAgGAAAoQoAICYAAMcKACA1AADaCQAgzQUAAMEKADDOBQAABQAQzwUAAMEKADDQBQEA7wgAIdsFAADCCogGIuAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH9BUAA9AgAIYMGAQDvCAAhhAYBAO8IACGFBgEA8AgAIYYGQAD0CAAh3AcAAAUAIN0HAAAFACATzQUAALQJADDOBQAAhwcAEM8FAAC0CQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAh9AUBANkIACH2BQEA2QgAIfcFAQDZCAAh-AUBANkIACH5BQEA2QgAIfoFAQDaCAAh_QVAAN8IACH-BUAA_ggAIYAGAAD_CIAGIoIGAQDZCAAhgwYBANkIACHBBgEA2QgAIcIGAQDZCAAhDc0FAAC1CQAwzgUAAPEGABDPBQAAtQkAMNAFAQDZCAAh0gUBANkIACHTBQEA2ggAIdUFAQDaCAAh2wUAALYJxgYi4AVAAN8IACHhBUAA3wgAIcMGAQDZCAAhxAYBANoIACHGBgEA2ggAIQcNAADhCAAgaQAAuAkAIGoAALgJACDiBQAAAMYGAuMFAAAAxgYI5AUAAADGBgjpBQAAtwnGBiIHDQAA4QgAIGkAALgJACBqAAC4CQAg4gUAAADGBgLjBQAAAMYGCOQFAAAAxgYI6QUAALcJxgYiBOIFAAAAxgYC4wUAAADGBgjkBQAAAMYGCOkFAAC4CcYGIhFHAAC7CQAgSAAAvAkAIEkAAL0JACBKAAC-CQAgzQUAALkJADDOBQAAoQEAEM8FAAC5CQAw0AUBAO8IACHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhwwYBAO8IACHEBgEA8AgAIcYGAQDwCAAhBOIFAAAAxgYC4wUAAADGBgjkBQAAAMYGCOkFAAC4CcYGIhwDAAD1CAAgIwAA9ggAIDYAAPcIACBDAAD4CAAgRAAA-QgAIEUAAPoIACBGAAD7CAAgzQUAAO4IADDOBQAAAwAQzwUAAO4IADDQBQEA7wgAIdEFAQDwCAAh0gUBAO8IACHTBQEA7wgAIdQFAQDvCAAh1QUBAO8IACHWBQEA7wgAIdcFAQDwCAAh2QUAAPEI2QUi2wUAAPII2wUi3AUgAPMIACHdBSAA8wgAId4FIADzCAAh3wUAAN4IACDgBUAA9AgAIeEFQAD0CAAh3AcAAAMAIN0HAAADACAD8QUAAKMBACDyBQAAowEAIPMFAACjAQAgA_EFAABbACDyBQAAWwAg8wUAAFsAIAPxBQAAgQEAIPIFAACBAQAg8wUAAIEBACAKzQUAAL8JADDOBQAA1wYAEM8FAAC_CQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhxwYBANkIACHIBgEA2QgAIckGIADdCAAhygYCAJoJACEMzQUAAMAJADDOBQAAwQYAEM8FAADACQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhygYCAJoJACHLBgEA2QgAIcwGAQDZCAAhzgYAAMEJzgYizwYQAJsJACHQBiAA3QgAIQcNAADhCAAgaQAAwwkAIGoAAMMJACDiBQAAAM4GAuMFAAAAzgYI5AUAAADOBgjpBQAAwgnOBiIHDQAA4QgAIGkAAMMJACBqAADDCQAg4gUAAADOBgLjBQAAAM4GCOQFAAAAzgYI6QUAAMIJzgYiBOIFAAAAzgYC4wUAAADOBgjkBQAAAM4GCOkFAADDCc4GIgbNBQAAxAkAMM4FAACrBgAQzwUAAMQJADDQBQEA2QgAIdEGAQDZCAAh0gYBANkIACEKzQUAAMUJADDOBQAAlQYAEM8FAADFCQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhxwYBANkIACHJBiAAxgkAIdMGAQDZCAAh1AYQAJsJACEFDQAA6ggAIGkAAMgJACBqAADICQAg4gUgAAAAAekFIADHCQAhBQ0AAOoIACBpAADICQAgagAAyAkAIOIFIAAAAAHpBSAAxwkAIQLiBSAAAAAB6QUgAMgJACERzQUAAMkJADDOBQAA_wUAEM8FAADJCQAw0AUBANkIACHbBQAAygnZBiLgBUAA3wgAIeEFQADfCAAhhAYBANkIACHLBgEA2QgAIdUGAgCaCQAh1gZAAN8IACHXBkAA_ggAIdkGAgCaCQAh2gYCAJoJACHbBgIAmgkAIdwGAgCaCQAh3QYQAJAJACEHDQAA4QgAIGkAAMwJACBqAADMCQAg4gUAAADZBgLjBQAAANkGCOQFAAAA2QYI6QUAAMsJ2QYiBw0AAOEIACBpAADMCQAgagAAzAkAIOIFAAAA2QYC4wUAAADZBgjkBQAAANkGCOkFAADLCdkGIgTiBQAAANkGAuMFAAAA2QYI5AUAAADZBgjpBQAAzAnZBiIRzQUAAM0JADDOBQAA6QUAEM8FAADNCQAw0AUBANkIACHbBQAAzwnoBiLgBUAA3wgAIeEFQADfCAAhxAYBANoIACHeBgEA2QgAId8GAQDZCAAh4AYBANoIACHhBkAA3wgAIeIGQADfCAAh4wYCAM4JACHkBgIAmgkAIeUGIADdCAAh5gYgAN0IACENDQAA6ggAIGcAANMJACBoAADqCAAgaQAA6ggAIGoAAOoIACDiBQIAAAAB4wUCAAAABeQFAgAAAAXlBQIAAAAB5gUCAAAAAecFAgAAAAHoBQIAAAAB6QUCANIJACEHDQAA4QgAIGkAANEJACBqAADRCQAg4gUAAADoBgLjBQAAAOgGCOQFAAAA6AYI6QUAANAJ6AYiBw0AAOEIACBpAADRCQAgagAA0QkAIOIFAAAA6AYC4wUAAADoBgjkBQAAAOgGCOkFAADQCegGIgTiBQAAAOgGAuMFAAAA6AYI5AUAAADoBgjpBQAA0QnoBiINDQAA6ggAIGcAANMJACBoAADqCAAgaQAA6ggAIGoAAOoIACDiBQIAAAAB4wUCAAAABeQFAgAAAAXlBQIAAAAB5gUCAAAAAecFAgAAAAHoBQIAAAAB6QUCANIJACEI4gUIAAAAAeMFCAAAAAXkBQgAAAAF5QUIAAAAAeYFCAAAAAHnBQgAAAAB6AUIAAAAAekFCADTCQAhFCkAANgJACAzAADZCQAgNAAA2gkAIM0FAADUCQAwzgUAANgBABDPBQAA1AkAMNAFAQDvCAAh2wUAANcJ6AYi4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3gYBAO8IACHfBgEA7wgAIeAGAQDwCAAh4QZAAPQIACHiBkAA9AgAIeMGAgDVCQAh5AYCANYJACHlBiAA8wgAIeYGIADzCAAhCOIFAgAAAAHjBQIAAAAF5AUCAAAABeUFAgAAAAHmBQIAAAAB5wUCAAAAAegFAgAAAAHpBQIA6ggAIQjiBQIAAAAB4wUCAAAABOQFAgAAAATlBQIAAAAB5gUCAAAAAecFAgAAAAHoBQIAAAAB6QUCAOEIACEE4gUAAADoBgLjBQAAAOgGCOQFAAAA6AYI6QUAANEJ6AYiFAsAAL4KACAqAADACgAgVAAAvwoAIM0FAAC6CgAwzgUAAMkBABDPBQAAugoAMNAFAQDvCAAh0gUBAO8IACHbBQAAvQrHByLgBUAA9AgAIeEFQAD0CAAhoQYBAO8IACHKBgIA1gkAIc4GAAC7CsMHItAGIADzCAAhwQcBAO8IACHDBxAAsQkAIcUHAAC8CsUHI9wHAADJAQAg3QcAAMkBACAD8QUAAGEAIPIFAABhACDzBQAAYQAgA_EFAABdACDyBQAAXQAg8wUAAF0AIA8JAQDZCAAhzQUAANsJADDOBQAA0QUAEM8FAADbCQAw0AUBANkIACHbBQAA3QnsBiLgBUAA3wgAIeEFQADfCAAhgwYBANkIACGJBgEA2QgAIY8GAQDZCAAh6AYBANkIACHpBgAA3AkAIOoGAgDOCQAh7AYgAN0IACEE4gUBAAAABesFAQAAAAHsBQEAAAAE7QUBAAAABAcNAADhCAAgaQAA3wkAIGoAAN8JACDiBQAAAOwGAuMFAAAA7AYI5AUAAADsBgjpBQAA3gnsBiIHDQAA4QgAIGkAAN8JACBqAADfCQAg4gUAAADsBgLjBQAAAOwGCOQFAAAA7AYI6QUAAN4J7AYiBOIFAAAA7AYC4wUAAADsBgjkBQAAAOwGCOkFAADfCewGIgfNBQAA4AkAMM4FAAC7BQAQzwUAAOAJADDQBQEA2QgAIe0GAQDZCAAh7gYBANkIACHvBkAA3wgAIQfNBQAA4QkAMM4FAAClBQAQzwUAAOEJADDQBQEA2QgAIaEGAQDZCAAh8AYBANkIACHyBgAA4gnyBiIHDQAA4QgAIGkAAOQJACBqAADkCQAg4gUAAADyBgLjBQAAAPIGCOQFAAAA8gYI6QUAAOMJ8gYiBw0AAOEIACBpAADkCQAgagAA5AkAIOIFAAAA8gYC4wUAAADyBgjkBQAAAPIGCOkFAADjCfIGIgTiBQAAAPIGAuMFAAAA8gYI5AUAAADyBgjpBQAA5AnyBiIMzQUAAOUJADDOBQAAjwUAEM8FAADlCQAw0AUBANkIACHbBQAA5gn4BiLgBUAA3wgAIeEFQADfCAAh3wYBANoIACHzBgEA2QgAIfQGQADfCAAh9QZAAN8IACH2BkAA3wgAIQcNAADhCAAgaQAA6AkAIGoAAOgJACDiBQAAAPgGAuMFAAAA-AYI5AUAAAD4BgjpBQAA5wn4BiIHDQAA4QgAIGkAAOgJACBqAADoCQAg4gUAAAD4BgLjBQAAAPgGCOQFAAAA-AYI6QUAAOcJ-AYiBOIFAAAA-AYC4wUAAAD4BgjkBQAAAPgGCOkFAADoCfgGIgrNBQAA6QkAMM4FAAD5BAAQzwUAAOkJADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACHqBgIAmgkAIfgGAQDZCAAh-QYBANkIACH6BiAA3QgAIQrNBQAA6gkAMM4FAADmBAAQzwUAAOoJADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACHqBgIA1gkAIfgGAQDvCAAh-QYBAO8IACH6BiAA8wgAIQL4BgEAAAAB-QYBAAAAAQ7NBQAA7AkAMM4FAADgBAAQzwUAAOwJADDQBQEA2QgAIdIFAQDZCAAh0wUBANoIACHVBQEA2ggAIdsFAAC2CcYGIuAFQADfCAAh4QVAAN8IACGCBgEA2QgAIcMGAQDZCAAhxAYBANoIACH8BgEA2ggAIQ7NBQAA7QkAMM4FAADIBAAQzwUAAO0JADDQBQEA2QgAIdsFAADuCf4GIuAFQADfCAAh4QVAAN8IACGDBgEA2QgAIY4GAQDaCAAhjwYBANkIACHXBkAA_ggAIf4GAQDaCAAh_wYBANoIACGAB0AA_ggAIQcNAADhCAAgaQAA8AkAIGoAAPAJACDiBQAAAP4GAuMFAAAA_gYI5AUAAAD-BgjpBQAA7wn-BiIHDQAA4QgAIGkAAPAJACBqAADwCQAg4gUAAAD-BgLjBQAAAP4GCOQFAAAA_gYI6QUAAO8J_gYiBOIFAAAA_gYC4wUAAAD-BgjkBQAAAP4GCOkFAADwCf4GIg7NBQAA8QkAMM4FAACyBAAQzwUAAPEJADDQBQEA2QgAIdsFAADyCYQHIuAFQADfCAAh4QVAAN8IACGDBgEA2QgAIaIGAQDZCAAhxAYBANoIACHOBgEA2ggAId8GAQDZCAAhgQcQAJsJACGCByAA3QgAIQcNAADhCAAgaQAA9AkAIGoAAPQJACDiBQAAAIQHAuMFAAAAhAcI5AUAAACEBwjpBQAA8wmEByIHDQAA4QgAIGkAAPQJACBqAAD0CQAg4gUAAACEBwLjBQAAAIQHCOQFAAAAhAcI6QUAAPMJhAciBOIFAAAAhAcC4wUAAACEBwjkBQAAAIQHCOkFAAD0CYQHIhDNBQAA9QkAMM4FAACcBAAQzwUAAPUJADDQBQEA2QgAIdsFAAD2CYgHIuAFQADfCAAh4QVAAN8IACGOBgEA2ggAIbAGQAD-CAAh9QYBANkIACH2BgEA2QgAIYQHAQDZCAAhhQcBANkIACGGB0AA3wgAIYgHQAD-CAAhiQdAAP4IACEHDQAA4QgAIGkAAPgJACBqAAD4CQAg4gUAAACIBwLjBQAAAIgHCOQFAAAAiAcI6QUAAPcJiAciBw0AAOEIACBpAAD4CQAgagAA-AkAIOIFAAAAiAcC4wUAAACIBwjkBQAAAIgHCOkFAAD3CYgHIgTiBQAAAIgHAuMFAAAAiAcI5AUAAACIBwjpBQAA-AmIByIMzQUAAPkJADDOBQAAhgQAEM8FAAD5CQAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhoQYBANkIACH1BgEA2QgAIfYGAQDZCAAh-gYgAN0IACGKBwEA2QgAIYwHAAD6CYwHIgcNAADhCAAgaQAA_AkAIGoAAPwJACDiBQAAAIwHAuMFAAAAjAcI5AUAAACMBwjpBQAA-wmMByIHDQAA4QgAIGkAAPwJACBqAAD8CQAg4gUAAACMBwLjBQAAAIwHCOQFAAAAjAcI6QUAAPsJjAciBOIFAAAAjAcC4wUAAACMBwjkBQAAAIwHCOkFAAD8CYwHIg7NBQAA_QkAMM4FAADwAwAQzwUAAP0JADDQBQEA2QgAIdsFAAD_CZIHIuAFQADfCAAh4QVAAN8IACHEBgEA2ggAId8GAQDZCAAh6gYCAM4JACGNBwEA2QgAIY8HAAD-CY8HIpAHAgCaCQAhkgcBANkIACEHDQAA4QgAIGkAAIMKACBqAACDCgAg4gUAAACPBwLjBQAAAI8HCOQFAAAAjwcI6QUAAIIKjwciBw0AAOEIACBpAACBCgAgagAAgQoAIOIFAAAAkgcC4wUAAACSBwjkBQAAAJIHCOkFAACACpIHIgcNAADhCAAgaQAAgQoAIGoAAIEKACDiBQAAAJIHAuMFAAAAkgcI5AUAAACSBwjpBQAAgAqSByIE4gUAAACSBwLjBQAAAJIHCOQFAAAAkgcI6QUAAIEKkgciBw0AAOEIACBpAACDCgAgagAAgwoAIOIFAAAAjwcC4wUAAACPBwjkBQAAAI8HCOkFAACCCo8HIgTiBQAAAI8HAuMFAAAAjwcI5AUAAACPBwjpBQAAgwqPByITzQUAAIQKADDOBQAA2gMAEM8FAACECgAw0AUBANkIACHgBUAA3wgAIeEFQADfCAAhzgYAAIUKlwcikwcBANkIACGUBwEA2QgAIZUHAQDaCAAhlwcBANoIACGYBwEA2ggAIZkHAQDaCAAhmgcBANoIACGbBwIAzgkAIZwHAQDaCAAhnQcBANoIACGeB0AA_ggAIZ8HQAD-CAAhBw0AAOEIACBpAACHCgAgagAAhwoAIOIFAAAAlwcC4wUAAACXBwjkBQAAAJcHCOkFAACGCpcHIgcNAADhCAAgaQAAhwoAIGoAAIcKACDiBQAAAJcHAuMFAAAAlwcI5AUAAACXBwjpBQAAhgqXByIE4gUAAACXBwLjBQAAAJcHCOQFAAAAlwcI6QUAAIcKlwciCc0FAACICgAwzgUAAMIDABDPBQAAiAoAMNAFAQDZCAAh4AVAAN8IACHhBUAA3wgAIZMHAQDZCAAhoQcAAIkKoQciogcBANoIACEHDQAA4QgAIGkAAIsKACBqAACLCgAg4gUAAAChBwLjBQAAAKEHCOQFAAAAoQcI6QUAAIoKoQciBw0AAOEIACBpAACLCgAgagAAiwoAIOIFAAAAoQcC4wUAAAChBwjkBQAAAKEHCOkFAACKCqEHIgTiBQAAAKEHAuMFAAAAoQcI5AUAAAChBwjpBQAAiwqhByINzQUAAIwKADDOBQAAqgMAEM8FAACMCgAw0AUBANkIACHZBQAAjQqkByLbBQAAjgqlByLgBUAA3wgAIeEFQADfCAAh9AUBANkIACGTBwEA2QgAIaUHIADdCAAhpgdAAN8IACGnB0AA_ggAIQcNAADhCAAgaQAAkgoAIGoAAJIKACDiBQAAAKQHAuMFAAAApAcI5AUAAACkBwjpBQAAkQqkByIHDQAA4QgAIGkAAJAKACBqAACQCgAg4gUAAAClBwLjBQAAAKUHCOQFAAAApQcI6QUAAI8KpQciBw0AAOEIACBpAACQCgAgagAAkAoAIOIFAAAApQcC4wUAAAClBwjkBQAAAKUHCOkFAACPCqUHIgTiBQAAAKUHAuMFAAAApQcI5AUAAAClBwjpBQAAkAqlByIHDQAA4QgAIGkAAJIKACBqAACSCgAg4gUAAACkBwLjBQAAAKQHCOQFAAAApAcI6QUAAJEKpAciBOIFAAAApAcC4wUAAACkBwjkBQAAAKQHCOkFAACSCqQHIgvNBQAAkwoAMM4FAACUAwAQzwUAAJMKADDQBQEA2QgAIdIFAQDZCAAh4AVAAN8IACHhBUAA3wgAIaEGAQDaCAAhxAYBANoIACH6BiAA3QgAIagHAQDaCAAhDwsAAJUKACA3AAD4CAAgPwAAlgoAIEEAAJcKACDNBQAAlAoAMM4FAADPAQAQzwUAAJQKADDQBQEA7wgAIdIFAQDvCAAh4AVAAPQIACHhBUAA9AgAIaEGAQDwCAAhxAYBAPAIACH6BiAA8wgAIagHAQDwCAAhGwEAAMMKACAJAQDvCAAhDwAAowsAIBsAAI8LACA4AACxCwAgTgAArgsAIE8AAM8KACBQAACvCwAgUQAAsAsAIFIAAKoLACBTAACGCwAgzQUAAKwLADDOBQAADQAQzwUAAKwLADDQBQEA7wgAIdsFAACtC-wGIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIYkGAQDvCAAhjwYBAO8IACHoBgEA7wgAIekGAADcCQAg6gYCANUJACHsBiAA8wgAIdwHAAANACDdBwAADQAgA_EFAACJAQAg8gUAAIkBACDzBQAAiQEAIA04AADYCgAgQAAAuwkAIM0FAADWCgAwzgUAAJUBABDPBQAA1goAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIZMHAQDvCAAhoQcAANcKoQciogcBAPAIACHcBwAAlQEAIN0HAACVAQAgE80FAACYCgAwzgUAAPoCABDPBQAAmAoAMNAFAQDZCAAh0gUBANkIACHbBQAAmQqxByLgBUAA3wgAIeEFQADfCAAhqQcBANkIACGqBwEA2QgAIasHAQDZCAAhrAdAAN8IACGtB0AA_ggAIa4HQAD-CAAhrwdAAP4IACGxByAA3QgAIbIHQAD-CAAhswcBANoIACG0B0AA_ggAIQcNAADhCAAgaQAAmwoAIGoAAJsKACDiBQAAALEHAuMFAAAAsQcI5AUAAACxBwjpBQAAmgqxByIHDQAA4QgAIGkAAJsKACBqAACbCgAg4gUAAACxBwLjBQAAALEHCOQFAAAAsQcI6QUAAJoKsQciBOIFAAAAsQcC4wUAAACxBwjkBQAAALEHCOkFAACbCrEHIhcHAACfCgAgCAAAoAoAIA4AAKEKACAQAACiCgAgzQUAAJwKADDOBQAA5wIAEM8FAACcCgAw0AUBAO8IACHSBQEA7wgAIdsFAACeCrEHIuAFQAD0CAAh4QVAAPQIACGpBwEA7wgAIaoHAQDvCAAhqwcBAO8IACGsB0AA9AgAIa0HQACdCgAhrgdAAJ0KACGvB0AAnQoAIbEHIADzCAAhsgdAAJ0KACGzBwEA8AgAIbQHQACdCgAhCOIFQAAAAAHjBUAAAAAF5AVAAAAABeUFQAAAAAHmBUAAAAAB5wVAAAAAAegFQAAAAAHpBUAAgwkAIQTiBQAAALEHAuMFAAAAsQcI5AUAAACxBwjpBQAAmwqxByID8QUAAA0AIPIFAAANACDzBQAADQAgA_EFAAAJACDyBQAACQAg8wUAAAkAIAPxBQAAEgAg8gUAABIAIPMFAAASACAD8QUAABsAIPIFAAAbACDzBQAAGwAgA6kHAQAAAAGqBwEAAAABqwcBAAAAAQrNBQAApAoAMM4FAADhAgAQzwUAAKQKADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACHOBgAApQq4ByLfBgEA2ggAIfoGIADdCAAhtgdAAN8IACEHDQAA4QgAIGkAAKcKACBqAACnCgAg4gUAAAC4BwLjBQAAALgHCOQFAAAAuAcI6QUAAKYKuAciBw0AAOEIACBpAACnCgAgagAApwoAIOIFAAAAuAcC4wUAAAC4BwjkBQAAALgHCOkFAACmCrgHIgTiBQAAALgHAuMFAAAAuAcI5AUAAAC4BwjpBQAApwq4ByIKzQUAAKgKADDOBQAAzgIAEM8FAACoCgAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhzgYAAKkKuAci3wYBAPAIACH6BiAA8wgAIbYHQAD0CAAhBOIFAAAAuAcC4wUAAAC4BwjkBQAAALgHCOkFAACnCrgHIgvNBQAAqgoAMM4FAADIAgAQzwUAAKoKADDQBQEA2QgAIdIFAQDZCAAh4AVAAN8IACHhBUAA3wgAIcMGAQDZCAAhxAYBANoIACG4BwIAmgkAIbkHAQDZCAAhDBkAAKwKACDNBQAAqwoAMM4FAAC1AgAQzwUAAKsKADDQBQEA7wgAIdIFAQDvCAAh4AVAAPQIACHhBUAA9AgAIcMGAQDvCAAhxAYBAPAIACG4BwIA1gkAIbkHAQDvCAAhA_EFAAA3ACDyBQAANwAg8wUAADcAIAnNBQAArQoAMM4FAACvAgAQzwUAAK0KADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACGMBkAA3wgAIaEGAQDZCAAhugcBANkIACEIzQUAAK4KADDOBQAAmQIAEM8FAACuCgAw0AUBANkIACGhBgEA2QgAIYUHAQDZCAAhuwcgAN0IACG8B0AA3wgAIQvNBQAArwoAMM4FAACDAgAQzwUAAK8KADDQBQEA2QgAIeAFQADfCAAh4QVAAN8IACGOBgEA2ggAIb0HAQDZCAAhvgcBANkIACG_BxAAkAkAIcAHQAD-CAAhD80FAACwCgAwzgUAAO0BABDPBQAAsAoAMNAFAQDZCAAh0gUBANkIACHbBQAAswrHByLgBUAA3wgAIeEFQADfCAAhoQYBANkIACHKBgIAmgkAIc4GAACxCsMHItAGIADdCAAhwQcBANkIACHDBxAAmwkAIcUHAACyCsUHIwcNAADhCAAgaQAAuQoAIGoAALkKACDiBQAAAMMHAuMFAAAAwwcI5AUAAADDBwjpBQAAuArDByIHDQAA6ggAIGkAALcKACBqAAC3CgAg4gUAAADFBwPjBQAAAMUHCeQFAAAAxQcJ6QUAALYKxQcjBw0AAOEIACBpAAC1CgAgagAAtQoAIOIFAAAAxwcC4wUAAADHBwjkBQAAAMcHCOkFAAC0CscHIgcNAADhCAAgaQAAtQoAIGoAALUKACDiBQAAAMcHAuMFAAAAxwcI5AUAAADHBwjpBQAAtArHByIE4gUAAADHBwLjBQAAAMcHCOQFAAAAxwcI6QUAALUKxwciBw0AAOoIACBpAAC3CgAgagAAtwoAIOIFAAAAxQcD4wUAAADFBwnkBQAAAMUHCekFAAC2CsUHIwTiBQAAAMUHA-MFAAAAxQcJ5AUAAADFBwnpBQAAtwrFByMHDQAA4QgAIGkAALkKACBqAAC5CgAg4gUAAADDBwLjBQAAAMMHCOQFAAAAwwcI6QUAALgKwwciBOIFAAAAwwcC4wUAAADDBwjkBQAAAMMHCOkFAAC5CsMHIhILAAC-CgAgKgAAwAoAIFQAAL8KACDNBQAAugoAMM4FAADJAQAQzwUAALoKADDQBQEA7wgAIdIFAQDvCAAh2wUAAL0Kxwci4AVAAPQIACHhBUAA9AgAIaEGAQDvCAAhygYCANYJACHOBgAAuwrDByLQBiAA8wgAIcEHAQDvCAAhwwcQALEJACHFBwAAvArFByME4gUAAADDBwLjBQAAAMMHCOQFAAAAwwcI6QUAALkKwwciBOIFAAAAxQcD4wUAAADFBwnkBQAAAMUHCekFAAC3CsUHIwTiBQAAAMcHAuMFAAAAxwcI5AUAAADHBwjpBQAAtQrHByIbAQAAwwoAIAkBAO8IACEPAACjCwAgGwAAjwsAIDgAALELACBOAACuCwAgTwAAzwoAIFAAAK8LACBRAACwCwAgUgAAqgsAIFMAAIYLACDNBQAArAsAMM4FAAANABDPBQAArAsAMNAFAQDvCAAh2wUAAK0L7AYi4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhiQYBAO8IACGPBgEA7wgAIegGAQDvCAAh6QYAANwJACDqBgIA1QkAIewGIADzCAAh3AcAAA0AIN0HAAANACAD8QUAACgAIPIFAAAoACDzBQAAKAAgFikAANgJACAzAADZCQAgNAAA2gkAIM0FAADUCQAwzgUAANgBABDPBQAA1AkAMNAFAQDvCAAh2wUAANcJ6AYi4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3gYBAO8IACHfBgEA7wgAIeAGAQDwCAAh4QZAAPQIACHiBkAA9AgAIeMGAgDVCQAh5AYCANYJACHlBiAA8wgAIeYGIADzCAAh3AcAANgBACDdBwAA2AEAIBoBAADDCgAgAgAAxAoAIAQAAMUKACAWAACgCgAgFwAAxgoAIBgAAKEKACAmAADHCgAgNQAA2gkAIM0FAADBCgAwzgUAAAUAEM8FAADBCgAw0AUBAO8IACHbBQAAwgqIBiLgBUAA9AgAIeEFQAD0CAAh9AUBAO8IACH2BQEA7wgAIfcFAQDvCAAh-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_QVAAPQIACGDBgEA7wgAIYQGAQDvCAAhhQYBAPAIACGGBkAA9AgAIQTiBQAAAIgGAuMFAAAAiAYI5AUAAACIBgjpBQAAiQmIBiIYBwAAnwoAIAwAANQKACAiAADMCgAgSQAAvQkAIEoAAL4JACBLAAC7CQAgTAAAogoAIE0AANUKACDNBQAA0woAMM4FAACjAQAQzwUAANMKADDQBQEA7wgAIdIFAQDvCAAh0wUBAPAIACHVBQEA8AgAIdsFAAC6CcYGIuAFQAD0CAAh4QVAAPQIACGCBgEA7wgAIcMGAQDvCAAhxAYBAPAIACH8BgEA8AgAIdwHAACjAQAg3QcAAKMBACAcAwAA9QgAICMAAPYIACA2AAD3CAAgQwAA-AgAIEQAAPkIACBFAAD6CAAgRgAA-wgAIM0FAADuCAAwzgUAAAMAEM8FAADuCAAw0AUBAO8IACHRBQEA8AgAIdIFAQDvCAAh0wUBAO8IACHUBQEA7wgAIdUFAQDvCAAh1gUBAO8IACHXBQEA8AgAIdkFAADxCNkFItsFAADyCNsFItwFIADzCAAh3QUgAPMIACHeBSAA8wgAId8FAADeCAAg4AVAAPQIACHhBUAA9AgAIdwHAAADACDdBwAAAwAgDgMAALMJACDNBQAAsAkAMM4FAAAHABDPBQAAsAkAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIYQGAQDvCAAhkgYQALEJACG9BhAAsQkAIb4GEACxCQAhwAYAALIJwAYi3AcAAAcAIN0HAAAHACAD8QUAAC4AIPIFAAAuACDzBQAALgAgA_EFAAAzACDyBQAAMwAg8wUAADMAIBABAADDCgAgBwAAnwoAIM0FAADICgAwzgUAALYBABDPBQAAyAoAMNAFAQDvCAAh2wUAAMkKhAci4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhogYBAO8IACHEBgEA8AgAIc4GAQDwCAAh3wYBAO8IACGBBxAAsQkAIYIHIADzCAAhBOIFAAAAhAcC4wUAAACEBwjkBQAAAIQHCOkFAAD0CYQHIhYBAADDCgAgAgAAxAoAICIAAMwKACDNBQAAygoAMM4FAACBAQAQzwUAAMoKADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYiggYBAO8IACGDBgEA7wgAIcEGAQDvCAAhwgYBAO8IACEE4gUAAACABgLjBQAAAIAGCOQFAAAAgAYI6QUAAIEJgAYiE0cAALsJACBIAAC8CQAgSQAAvQkAIEoAAL4JACDNBQAAuQkAMM4FAAChAQAQzwUAALkJADDQBQEA7wgAIdIFAQDvCAAh0wUBAPAIACHVBQEA8AgAIdsFAAC6CcYGIuAFQAD0CAAh4QVAAPQIACHDBgEA7wgAIcQGAQDwCAAhxgYBAPAIACHcBwAAoQEAIN0HAAChAQAgGgEAAMMKACACAADECgAgIAAA0AoAICIAAMwKACAkAADPCgAgJQAAxwoAIM0FAADNCgAwzgUAAFsAEM8FAADNCgAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAh9AUBAO8IACH1BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH8BQAAzgr8BSP9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYigQYBAPAIACGCBgEA7wgAIYMGAQDvCAAhBOIFAAAA_AUD4wUAAAD8BQnkBQAAAPwFCekFAACFCfwFIwPxBQAAUAAg8gUAAFAAIPMFAABQACAD8QUAAEsAIPIFAABLACDzBQAASwAgAtIFAQAAAAGCBgEAAAABAoIGAQAAAAHDBgEAAAABFgcAAJ8KACAMAADUCgAgIgAAzAoAIEkAAL0JACBKAAC-CQAgSwAAuwkAIEwAAKIKACBNAADVCgAgzQUAANMKADDOBQAAowEAEM8FAADTCgAw0AUBAO8IACHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAPAIACED8QUAALYBACDyBQAAtgEAIPMFAAC2AQAgA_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-goAMM4FAABQABDPBQAA-goAMNAFAQDvCAAhoQYBAO8IACGFBwEA7wgAIbsHIADzCAAhvAdAAPQIACEcAQAAwwoAIAIAAMQKACAgAADQCgAgIgAAzAoAICQAAM8KACAlAADHCgAgzQUAAM0KADDOBQAAWwAQzwUAAM0KADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfUFAQDvCAAh9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIfwFAADOCvwFI_0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKBBgEA8AgAIYIGAQDvCAAhgwYBAO8IACHcBwAAWwAg3QcAAFsAIAKEBwEAAAABhgdAAAAAARMhAAD_CgAgIwAA-woAICYAAMcKACDNBQAA_QoAMM4FAABLABDPBQAA_QoAMNAFAQDvCAAh2wUAAP4KiAci4AVAAPQIACHhBUAA9AgAIY4GAQDwCAAhsAZAAJ0KACH1BgEA7wgAIfYGAQDvCAAhhAcBAO8IACGFBwEA7wgAIYYHQAD0CAAhiAdAAJ0KACGJB0AAnQoAIQTiBQAAAIgHAuMFAAAAiAcI5AUAAACIBwjpBQAA-AmIByIRCwAAvgoAIB8AAIcLACAgAADQCgAgzQUAAIgLADDOBQAAPAAQzwUAAIgLADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGhBgEA7wgAIfUGAQDvCAAh9gYBAO8IACH6BiAA8wgAIYoHAQDvCAAhjAcAAIkLjAci3AcAADwAIN0HAAA8ACACoQYBAAAAAfIGAAAA8gYCCQsAAL4KACAcAACDCwAgzQUAAIELADDOBQAARAAQzwUAAIELADDQBQEA7wgAIaEGAQDvCAAh8AYBAO8IACHyBgAAggvyBiIE4gUAAADyBgLjBQAAAPIGCOQFAAAA8gYI6QUAAOQJ8gYiEAwAAIYLACAdAACHCwAgzQUAAIQLADDOBQAAQAAQzwUAAIQLADDQBQEA7wgAIdsFAACFC_gGIuAFQAD0CAAh4QVAAPQIACHfBgEA8AgAIfMGAQDvCAAh9AZAAPQIACH1BkAA9AgAIfYGQAD0CAAh3AcAAEAAIN0HAABAACAODAAAhgsAIB0AAIcLACDNBQAAhAsAMM4FAABAABDPBQAAhAsAMNAFAQDvCAAh2wUAAIUL-AYi4AVAAPQIACHhBUAA9AgAId8GAQDwCAAh8wYBAO8IACH0BkAA9AgAIfUGQAD0CAAh9gZAAPQIACEE4gUAAAD4BgLjBQAAAPgGCOQFAAAA-AYI6QUAAOgJ-AYiA_EFAABEACDyBQAARAAg8wUAAEQAIBMaAACOCwAgGwAAjwsAIB4AAJALACDNBQAAiwsAMM4FAAA3ABDPBQAAiwsAMNAFAQDvCAAh2wUAAI0Lkgci4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3wYBAO8IACHqBgIA1QkAIY0HAQDvCAAhjwcAAIwLjwcikAcCANYJACGSBwEA7wgAIdwHAAA3ACDdBwAANwAgDwsAAL4KACAfAACHCwAgIAAA0AoAIM0FAACICwAwzgUAADwAEM8FAACICwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhoQYBAO8IACH1BgEA7wgAIfYGAQDvCAAh-gYgAPMIACGKBwEA7wgAIYwHAACJC4wHIgTiBQAAAIwHAuMFAAAAjAcI5AUAAACMBwjpBQAA_AmMByICjQcBAAAAAZIHAQAAAAERGgAAjgsAIBsAAI8LACAeAACQCwAgzQUAAIsLADDOBQAANwAQzwUAAIsLADDQBQEA7wgAIdsFAACNC5IHIuAFQAD0CAAh4QVAAPQIACHEBgEA8AgAId8GAQDvCAAh6gYCANUJACGNBwEA7wgAIY8HAACMC48HIpAHAgDWCQAhkgcBAO8IACEE4gUAAACPBwLjBQAAAI8HCOQFAAAAjwcI6QUAAIMKjwciBOIFAAAAkgcC4wUAAACSBwjkBQAAAJIHCOkFAACBCpIHIg4ZAACsCgAgzQUAAKsKADDOBQAAtQIAEM8FAACrCgAw0AUBAO8IACHSBQEA7wgAIeAFQAD0CAAh4QVAAPQIACHDBgEA7wgAIcQGAQDwCAAhuAcCANYJACG5BwEA7wgAIdwHAAC1AgAg3QcAALUCACAD8QUAADwAIPIFAAA8ACDzBQAAPAAgA_EFAABAACDyBQAAQAAg8wUAAEAAIAKEBgEAAAABtwYBAAAAARADAACzCQAgJwAAlQsAICgAAPYIACDNBQAAkgsAMM4FAAAzABDPBQAAkgsAMNAFAQDvCAAh2wUAAJMLuQYi4AVAAPQIACHhBUAA9AgAIYQGAQDvCAAhjgYBAPAIACG3BgEA7wgAIboGAACUC7oGIrsGAQDwCAAhvAZAAJ0KACEE4gUAAAC5BgLjBQAAALkGCOQFAAAAuQYI6QUAAKsJuQYiBOIFAAAAugYC4wUAAAC6BgjkBQAAALoGCOkFAACpCboGIhUhAAD_CgAgIwAA-woAICYAAMcKACDNBQAA_QoAMM4FAABLABDPBQAA_QoAMNAFAQDvCAAh2wUAAP4KiAci4AVAAPQIACHhBUAA9AgAIY4GAQDwCAAhsAZAAJ0KACH1BgEA7wgAIfYGAQDvCAAhhAcBAO8IACGFBwEA7wgAIYYHQAD0CAAhiAdAAJ0KACGJB0AAnQoAIdwHAABLACDdBwAASwAgA4QGAQAAAAGcBgAAAJwGAp0GAgAAAAEMAwAAswkAIM0FAACXCwAwzgUAAC4AEM8FAACXCwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhhAYBAO8IACGcBgAAmAucBiKdBgIA1gkAIZ4GEACxCQAhnwYBAPAIACEE4gUAAACcBgLjBQAAAJwGCOQFAAAAnAYI6QUAAKEJnAYiAr0HAQAAAAG-BwEAAAABDRIAAJsLACATAADYCQAgzQUAAJoLADDOBQAAKAAQzwUAAJoLADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGOBgEA8AgAIb0HAQDvCAAhvgcBAO8IACG_BxAA-AoAIcAHQACdCgAhHQsAAJUKACARAACfCwAgFAAAvwoAIM0FAACdCwAwzgUAACMAEM8FAACdCwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhlAYQAPgKACGgBgEA7wgAIaEGAQDwCAAhogYBAPAIACGjBgEA8AgAIaQGEAD4CgAhpQYAAJ4LACCmBgEA8AgAIacGEAD4CgAhqAYQAPgKACGpBhAA-AoAIaoGAQDwCAAhqwZAAJ0KACGsBhAA-AoAIa0GEAD4CgAhrgYBAPAIACGvBiAA8wgAIbAGQACdCgAh3AcAACMAIN0HAAAjACACoAYBAAAAAaEGAQAAAAEbCwAAlQoAIBEAAJ8LACAUAAC_CgAgzQUAAJ0LADDOBQAAIwAQzwUAAJ0LADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGUBhAA-AoAIaAGAQDvCAAhoQYBAPAIACGiBgEA8AgAIaMGAQDwCAAhpAYQAPgKACGlBgAAngsAIKYGAQDwCAAhpwYQAPgKACGoBhAA-AoAIakGEAD4CgAhqgYBAPAIACGrBkAAnQoAIawGEAD4CgAhrQYQAPgKACGuBgEA8AgAIa8GIADzCAAhsAZAAJ0KACEM4gWAAAAAAeUFgAAAAAHmBYAAAAAB5wWAAAAAAegFgAAAAAHpBYAAAAABsQYBAAAAAbIGAQAAAAGzBgEAAAABtAaAAAAAAbUGgAAAAAG2BoAAAAABFwMAALMJACAPAACjCwAgFQAArwsAIM0FAACzCwAwzgUAAAkAEM8FAACzCwAw0AUBAO8IACHbBQAAtAuRBiLgBUAA9AgAIeEFQAD0CAAhhAYBAO8IACGPBgEA7wgAIZEGEAD4CgAhkgYQAPgKACGTBhAA-AoAIZQGEAD4CgAhlQZAAJ0KACGXBgAAtQuXBiKYBgEA8AgAIZkGQACdCgAhmgYBAPAIACHcBwAACQAg3QcAAAkAIAKDBgEAAAABjwYBAAAAARABAADDCgAgDwAAowsAIM0FAAChCwAwzgUAABsAEM8FAAChCwAw0AUBAO8IACHbBQAAogv-BiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGOBgEA8AgAIY8GAQDvCAAh1wZAAJ0KACH-BgEA8AgAIf8GAQDwCAAhgAdAAJ0KACEE4gUAAAD-BgLjBQAAAP4GCOQFAAAA_gYI6QUAAPAJ_gYiGQcAAJ8KACAIAACgCgAgDgAAoQoAIBAAAKIKACDNBQAAnAoAMM4FAADnAgAQzwUAAJwKADDQBQEA7wgAIdIFAQDvCAAh2wUAAJ4KsQci4AVAAPQIACHhBUAA9AgAIakHAQDvCAAhqgcBAO8IACGrBwEA7wgAIawHQAD0CAAhrQdAAJ0KACGuB0AAnQoAIa8HQACdCgAhsQcgAPMIACGyB0AAnQoAIbMHAQDwCAAhtAdAAJ0KACHcBwAA5wIAIN0HAADnAgAgAqEGAQAAAAG6BwEAAAABCwoAAKYLACALAAC-CgAgzQUAAKULADDOBQAAFgAQzwUAAKULADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGMBkAA9AgAIaEGAQDvCAAhugcBAO8IACETAwAAswkAIAkAAKMLACAMAACqCwAgzQUAAKgLADDOBQAAEgAQzwUAAKgLADDQBQEA7wgAIdsFAACpC4wGIuAFQAD0CAAh4QVAAPQIACGEBgEA7wgAIYgGAQDvCAAhiQYBAO8IACGKBgEA7wgAIYwGQACdCgAhjQZAAJ0KACGOBgEA8AgAIdwHAAASACDdBwAAEgAgAoQGAQAAAAGIBgEAAAABEQMAALMJACAJAACjCwAgDAAAqgsAIM0FAACoCwAwzgUAABIAEM8FAACoCwAw0AUBAO8IACHbBQAAqQuMBiLgBUAA9AgAIeEFQAD0CAAhhAYBAO8IACGIBgEA7wgAIYkGAQDvCAAhigYBAO8IACGMBkAAnQoAIY0GQACdCgAhjgYBAPAIACEE4gUAAACMBgLjBQAAAIwGCOQFAAAAjAYI6QUAAI0JjAYiA_EFAAAWACDyBQAAFgAg8wUAABYAIAODBgEAAAABjwYBAAAAAegGAQAAAAEZAQAAwwoAIAkBAO8IACEPAACjCwAgGwAAjwsAIDgAALELACBOAACuCwAgTwAAzwoAIFAAAK8LACBRAACwCwAgUgAAqgsAIFMAAIYLACDNBQAArAsAMM4FAAANABDPBQAArAsAMNAFAQDvCAAh2wUAAK0L7AYi4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhiQYBAO8IACGPBgEA7wgAIegGAQDvCAAh6QYAANwJACDqBgIA1QkAIewGIADzCAAhBOIFAAAA7AYC4wUAAADsBgjkBQAAAOwGCOkFAADfCewGIhIBAADDCgAgBwAAnwoAIM0FAADICgAwzgUAALYBABDPBQAAyAoAMNAFAQDvCAAh2wUAAMkKhAci4AVAAPQIACHhBUAA9AgAIYMGAQDvCAAhogYBAO8IACHEBgEA8AgAIc4GAQDwCAAh3wYBAO8IACGBBxAAsQkAIYIHIADzCAAh3AcAALYBACDdBwAAtgEAIAPxBQAAIwAg8gUAACMAIPMFAAAjACAD8QUAAMkBACDyBQAAyQEAIPMFAADJAQAgEQsAAJUKACA3AAD4CAAgPwAAlgoAIEEAAJcKACDNBQAAlAoAMM4FAADPAQAQzwUAAJQKADDQBQEA7wgAIdIFAQDvCAAh4AVAAPQIACHhBUAA9AgAIaEGAQDwCAAhxAYBAPAIACH6BiAA8wgAIagHAQDwCAAh3AcAAM8BACDdBwAAzwEAIAKEBgEAAAABjwYBAAAAARUDAACzCQAgDwAAowsAIBUAAK8LACDNBQAAswsAMM4FAAAJABDPBQAAswsAMNAFAQDvCAAh2wUAALQLkQYi4AVAAPQIACHhBUAA9AgAIYQGAQDvCAAhjwYBAO8IACGRBhAA-AoAIZIGEAD4CgAhkwYQAPgKACGUBhAA-AoAIZUGQACdCgAhlwYAALULlwYimAYBAPAIACGZBkAAnQoAIZoGAQDwCAAhBOIFAAAAkQYC4wUAAACRBgjkBQAAAJEGCOkFAACXCZEGIgTiBQAAAJcGAuMFAAAAlwYI5AUAAACXBgjpBQAAkwmXBiIC0gUBAAAAAaEGAQAAAAEAAAAAAeQHAQAAAAEB5AcBAAAAAQHkBwAAANkFAgHkBwAAANsFAgHkByAAAAABAuQHAAAA6wUI6wcAAADrBQIB5AdAAAAAAQdhAAC1EQAgYgAAuBEAIN4HAAC2EQAg3wcAALcRACDgBwAABQAg4QcAAAUAIOIHAAC_AQAgB2EAALARACBiAACzEQAg3gcAALERACDfBwAAshEAIOAHAABbACDhBwAAWwAg4gcAAKsBACAHYQAAqxEAIGIAAK4RACDeBwAArBEAIN8HAACtEQAg4AcAAIEBACDhBwAAgQEAIOIHAACuAQAgC2EAAKARADBiAACkEQAw3gcAAKERADDfBwAAohEAMOAHAACBDgAw4QcAAIEOADDiBwAAgQ4AMOMHAACjEQAg5AcAAIEOADDlBwAApREAMOYHAACEDgAwC2EAAJIRADBiAACXEQAw3gcAAJMRADDfBwAAlBEAMOAHAACWEQAw4QcAAJYRADDiBwAAlhEAMOMHAACVEQAg5AcAAJYRADDlBwAAmBEAMOYHAACZEQAwB2EAAOMQACBiAADmEAAg3gcAAOQQACDfBwAA5RAAIOAHAAChAQAg4QcAAKEBACDiBwAA2gYAIAdhAADJCwAgYgAAzAsAIN4HAADKCwAg3wcAAMsLACDgBwAAowEAIOEHAACjAQAg4gcAAKgBACARBwAA4BAAIAwAAN8QACAiAADcEAAgSQAA3RAAIEoAAN4QACBMAADhEAAgTQAA4hAAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABggYBAAAAAcMGAQAAAAHEBgEAAAABAgAAAKgBACBhAADJCwAgAwAAAKMBACBhAADJCwAgYgAAzQsAIBMAAACjAQAgBwAA0wsAIAwAANILACAiAADPCwAgSQAA0AsAIEoAANELACBMAADUCwAgTQAA1QsAIFoAAM0LACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACGCBgEAuwsAIcMGAQC7CwAhxAYBALwLACERBwAA0wsAIAwAANILACAiAADPCwAgSQAA0AsAIEoAANELACBMAADUCwAgTQAA1QsAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIQHkBwAAAMYGAgVhAACQFQAgYgAA_hYAIN4HAACRFQAg3wcAAP0WACDiBwAA2gYAIAthAACmEAAwYgAAqxAAMN4HAACnEAAw3wcAAKgQADDgBwAAqhAAMOEHAACqEAAw4gcAAKoQADDjBwAAqRAAIOQHAACqEAAw5QcAAKwQADDmBwAArRAAMAthAACVEAAwYgAAmhAAMN4HAACWEAAw3wcAAJcQADDgBwAAmRAAMOEHAACZEAAw4gcAAJkQADDjBwAAmBAAIOQHAACZEAAw5QcAAJsQADDmBwAAnBAAMAthAAD7DwAwYgAAgBAAMN4HAAD8DwAw3wcAAP0PADDgBwAA_w8AMOEHAAD_DwAw4gcAAP8PADDjBwAA_g8AIOQHAAD_DwAw5QcAAIEQADDmBwAAghAAMAthAACoDQAwYgAArQ0AMN4HAACpDQAw3wcAAKoNADDgBwAArA0AMOEHAACsDQAw4gcAAKwNADDjBwAAqw0AIOQHAACsDQAw5QcAAK4NADDmBwAArw0AMAthAACZDQAwYgAAng0AMN4HAACaDQAw3wcAAJsNADDgBwAAnQ0AMOEHAACdDQAw4gcAAJ0NADDjBwAAnA0AIOQHAACdDQAw5QcAAJ8NADDmBwAAoA0AMAthAADWCwAwYgAA2wsAMN4HAADXCwAw3wcAANgLADDgBwAA2gsAMOEHAADaCwAw4gcAANoLADDjBwAA2QsAIOQHAADaCwAw5QcAANwLADDmBwAA3QsAMBUCAACSDQAgBAAAkw0AIBYAAJQNACAXAACVDQAgGAAAlg0AICYAAJcNACA1AACYDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABhAYBAAAAAYUGAQAAAAGGBkAAAAABAgAAAL8BACBhAACRDQAgAwAAAL8BACBhAACRDQAgYgAA4QsAIAFaAAD8FgAwGgEAAMMKACACAADECgAgBAAAxQoAIBYAAKAKACAXAADGCgAgGAAAoQoAICYAAMcKACA1AADaCQAgzQUAAMEKADDOBQAABQAQzwUAAMEKADDQBQEAAAAB2wUAAMIKiAYi4AVAAPQIACHhBUAA9AgAIfQFAQAAAAH2BQEA7wgAIfcFAQDvCAAh-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_QVAAPQIACGDBgEA7wgAIYQGAQAAAAGFBgEA8AgAIYYGQAD0CAAhAgAAAL8BACBaAADhCwAgAgAAAN4LACBaAADfCwAgEs0FAADdCwAwzgUAAN4LABDPBQAA3QsAMNAFAQDvCAAh2wUAAMIKiAYi4AVAAPQIACHhBUAA9AgAIfQFAQDvCAAh9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIf0FQAD0CAAhgwYBAO8IACGEBgEA7wgAIYUGAQDwCAAhhgZAAPQIACESzQUAAN0LADDOBQAA3gsAEM8FAADdCwAw0AUBAO8IACHbBQAAwgqIBiLgBUAA9AgAIeEFQAD0CAAh9AUBAO8IACH2BQEA7wgAIfcFAQDvCAAh-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_QVAAPQIACGDBgEA7wgAIYQGAQDvCAAhhQYBAPAIACGGBkAA9AgAIQ7QBQEAuwsAIdsFAADgC4gGIuAFQADBCwAh4QVAAMELACH0BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH9BUAAwQsAIYQGAQC7CwAhhQYBALwLACGGBkAAwQsAIQHkBwAAAIgGAhUCAADiCwAgBAAA4wsAIBYAAOQLACAXAADlCwAgGAAA5gsAICYAAOcLACA1AADoCwAg0AUBALsLACHbBQAA4AuIBiLgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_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_CwAw3gcAAPsLADDfBwAA_AsAMOAHAAD-CwAw4QcAAP4LADDiBwAA_gsAMOMHAAD9CwAg5AcAAP4LADDlBwAAgAwAMOYHAACBDAAwCCsAAJgMACAtAACZDAAg0AUBAAAAAeAFQAAAAAHhBUAAAAABxwYBAAAAAckGIAAAAAHUBhAAAAABAgAAAHIAIGEAAJcMACADAAAAcgAgYQAAlwwAIGIAAIYMACABWgAA9BYAMA4rAADpCgAgLAAA6AoAIC0AAOoKACDNBQAA5goAMM4FAABwABDPBQAA5goAMNAFAQAAAAHgBUAA9AgAIeEFQAD0CAAhxwYBAO8IACHJBiAA5woAIdMGAQDvCAAh1AYQALEJACHLBwAA5QoAIAIAAAByACBaAACGDAAgAgAAAIIMACBaAACDDAAgCs0FAACBDAAwzgUAAIIMABDPBQAAgQwAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIccGAQDvCAAhyQYgAOcKACHTBgEA7wgAIdQGEACxCQAhCs0FAACBDAAwzgUAAIIMABDPBQAAgQwAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIccGAQDvCAAhyQYgAOcKACHTBgEA7wgAIdQGEACxCQAhBtAFAQC7CwAh4AVAAMELACHhBUAAwQsAIccGAQC7CwAhyQYgAIQMACHUBhAAhQwAIQHkByAAAAABBeQHEAAAAAHnBxAAAAAB6AcQAAAAAekHEAAAAAHqBxAAAAABCCsAAIcMACAtAACIDAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhxwYBALsLACHJBiAAhAwAIdQGEACFDAAhBWEAAOkWACBiAADyFgAg3gcAAOoWACDfBwAA8RYAIOIHAABjACALYQAAiQwAMGIAAI4MADDeBwAAigwAMN8HAACLDAAw4AcAAI0MADDhBwAAjQwAMOIHAACNDAAw4wcAAIwMACDkBwAAjQwAMOUHAACPDAAw5gcAAJAMADADLwAAlgwAINAFAQAAAAHSBgEAAAABAgAAAGsAIGEAAJUMACADAAAAawAgYQAAlQwAIGIAAJMMACABWgAA8BYAMAkuAADtCgAgLwAA7goAIM0FAADsCgAwzgUAAGkAEM8FAADsCgAw0AUBAAAAAdEGAQDvCAAh0gYBAO8IACHMBwAA6woAIAIAAABrACBaAACTDAAgAgAAAJEMACBaAACSDAAgBs0FAACQDAAwzgUAAJEMABDPBQAAkAwAMNAFAQDvCAAh0QYBAO8IACHSBgEA7wgAIQbNBQAAkAwAMM4FAACRDAAQzwUAAJAMADDQBQEA7wgAIdEGAQDvCAAh0gYBAO8IACEC0AUBALsLACHSBgEAuwsAIQMvAACUDAAg0AUBALsLACHSBgEAuwsAIQVhAADrFgAgYgAA7hYAIN4HAADsFgAg3wcAAO0WACDiBwAAZwAgAy8AAJYMACDQBQEAAAAB0gYBAAAAAQNhAADrFgAg3gcAAOwWACDiBwAAZwAgCCsAAJgMACAtAACZDAAg0AUBAAAAAeAFQAAAAAHhBUAAAAABxwYBAAAAAckGIAAAAAHUBhAAAAABA2EAAOkWACDeBwAA6hYAIOIHAABjACAEYQAAiQwAMN4HAACKDAAw4gcAAI0MADDjBwAAjAwAIA8qAACbDAAgMgAAnAwAINAFAQAAAAHbBQAAANkGAuAFQAAAAAHhBUAAAAABywYBAAAAAdUGAgAAAAHWBkAAAAAB1wZAAAAAAdkGAgAAAAHaBgIAAAAB2wYCAAAAAdwGAgAAAAHdBhAAAAABA2EAAOcWACDeBwAA6BYAIOIHAADUBQAgBGEAAPoLADDeBwAA-wsAMOIHAAD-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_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-AoAIaUGAACeCwAgpgYBAPAIACGnBhAA-AoAIagGEAD4CgAhqQYQAPgKACGqBgEA8AgAIasGQACdCgAhrAYQAPgKACGtBhAA-AoAIa4GAQDwCAAhrwYgAPMIACGwBkAAnQoAIRjNBQAA8QwAMM4FAADyDAAQzwUAAPEMADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGUBhAA-AoAIaAGAQDvCAAhoQYBAPAIACGiBgEA8AgAIaMGAQDwCAAhpAYQAPgKACGlBgAAngsAIKYGAQDwCAAhpwYQAPgKACGoBhAA-AoAIakGEAD4CgAhqgYBAPAIACGrBkAAnQoAIawGEAD4CgAhrQYQAPgKACGuBgEA8AgAIa8GIADzCAAhsAZAAJ0KACEU0AUBALsLACHgBUAAwQsAIeEFQADBCwAhlAYQAPYLACGhBgEAvAsAIaIGAQC8CwAhowYBALwLACGkBhAA9gsAIaUGgAAAAAGmBgEAvAsAIacGEAD2CwAhqAYQAPYLACGpBhAA9gsAIaoGAQC8CwAhqwZAAPQLACGsBhAA9gsAIa0GEAD2CwAhrgYBALwLACGvBiAAvwsAIbAGQAD0CwAhFgsAAPUMACAUAAD2DAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhlAYQAPYLACGhBgEAvAsAIaIGAQC8CwAhowYBALwLACGkBhAA9gsAIaUGgAAAAAGmBgEAvAsAIacGEAD2CwAhqAYQAPYLACGpBhAA9gsAIaoGAQC8CwAhqwZAAPQLACGsBhAA9gsAIa0GEAD2CwAhrgYBALwLACGvBiAAvwsAIbAGQAD0CwAhB2EAAL8WACBiAADIFgAg3gcAAMAWACDfBwAAxxYAIOAHAAANACDhBwAADQAg4gcAAA8AIAthAAD3DAAwYgAA_AwAMN4HAAD4DAAw3wcAAPkMADDgBwAA-wwAMOEHAAD7DAAw4gcAAPsMADDjBwAA-gwAIOQHAAD7DAAw5QcAAP0MADDmBwAA_gwAMAgTAACEDQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABjgYBAAAAAb4HAQAAAAG_BxAAAAABwAdAAAAAAQIAAAAqACBhAACDDQAgAwAAACoAIGEAAIMNACBiAACBDQAgAVoAAMYWADAOEgAAmwsAIBMAANgJACDNBQAAmgsAMM4FAAAoABDPBQAAmgsAMNAFAQAAAAHgBUAA9AgAIeEFQAD0CAAhjgYBAPAIACG9BwEA7wgAIb4HAQDvCAAhvwcQAPgKACHAB0AAnQoAIdQHAACZCwAgAgAAACoAIFoAAIENACACAAAA_wwAIFoAAIANACALzQUAAP4MADDOBQAA_wwAEM8FAAD-DAAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhjgYBAPAIACG9BwEA7wgAIb4HAQDvCAAhvwcQAPgKACHAB0AAnQoAIQvNBQAA_gwAMM4FAAD_DAAQzwUAAP4MADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACGOBgEA8AgAIb0HAQDvCAAhvgcBAO8IACG_BxAA-AoAIcAHQACdCgAhB9AFAQC7CwAh4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhvgcBALsLACG_BxAA9gsAIcAHQAD0CwAhCBMAAIINACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACGOBgEAvAsAIb4HAQC7CwAhvwcQAPYLACHAB0AA9AsAIQVhAADBFgAgYgAAxBYAIN4HAADCFgAg3wcAAMMWACDiBwAAAQAgCBMAAIQNACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGOBgEAAAABvgcBAAAAAb8HEAAAAAHAB0AAAAABA2EAAMEWACDeBwAAwhYAIOIHAAABACAWCwAAhg0AIBQAAIcNACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGUBhAAAAABoQYBAAAAAaIGAQAAAAGjBgEAAAABpAYQAAAAAaUGgAAAAAGmBgEAAAABpwYQAAAAAagGEAAAAAGpBhAAAAABqgYBAAAAAasGQAAAAAGsBhAAAAABrQYQAAAAAa4GAQAAAAGvBiAAAAABsAZAAAAAAQNhAAC_FgAg3gcAAMAWACDiBwAADwAgBGEAAPcMADDeBwAA-AwAMOIHAAD7DAAw4wcAAPoMACAQDwAAiQ0AIBUAAIoNACDQBQEAAAAB2wUAAACRBgLgBUAAAAAB4QVAAAAAAY8GAQAAAAGRBhAAAAABkgYQAAAAAZMGEAAAAAGUBhAAAAABlQZAAAAAAZcGAAAAlwYCmAYBAAAAAZkGQAAAAAGaBgEAAAABA2EAAL0WACDeBwAAvhYAIOIHAADkAgAgBGEAAOoMADDeBwAA6wwAMOIHAADuDAAw4wcAAO0MACAH0AUBAAAAAeAFQAAAAAHhBUAAAAABkgYQAAAAAb0GEAAAAAG-BhAAAAABwAYAAADABgICAAAAigcAIGEAAIsNACADAAAABwAgYQAAiw0AIGIAAI8NACAJAAAABwAgWgAAjw0AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIZIGEACFDAAhvQYQAIUMACG-BhAAhQwAIcAGAACQDcAGIgfQBQEAuwsAIeAFQADBCwAh4QVAAMELACGSBhAAhQwAIb0GEACFDAAhvgYQAIUMACHABgAAkA3ABiIB5AcAAADABgIVAgAAkg0AIAQAAJMNACAWAACUDQAgFwAAlQ0AIBgAAJYNACAmAACXDQAgNQAAmA0AINAFAQAAAAHbBQAAAIgGAuAFQAAAAAHhBUAAAAAB9AUBAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfkFAQAAAAH6BQEAAAAB_QVAAAAAAYQGAQAAAAGFBgEAAAABhgZAAAAAAQNhAAC7FgAg3gcAALwWACDiBwAAwAgAIANhAACLDQAg3gcAAIwNACDiBwAAigcAIARhAADbDAAw3gcAANwMADDiBwAA3wwAMOMHAADeDAAgBGEAAM4MADDeBwAAzwwAMOIHAADSDAAw4wcAANEMACAEYQAArwwAMN4HAACwDAAw4gcAALMMADDjBwAAsgwAIARhAACdDAAw3gcAAJ4MADDiBwAAoQwAMOMHAACgDAAgBGEAAOkLADDeBwAA6gsAMOIHAADtCwAw4wcAAOwLACALDwAApw0AINAFAQAAAAHbBQAAAP4GAuAFQAAAAAHhBUAAAAABjgYBAAAAAY8GAQAAAAHXBkAAAAAB_gYBAAAAAf8GAQAAAAGAB0AAAAABAgAAAB0AIGEAAKYNACADAAAAHQAgYQAApg0AIGIAAKQNACABWgAAuhYAMBEBAADDCgAgDwAAowsAIM0FAAChCwAwzgUAABsAEM8FAAChCwAw0AUBAAAAAdsFAACiC_4GIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIY4GAQDwCAAhjwYBAO8IACHXBkAAnQoAIf4GAQDwCAAh_wYBAPAIACGAB0AAnQoAIdYHAACgCwAgAgAAAB0AIFoAAKQNACACAAAAoQ0AIFoAAKINACAOzQUAAKANADDOBQAAoQ0AEM8FAACgDQAw0AUBAO8IACHbBQAAogv-BiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGOBgEA8AgAIY8GAQDvCAAh1wZAAJ0KACH-BgEA8AgAIf8GAQDwCAAhgAdAAJ0KACEOzQUAAKANADDOBQAAoQ0AEM8FAACgDQAw0AUBAO8IACHbBQAAogv-BiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGOBgEA8AgAIY8GAQDvCAAh1wZAAJ0KACH-BgEA8AgAIf8GAQDwCAAhgAdAAJ0KACEK0AUBALsLACHbBQAAow3-BiLgBUAAwQsAIeEFQADBCwAhjgYBALwLACGPBgEAuwsAIdcGQAD0CwAh_gYBALwLACH_BgEAvAsAIYAHQAD0CwAhAeQHAAAA_gYCCw8AAKUNACDQBQEAuwsAIdsFAACjDf4GIuAFQADBCwAh4QVAAMELACGOBgEAvAsAIY8GAQC7CwAh1wZAAPQLACH-BgEAvAsAIf8GAQC8CwAhgAdAAPQLACEFYQAAtRYAIGIAALgWACDeBwAAthYAIN8HAAC3FgAg4gcAAOQCACALDwAApw0AINAFAQAAAAHbBQAAAP4GAuAFQAAAAAHhBUAAAAABjgYBAAAAAY8GAQAAAAHXBkAAAAAB_gYBAAAAAf8GAQAAAAGAB0AAAAABA2EAALUWACDeBwAAthYAIOIHAADkAgAgFAkBAAAAAQ8AAPIPACAbAAD4DwAgOAAA-g8AIE4AAPMPACBPAAD0DwAgUAAA9Q8AIFEAAPYPACBSAAD3DwAgUwAA-Q8AINAFAQAAAAHbBQAAAOwGAuAFQAAAAAHhBUAAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAADwDwAgAwAAAA8AIGEAAPAPACBiAAC1DQAgAVoAALQWADAaAQAAwwoAIAkBAO8IACEPAACjCwAgGwAAjwsAIDgAALELACBOAACuCwAgTwAAzwoAIFAAAK8LACBRAACwCwAgUgAAqgsAIFMAAIYLACDNBQAArAsAMM4FAAANABDPBQAArAsAMNAFAQAAAAHbBQAArQvsBiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGJBgEA7wgAIY8GAQDvCAAh6AYBAO8IACHpBgAA3AkAIOoGAgDVCQAh7AYgAPMIACHZBwAAqwsAIAIAAAAPACBaAAC1DQAgAgAAALANACBaAACxDQAgDwkBAO8IACHNBQAArw0AMM4FAACwDQAQzwUAAK8NADDQBQEA7wgAIdsFAACtC-wGIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIYkGAQDvCAAhjwYBAO8IACHoBgEA7wgAIekGAADcCQAg6gYCANUJACHsBiAA8wgAIQ8JAQDvCAAhzQUAAK8NADDOBQAAsA0AEM8FAACvDQAw0AUBAO8IACHbBQAArQvsBiLgBUAA9AgAIeEFQAD0CAAhgwYBAO8IACGJBgEA7wgAIY8GAQDvCAAh6AYBAO8IACHpBgAA3AkAIOoGAgDVCQAh7AYgAPMIACELCQEAuwsAIdAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYkGAQC7CwAhjwYBALsLACHoBgEAuwsAIekGAACyDQAg6gYCALMNACHsBiAAvwsAIQLkBwEAAAAE6wcBAAAABQXkBwIAAAAB5wcCAAAAAegHAgAAAAHpBwIAAAAB6gcCAAAAAQHkBwAAAOwGAhQJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIE8AALgNACBQAAC5DQAgUQAAug0AIFIAALsNACBTAAC9DQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhBWEAAL4VACBiAACyFgAg3gcAAL8VACDfBwAAsRYAIOIHAADkAgAgBWEAALwVACBiAACvFgAg3gcAAL0VACDfBwAArhYAIOIHAAC4AQAgC2EAAOIPADBiAADnDwAw3gcAAOMPADDfBwAA5A8AMOAHAADmDwAw4QcAAOYPADDiBwAA5g8AMOMHAADlDwAg5AcAAOYPADDlBwAA6A8AMOYHAADpDwAwC2EAANcPADBiAADbDwAw3gcAANgPADDfBwAA2Q8AMOAHAADuDAAw4QcAAO4MADDiBwAA7gwAMOMHAADaDwAg5AcAAO4MADDlBwAA3A8AMOYHAADxDAAwC2EAAO8OADBiAAD0DgAw3gcAAPAOADDfBwAA8Q4AMOAHAADzDgAw4QcAAPMOADDiBwAA8w4AMOMHAADyDgAg5AcAAPMOADDlBwAA9Q4AMOYHAAD2DgAwC2EAAOQOADBiAADoDgAw3gcAAOUOADDfBwAA5g4AMOAHAADBDAAw4QcAAMEMADDiBwAAwQwAMOMHAADnDgAg5AcAAMEMADDlBwAA6Q4AMOYHAADEDAAwC2EAALcOADBiAAC8DgAw3gcAALgOADDfBwAAuQ4AMOAHAAC7DgAw4QcAALsOADDiBwAAuw4AMOMHAAC6DgAg5AcAALsOADDlBwAAvQ4AMOYHAAC-DgAwC2EAAKgOADBiAACtDgAw3gcAAKkOADDfBwAAqg4AMOAHAACsDgAw4QcAAKwOADDiBwAArA4AMOMHAACrDgAg5AcAAKwOADDlBwAArg4AMOYHAACvDgAwB2EAAL8NACBiAADCDQAg3gcAAMANACDfBwAAwQ0AIOAHAADPAQAg4QcAAM8BACDiBwAA_QIAIAo3AAClDgAgPwAApg4AIEEAAKcOACDQBQEAAAAB0gUBAAAAAeAFQAAAAAHhBUAAAAABxAYBAAAAAfoGIAAAAAGoBwEAAAABAgAAAP0CACBhAAC_DQAgAwAAAM8BACBhAAC_DQAgYgAAww0AIAwAAADPAQAgNwAAxA0AID8AAMUNACBBAADGDQAgWgAAww0AINAFAQC7CwAh0gUBALsLACHgBUAAwQsAIeEFQADBCwAhxAYBALwLACH6BiAAvwsAIagHAQC8CwAhCjcAAMQNACA_AADFDQAgQQAAxg0AINAFAQC7CwAh0gUBALsLACHgBUAAwQsAIeEFQADBCwAhxAYBALwLACH6BiAAvwsAIagHAQC8CwAhC2EAAP0NADBiAACCDgAw3gcAAP4NADDfBwAA_w0AMOAHAACBDgAw4QcAAIEOADDiBwAAgQ4AMOMHAACADgAg5AcAAIEOADDlBwAAgw4AMOYHAACEDgAwC2EAAM8NADBiAADUDQAw3gcAANANADDfBwAA0Q0AMOAHAADTDQAw4QcAANMNADDiBwAA0w0AMOMHAADSDQAg5AcAANMNADDlBwAA1Q0AMOYHAADWDQAwB2EAAMcNACBiAADKDQAg3gcAAMgNACDfBwAAyQ0AIOAHAACVAQAg4QcAAJUBACDiBwAAnwEAIAZAAADODQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABoQcAAAChBwKiBwEAAAABAgAAAJ8BACBhAADHDQAgAwAAAJUBACBhAADHDQAgYgAAyw0AIAgAAACVAQAgQAAAzQ0AIFoAAMsNACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBwAAzA2hByKiBwEAvAsAIQZAAADNDQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhoQcAAMwNoQciogcBALwLACEB5AcAAAChBwIHYQAAqRYAIGIAAKwWACDeBwAAqhYAIN8HAACrFgAg4AcAAAMAIOEHAAADACDiBwAAwAgAIANhAACpFgAg3gcAAKoWACDiBwAAwAgAIBM5AAD4DQAgOgAA_A0AIDsAAPkNACA-AAD6DQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABzgYAAACXBwKUBwEAAAABlQcBAAAAAZcHAQAAAAGYBwEAAAABmQcBAAAAAZoHAQAAAAGbBwIAAAABnAcBAAAAAZ0HAQAAAAGeB0AAAAABnwdAAAAAAQIAAACLAQAgYQAA-w0AIAMAAACLAQAgYQAA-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_g0AMOIHAACBDgAw4wcAAIAOACAEYQAAzw0AMN4HAADQDQAw4gcAANMNADDjBwAA0g0AIANhAADHDQAg3gcAAMgNACDiBwAAnwEAIAQcAAC2DgAg0AUBAAAAAfAGAQAAAAHyBgAAAPIGAgIAAABGACBhAAC1DgAgAwAAAEYAIGEAALUOACBiAACzDgAgAVoAAIQWADAKCwAAvgoAIBwAAIMLACDNBQAAgQsAMM4FAABEABDPBQAAgQsAMNAFAQAAAAGhBgEA7wgAIfAGAQDvCAAh8gYAAIIL8gYi0AcAAIALACACAAAARgAgWgAAsw4AIAIAAACwDgAgWgAAsQ4AIAfNBQAArw4AMM4FAACwDgAQzwUAAK8OADDQBQEA7wgAIaEGAQDvCAAh8AYBAO8IACHyBgAAggvyBiIHzQUAAK8OADDOBQAAsA4AEM8FAACvDgAw0AUBAO8IACGhBgEA7wgAIfAGAQDvCAAh8gYAAIIL8gYiA9AFAQC7CwAh8AYBALsLACHyBgAAsg7yBiIB5AcAAADyBgIEHAAAtA4AINAFAQC7CwAh8AYBALsLACHyBgAAsg7yBiIFYQAA_xUAIGIAAIIWACDeBwAAgBYAIN8HAACBFgAg4gcAAEIAIAQcAAC2DgAg0AUBAAAAAfAGAQAAAAHyBgAAAPIGAgNhAAD_FQAg3gcAAIAWACDiBwAAQgAgCh8AAOIOACAgAADjDgAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9QYBAAAAAfYGAQAAAAH6BiAAAAABigcBAAAAAYwHAAAAjAcCAgAAAD4AIGEAAOEOACADAAAAPgAgYQAA4Q4AIGIAAMIOACABWgAA_hUAMA8LAAC-CgAgHwAAhwsAICAAANAKACDNBQAAiAsAMM4FAAA8ABDPBQAAiAsAMNAFAQAAAAHgBUAA9AgAIeEFQAD0CAAhoQYBAO8IACH1BgEA7wgAIfYGAQDvCAAh-gYgAPMIACGKBwEA7wgAIYwHAACJC4wHIgIAAAA-ACBaAADCDgAgAgAAAL8OACBaAADADgAgDM0FAAC-DgAwzgUAAL8OABDPBQAAvg4AMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIaEGAQDvCAAh9QYBAO8IACH2BgEA7wgAIfoGIADzCAAhigcBAO8IACGMBwAAiQuMByIMzQUAAL4OADDOBQAAvw4AEM8FAAC-DgAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhoQYBAO8IACH1BgEA7wgAIfYGAQDvCAAh-gYgAPMIACGKBwEA7wgAIYwHAACJC4wHIgjQBQEAuwsAIeAFQADBCwAh4QVAAMELACH1BgEAuwsAIfYGAQC7CwAh-gYgAL8LACGKBwEAuwsAIYwHAADBDowHIgHkBwAAAIwHAgofAADDDgAgIAAAxA4AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfUGAQC7CwAh9gYBALsLACH6BiAAvwsAIYoHAQC7CwAhjAcAAMEOjAciBWEAAO0VACBiAAD8FQAg3gcAAO4VACDfBwAA-xUAIOIHAAA5ACALYQAAxQ4AMGIAAMoOADDeBwAAxg4AMN8HAADHDgAw4AcAAMkOADDhBwAAyQ4AMOIHAADJDgAw4wcAAMgOACDkBwAAyQ4AMOUHAADLDgAw5gcAAMwOADAOIwAA3w4AICYAAOAOACDQBQEAAAAB2wUAAACIBwLgBUAAAAAB4QVAAAAAAY4GAQAAAAGwBkAAAAAB9QYBAAAAAfYGAQAAAAGFBwEAAAABhgdAAAAAAYgHQAAAAAGJB0AAAAABAgAAAE0AIGEAAN4OACADAAAATQAgYQAA3g4AIGIAANAOACABWgAA-hUAMBQhAAD_CgAgIwAA-woAICYAAMcKACDNBQAA_QoAMM4FAABLABDPBQAA_QoAMNAFAQAAAAHbBQAA_gqIByLgBUAA9AgAIeEFQAD0CAAhjgYBAPAIACGwBkAAnQoAIfUGAQDvCAAh9gYBAO8IACGEBwEA7wgAIYUHAQDvCAAhhgdAAPQIACGIB0AAnQoAIYkHQACdCgAhzwcAAPwKACACAAAATQAgWgAA0A4AIAIAAADNDgAgWgAAzg4AIBDNBQAAzA4AMM4FAADNDgAQzwUAAMwOADDQBQEA7wgAIdsFAAD-CogHIuAFQAD0CAAh4QVAAPQIACGOBgEA8AgAIbAGQACdCgAh9QYBAO8IACH2BgEA7wgAIYQHAQDvCAAhhQcBAO8IACGGB0AA9AgAIYgHQACdCgAhiQdAAJ0KACEQzQUAAMwOADDOBQAAzQ4AEM8FAADMDgAw0AUBAO8IACHbBQAA_gqIByLgBUAA9AgAIeEFQAD0CAAhjgYBAPAIACGwBkAAnQoAIfUGAQDvCAAh9gYBAO8IACGEBwEA7wgAIYUHAQDvCAAhhgdAAPQIACGIB0AAnQoAIYkHQACdCgAhDNAFAQC7CwAh2wUAAM8OiAci4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhsAZAAPQLACH1BgEAuwsAIfYGAQC7CwAhhQcBALsLACGGB0AAwQsAIYgHQAD0CwAhiQdAAPQLACEB5AcAAACIBwIOIwAA0Q4AICYAANIOACDQBQEAuwsAIdsFAADPDogHIuAFQADBCwAh4QVAAMELACGOBgEAvAsAIbAGQAD0CwAh9QYBALsLACH2BgEAuwsAIYUHAQC7CwAhhgdAAMELACGIB0AA9AsAIYkHQAD0CwAhBWEAAO8VACBiAAD4FQAg3gcAAPAVACDfBwAA9xUAIOIHAACrAQAgC2EAANMOADBiAADXDgAw3gcAANQOADDfBwAA1Q4AMOAHAAChDAAw4QcAAKEMADDiBwAAoQwAMOMHAADWDgAg5AcAAKEMADDlBwAA2A4AMOYHAACkDAAwCwMAAN0OACAoAACuDAAg0AUBAAAAAdsFAAAAuQYC4AVAAAAAAeEFQAAAAAGEBgEAAAABjgYBAAAAAboGAAAAugYCuwYBAAAAAbwGQAAAAAECAAAANQAgYQAA3A4AIAMAAAA1ACBhAADcDgAgYgAA2g4AIAFaAAD2FQAwAgAAADUAIFoAANoOACACAAAApQwAIFoAANkOACAJ0AUBALsLACHbBQAApwy5BiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACGOBgEAvAsAIboGAACoDLoGIrsGAQC8CwAhvAZAAPQLACELAwAA2w4AICgAAKsMACDQBQEAuwsAIdsFAACnDLkGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIY4GAQC8CwAhugYAAKgMugYiuwYBALwLACG8BkAA9AsAIQVhAADxFQAgYgAA9BUAIN4HAADyFQAg3wcAAPMVACDiBwAAvwEAIAsDAADdDgAgKAAArgwAINAFAQAAAAHbBQAAALkGAuAFQAAAAAHhBUAAAAABhAYBAAAAAY4GAQAAAAG6BgAAALoGArsGAQAAAAG8BkAAAAABA2EAAPEVACDeBwAA8hUAIOIHAAC_AQAgDiMAAN8OACAmAADgDgAg0AUBAAAAAdsFAAAAiAcC4AVAAAAAAeEFQAAAAAGOBgEAAAABsAZAAAAAAfUGAQAAAAH2BgEAAAABhQcBAAAAAYYHQAAAAAGIB0AAAAABiQdAAAAAAQNhAADvFQAg3gcAAPAVACDiBwAAqwEAIARhAADTDgAw3gcAANQOADDiBwAAoQwAMOMHAADWDgAgCh8AAOIOACAgAADjDgAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9QYBAAAAAfYGAQAAAAH6BiAAAAABigcBAAAAAYwHAAAAjAcCA2EAAO0VACDeBwAA7hUAIOIHAAA5ACAEYQAAxQ4AMN4HAADGDgAw4gcAAMkOADDjBwAAyA4AIAYKAADuDgAg0AUBAAAAAeAFQAAAAAHhBUAAAAABjAZAAAAAAboHAQAAAAECAAAAGAAgYQAA7Q4AIAMAAAAYACBhAADtDgAgYgAA6w4AIAFaAADsFQAwAgAAABgAIFoAAOsOACACAAAAxQwAIFoAAOoOACAF0AUBALsLACHgBUAAwQsAIeEFQADBCwAhjAZAAMELACG6BwEAuwsAIQYKAADsDgAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhjAZAAMELACG6BwEAuwsAIQVhAADnFQAgYgAA6hUAIN4HAADoFQAg3wcAAOkVACDiBwAAFAAgBgoAAO4OACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGMBkAAAAABugcBAAAAAQNhAADnFQAg3gcAAOgVACDiBwAAFAAgDSoAANYPACBUAADVDwAg0AUBAAAAAdIFAQAAAAHbBQAAAMcHAuAFQAAAAAHhBUAAAAABygYCAAAAAc4GAAAAwwcC0AYgAAAAAcEHAQAAAAHDBxAAAAABxQcAAADFBwMCAAAAAQAgYQAA1A8AIAMAAAABACBhAADUDwAgYgAA_A4AIAFaAADmFQAwEwsAAL4KACAqAADACgAgVAAAvwoAIM0FAAC6CgAwzgUAAMkBABDPBQAAugoAMNAFAQAAAAHSBQEA7wgAIdsFAAC9CscHIuAFQAD0CAAh4QVAAPQIACGhBgEA7wgAIcoGAgDWCQAhzgYAALsKwwci0AYgAPMIACHBBwEA7wgAIcMHEACxCQAhxQcAALwKxQcj2wcAALYLACACAAAAAQAgWgAA_A4AIAIAAAD3DgAgWgAA-A4AIA_NBQAA9g4AMM4FAAD3DgAQzwUAAPYOADDQBQEA7wgAIdIFAQDvCAAh2wUAAL0Kxwci4AVAAPQIACHhBUAA9AgAIaEGAQDvCAAhygYCANYJACHOBgAAuwrDByLQBiAA8wgAIcEHAQDvCAAhwwcQALEJACHFBwAAvArFByMPzQUAAPYOADDOBQAA9w4AEM8FAAD2DgAw0AUBAO8IACHSBQEA7wgAIdsFAAC9CscHIuAFQAD0CAAh4QVAAPQIACGhBgEA7wgAIcoGAgDWCQAhzgYAALsKwwci0AYgAPMIACHBBwEA7wgAIcMHEACxCQAhxQcAALwKxQcjC9AFAQC7CwAh0gUBALsLACHbBQAA-w7HByLgBUAAwQsAIeEFQADBCwAhygYCAPMLACHOBgAA-Q7DByLQBiAAvwsAIcEHAQC7CwAhwwcQAIUMACHFBwAA-g7FByMB5AcAAADDBwIB5AcAAADFBwMB5AcAAADHBwINKgAA_g4AIFQAAP0OACDQBQEAuwsAIdIFAQC7CwAh2wUAAPsOxwci4AVAAMELACHhBUAAwQsAIcoGAgDzCwAhzgYAAPkOwwci0AYgAL8LACHBBwEAuwsAIcMHEACFDAAhxQcAAPoOxQcjC2EAAMkPADBiAADNDwAw3gcAAMoPADDfBwAAyw8AMOAHAAD7DAAw4QcAAPsMADDiBwAA-wwAMOMHAADMDwAg5AcAAPsMADDlBwAAzg8AMOYHAAD-DAAwB2EAAP8OACBiAACCDwAg3gcAAIAPACDfBwAAgQ8AIOAHAADYAQAg4QcAANgBACDiBwAA1AUAIA8zAADHDwAgNAAAyA8AINAFAQAAAAHbBQAAAOgGAuAFQAAAAAHhBUAAAAABxAYBAAAAAd8GAQAAAAHgBgEAAAAB4QZAAAAAAeIGQAAAAAHjBgIAAAAB5AYCAAAAAeUGIAAAAAHmBiAAAAABAgAAANQFACBhAAD_DgAgAwAAANgBACBhAAD_DgAgYgAAgw8AIBEAAADYAQAgMwAAhQ8AIDQAAIYPACBaAACDDwAg0AUBALsLACHbBQAAhA_oBiLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeAGAQC8CwAh4QZAAMELACHiBkAAwQsAIeMGAgCzDQAh5AYCAPMLACHlBiAAvwsAIeYGIAC_CwAhDzMAAIUPACA0AACGDwAg0AUBALsLACHbBQAAhA_oBiLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeAGAQC8CwAh4QZAAMELACHiBkAAwQsAIeMGAgCzDQAh5AYCAPMLACHlBiAAvwsAIeYGIAC_CwAhAeQHAAAA6AYCC2EAAJIPADBiAACXDwAw3gcAAJMPADDfBwAAlA8AMOAHAACWDwAw4QcAAJYPADDiBwAAlg8AMOMHAACVDwAg5AcAAJYPADDlBwAAmA8AMOYHAACZDwAwC2EAAIcPADBiAACLDwAw3gcAAIgPADDfBwAAiQ8AMOAHAADtCwAw4QcAAO0LADDiBwAA7QsAMOMHAACKDwAg5AcAAO0LADDlBwAAjA8AMOYHAADwCwAwDwMAAJEPACAyAACcDAAg0AUBAAAAAdsFAAAA2QYC4AVAAAAAAeEFQAAAAAGEBgEAAAAB1QYCAAAAAdYGQAAAAAHXBkAAAAAB2QYCAAAAAdoGAgAAAAHbBgIAAAAB3AYCAAAAAd0GEAAAAAECAAAAXwAgYQAAkA8AIAMAAABfACBhAACQDwAgYgAAjg8AIAFaAADlFQAwAgAAAF8AIFoAAI4PACACAAAA8QsAIFoAAI0PACAN0AUBALsLACHbBQAA9QvZBiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACHVBgIA8wsAIdYGQADBCwAh1wZAAPQLACHZBgIA8wsAIdoGAgDzCwAh2wYCAPMLACHcBgIA8wsAId0GEAD2CwAhDwMAAI8PACAyAAD5CwAg0AUBALsLACHbBQAA9QvZBiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACHVBgIA8wsAIdYGQADBCwAh1wZAAPQLACHZBgIA8wsAIdoGAgDzCwAh2wYCAPMLACHcBgIA8wsAId0GEAD2CwAhBWEAAOAVACBiAADjFQAg3gcAAOEVACDfBwAA4hUAIOIHAAC_AQAgDwMAAJEPACAyAACcDAAg0AUBAAAAAdsFAAAA2QYC4AVAAAAAAeEFQAAAAAGEBgEAAAAB1QYCAAAAAdYGQAAAAAHXBkAAAAAB2QYCAAAAAdoGAgAAAAHbBgIAAAAB3AYCAAAAAd0GEAAAAAEDYQAA4BUAIN4HAADhFQAg4gcAAL8BACAKMQAAxQ8AIDIAAMYPACDQBQEAAAAB4AVAAAAAAeEFQAAAAAHKBgIAAAABzAYBAAAAAc4GAAAAzgYCzwYQAAAAAdAGIAAAAAECAAAAYwAgYQAAxA8AIAMAAABjACBhAADEDwAgYgAAnQ8AIAFaAADfFQAwDyoAAPIKACAxAADzCgAgMgAA9AoAIM0FAADwCgAwzgUAAGEAEM8FAADwCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACHKBgIA1gkAIcsGAQDvCAAhzAYBAO8IACHOBgAA8QrOBiLPBhAAsQkAIdAGIADzCAAhAgAAAGMAIFoAAJ0PACACAAAAmg8AIFoAAJsPACAMzQUAAJkPADDOBQAAmg8AEM8FAACZDwAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhygYCANYJACHLBgEA7wgAIcwGAQDvCAAhzgYAAPEKzgYizwYQALEJACHQBiAA8wgAIQzNBQAAmQ8AMM4FAACaDwAQzwUAAJkPADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACHKBgIA1gkAIcsGAQDvCAAhzAYBAO8IACHOBgAA8QrOBiLPBhAAsQkAIdAGIADzCAAhCNAFAQC7CwAh4AVAAMELACHhBUAAwQsAIcoGAgDzCwAhzAYBALsLACHOBgAAnA_OBiLPBhAAhQwAIdAGIAC_CwAhAeQHAAAAzgYCCjEAAJ4PACAyAACfDwAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhygYCAPMLACHMBgEAuwsAIc4GAACcD84GIs8GEACFDAAh0AYgAL8LACELYQAAqw8AMGIAALAPADDeBwAArA8AMN8HAACtDwAw4AcAAK8PADDhBwAArw8AMOIHAACvDwAw4wcAAK4PACDkBwAArw8AMOUHAACxDwAw5gcAALIPADALYQAAoA8AMGIAAKQPADDeBwAAoQ8AMN8HAACiDwAw4AcAAP4LADDhBwAA_gsAMOIHAAD-CwAw4wcAAKMPACDkBwAA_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_wwAIFoAAM8PACAH0AUBALsLACHgBUAAwQsAIeEFQADBCwAhjgYBALwLACG9BwEAuwsAIb8HEAD2CwAhwAdAAPQLACEIEgAA0Q8AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhvQcBALsLACG_BxAA9gsAIcAHQAD0CwAhBWEAAMwVACBiAADPFQAg3gcAAM0VACDfBwAAzhUAIOIHAAAlACAIEgAA0w8AINAFAQAAAAHgBUAAAAAB4QVAAAAAAY4GAQAAAAG9BwEAAAABvwcQAAAAAcAHQAAAAAEDYQAAzBUAIN4HAADNFQAg4gcAACUAIA0qAADWDwAgVAAA1Q8AINAFAQAAAAHSBQEAAAAB2wUAAADHBwLgBUAAAAAB4QVAAAAAAcoGAgAAAAHOBgAAAMMHAtAGIAAAAAHBBwEAAAABwwcQAAAAAcUHAAAAxQcDBGEAAMkPADDeBwAAyg8AMOIHAAD7DAAw4wcAAMwPACADYQAA_w4AIN4HAACADwAg4gcAANQFACAWEQAA4Q8AIBQAAIcNACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGUBhAAAAABoAYBAAAAAaIGAQAAAAGjBgEAAAABpAYQAAAAAaUGgAAAAAGmBgEAAAABpwYQAAAAAagGEAAAAAGpBhAAAAABqgYBAAAAAasGQAAAAAGsBhAAAAABrQYQAAAAAa4GAQAAAAGvBiAAAAABsAZAAAAAAQIAAAAlACBhAADgDwAgAwAAACUAIGEAAOAPACBiAADeDwAgAVoAAMsVADACAAAAJQAgWgAA3g8AIAIAAADyDAAgWgAA3Q8AIBTQBQEAuwsAIeAFQADBCwAh4QVAAMELACGUBhAA9gsAIaAGAQC7CwAhogYBALwLACGjBgEAvAsAIaQGEAD2CwAhpQaAAAAAAaYGAQC8CwAhpwYQAPYLACGoBhAA9gsAIakGEAD2CwAhqgYBALwLACGrBkAA9AsAIawGEAD2CwAhrQYQAPYLACGuBgEAvAsAIa8GIAC_CwAhsAZAAPQLACEWEQAA3w8AIBQAAPYMACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACGUBhAA9gsAIaAGAQC7CwAhogYBALwLACGjBgEAvAsAIaQGEAD2CwAhpQaAAAAAAaYGAQC8CwAhpwYQAPYLACGoBhAA9gsAIakGEAD2CwAhqgYBALwLACGrBkAA9AsAIawGEAD2CwAhrQYQAPYLACGuBgEAvAsAIa8GIAC_CwAhsAZAAPQLACEFYQAAxhUAIGIAAMkVACDeBwAAxxUAIN8HAADIFQAg4gcAAAsAIBYRAADhDwAgFAAAhw0AINAFAQAAAAHgBUAAAAAB4QVAAAAAAZQGEAAAAAGgBgEAAAABogYBAAAAAaMGAQAAAAGkBhAAAAABpQaAAAAAAaYGAQAAAAGnBhAAAAABqAYQAAAAAakGEAAAAAGqBgEAAAABqwZAAAAAAawGEAAAAAGtBhAAAAABrgYBAAAAAa8GIAAAAAGwBkAAAAABA2EAAMYVACDeBwAAxxUAIOIHAAALACAFIwAA7w8AINAFAQAAAAGFBwEAAAABuwcgAAAAAbwHQAAAAAECAAAAUgAgYQAA7g8AIAMAAABSACBhAADuDwAgYgAA7A8AIAFaAADFFQAwCwsAAL4KACAjAAD7CgAgzQUAAPoKADDOBQAAUAAQzwUAAPoKADDQBQEAAAABoQYBAO8IACGFBwEA7wgAIbsHIADzCAAhvAdAAPQIACHOBwAA-QoAIAIAAABSACBaAADsDwAgAgAAAOoPACBaAADrDwAgCM0FAADpDwAwzgUAAOoPABDPBQAA6Q8AMNAFAQDvCAAhoQYBAO8IACGFBwEA7wgAIbsHIADzCAAhvAdAAPQIACEIzQUAAOkPADDOBQAA6g8AEM8FAADpDwAw0AUBAO8IACGhBgEA7wgAIYUHAQDvCAAhuwcgAPMIACG8B0AA9AgAIQTQBQEAuwsAIYUHAQC7CwAhuwcgAL8LACG8B0AAwQsAIQUjAADtDwAg0AUBALsLACGFBwEAuwsAIbsHIAC_CwAhvAdAAMELACEFYQAAwBUAIGIAAMMVACDeBwAAwRUAIN8HAADCFQAg4gcAAKsBACAFIwAA7w8AINAFAQAAAAGFBwEAAAABuwcgAAAAAbwHQAAAAAEDYQAAwBUAIN4HAADBFQAg4gcAAKsBACAUCQEAAAABDwAA8g8AIBsAAPgPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBQAAD1DwAgUQAA9g8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGJBgEAAAABjwYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABAeQHAQAAAAQDYQAAvhUAIN4HAAC_FQAg4gcAAOQCACADYQAAvBUAIN4HAAC9FQAg4gcAALgBACAEYQAA4g8AMN4HAADjDwAw4gcAAOYPADDjBwAA5Q8AIARhAADXDwAw3gcAANgPADDiBwAA7gwAMOMHAADaDwAgBGEAAO8OADDeBwAA8A4AMOIHAADzDgAw4wcAAPIOACAEYQAA5A4AMN4HAADlDgAw4gcAAMEMADDjBwAA5w4AIARhAAC3DgAw3gcAALgOADDiBwAAuw4AMOMHAAC6DgAgBGEAAKgOADDeBwAAqQ4AMOIHAACsDgAw4wcAAKsOACADYQAAvw0AIN4HAADADQAg4gcAAP0CACALBwAAlBAAINAFAQAAAAHbBQAAAIQHAuAFQAAAAAHhBUAAAAABogYBAAAAAcQGAQAAAAHOBgEAAAAB3wYBAAAAAYEHEAAAAAGCByAAAAABAgAAALgBACBhAACTEAAgAwAAALgBACBhAACTEAAgYgAAhhAAIAFaAAC7FQAwEAEAAMMKACAHAACfCgAgzQUAAMgKADDOBQAAtgEAEM8FAADICgAw0AUBAAAAAdsFAADJCoQHIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIaIGAQDvCAAhxAYBAPAIACHOBgEA8AgAId8GAQDvCAAhgQcQALEJACGCByAA8wgAIQIAAAC4AQAgWgAAhhAAIAIAAACDEAAgWgAAhBAAIA7NBQAAghAAMM4FAACDEAAQzwUAAIIQADDQBQEA7wgAIdsFAADJCoQHIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIaIGAQDvCAAhxAYBAPAIACHOBgEA8AgAId8GAQDvCAAhgQcQALEJACGCByAA8wgAIQ7NBQAAghAAMM4FAACDEAAQzwUAAIIQADDQBQEA7wgAIdsFAADJCoQHIuAFQAD0CAAh4QVAAPQIACGDBgEA7wgAIaIGAQDvCAAhxAYBAPAIACHOBgEA8AgAId8GAQDvCAAhgQcQALEJACGCByAA8wgAIQrQBQEAuwsAIdsFAACFEIQHIuAFQADBCwAh4QVAAMELACGiBgEAuwsAIcQGAQC8CwAhzgYBALwLACHfBgEAuwsAIYEHEACFDAAhggcgAL8LACEB5AcAAACEBwILBwAAhxAAINAFAQC7CwAh2wUAAIUQhAci4AVAAMELACHhBUAAwQsAIaIGAQC7CwAhxAYBALwLACHOBgEAvAsAId8GAQC7CwAhgQcQAIUMACGCByAAvwsAIQthAACIEAAwYgAAjBAAMN4HAACJEAAw3wcAAIoQADDgBwAArA0AMOEHAACsDQAw4gcAAKwNADDjBwAAixAAIOQHAACsDQAw5QcAAI0QADDmBwAArw0AMBQBAACSEAAgCQEAAAABDwAA8g8AIBsAAPgPACA4AAD6DwAgTwAA9A8AIFAAAPUPACBRAAD2DwAgUgAA9w8AIFMAAPkPACDQBQEAAAAB2wUAAADsBgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGJBgEAAAABjwYBAAAAAekGAADxDwAg6gYCAAAAAewGIAAAAAECAAAADwAgYQAAkRAAIAMAAAAPACBhAACREAAgYgAAjxAAIAFaAAC6FQAwAgAAAA8AIFoAAI8QACACAAAAsA0AIFoAAI4QACALCQEAuwsAIdAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIekGAACyDQAg6gYCALMNACHsBiAAvwsAIRQBAACQEAAgCQEAuwsAIQ8AALYNACAbAAC8DQAgOAAAvg0AIE8AALgNACBQAAC5DQAgUQAAug0AIFIAALsNACBTAAC9DQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhBWEAALUVACBiAAC4FQAg3gcAALYVACDfBwAAtxUAIOIHAACoAQAgFAEAAJIQACAJAQAAAAEPAADyDwAgGwAA-A8AIDgAAPoPACBPAAD0DwAgUAAA9Q8AIFEAAPYPACBSAAD3DwAgUwAA-Q8AINAFAQAAAAHbBQAAAOwGAuAFQAAAAAHhBUAAAAABgwYBAAAAAYkGAQAAAAGPBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQNhAAC1FQAg3gcAALYVACDiBwAAqAEAIAsHAACUEAAg0AUBAAAAAdsFAAAAhAcC4AVAAAAAAeEFQAAAAAGiBgEAAAABxAYBAAAAAc4GAQAAAAHfBgEAAAABgQcQAAAAAYIHIAAAAAEEYQAAiBAAMN4HAACJEAAw4gcAAKwNADDjBwAAixAAIBECAACkEAAgIgAApRAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAH-BUAAAAABgAYAAACABgKCBgEAAAABwQYBAAAAAcIGAQAAAAECAAAArgEAIGEAAKMQACADAAAArgEAIGEAAKMQACBiAACgEAAgAVoAALQVADAWAQAAwwoAIAIAAMQKACAiAADMCgAgzQUAAMoKADDOBQAAgQEAEM8FAADKCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACH0BQEAAAAB9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIf0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKCBgEA7wgAIYMGAQDvCAAhwQYBAAAAAcIGAQDvCAAhAgAAAK4BACBaAACgEAAgAgAAAJ0QACBaAACeEAAgE80FAACcEAAwzgUAAJ0QABDPBQAAnBAAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIfQFAQDvCAAh9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIf0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKCBgEA7wgAIYMGAQDvCAAhwQYBAO8IACHCBgEA7wgAIRPNBQAAnBAAMM4FAACdEAAQzwUAAJwQADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYiggYBAO8IACGDBgEA7wgAIcEGAQDvCAAhwgYBAO8IACEP0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoIGAQC7CwAhwQYBALsLACHCBgEAuwsAIQHkBwAAAIAGAhECAAChEAAgIgAAohAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAh_gVAAPQLACGABgAAnxCABiKCBgEAuwsAIcEGAQC7CwAhwgYBALsLACEFYQAArBUAIGIAALIVACDeBwAArRUAIN8HAACxFQAg4gcAAMAIACAFYQAAqhUAIGIAAK8VACDeBwAAqxUAIN8HAACuFQAg4gcAANoGACARAgAApBAAICIAAKUQACDQBQEAAAAB4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAAB_gVAAAAAAYAGAAAAgAYCggYBAAAAAcEGAQAAAAHCBgEAAAABA2EAAKwVACDeBwAArRUAIOIHAADACAAgA2EAAKoVACDeBwAAqxUAIOIHAADaBgAgFQIAANcQACAgAADaEAAgIgAA2BAAICQAANkQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABAgAAAKsBACBhAADWEAAgAwAAAKsBACBhAADWEAAgYgAAsRAAIAFaAACpFQAwGgEAAMMKACACAADECgAgIAAA0AoAICIAAMwKACAkAADPCgAgJQAAxwoAIM0FAADNCgAwzgUAAFsAEM8FAADNCgAw0AUBAAAAAeAFQAD0CAAh4QVAAPQIACH0BQEAAAAB9QUBAAAAAfYFAQDvCAAh9wUBAO8IACH4BQEA7wgAIfkFAQDvCAAh-gUBAPAIACH8BQAAzgr8BSP9BUAA9AgAIf4FQACdCgAhgAYAAMsKgAYigQYBAPAIACGCBgEA7wgAIYMGAQDvCAAhAgAAAKsBACBaAACxEAAgAgAAAK4QACBaAACvEAAgFM0FAACtEAAwzgUAAK4QABDPBQAArRAAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIfQFAQDvCAAh9QUBAO8IACH2BQEA7wgAIfcFAQDvCAAh-AUBAO8IACH5BQEA7wgAIfoFAQDwCAAh_AUAAM4K_AUj_QVAAPQIACH-BUAAnQoAIYAGAADLCoAGIoEGAQDwCAAhggYBAO8IACGDBgEA7wgAIRTNBQAArRAAMM4FAACuEAAQzwUAAK0QADDQBQEA7wgAIeAFQAD0CAAh4QVAAPQIACH0BQEA7wgAIfUFAQDvCAAh9gUBAO8IACH3BQEA7wgAIfgFAQDvCAAh-QUBAO8IACH6BQEA8AgAIfwFAADOCvwFI_0FQAD0CAAh_gVAAJ0KACGABgAAywqABiKBBgEA8AgAIYIGAQDvCAAhgwYBAO8IACEQ0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9AUBALsLACH1BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH8BQAAsBD8BSP9BUAAwQsAIf4FQAD0CwAhgAYAAJ8QgAYigQYBALwLACGCBgEAuwsAIQHkBwAAAPwFAxUCAACyEAAgIAAAtRAAICIAALMQACAkAAC0EAAgJQAAthAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhggYBALsLACEFYQAAlBUAIGIAAKcVACDeBwAAlRUAIN8HAACmFQAg4gcAAMAIACAFYQAAkhUAIGIAAKQVACDeBwAAkxUAIN8HAACjFQAg4gcAANoGACALYQAAyxAAMGIAAM8QADDeBwAAzBAAMN8HAADNEAAw4AcAAOYPADDhBwAA5g8AMOIHAADmDwAw4wcAAM4QACDkBwAA5g8AMOUHAADQEAAw5gcAAOkPADALYQAAwBAAMGIAAMQQADDeBwAAwRAAMN8HAADCEAAw4AcAAMkOADDhBwAAyQ4AMOIHAADJDgAw4wcAAMMQACDkBwAAyQ4AMOUHAADFEAAw5gcAAMwOADALYQAAtxAAMGIAALsQADDeBwAAuBAAMN8HAAC5EAAw4AcAAKEMADDhBwAAoQwAMOIHAAChDAAw4wcAALoQACDkBwAAoQwAMOUHAAC8EAAw5gcAAKQMADALAwAA3Q4AICcAAK0MACDQBQEAAAAB2wUAAAC5BgLgBUAAAAAB4QVAAAAAAYQGAQAAAAGOBgEAAAABtwYBAAAAAboGAAAAugYCvAZAAAAAAQIAAAA1ACBhAAC_EAAgAwAAADUAIGEAAL8QACBiAAC-EAAgAVoAAKIVADACAAAANQAgWgAAvhAAIAIAAAClDAAgWgAAvRAAIAnQBQEAuwsAIdsFAACnDLkGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIY4GAQC8CwAhtwYBALsLACG6BgAAqAy6BiK8BkAA9AsAIQsDAADbDgAgJwAAqgwAINAFAQC7CwAh2wUAAKcMuQYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhjgYBALwLACG3BgEAuwsAIboGAACoDLoGIrwGQAD0CwAhCwMAAN0OACAnAACtDAAg0AUBAAAAAdsFAAAAuQYC4AVAAAAAAeEFQAAAAAGEBgEAAAABjgYBAAAAAbcGAQAAAAG6BgAAALoGArwGQAAAAAEOIQAAyhAAICYAAOAOACDQBQEAAAAB2wUAAACIBwLgBUAAAAAB4QVAAAAAAY4GAQAAAAGwBkAAAAAB9QYBAAAAAfYGAQAAAAGEBwEAAAABhgdAAAAAAYgHQAAAAAGJB0AAAAABAgAAAE0AIGEAAMkQACADAAAATQAgYQAAyRAAIGIAAMcQACABWgAAoRUAMAIAAABNACBaAADHEAAgAgAAAM0OACBaAADGEAAgDNAFAQC7CwAh2wUAAM8OiAci4AVAAMELACHhBUAAwQsAIY4GAQC8CwAhsAZAAPQLACH1BgEAuwsAIfYGAQC7CwAhhAcBALsLACGGB0AAwQsAIYgHQAD0CwAhiQdAAPQLACEOIQAAyBAAICYAANIOACDQBQEAuwsAIdsFAADPDogHIuAFQADBCwAh4QVAAMELACGOBgEAvAsAIbAGQAD0CwAh9QYBALsLACH2BgEAuwsAIYQHAQC7CwAhhgdAAMELACGIB0AA9AsAIYkHQAD0CwAhBWEAAJwVACBiAACfFQAg3gcAAJ0VACDfBwAAnhUAIOIHAAA-ACAOIQAAyhAAICYAAOAOACDQBQEAAAAB2wUAAACIBwLgBUAAAAAB4QVAAAAAAY4GAQAAAAGwBkAAAAAB9QYBAAAAAfYGAQAAAAGEBwEAAAABhgdAAAAAAYgHQAAAAAGJB0AAAAABA2EAAJwVACDeBwAAnRUAIOIHAAA-ACAFCwAA1RAAINAFAQAAAAGhBgEAAAABuwcgAAAAAbwHQAAAAAECAAAAUgAgYQAA1BAAIAMAAABSACBhAADUEAAgYgAA0hAAIAFaAACbFQAwAgAAAFIAIFoAANIQACACAAAA6g8AIFoAANEQACAE0AUBALsLACGhBgEAuwsAIbsHIAC_CwAhvAdAAMELACEFCwAA0xAAINAFAQC7CwAhoQYBALsLACG7ByAAvwsAIbwHQADBCwAhBWEAAJYVACBiAACZFQAg3gcAAJcVACDfBwAAmBUAIOIHAAAPACAFCwAA1RAAINAFAQAAAAGhBgEAAAABuwcgAAAAAbwHQAAAAAEDYQAAlhUAIN4HAACXFQAg4gcAAA8AIBUCAADXEAAgIAAA2hAAICIAANgQACAkAADZEAAgJQAA2xAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH1BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH8BQAAAPwFA_0FQAAAAAH-BUAAAAABgAYAAACABgKBBgEAAAABggYBAAAAAQNhAACUFQAg3gcAAJUVACDiBwAAwAgAIANhAACSFQAg3gcAAJMVACDiBwAA2gYAIARhAADLEAAw3gcAAMwQADDiBwAA5g8AMOMHAADOEAAgBGEAAMAQADDeBwAAwRAAMOIHAADJDgAw4wcAAMMQACAEYQAAtxAAMN4HAAC4EAAw4gcAAKEMADDjBwAAuhAAIANhAACQFQAg3gcAAJEVACDiBwAA2gYAIARhAACmEAAw3gcAAKcQADDiBwAAqhAAMOMHAACpEAAgBGEAAJUQADDeBwAAlhAAMOIHAACZEAAw4wcAAJgQACAEYQAA-w8AMN4HAAD8DwAw4gcAAP8PADDjBwAA_g8AIARhAACoDQAw3gcAAKkNADDiBwAArA0AMOMHAACrDQAgBGEAAJkNADDeBwAAmg0AMOIHAACdDQAw4wcAAJwNACAEYQAA1gsAMN4HAADXCwAw4gcAANoLADDjBwAA2QsAIAxIAACPEQAgSQAAkBEAIEoAAJERACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAcMGAQAAAAHEBgEAAAABAgAAANoGACBhAADjEAAgAwAAAKEBACBhAADjEAAgYgAA5xAAIA4AAAChAQAgSAAA6BAAIEkAAOkQACBKAADqEAAgWgAA5xAAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIcMGAQC7CwAhxAYBALwLACEMSAAA6BAAIEkAAOkQACBKAADqEAAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhwwYBALsLACHEBgEAvAsAIQthAACBEQAwYgAAhhEAMN4HAACCEQAw3wcAAIMRADDgBwAAhREAMOEHAACFEQAw4gcAAIURADDjBwAAhBEAIOQHAACFEQAw5QcAAIcRADDmBwAAiBEAMAthAAD2EAAwYgAA-hAAMN4HAAD3EAAw3wcAAPgQADDgBwAAqhAAMOEHAACqEAAw4gcAAKoQADDjBwAA-RAAIOQHAACqEAAw5QcAAPsQADDmBwAArRAAMAthAADrEAAwYgAA7xAAMN4HAADsEAAw3wcAAO0QADDgBwAAmRAAMOEHAACZEAAw4gcAAJkQADDjBwAA7hAAIOQHAACZEAAw5QcAAPAQADDmBwAAnBAAMBEBAAD1EAAgAgAApBAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAH-BUAAAAABgAYAAACABgKDBgEAAAABwQYBAAAAAcIGAQAAAAECAAAArgEAIGEAAPQQACADAAAArgEAIGEAAPQQACBiAADyEAAgAVoAAI8VADACAAAArgEAIFoAAPIQACACAAAAnRAAIFoAAPEQACAP0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoMGAQC7CwAhwQYBALsLACHCBgEAuwsAIREBAADzEAAgAgAAoRAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAh_gVAAPQLACGABgAAnxCABiKDBgEAuwsAIcEGAQC7CwAhwgYBALsLACEFYQAAihUAIGIAAI0VACDeBwAAixUAIN8HAACMFQAg4gcAAKgBACARAQAA9RAAIAIAAKQQACDQBQEAAAAB4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAAB_gVAAAAAAYAGAAAAgAYCgwYBAAAAAcEGAQAAAAHCBgEAAAABA2EAAIoVACDeBwAAixUAIOIHAACoAQAgFQEAAIARACACAADXEAAgIAAA2hAAICQAANkQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGDBgEAAAABAgAAAKsBACBhAAD_EAAgAwAAAKsBACBhAAD_EAAgYgAA_RAAIAFaAACJFQAwAgAAAKsBACBaAAD9EAAgAgAAAK4QACBaAAD8EAAgENAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhgwYBALsLACEVAQAA_hAAIAIAALIQACAgAAC1EAAgJAAAtBAAICUAALYQACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH0BQEAuwsAIfUFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIfwFAACwEPwFI_0FQADBCwAh_gVAAPQLACGABgAAnxCABiKBBgEAvAsAIYMGAQC7CwAhBWEAAIQVACBiAACHFQAg3gcAAIUVACDfBwAAhhUAIOIHAACoAQAgFQEAAIARACACAADXEAAgIAAA2hAAICQAANkQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGDBgEAAAABA2EAAIQVACDeBwAAhRUAIOIHAACoAQAgEQcAAOAQACAMAADfEAAgSQAA3RAAIEoAAN4QACBLAACOEQAgTAAA4RAAIE0AAOIQACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAcMGAQAAAAHEBgEAAAAB_AYBAAAAAQIAAACoAQAgYQAAjREAIAMAAACoAQAgYQAAjREAIGIAAIsRACABWgAAgxUAMBgHAACfCgAgDAAA1AoAICIAAMwKACBJAAC9CQAgSgAAvgkAIEsAALsJACBMAACiCgAgTQAA1QoAIM0FAADTCgAwzgUAAKMBABDPBQAA0woAMNAFAQAAAAHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAAAAAccHAADRCgAgyAcAANIKACACAAAAqAEAIFoAAIsRACACAAAAiREAIFoAAIoRACAOzQUAAIgRADDOBQAAiREAEM8FAACIEQAw0AUBAO8IACHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAPAIACEOzQUAAIgRADDOBQAAiREAEM8FAACIEQAw0AUBAO8IACHSBQEA7wgAIdMFAQDwCAAh1QUBAPAIACHbBQAAugnGBiLgBUAA9AgAIeEFQAD0CAAhggYBAO8IACHDBgEA7wgAIcQGAQDwCAAh_AYBAPAIACEK0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhEQcAANMLACAMAADSCwAgSQAA0AsAIEoAANELACBLAACMEQAgTAAA1AsAIE0AANULACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACHDBgEAuwsAIcQGAQC8CwAh_AYBALwLACEHYQAA_hQAIGIAAIEVACDeBwAA_xQAIN8HAACAFQAg4AcAAAMAIOEHAAADACDiBwAAwAgAIBEHAADgEAAgDAAA3xAAIEkAAN0QACBKAADeEAAgSwAAjhEAIEwAAOEQACBNAADiEAAg0AUBAAAAAdIFAQAAAAHTBQEAAAAB1QUBAAAAAdsFAAAAxgYC4AVAAAAAAeEFQAAAAAHDBgEAAAABxAYBAAAAAfwGAQAAAAEDYQAA_hQAIN4HAAD_FAAg4gcAAMAIACAEYQAAgREAMN4HAACCEQAw4gcAAIURADDjBwAAhBEAIARhAAD2EAAw3gcAAPcQADDiBwAAqhAAMOMHAAD5EAAgBGEAAOsQADDeBwAA7BAAMOIHAACZEAAw4wcAAO4QACAGOAAAnxEAINAFAQAAAAHgBUAAAAAB4QVAAAAAAZMHAQAAAAGhBwAAAKEHAgIAAACfAQAgYQAAnhEAIAMAAACfAQAgYQAAnhEAIGIAAJwRACABWgAA_RQAMAs4AADYCgAgQAAAuwkAIM0FAADWCgAwzgUAAJUBABDPBQAA1goAMNAFAQAAAAHgBUAA9AgAIeEFQAD0CAAhkwcBAAAAAaEHAADXCqEHIqIHAQDwCAAhAgAAAJ8BACBaAACcEQAgAgAAAJoRACBaAACbEQAgCc0FAACZEQAwzgUAAJoRABDPBQAAmREAMNAFAQDvCAAh4AVAAPQIACHhBUAA9AgAIZMHAQDvCAAhoQcAANcKoQciogcBAPAIACEJzQUAAJkRADDOBQAAmhEAEM8FAACZEQAw0AUBAO8IACHgBUAA9AgAIeEFQAD0CAAhkwcBAO8IACGhBwAA1wqhByKiBwEA8AgAIQXQBQEAuwsAIeAFQADBCwAh4QVAAMELACGTBwEAuwsAIaEHAADMDaEHIgY4AACdEQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhkwcBALsLACGhBwAAzA2hByIFYQAA-BQAIGIAAPsUACDeBwAA-RQAIN8HAAD6FAAg4gcAAP0CACAGOAAAnxEAINAFAQAAAAHgBUAAAAAB4QVAAAAAAZMHAQAAAAGhBwAAAKEHAgNhAAD4FAAg3gcAAPkUACDiBwAA_QIAIAw4AACqEQAgPgAApA4AIEIAAKMOACDQBQEAAAAB2QUAAACkBwLbBQAAAKUHAuAFQAAAAAHhBUAAAAABkwcBAAAAAaUHIAAAAAGmB0AAAAABpwdAAAAAAQIAAACFAQAgYQAAqREAIAMAAACFAQAgYQAAqREAIGIAAKcRACABWgAA9xQAMAIAAACFAQAgWgAApxEAIAIAAACFDgAgWgAAphEAIAnQBQEAuwsAIdkFAACHDqQHItsFAACIDqUHIuAFQADBCwAh4QVAAMELACGTBwEAuwsAIaUHIAC_CwAhpgdAAMELACGnB0AA9AsAIQw4AACoEQAgPgAAjA4AIEIAAIsOACDQBQEAuwsAIdkFAACHDqQHItsFAACIDqUHIuAFQADBCwAh4QVAAMELACGTBwEAuwsAIaUHIAC_CwAhpgdAAMELACGnB0AA9AsAIQVhAADyFAAgYgAA9RQAIN4HAADzFAAg3wcAAPQUACDiBwAA_QIAIAw4AACqEQAgPgAApA4AIEIAAKMOACDQBQEAAAAB2QUAAACkBwLbBQAAAKUHAuAFQAAAAAHhBUAAAAABkwcBAAAAAaUHIAAAAAGmB0AAAAABpwdAAAAAAQNhAADyFAAg3gcAAPMUACDiBwAA_QIAIBEBAAD1EAAgIgAApRAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfkFAQAAAAH6BQEAAAAB_QVAAAAAAf4FQAAAAAGABgAAAIAGAoIGAQAAAAGDBgEAAAABwQYBAAAAAcIGAQAAAAECAAAArgEAIGEAAKsRACADAAAAgQEAIGEAAKsRACBiAACvEQAgEwAAAIEBACABAADzEAAgIgAAohAAIFoAAK8RACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoIGAQC7CwAhgwYBALsLACHBBgEAuwsAIcIGAQC7CwAhEQEAAPMQACAiAACiEAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAh_gVAAPQLACGABgAAnxCABiKCBgEAuwsAIYMGAQC7CwAhwQYBALsLACHCBgEAuwsAIRUBAACAEQAgIAAA2hAAICIAANgQACAkAADZEAAgJQAA2xAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABgwYBAAAAAQIAAACrAQAgYQAAsBEAIAMAAABbACBhAACwEQAgYgAAtBEAIBcAAABbACABAAD-EAAgIAAAtRAAICIAALMQACAkAAC0EAAgJQAAthAAIFoAALQRACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH1BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH8BQAAsBD8BSP9BUAAwQsAIf4FQAD0CwAhgAYAAJ8QgAYigQYBALwLACGCBgEAuwsAIYMGAQC7CwAhFQEAAP4QACAgAAC1EAAgIgAAsxAAICQAALQQACAlAAC2EAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhggYBALsLACGDBgEAuwsAIRUBAAC7EQAgBAAAkw0AIBYAAJQNACAXAACVDQAgGAAAlg0AICYAAJcNACA1AACYDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAGDBgEAAAABhAYBAAAAAYUGAQAAAAGGBkAAAAABAgAAAL8BACBhAAC1EQAgAwAAAAUAIGEAALURACBiAAC5EQAgFwAAAAUAIAEAALoRACAEAADjCwAgFgAA5AsAIBcAAOULACAYAADmCwAgJgAA5wsAIDUAAOgLACBaAAC5EQAg0AUBALsLACHbBQAA4AuIBiLgBUAAwQsAIeEFQADBCwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEVAQAAuhEAIAQAAOMLACAWAADkCwAgFwAA5QsAIBgAAOYLACAmAADnCwAgNQAA6AsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH9BUAAwQsAIYMGAQC7CwAhhAYBALsLACGFBgEAvAsAIYYGQADBCwAhBWEAAO0UACBiAADwFAAg3gcAAO4UACDfBwAA7xQAIOIHAACoAQAgA2EAAO0UACDeBwAA7hQAIOIHAACoAQAgAeQHAAAA6wUIA2EAALURACDeBwAAthEAIOIHAAC_AQAgA2EAALARACDeBwAAsREAIOIHAACrAQAgA2EAAKsRACDeBwAArBEAIOIHAACuAQAgBGEAAKARADDeBwAAoREAMOIHAACBDgAw4wcAAKMRACAEYQAAkhEAMN4HAACTEQAw4gcAAJYRADDjBwAAlREAIANhAADjEAAg3gcAAOQQACDiBwAA2gYAIANhAADJCwAg3gcAAMoLACDiBwAAqAEAIAoBAADKEQAgAgAA-xEAIAQAAPMTACAWAADEEwAgFwAA9BMAIBgAAMUTACAmAAD1EwAgNQAAoxIAIPoFAAC3CwAghQYAALcLACAKAQAAyhEAIAIAAPsRACAgAAD3EwAgIgAAyREAICQAAPYTACAlAAD1EwAg-gUAALcLACD8BQAAtwsAIP4FAAC3CwAggQYAALcLACAFAQAAyhEAIAIAAPsRACAiAADJEQAg-gUAALcLACD-BQAAtwsAIAAACEcAAPsRACBIAAD8EQAgSQAA_REAIEoAAP4RACDTBQAAtwsAINUFAAC3CwAgxAYAALcLACDGBgAAtwsAIAwHAADDEwAgDAAA-BMAICIAAMkRACBJAAD9EQAgSgAA_hEAIEsAAPsRACBMAADGEwAgTQAA-RMAINMFAAC3CwAg1QUAALcLACDEBgAAtwsAIPwGAAC3CwAgAAAAAAAAAAAABWEAAOgUACBiAADrFAAg3gcAAOkUACDfBwAA6hQAIOIHAAC_AQAgA2EAAOgUACDeBwAA6RQAIOIHAAC_AQAgAAAAAAAFYQAA4xQAIGIAAOYUACDeBwAA5BQAIN8HAADlFAAg4gcAAL8BACADYQAA4xQAIN4HAADkFAAg4gcAAL8BACAAAAAAAAVhAADeFAAgYgAA4RQAIN4HAADfFAAg3wcAAOAUACDiBwAAvwEAIANhAADeFAAg3gcAAN8UACDiBwAAvwEAIAAAAAAAAAAAAAAAAAAFYQAA2RQAIGIAANwUACDeBwAA2hQAIN8HAADbFAAg4gcAAL8BACADYQAA2RQAIN4HAADaFAAg4gcAAL8BACAAAAAAAAAHYQAA1BQAIGIAANcUACDeBwAA1RQAIN8HAADWFAAg4AcAAAMAIOEHAAADACDiBwAAwAgAIANhAADUFAAg3gcAANUUACDiBwAAwAgAIAkDAADEEQAgIwAAxREAIDYAAMYRACBDAADHEQAgRAAAyBEAIEUAAMkRACBGAADKEQAg0QUAALcLACDXBQAAtwsAIAAAAAAAAAAABWEAAM8UACBiAADSFAAg3gcAANAUACDfBwAA0RQAIOIHAABjACADYQAAzxQAIN4HAADQFAAg4gcAAGMAIAAAAAAABWEAAMoUACBiAADNFAAg3gcAAMsUACDfBwAAzBQAIOIHAADUBQAgA2EAAMoUACDeBwAAyxQAIOIHAADUBQAgAAAAAAAAAAAAAAAAAAAAAAAABWEAAMUUACBiAADIFAAg3gcAAMYUACDfBwAAxxQAIOIHAAABACADYQAAxRQAIN4HAADGFAAg4gcAAAEAIAQLAACQEwAgKgAA8hMAIFQAAPETACDFBwAAtwsAIAAAAAAAAAAAAAAAAAAFYQAAwBQAIGIAAMMUACDeBwAAwRQAIN8HAADCFAAg4gcAAA8AIANhAADAFAAg3gcAAMEUACDiBwAADwAgAAAAAeQHAAAA-AYCC2EAALcSADBiAAC7EgAw3gcAALgSADDfBwAAuRIAMOAHAACsDgAw4QcAAKwOADDiBwAArA4AMOMHAAC6EgAg5AcAAKwOADDlBwAAvBIAMOYHAACvDgAwBWEAALoUACBiAAC-FAAg3gcAALsUACDfBwAAvRQAIOIHAAA5ACAECwAAsBIAINAFAQAAAAGhBgEAAAAB8gYAAADyBgICAAAARgAgYQAAvxIAIAMAAABGACBhAAC_EgAgYgAAvhIAIAFaAAC8FAAwAgAAAEYAIFoAAL4SACACAAAAsA4AIFoAAL0SACAD0AUBALsLACGhBgEAuwsAIfIGAACyDvIGIgQLAACvEgAg0AUBALsLACGhBgEAuwsAIfIGAACyDvIGIgQLAACwEgAg0AUBAAAAAaEGAQAAAAHyBgAAAPIGAgRhAAC3EgAw3gcAALgSADDiBwAArA4AMOMHAAC6EgAgA2EAALoUACDeBwAAuxQAIOIHAAA5ACAAAAAAAAAAAAAAAAVhAAC1FAAgYgAAuBQAIN4HAAC2FAAg3wcAALcUACDiBwAAqAEAIANhAAC1FAAg3gcAALYUACDiBwAAqAEAIAAAAAAABWEAALAUACBiAACzFAAg3gcAALEUACDfBwAAshQAIOIHAACoAQAgA2EAALAUACDeBwAAsRQAIOIHAACoAQAgAAAAAAAABWEAAKsUACBiAACuFAAg3gcAAKwUACDfBwAArRQAIOIHAAAPACADYQAAqxQAIN4HAACsFAAg4gcAAA8AIAAAAAAAAeQHAAAAjwcCAeQHAAAAkgcCBWEAAKQUACBiAACpFAAg3gcAAKUUACDfBwAAqBQAIOIHAACyAgAgC2EAAPQSADBiAAD4EgAw3gcAAPUSADDfBwAA9hIAMOAHAAC7DgAw4QcAALsOADDiBwAAuw4AMOMHAAD3EgAg5AcAALsOADDlBwAA-RIAMOYHAAC-DgAwC2EAAOgSADBiAADtEgAw3gcAAOkSADDfBwAA6hIAMOAHAADsEgAw4QcAAOwSADDiBwAA7BIAMOMHAADrEgAg5AcAAOwSADDlBwAA7hIAMOYHAADvEgAwCQwAAMASACDQBQEAAAAB2wUAAAD4BgLgBUAAAAAB4QVAAAAAAd8GAQAAAAH0BkAAAAAB9QZAAAAAAfYGQAAAAAECAAAAQgAgYQAA8xIAIAMAAABCACBhAADzEgAgYgAA8hIAIAFaAACnFAAwDgwAAIYLACAdAACHCwAgzQUAAIQLADDOBQAAQAAQzwUAAIQLADDQBQEAAAAB2wUAAIUL-AYi4AVAAPQIACHhBUAA9AgAId8GAQDwCAAh8wYBAO8IACH0BkAA9AgAIfUGQAD0CAAh9gZAAPQIACECAAAAQgAgWgAA8hIAIAIAAADwEgAgWgAA8RIAIAzNBQAA7xIAMM4FAADwEgAQzwUAAO8SADDQBQEA7wgAIdsFAACFC_gGIuAFQAD0CAAh4QVAAPQIACHfBgEA8AgAIfMGAQDvCAAh9AZAAPQIACH1BkAA9AgAIfYGQAD0CAAhDM0FAADvEgAwzgUAAPASABDPBQAA7xIAMNAFAQDvCAAh2wUAAIUL-AYi4AVAAPQIACHhBUAA9AgAId8GAQDwCAAh8wYBAO8IACH0BkAA9AgAIfUGQAD0CAAh9gZAAPQIACEI0AUBALsLACHbBQAAtBL4BiLgBUAAwQsAIeEFQADBCwAh3wYBALwLACH0BkAAwQsAIfUGQADBCwAh9gZAAMELACEJDAAAtRIAINAFAQC7CwAh2wUAALQS-AYi4AVAAMELACHhBUAAwQsAId8GAQC8CwAh9AZAAMELACH1BkAAwQsAIfYGQADBCwAhCQwAAMASACDQBQEAAAAB2wUAAAD4BgLgBUAAAAAB4QVAAAAAAd8GAQAAAAH0BkAAAAAB9QZAAAAAAfYGQAAAAAEKCwAA3RIAICAAAOMOACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGhBgEAAAAB9QYBAAAAAfYGAQAAAAH6BiAAAAABjAcAAACMBwICAAAAPgAgYQAA_BIAIAMAAAA-ACBhAAD8EgAgYgAA-xIAIAFaAACmFAAwAgAAAD4AIFoAAPsSACACAAAAvw4AIFoAAPoSACAI0AUBALsLACHgBUAAwQsAIeEFQADBCwAhoQYBALsLACH1BgEAuwsAIfYGAQC7CwAh-gYgAL8LACGMBwAAwQ6MByIKCwAA3BIAICAAAMQOACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBgEAuwsAIfUGAQC7CwAh9gYBALsLACH6BiAAvwsAIYwHAADBDowHIgoLAADdEgAgIAAA4w4AINAFAQAAAAHgBUAAAAAB4QVAAAAAAaEGAQAAAAH1BgEAAAAB9gYBAAAAAfoGIAAAAAGMBwAAAIwHAgNhAACkFAAg3gcAAKUUACDiBwAAsgIAIARhAAD0EgAw3gcAAPUSADDiBwAAuw4AMOMHAAD3EgAgBGEAAOgSADDeBwAA6RIAMOIHAADsEgAw4wcAAOsSACAAAAAAAAAAAAAAAAAAAAdhAACfFAAgYgAAohQAIN4HAACgFAAg3wcAAKEUACDgBwAADQAg4QcAAA0AIOIHAAAPACADYQAAnxQAIN4HAACgFAAg4gcAAA8AIAsBAADKEQAgDwAAjxQAIBsAAIoUACA4AAD6EwAgTgAAkhQAIE8AAPYTACBQAACTFAAgUQAAlBQAIFIAAJEUACBTAACHFAAg6gYAALcLACAAAzgAAPoTACBAAAD7EQAgogcAALcLACAAAAAB5AcAAACxBwILYQAAthMAMGIAALoTADDeBwAAtxMAMN8HAAC4EwAw4AcAAKwNADDhBwAArA0AMOIHAACsDQAw4wcAALkTACDkBwAArA0AMOUHAAC7EwAw5gcAAK8NADALYQAArRMAMGIAALETADDeBwAArhMAMN8HAACvEwAw4AcAAN8MADDhBwAA3wwAMOIHAADfDAAw4wcAALATACDkBwAA3wwAMOUHAACyEwAw5gcAAOIMADALYQAApBMAMGIAAKgTADDeBwAApRMAMN8HAACmEwAw4AcAALMMADDhBwAAswwAMOIHAACzDAAw4wcAAKcTACDkBwAAswwAMOUHAACpEwAw5gcAALYMADALYQAAmxMAMGIAAJ8TADDeBwAAnBMAMN8HAACdEwAw4AcAAJ0NADDhBwAAnQ0AMOIHAACdDQAw4wcAAJ4TACDkBwAAnQ0AMOUHAACgEwAw5gcAAKANADALAQAAzhIAINAFAQAAAAHbBQAAAP4GAuAFQAAAAAHhBUAAAAABgwYBAAAAAY4GAQAAAAHXBkAAAAAB_gYBAAAAAf8GAQAAAAGAB0AAAAABAgAAAB0AIGEAAKMTACADAAAAHQAgYQAAoxMAIGIAAKITACABWgAAnhQAMAIAAAAdACBaAACiEwAgAgAAAKENACBaAAChEwAgCtAFAQC7CwAh2wUAAKMN_gYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhjgYBALwLACHXBkAA9AsAIf4GAQC8CwAh_wYBALwLACGAB0AA9AsAIQsBAADNEgAg0AUBALsLACHbBQAAow3-BiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGOBgEAvAsAIdcGQAD0CwAh_gYBALwLACH_BgEAvAsAIYAHQAD0CwAhCwEAAM4SACDQBQEAAAAB2wUAAAD-BgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGOBgEAAAAB1wZAAAAAAf4GAQAAAAH_BgEAAAABgAdAAAAAAQwDAADVEQAgDAAAzQwAINAFAQAAAAHbBQAAAIwGAuAFQAAAAAHhBUAAAAABhAYBAAAAAYkGAQAAAAGKBgEAAAABjAZAAAAAAY0GQAAAAAGOBgEAAAABAgAAABQAIGEAAKwTACADAAAAFAAgYQAArBMAIGIAAKsTACABWgAAnRQAMAIAAAAUACBaAACrEwAgAgAAALcMACBaAACqEwAgCtAFAQC7CwAh2wUAALkMjAYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhiQYBALsLACGKBgEAuwsAIYwGQAD0CwAhjQZAAPQLACGOBgEAvAsAIQwDAADUEQAgDAAAvAwAINAFAQC7CwAh2wUAALkMjAYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhiQYBALsLACGKBgEAuwsAIYwGQAD0CwAhjQZAAPQLACGOBgEAvAsAIQwDAADVEQAgDAAAzQwAINAFAQAAAAHbBQAAAIwGAuAFQAAAAAHhBUAAAAABhAYBAAAAAYkGAQAAAAGKBgEAAAABjAZAAAAAAY0GQAAAAAGOBgEAAAABEAMAANwRACAVAACKDQAg0AUBAAAAAdsFAAAAkQYC4AVAAAAAAeEFQAAAAAGEBgEAAAABkQYQAAAAAZIGEAAAAAGTBhAAAAABlAYQAAAAAZUGQAAAAAGXBgAAAJcGApgGAQAAAAGZBkAAAAABmgYBAAAAAQIAAAALACBhAAC1EwAgAwAAAAsAIGEAALUTACBiAAC0EwAgAVoAAJwUADACAAAACwAgWgAAtBMAIAIAAADjDAAgWgAAsxMAIA7QBQEAuwsAIdsFAADlDJEGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIZEGEAD2CwAhkgYQAPYLACGTBhAA9gsAIZQGEAD2CwAhlQZAAPQLACGXBgAA5gyXBiKYBgEAvAsAIZkGQAD0CwAhmgYBALwLACEQAwAA2xEAIBUAAOkMACDQBQEAuwsAIdsFAADlDJEGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIZEGEAD2CwAhkgYQAPYLACGTBhAA9gsAIZQGEAD2CwAhlQZAAPQLACGXBgAA5gyXBiKYBgEAvAsAIZkGQAD0CwAhmgYBALwLACEQAwAA3BEAIBUAAIoNACDQBQEAAAAB2wUAAACRBgLgBUAAAAAB4QVAAAAAAYQGAQAAAAGRBhAAAAABkgYQAAAAAZMGEAAAAAGUBhAAAAABlQZAAAAAAZcGAAAAlwYCmAYBAAAAAZkGQAAAAAGaBgEAAAABFAEAAJIQACAJAQAAAAEbAAD4DwAgOAAA-g8AIE4AAPMPACBPAAD0DwAgUAAA9Q8AIFEAAPYPACBSAAD3DwAgUwAA-Q8AINAFAQAAAAHbBQAAAOwGAuAFQAAAAAHhBUAAAAABgwYBAAAAAYkGAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAAC-EwAgAwAAAA8AIGEAAL4TACBiAAC9EwAgAVoAAJsUADACAAAADwAgWgAAvRMAIAIAAACwDQAgWgAAvBMAIAsJAQC7CwAh0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhFAEAAJAQACAJAQC7CwAhGwAAvA0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFAAALkNACBRAAC6DQAgUgAAuw0AIFMAAL0NACDQBQEAuwsAIdsFAAC0DewGIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIYkGAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEUAQAAkhAAIAkBAAAAARsAAPgPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBQAAD1DwAgUQAA9g8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABBGEAALYTADDeBwAAtxMAMOIHAACsDQAw4wcAALkTACAEYQAArRMAMN4HAACuEwAw4gcAAN8MADDjBwAAsBMAIARhAACkEwAw3gcAAKUTADDiBwAAswwAMOMHAACnEwAgBGEAAJsTADDeBwAAnBMAMOIHAACdDQAw4wcAAJ4TACAAAAAAAAAAAeQHAAAAuAcCAAAAAAALYQAA0RMAMGIAANYTADDeBwAA0hMAMN8HAADTEwAw4AcAANUTADDhBwAA1RMAMOIHAADVEwAw4wcAANQTACDkBwAA1RMAMOUHAADXEwAw5gcAANgTADAMGwAA_hIAIB4AAP8SACDQBQEAAAAB2wUAAACSBwLgBUAAAAAB4QVAAAAAAcQGAQAAAAHfBgEAAAAB6gYCAAAAAY0HAQAAAAGPBwAAAI8HApAHAgAAAAECAAAAOQAgYQAA3BMAIAMAAAA5ACBhAADcEwAgYgAA2xMAIAFaAACaFAAwEhoAAI4LACAbAACPCwAgHgAAkAsAIM0FAACLCwAwzgUAADcAEM8FAACLCwAw0AUBAAAAAdsFAACNC5IHIuAFQAD0CAAh4QVAAPQIACHEBgEA8AgAId8GAQDvCAAh6gYCANUJACGNBwEA7wgAIY8HAACMC48HIpAHAgDWCQAhkgcBAO8IACHRBwAAigsAIAIAAAA5ACBaAADbEwAgAgAAANkTACBaAADaEwAgDs0FAADYEwAwzgUAANkTABDPBQAA2BMAMNAFAQDvCAAh2wUAAI0Lkgci4AVAAPQIACHhBUAA9AgAIcQGAQDwCAAh3wYBAO8IACHqBgIA1QkAIY0HAQDvCAAhjwcAAIwLjwcikAcCANYJACGSBwEA7wgAIQ7NBQAA2BMAMM4FAADZEwAQzwUAANgTADDQBQEA7wgAIdsFAACNC5IHIuAFQAD0CAAh4QVAAPQIACHEBgEA8AgAId8GAQDvCAAh6gYCANUJACGNBwEA7wgAIY8HAACMC48HIpAHAgDWCQAhkgcBAO8IACEK0AUBALsLACHbBQAA5BKSByLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeoGAgCzDQAhjQcBALsLACGPBwAA4xKPByKQBwIA8wsAIQwbAADmEgAgHgAA5xIAINAFAQC7CwAh2wUAAOQSkgci4AVAAMELACHhBUAAwQsAIcQGAQC8CwAh3wYBALsLACHqBgIAsw0AIY0HAQC7CwAhjwcAAOMSjwcikAcCAPMLACEMGwAA_hIAIB4AAP8SACDQBQEAAAAB2wUAAACSBwLgBUAAAAAB4QVAAAAAAcQGAQAAAAHfBgEAAAAB6gYCAAAAAY0HAQAAAAGPBwAAAI8HApAHAgAAAAEEYQAA0RMAMN4HAADSEwAw4gcAANUTADDjBwAA1BMAIAAAAAAAAAAAAAAAAAAAAAAABWEAAJUUACBiAACYFAAg3gcAAJYUACDfBwAAlxQAIOIHAAAPACADYQAAlRQAIN4HAACWFAAg4gcAAA8AIAAGKQAAoRIAIDMAAKISACA0AACjEgAgxAYAALcLACDgBgAAtwsAIOMGAAC3CwAgAQMAAMQRACAAAAAAAAAHCwAAkBMAIDcAAMcRACA_AACREwAgQQAAkhMAIKEGAAC3CwAgxAYAALcLACCoBwAAtwsAIA84AAD6EwAgOQAA_BMAIDoAAPsTACA7AACREwAgPgAA_RMAIJUHAAC3CwAglwcAALcLACCYBwAAtwsAIJkHAAC3CwAgmgcAALcLACCbBwAAtwsAIJwHAAC3CwAgnQcAALcLACCeBwAAtwsAIJ8HAAC3CwAgBQIAAPsRACA4AAD6EwAgPgAA_RMAIEIAAJETACCnBwAAtwsAIAAFAwAAxBEAICoAAPITACAyAACEFAAg1wYAALcLACDdBgAAtwsAIAMqAADyEwAgMQAAgxQAIDIAAIQUACAABCsAAP8TACAsAAD-EwAgLQAAgBQAIMkGAAC3CwAgAisAAP8TACAwAACAFAAgAAADCwAAkBMAIB8AAIgUACAgAAD3EwAgAwwAAIcUACAdAACIFAAg3wYAALcLACAABRoAAIkUACAbAACKFAAgHgAAixQAIMQGAAC3CwAg6gYAALcLACACGQAA3hMAIMQGAAC3CwAgAAAHIQAAhRQAICMAAMURACAmAAD1EwAgjgYAALcLACCwBgAAtwsAIIgHAAC3CwAgiQcAALcLACATCwAAkBMAIBEAAI4UACAUAADxEwAglAYAALcLACChBgAAtwsAIKIGAAC3CwAgowYAALcLACCkBgAAtwsAIKUGAAC3CwAgpgYAALcLACCnBgAAtwsAIKgGAAC3CwAgqQYAALcLACCqBgAAtwsAIKsGAAC3CwAgrAYAALcLACCtBgAAtwsAIK4GAAC3CwAgsAYAALcLACALAwAAxBEAIA8AAI8UACAVAACTFAAgkQYAALcLACCSBgAAtwsAIJMGAAC3CwAglAYAALcLACCVBgAAtwsAIJgGAAC3CwAgmQYAALcLACCaBgAAtwsAIAoHAADDEwAgCAAAxBMAIA4AAMUTACAQAADGEwAgrQcAALcLACCuBwAAtwsAIK8HAAC3CwAgsgcAALcLACCzBwAAtwsAILQHAAC3CwAgBgMAAMQRACAJAACPFAAgDAAAkRQAIIwGAAC3CwAgjQYAALcLACCOBgAAtwsAIAAEAQAAyhEAIAcAAMMTACDEBgAAtwsAIM4GAAC3CwAgAAAVAQAAkhAAIAkBAAAAAQ8AAPIPACAbAAD4DwAgOAAA-g8AIE4AAPMPACBPAAD0DwAgUAAA9Q8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAACVFAAgAwAAAA0AIGEAAJUUACBiAACZFAAgFwAAAA0AIAEAAJAQACAJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIE8AALgNACBQAAC5DQAgUgAAuw0AIFMAAL0NACBaAACZFAAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEVAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFAAALkNACBSAAC7DQAgUwAAvQ0AINAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhCtAFAQAAAAHbBQAAAJIHAuAFQAAAAAHhBUAAAAABxAYBAAAAAd8GAQAAAAHqBgIAAAABjQcBAAAAAY8HAAAAjwcCkAcCAAAAAQsJAQAAAAHQBQEAAAAB2wUAAADsBgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGJBgEAAAAB6AYBAAAAAekGAADxDwAg6gYCAAAAAewGIAAAAAEO0AUBAAAAAdsFAAAAkQYC4AVAAAAAAeEFQAAAAAGEBgEAAAABkQYQAAAAAZIGEAAAAAGTBhAAAAABlAYQAAAAAZUGQAAAAAGXBgAAAJcGApgGAQAAAAGZBkAAAAABmgYBAAAAAQrQBQEAAAAB2wUAAACMBgLgBUAAAAAB4QVAAAAAAYQGAQAAAAGJBgEAAAABigYBAAAAAYwGQAAAAAGNBkAAAAABjgYBAAAAAQrQBQEAAAAB2wUAAAD-BgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGOBgEAAAAB1wZAAAAAAf4GAQAAAAH_BgEAAAABgAdAAAAAARUBAACSEAAgCQEAAAABDwAA8g8AIBsAAPgPACBOAADzDwAgTwAA9A8AIFAAAPUPACBRAAD2DwAgUgAA9w8AIFMAAPkPACDQBQEAAAAB2wUAAADsBgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGJBgEAAAABjwYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABAgAAAA8AIGEAAJ8UACADAAAADQAgYQAAnxQAIGIAAKMUACAXAAAADQAgAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIE4AALcNACBPAAC4DQAgUAAAuQ0AIFEAALoNACBSAAC7DQAgUwAAvQ0AIFoAAKMUACDQBQEAuwsAIdsFAAC0DewGIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIYkGAQC7CwAhjwYBALsLACHoBgEAuwsAIekGAACyDQAg6gYCALMNACHsBiAAvwsAIRUBAACQEAAgCQEAuwsAIQ8AALYNACAbAAC8DQAgTgAAtw0AIE8AALgNACBQAAC5DQAgUQAAug0AIFIAALsNACBTAAC9DQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEI0AUBAAAAAdIFAQAAAAHgBUAAAAAB4QVAAAAAAcMGAQAAAAHEBgEAAAABuAcCAAAAAbkHAQAAAAECAAAAsgIAIGEAAKQUACAI0AUBAAAAAeAFQAAAAAHhBUAAAAABoQYBAAAAAfUGAQAAAAH2BgEAAAAB-gYgAAAAAYwHAAAAjAcCCNAFAQAAAAHbBQAAAPgGAuAFQAAAAAHhBUAAAAAB3wYBAAAAAfQGQAAAAAH1BkAAAAAB9gZAAAAAAQMAAAC1AgAgYQAApBQAIGIAAKoUACAKAAAAtQIAIFoAAKoUACDQBQEAuwsAIdIFAQC7CwAh4AVAAMELACHhBUAAwQsAIcMGAQC7CwAhxAYBALwLACG4BwIA8wsAIbkHAQC7CwAhCNAFAQC7CwAh0gUBALsLACHgBUAAwQsAIeEFQADBCwAhwwYBALsLACHEBgEAvAsAIbgHAgDzCwAhuQcBALsLACEVAQAAkhAAIAkBAAAAAQ8AAPIPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBQAAD1DwAgUQAA9g8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAACrFAAgAwAAAA0AIGEAAKsUACBiAACvFAAgFwAAAA0AIAEAAJAQACAJAQC7CwAhDwAAtg0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFAAALkNACBRAAC6DQAgUgAAuw0AIFMAAL0NACBaAACvFAAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEVAQAAkBAAIAkBALsLACEPAAC2DQAgOAAAvg0AIE4AALcNACBPAAC4DQAgUAAAuQ0AIFEAALoNACBSAAC7DQAgUwAAvQ0AINAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhEgcAAOAQACAiAADcEAAgSQAA3RAAIEoAAN4QACBLAACOEQAgTAAA4RAAIE0AAOIQACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAYIGAQAAAAHDBgEAAAABxAYBAAAAAfwGAQAAAAECAAAAqAEAIGEAALAUACADAAAAowEAIGEAALAUACBiAAC0FAAgFAAAAKMBACAHAADTCwAgIgAAzwsAIEkAANALACBKAADRCwAgSwAAjBEAIEwAANQLACBNAADVCwAgWgAAtBQAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhEgcAANMLACAiAADPCwAgSQAA0AsAIEoAANELACBLAACMEQAgTAAA1AsAIE0AANULACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACGCBgEAuwsAIcMGAQC7CwAhxAYBALwLACH8BgEAvAsAIRIHAADgEAAgDAAA3xAAICIAANwQACBJAADdEAAgSgAA3hAAIEsAAI4RACBNAADiEAAg0AUBAAAAAdIFAQAAAAHTBQEAAAAB1QUBAAAAAdsFAAAAxgYC4AVAAAAAAeEFQAAAAAGCBgEAAAABwwYBAAAAAcQGAQAAAAH8BgEAAAABAgAAAKgBACBhAAC1FAAgAwAAAKMBACBhAAC1FAAgYgAAuRQAIBQAAACjAQAgBwAA0wsAIAwAANILACAiAADPCwAgSQAA0AsAIEoAANELACBLAACMEQAgTQAA1QsAIFoAALkUACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACGCBgEAuwsAIcMGAQC7CwAhxAYBALwLACH8BgEAvAsAIRIHAADTCwAgDAAA0gsAICIAAM8LACBJAADQCwAgSgAA0QsAIEsAAIwRACBNAADVCwAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhggYBALsLACHDBgEAuwsAIcQGAQC8CwAh_AYBALwLACENGgAA_RIAIBsAAP4SACDQBQEAAAAB2wUAAACSBwLgBUAAAAAB4QVAAAAAAcQGAQAAAAHfBgEAAAAB6gYCAAAAAY0HAQAAAAGPBwAAAI8HApAHAgAAAAGSBwEAAAABAgAAADkAIGEAALoUACAD0AUBAAAAAaEGAQAAAAHyBgAAAPIGAgMAAAA3ACBhAAC6FAAgYgAAvxQAIA8AAAA3ACAaAADlEgAgGwAA5hIAIFoAAL8UACDQBQEAuwsAIdsFAADkEpIHIuAFQADBCwAh4QVAAMELACHEBgEAvAsAId8GAQC7CwAh6gYCALMNACGNBwEAuwsAIY8HAADjEo8HIpAHAgDzCwAhkgcBALsLACENGgAA5RIAIBsAAOYSACDQBQEAuwsAIdsFAADkEpIHIuAFQADBCwAh4QVAAMELACHEBgEAvAsAId8GAQC7CwAh6gYCALMNACGNBwEAuwsAIY8HAADjEo8HIpAHAgDzCwAhkgcBALsLACEVAQAAkhAAIAkBAAAAAQ8AAPIPACAbAAD4DwAgOAAA-g8AIE4AAPMPACBPAAD0DwAgUAAA9Q8AIFEAAPYPACBSAAD3DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAADAFAAgAwAAAA0AIGEAAMAUACBiAADEFAAgFwAAAA0AIAEAAJAQACAJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIE8AALgNACBQAAC5DQAgUQAAug0AIFIAALsNACBaAADEFAAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEVAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFAAALkNACBRAAC6DQAgUgAAuw0AINAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhDgsAAPATACBUAADVDwAg0AUBAAAAAdIFAQAAAAHbBQAAAMcHAuAFQAAAAAHhBUAAAAABoQYBAAAAAcoGAgAAAAHOBgAAAMMHAtAGIAAAAAHBBwEAAAABwwcQAAAAAcUHAAAAxQcDAgAAAAEAIGEAAMUUACADAAAAyQEAIGEAAMUUACBiAADJFAAgEAAAAMkBACALAADvEwAgVAAA_Q4AIFoAAMkUACDQBQEAuwsAIdIFAQC7CwAh2wUAAPsOxwci4AVAAMELACHhBUAAwQsAIaEGAQC7CwAhygYCAPMLACHOBgAA-Q7DByLQBiAAvwsAIcEHAQC7CwAhwwcQAIUMACHFBwAA-g7FByMOCwAA7xMAIFQAAP0OACDQBQEAuwsAIdIFAQC7CwAh2wUAAPsOxwci4AVAAMELACHhBUAAwQsAIaEGAQC7CwAhygYCAPMLACHOBgAA-Q7DByLQBiAAvwsAIcEHAQC7CwAhwwcQAIUMACHFBwAA-g7FByMQKQAAoBIAIDQAAMgPACDQBQEAAAAB2wUAAADoBgLgBUAAAAAB4QVAAAAAAcQGAQAAAAHeBgEAAAAB3wYBAAAAAeAGAQAAAAHhBkAAAAAB4gZAAAAAAeMGAgAAAAHkBgIAAAAB5QYgAAAAAeYGIAAAAAECAAAA1AUAIGEAAMoUACADAAAA2AEAIGEAAMoUACBiAADOFAAgEgAAANgBACApAACfEgAgNAAAhg8AIFoAAM4UACDQBQEAuwsAIdsFAACED-gGIuAFQADBCwAh4QVAAMELACHEBgEAvAsAId4GAQC7CwAh3wYBALsLACHgBgEAvAsAIeEGQADBCwAh4gZAAMELACHjBgIAsw0AIeQGAgDzCwAh5QYgAL8LACHmBiAAvwsAIRApAACfEgAgNAAAhg8AINAFAQC7CwAh2wUAAIQP6AYi4AVAAMELACHhBUAAwQsAIcQGAQC8CwAh3gYBALsLACHfBgEAuwsAIeAGAQC8CwAh4QZAAMELACHiBkAAwQsAIeMGAgCzDQAh5AYCAPMLACHlBiAAvwsAIeYGIAC_CwAhCyoAAIwSACAyAADGDwAg0AUBAAAAAeAFQAAAAAHhBUAAAAABygYCAAAAAcsGAQAAAAHMBgEAAAABzgYAAADOBgLPBhAAAAAB0AYgAAAAAQIAAABjACBhAADPFAAgAwAAAGEAIGEAAM8UACBiAADTFAAgDQAAAGEAICoAAIsSACAyAACfDwAgWgAA0xQAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIcoGAgDzCwAhywYBALsLACHMBgEAuwsAIc4GAACcD84GIs8GEACFDAAh0AYgAL8LACELKgAAixIAIDIAAJ8PACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHKBgIA8wsAIcsGAQC7CwAhzAYBALsLACHOBgAAnA_OBiLPBhAAhQwAIdAGIAC_CwAhFgMAAL0RACAjAAC-EQAgNgAAvxEAIEMAAMARACBEAADBEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAANQUACADAAAAAwAgYQAA1BQAIGIAANgUACAYAAAAAwAgAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBGAADICwAgWgAA2BQAINAFAQC7CwAh0QUBALwLACHSBQEAuwsAIdMFAQC7CwAh1AUBALsLACHVBQEAuwsAIdYFAQC7CwAh1wUBALwLACHZBQAAvQvZBSLbBQAAvgvbBSLcBSAAvwsAId0FIAC_CwAh3gUgAL8LACHfBQAAwAsAIOAFQADBCwAh4QVAAMELACEWAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBGAADICwAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIRYBAAC7EQAgAgAAkg0AIBYAAJQNACAXAACVDQAgGAAAlg0AICYAAJcNACA1AACYDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABgwYBAAAAAYQGAQAAAAGFBgEAAAABhgZAAAAAAQIAAAC_AQAgYQAA2RQAIAMAAAAFACBhAADZFAAgYgAA3RQAIBgAAAAFACABAAC6EQAgAgAA4gsAIBYAAOQLACAXAADlCwAgGAAA5gsAICYAAOcLACA1AADoCwAgWgAA3RQAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEWAQAAuhEAIAIAAOILACAWAADkCwAgFwAA5QsAIBgAAOYLACAmAADnCwAgNQAA6AsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEWAQAAuxEAIAIAAJINACAEAACTDQAgFgAAlA0AIBgAAJYNACAmAACXDQAgNQAAmA0AINAFAQAAAAHbBQAAAIgGAuAFQAAAAAHhBUAAAAAB9AUBAAAAAfYFAQAAAAH3BQEAAAAB-AUBAAAAAfkFAQAAAAH6BQEAAAAB_QVAAAAAAYMGAQAAAAGEBgEAAAABhQYBAAAAAYYGQAAAAAECAAAAvwEAIGEAAN4UACADAAAABQAgYQAA3hQAIGIAAOIUACAYAAAABQAgAQAAuhEAIAIAAOILACAEAADjCwAgFgAA5AsAIBgAAOYLACAmAADnCwAgNQAA6AsAIFoAAOIUACDQBQEAuwsAIdsFAADgC4gGIuAFQADBCwAh4QVAAMELACH0BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH9BUAAwQsAIYMGAQC7CwAhhAYBALsLACGFBgEAvAsAIYYGQADBCwAhFgEAALoRACACAADiCwAgBAAA4wsAIBYAAOQLACAYAADmCwAgJgAA5wsAIDUAAOgLACDQBQEAuwsAIdsFAADgC4gGIuAFQADBCwAh4QVAAMELACH0BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH9BUAAwQsAIYMGAQC7CwAhhAYBALsLACGFBgEAvAsAIYYGQADBCwAhFgEAALsRACACAACSDQAgBAAAkw0AIBcAAJUNACAYAACWDQAgJgAAlw0AIDUAAJgNACDQBQEAAAAB2wUAAACIBgLgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAGDBgEAAAABhAYBAAAAAYUGAQAAAAGGBkAAAAABAgAAAL8BACBhAADjFAAgAwAAAAUAIGEAAOMUACBiAADnFAAgGAAAAAUAIAEAALoRACACAADiCwAgBAAA4wsAIBcAAOULACAYAADmCwAgJgAA5wsAIDUAAOgLACBaAADnFAAg0AUBALsLACHbBQAA4AuIBiLgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACGDBgEAuwsAIYQGAQC7CwAhhQYBALwLACGGBkAAwQsAIRYBAAC6EQAgAgAA4gsAIAQAAOMLACAXAADlCwAgGAAA5gsAICYAAOcLACA1AADoCwAg0AUBALsLACHbBQAA4AuIBiLgBUAAwQsAIeEFQADBCwAh9AUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_QVAAMELACGDBgEAuwsAIYQGAQC7CwAhhQYBALwLACGGBkAAwQsAIRYBAAC7EQAgAgAAkg0AIAQAAJMNACAWAACUDQAgFwAAlQ0AICYAAJcNACA1AACYDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABgwYBAAAAAYQGAQAAAAGFBgEAAAABhgZAAAAAAQIAAAC_AQAgYQAA6BQAIAMAAAAFACBhAADoFAAgYgAA7BQAIBgAAAAFACABAAC6EQAgAgAA4gsAIAQAAOMLACAWAADkCwAgFwAA5QsAICYAAOcLACA1AADoCwAgWgAA7BQAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEWAQAAuhEAIAIAAOILACAEAADjCwAgFgAA5AsAIBcAAOULACAmAADnCwAgNQAA6AsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACESBwAA4BAAIAwAAN8QACAiAADcEAAgSQAA3RAAIEoAAN4QACBLAACOEQAgTAAA4RAAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABggYBAAAAAcMGAQAAAAHEBgEAAAAB_AYBAAAAAQIAAACoAQAgYQAA7RQAIAMAAACjAQAgYQAA7RQAIGIAAPEUACAUAAAAowEAIAcAANMLACAMAADSCwAgIgAAzwsAIEkAANALACBKAADRCwAgSwAAjBEAIEwAANQLACBaAADxFAAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhggYBALsLACHDBgEAuwsAIcQGAQC8CwAh_AYBALwLACESBwAA0wsAIAwAANILACAiAADPCwAgSQAA0AsAIEoAANELACBLAACMEQAgTAAA1AsAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhCwsAAI8TACA_AACmDgAgQQAApw4AINAFAQAAAAHSBQEAAAAB4AVAAAAAAeEFQAAAAAGhBgEAAAABxAYBAAAAAfoGIAAAAAGoBwEAAAABAgAAAP0CACBhAADyFAAgAwAAAM8BACBhAADyFAAgYgAA9hQAIA0AAADPAQAgCwAAjhMAID8AAMUNACBBAADGDQAgWgAA9hQAINAFAQC7CwAh0gUBALsLACHgBUAAwQsAIeEFQADBCwAhoQYBALwLACHEBgEAvAsAIfoGIAC_CwAhqAcBALwLACELCwAAjhMAID8AAMUNACBBAADGDQAg0AUBALsLACHSBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBgEAvAsAIcQGAQC8CwAh-gYgAL8LACGoBwEAvAsAIQnQBQEAAAAB2QUAAACkBwLbBQAAAKUHAuAFQAAAAAHhBUAAAAABkwcBAAAAAaUHIAAAAAGmB0AAAAABpwdAAAAAAQsLAACPEwAgNwAApQ4AID8AAKYOACDQBQEAAAAB0gUBAAAAAeAFQAAAAAHhBUAAAAABoQYBAAAAAcQGAQAAAAH6BiAAAAABqAcBAAAAAQIAAAD9AgAgYQAA-BQAIAMAAADPAQAgYQAA-BQAIGIAAPwUACANAAAAzwEAIAsAAI4TACA3AADEDQAgPwAAxQ0AIFoAAPwUACDQBQEAuwsAIdIFAQC7CwAh4AVAAMELACHhBUAAwQsAIaEGAQC8CwAhxAYBALwLACH6BiAAvwsAIagHAQC8CwAhCwsAAI4TACA3AADEDQAgPwAAxQ0AINAFAQC7CwAh0gUBALsLACHgBUAAwQsAIeEFQADBCwAhoQYBALwLACHEBgEAvAsAIfoGIAC_CwAhqAcBALwLACEF0AUBAAAAAeAFQAAAAAHhBUAAAAABkwcBAAAAAaEHAAAAoQcCFgMAAL0RACAjAAC-EQAgNgAAvxEAIEMAAMARACBEAADBEQAgRQAAwhEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAAP4UACADAAAAAwAgYQAA_hQAIGIAAIIVACAYAAAAAwAgAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAgWgAAghUAINAFAQC7CwAh0QUBALwLACHSBQEAuwsAIdMFAQC7CwAh1AUBALsLACHVBQEAuwsAIdYFAQC7CwAh1wUBALwLACHZBQAAvQvZBSLbBQAAvgvbBSLcBSAAvwsAId0FIAC_CwAh3gUgAL8LACHfBQAAwAsAIOAFQADBCwAh4QVAAMELACEWAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIQrQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAcMGAQAAAAHEBgEAAAAB_AYBAAAAARIHAADgEAAgDAAA3xAAICIAANwQACBKAADeEAAgSwAAjhEAIEwAAOEQACBNAADiEAAg0AUBAAAAAdIFAQAAAAHTBQEAAAAB1QUBAAAAAdsFAAAAxgYC4AVAAAAAAeEFQAAAAAGCBgEAAAABwwYBAAAAAcQGAQAAAAH8BgEAAAABAgAAAKgBACBhAACEFQAgAwAAAKMBACBhAACEFQAgYgAAiBUAIBQAAACjAQAgBwAA0wsAIAwAANILACAiAADPCwAgSgAA0QsAIEsAAIwRACBMAADUCwAgTQAA1QsAIFoAAIgVACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACGCBgEAuwsAIcMGAQC7CwAhxAYBALwLACH8BgEAvAsAIRIHAADTCwAgDAAA0gsAICIAAM8LACBKAADRCwAgSwAAjBEAIEwAANQLACBNAADVCwAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhggYBALsLACHDBgEAuwsAIcQGAQC8CwAh_AYBALwLACEQ0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGDBgEAAAABEgcAAOAQACAMAADfEAAgIgAA3BAAIEkAAN0QACBLAACOEQAgTAAA4RAAIE0AAOIQACDQBQEAAAAB0gUBAAAAAdMFAQAAAAHVBQEAAAAB2wUAAADGBgLgBUAAAAAB4QVAAAAAAYIGAQAAAAHDBgEAAAABxAYBAAAAAfwGAQAAAAECAAAAqAEAIGEAAIoVACADAAAAowEAIGEAAIoVACBiAACOFQAgFAAAAKMBACAHAADTCwAgDAAA0gsAICIAAM8LACBJAADQCwAgSwAAjBEAIEwAANQLACBNAADVCwAgWgAAjhUAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhEgcAANMLACAMAADSCwAgIgAAzwsAIEkAANALACBLAACMEQAgTAAA1AsAIE0AANULACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACGCBgEAuwsAIcMGAQC7CwAhxAYBALwLACH8BgEAvAsAIQ_QBQEAAAAB4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAAB_gVAAAAAAYAGAAAAgAYCgwYBAAAAAcEGAQAAAAHCBgEAAAABDUcAAPoRACBJAACQEQAgSgAAkREAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABwwYBAAAAAcQGAQAAAAHGBgEAAAABAgAAANoGACBhAACQFQAgDUcAAPoRACBIAACPEQAgSgAAkREAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABwwYBAAAAAcQGAQAAAAHGBgEAAAABAgAAANoGACBhAACSFQAgFgMAAL0RACA2AAC_EQAgQwAAwBEAIEQAAMERACBFAADCEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAAJQVACAVAQAAkhAAIAkBAAAAAQ8AAPIPACAbAAD4DwAgOAAA-g8AIE4AAPMPACBQAAD1DwAgUQAA9g8AIFIAAPcPACBTAAD5DwAg0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGDBgEAAAABiQYBAAAAAY8GAQAAAAHoBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQIAAAAPACBhAACWFQAgAwAAAA0AIGEAAJYVACBiAACaFQAgFwAAAA0AIAEAAJAQACAJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIFAAALkNACBRAAC6DQAgUgAAuw0AIFMAAL0NACBaAACaFQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEVAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIDgAAL4NACBOAAC3DQAgUAAAuQ0AIFEAALoNACBSAAC7DQAgUwAAvQ0AINAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhBNAFAQAAAAGhBgEAAAABuwcgAAAAAbwHQAAAAAELCwAA3RIAIB8AAOIOACDQBQEAAAAB4AVAAAAAAeEFQAAAAAGhBgEAAAAB9QYBAAAAAfYGAQAAAAH6BiAAAAABigcBAAAAAYwHAAAAjAcCAgAAAD4AIGEAAJwVACADAAAAPAAgYQAAnBUAIGIAAKAVACANAAAAPAAgCwAA3BIAIB8AAMMOACBaAACgFQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhoQYBALsLACH1BgEAuwsAIfYGAQC7CwAh-gYgAL8LACGKBwEAuwsAIYwHAADBDowHIgsLAADcEgAgHwAAww4AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIaEGAQC7CwAh9QYBALsLACH2BgEAuwsAIfoGIAC_CwAhigcBALsLACGMBwAAwQ6MByIM0AUBAAAAAdsFAAAAiAcC4AVAAAAAAeEFQAAAAAGOBgEAAAABsAZAAAAAAfUGAQAAAAH2BgEAAAABhAcBAAAAAYYHQAAAAAGIB0AAAAABiQdAAAAAAQnQBQEAAAAB2wUAAAC5BgLgBUAAAAAB4QVAAAAAAYQGAQAAAAGOBgEAAAABtwYBAAAAAboGAAAAugYCvAZAAAAAAQMAAAChAQAgYQAAkhUAIGIAAKUVACAPAAAAoQEAIEcAAPkRACBIAADoEAAgSgAA6hAAIFoAAKUVACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACHDBgEAuwsAIcQGAQC8CwAhxgYBALwLACENRwAA-REAIEgAAOgQACBKAADqEAAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhwwYBALsLACHEBgEAvAsAIcYGAQC8CwAhAwAAAAMAIGEAAJQVACBiAACoFQAgGAAAAAMAIAMAAMILACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAgRgAAyAsAIFoAAKgVACDQBQEAuwsAIdEFAQC8CwAh0gUBALsLACHTBQEAuwsAIdQFAQC7CwAh1QUBALsLACHWBQEAuwsAIdcFAQC8CwAh2QUAAL0L2QUi2wUAAL4L2wUi3AUgAL8LACHdBSAAvwsAId4FIAC_CwAh3wUAAMALACDgBUAAwQsAIeEFQADBCwAhFgMAAMILACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAgRgAAyAsAINAFAQC7CwAh0QUBALwLACHSBQEAuwsAIdMFAQC7CwAh1AUBALsLACHVBQEAuwsAIdYFAQC7CwAh1wUBALwLACHZBQAAvQvZBSLbBQAAvgvbBSLcBSAAvwsAId0FIAC_CwAh3gUgAL8LACHfBQAAwAsAIOAFQADBCwAh4QVAAMELACEQ0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABDUcAAPoRACBIAACPEQAgSQAAkBEAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABwwYBAAAAAcQGAQAAAAHGBgEAAAABAgAAANoGACBhAACqFQAgFgMAAL0RACAjAAC-EQAgQwAAwBEAIEQAAMERACBFAADCEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAAKwVACADAAAAoQEAIGEAAKoVACBiAACwFQAgDwAAAKEBACBHAAD5EQAgSAAA6BAAIEkAAOkQACBaAACwFQAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhwwYBALsLACHEBgEAvAsAIcYGAQC8CwAhDUcAAPkRACBIAADoEAAgSQAA6RAAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIcMGAQC7CwAhxAYBALwLACHGBgEAvAsAIQMAAAADACBhAACsFQAgYgAAsxUAIBgAAAADACADAADCCwAgIwAAwwsAIEMAAMULACBEAADGCwAgRQAAxwsAIEYAAMgLACBaAACzFQAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIRYDAADCCwAgIwAAwwsAIEMAAMULACBEAADGCwAgRQAAxwsAIEYAAMgLACDQBQEAuwsAIdEFAQC8CwAh0gUBALsLACHTBQEAuwsAIdQFAQC7CwAh1QUBALsLACHWBQEAuwsAIdcFAQC8CwAh2QUAAL0L2QUi2wUAAL4L2wUi3AUgAL8LACHdBSAAvwsAId4FIAC_CwAh3wUAAMALACDgBUAAwQsAIeEFQADBCwAhD9AFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAf0FQAAAAAH-BUAAAAABgAYAAACABgKCBgEAAAABwQYBAAAAAcIGAQAAAAESDAAA3xAAICIAANwQACBJAADdEAAgSgAA3hAAIEsAAI4RACBMAADhEAAgTQAA4hAAINAFAQAAAAHSBQEAAAAB0wUBAAAAAdUFAQAAAAHbBQAAAMYGAuAFQAAAAAHhBUAAAAABggYBAAAAAcMGAQAAAAHEBgEAAAAB_AYBAAAAAQIAAACoAQAgYQAAtRUAIAMAAACjAQAgYQAAtRUAIGIAALkVACAUAAAAowEAIAwAANILACAiAADPCwAgSQAA0AsAIEoAANELACBLAACMEQAgTAAA1AsAIE0AANULACBaAAC5FQAg0AUBALsLACHSBQEAuwsAIdMFAQC8CwAh1QUBALwLACHbBQAAzgvGBiLgBUAAwQsAIeEFQADBCwAhggYBALsLACHDBgEAuwsAIcQGAQC8CwAh_AYBALwLACESDAAA0gsAICIAAM8LACBJAADQCwAgSgAA0QsAIEsAAIwRACBMAADUCwAgTQAA1QsAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIYIGAQC7CwAhwwYBALsLACHEBgEAvAsAIfwGAQC8CwAhCwkBAAAAAdAFAQAAAAHbBQAAAOwGAuAFQAAAAAHhBUAAAAABgwYBAAAAAYkGAQAAAAGPBgEAAAAB6QYAAPEPACDqBgIAAAAB7AYgAAAAAQrQBQEAAAAB2wUAAACEBwLgBUAAAAAB4QVAAAAAAaIGAQAAAAHEBgEAAAABzgYBAAAAAd8GAQAAAAGBBxAAAAABggcgAAAAAQwBAADVEgAg0AUBAAAAAdsFAAAAhAcC4AVAAAAAAeEFQAAAAAGDBgEAAAABogYBAAAAAcQGAQAAAAHOBgEAAAAB3wYBAAAAAYEHEAAAAAGCByAAAAABAgAAALgBACBhAAC8FQAgEwgAAMATACAOAADBEwAgEAAAwhMAINAFAQAAAAHSBQEAAAAB2wUAAACxBwLgBUAAAAAB4QVAAAAAAakHAQAAAAGqBwEAAAABqwcBAAAAAawHQAAAAAGtB0AAAAABrgdAAAAAAa8HQAAAAAGxByAAAAABsgdAAAAAAbMHAQAAAAG0B0AAAAABAgAAAOQCACBhAAC-FQAgFgEAAIARACACAADXEAAgIAAA2hAAICIAANgQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABgwYBAAAAAQIAAACrAQAgYQAAwBUAIAMAAABbACBhAADAFQAgYgAAxBUAIBgAAABbACABAAD-EAAgAgAAshAAICAAALUQACAiAACzEAAgJQAAthAAIFoAAMQVACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH0BQEAuwsAIfUFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIfwFAACwEPwFI_0FQADBCwAh_gVAAPQLACGABgAAnxCABiKBBgEAvAsAIYIGAQC7CwAhgwYBALsLACEWAQAA_hAAIAIAALIQACAgAAC1EAAgIgAAsxAAICUAALYQACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACH0BQEAuwsAIfUFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIfwFAACwEPwFI_0FQADBCwAh_gVAAPQLACGABgAAnxCABiKBBgEAvAsAIYIGAQC7CwAhgwYBALsLACEE0AUBAAAAAYUHAQAAAAG7ByAAAAABvAdAAAAAAREDAADcEQAgDwAAiQ0AINAFAQAAAAHbBQAAAJEGAuAFQAAAAAHhBUAAAAABhAYBAAAAAY8GAQAAAAGRBhAAAAABkgYQAAAAAZMGEAAAAAGUBhAAAAABlQZAAAAAAZcGAAAAlwYCmAYBAAAAAZkGQAAAAAGaBgEAAAABAgAAAAsAIGEAAMYVACADAAAACQAgYQAAxhUAIGIAAMoVACATAAAACQAgAwAA2xEAIA8AAOgMACBaAADKFQAg0AUBALsLACHbBQAA5QyRBiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACGPBgEAuwsAIZEGEAD2CwAhkgYQAPYLACGTBhAA9gsAIZQGEAD2CwAhlQZAAPQLACGXBgAA5gyXBiKYBgEAvAsAIZkGQAD0CwAhmgYBALwLACERAwAA2xEAIA8AAOgMACDQBQEAuwsAIdsFAADlDJEGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIY8GAQC7CwAhkQYQAPYLACGSBhAA9gsAIZMGEAD2CwAhlAYQAPYLACGVBkAA9AsAIZcGAADmDJcGIpgGAQC8CwAhmQZAAPQLACGaBgEAvAsAIRTQBQEAAAAB4AVAAAAAAeEFQAAAAAGUBhAAAAABoAYBAAAAAaIGAQAAAAGjBgEAAAABpAYQAAAAAaUGgAAAAAGmBgEAAAABpwYQAAAAAagGEAAAAAGpBhAAAAABqgYBAAAAAasGQAAAAAGsBhAAAAABrQYQAAAAAa4GAQAAAAGvBiAAAAABsAZAAAAAARcLAACGDQAgEQAA4Q8AINAFAQAAAAHgBUAAAAAB4QVAAAAAAZQGEAAAAAGgBgEAAAABoQYBAAAAAaIGAQAAAAGjBgEAAAABpAYQAAAAAaUGgAAAAAGmBgEAAAABpwYQAAAAAagGEAAAAAGpBhAAAAABqgYBAAAAAasGQAAAAAGsBhAAAAABrQYQAAAAAa4GAQAAAAGvBiAAAAABsAZAAAAAAQIAAAAlACBhAADMFQAgAwAAACMAIGEAAMwVACBiAADQFQAgGQAAACMAIAsAAPUMACARAADfDwAgWgAA0BUAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIZQGEAD2CwAhoAYBALsLACGhBgEAvAsAIaIGAQC8CwAhowYBALwLACGkBhAA9gsAIaUGgAAAAAGmBgEAvAsAIacGEAD2CwAhqAYQAPYLACGpBhAA9gsAIaoGAQC8CwAhqwZAAPQLACGsBhAA9gsAIa0GEAD2CwAhrgYBALwLACGvBiAAvwsAIbAGQAD0CwAhFwsAAPUMACARAADfDwAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhlAYQAPYLACGgBgEAuwsAIaEGAQC8CwAhogYBALwLACGjBgEAvAsAIaQGEAD2CwAhpQaAAAAAAaYGAQC8CwAhpwYQAPYLACGoBhAA9gsAIakGEAD2CwAhqgYBALwLACGrBkAA9AsAIawGEAD2CwAhrQYQAPYLACGuBgEAvAsAIa8GIAC_CwAhsAZAAPQLACEH0AUBAAAAAeAFQAAAAAHhBUAAAAABjgYBAAAAAb0HAQAAAAG_BxAAAAABwAdAAAAAAQkrAACYDAAgLAAAqg8AINAFAQAAAAHgBUAAAAAB4QVAAAAAAccGAQAAAAHJBiAAAAAB0wYBAAAAAdQGEAAAAAECAAAAcgAgYQAA0hUAIAMAAABwACBhAADSFQAgYgAA1hUAIAsAAABwACArAACHDAAgLAAAqA8AIFoAANYVACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHHBgEAuwsAIckGIACEDAAh0wYBALsLACHUBhAAhQwAIQkrAACHDAAgLAAAqA8AINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIccGAQC7CwAhyQYgAIQMACHTBgEAuwsAIdQGEACFDAAhAtAFAQAAAAHRBgEAAAABBtAFAQAAAAHgBUAAAAAB4QVAAAAAAcgGAQAAAAHJBiAAAAABygYCAAAAARADAACRDwAgKgAAmwwAINAFAQAAAAHbBQAAANkGAuAFQAAAAAHhBUAAAAABhAYBAAAAAcsGAQAAAAHVBgIAAAAB1gZAAAAAAdcGQAAAAAHZBgIAAAAB2gYCAAAAAdsGAgAAAAHcBgIAAAAB3QYQAAAAAQIAAABfACBhAADZFQAgAwAAAF0AIGEAANkVACBiAADdFQAgEgAAAF0AIAMAAI8PACAqAAD4CwAgWgAA3RUAINAFAQC7CwAh2wUAAPUL2QYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhywYBALsLACHVBgIA8wsAIdYGQADBCwAh1wZAAPQLACHZBgIA8wsAIdoGAgDzCwAh2wYCAPMLACHcBgIA8wsAId0GEAD2CwAhEAMAAI8PACAqAAD4CwAg0AUBALsLACHbBQAA9QvZBiLgBUAAwQsAIeEFQADBCwAhhAYBALsLACHLBgEAuwsAIdUGAgDzCwAh1gZAAMELACHXBkAA9AsAIdkGAgDzCwAh2gYCAPMLACHbBgIA8wsAIdwGAgDzCwAh3QYQAPYLACEG0AUBAAAAAeAFQAAAAAHhBUAAAAAByQYgAAAAAdMGAQAAAAHUBhAAAAABCNAFAQAAAAHgBUAAAAAB4QVAAAAAAcoGAgAAAAHMBgEAAAABzgYAAADOBgLPBhAAAAAB0AYgAAAAARYBAAC7EQAgAgAAkg0AIAQAAJMNACAWAACUDQAgFwAAlQ0AIBgAAJYNACAmAACXDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABgwYBAAAAAYQGAQAAAAGFBgEAAAABhgZAAAAAAQIAAAC_AQAgYQAA4BUAIAMAAAAFACBhAADgFQAgYgAA5BUAIBgAAAAFACABAAC6EQAgAgAA4gsAIAQAAOMLACAWAADkCwAgFwAA5QsAIBgAAOYLACAmAADnCwAgWgAA5BUAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEWAQAAuhEAIAIAAOILACAEAADjCwAgFgAA5AsAIBcAAOULACAYAADmCwAgJgAA5wsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEN0AUBAAAAAdsFAAAA2QYC4AVAAAAAAeEFQAAAAAGEBgEAAAAB1QYCAAAAAdYGQAAAAAHXBkAAAAAB2QYCAAAAAdoGAgAAAAHbBgIAAAAB3AYCAAAAAd0GEAAAAAEL0AUBAAAAAdIFAQAAAAHbBQAAAMcHAuAFQAAAAAHhBUAAAAABygYCAAAAAc4GAAAAwwcC0AYgAAAAAcEHAQAAAAHDBxAAAAABxQcAAADFBwMNAwAA1REAIAkAAMwMACDQBQEAAAAB2wUAAACMBgLgBUAAAAAB4QVAAAAAAYQGAQAAAAGIBgEAAAABiQYBAAAAAYoGAQAAAAGMBkAAAAABjQZAAAAAAY4GAQAAAAECAAAAFAAgYQAA5xUAIAMAAAASACBhAADnFQAgYgAA6xUAIA8AAAASACADAADUEQAgCQAAuwwAIFoAAOsVACDQBQEAuwsAIdsFAAC5DIwGIuAFQADBCwAh4QVAAMELACGEBgEAuwsAIYgGAQC7CwAhiQYBALsLACGKBgEAuwsAIYwGQAD0CwAhjQZAAPQLACGOBgEAvAsAIQ0DAADUEQAgCQAAuwwAINAFAQC7CwAh2wUAALkMjAYi4AVAAMELACHhBUAAwQsAIYQGAQC7CwAhiAYBALsLACGJBgEAuwsAIYoGAQC7CwAhjAZAAPQLACGNBkAA9AsAIY4GAQC8CwAhBdAFAQAAAAHgBUAAAAAB4QVAAAAAAYwGQAAAAAG6BwEAAAABDRoAAP0SACAeAAD_EgAg0AUBAAAAAdsFAAAAkgcC4AVAAAAAAeEFQAAAAAHEBgEAAAAB3wYBAAAAAeoGAgAAAAGNBwEAAAABjwcAAACPBwKQBwIAAAABkgcBAAAAAQIAAAA5ACBhAADtFQAgFgEAAIARACACAADXEAAgIgAA2BAAICQAANkQACAlAADbEAAg0AUBAAAAAeAFQAAAAAHhBUAAAAAB9AUBAAAAAfUFAQAAAAH2BQEAAAAB9wUBAAAAAfgFAQAAAAH5BQEAAAAB-gUBAAAAAfwFAAAA_AUD_QVAAAAAAf4FQAAAAAGABgAAAIAGAoEGAQAAAAGCBgEAAAABgwYBAAAAAQIAAACrAQAgYQAA7xUAIBYBAAC7EQAgAgAAkg0AIAQAAJMNACAWAACUDQAgFwAAlQ0AIBgAAJYNACA1AACYDQAg0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABgwYBAAAAAYQGAQAAAAGFBgEAAAABhgZAAAAAAQIAAAC_AQAgYQAA8RUAIAMAAAAFACBhAADxFQAgYgAA9RUAIBgAAAAFACABAAC6EQAgAgAA4gsAIAQAAOMLACAWAADkCwAgFwAA5QsAIBgAAOYLACA1AADoCwAgWgAA9RUAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEWAQAAuhEAIAIAAOILACAEAADjCwAgFgAA5AsAIBcAAOULACAYAADmCwAgNQAA6AsAINAFAQC7CwAh2wUAAOALiAYi4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9gUBALsLACH3BQEAuwsAIfgFAQC7CwAh-QUBALsLACH6BQEAvAsAIf0FQADBCwAhgwYBALsLACGEBgEAuwsAIYUGAQC8CwAhhgZAAMELACEJ0AUBAAAAAdsFAAAAuQYC4AVAAAAAAeEFQAAAAAGEBgEAAAABjgYBAAAAAboGAAAAugYCuwYBAAAAAbwGQAAAAAEDAAAAWwAgYQAA7xUAIGIAAPkVACAYAAAAWwAgAQAA_hAAIAIAALIQACAiAACzEAAgJAAAtBAAICUAALYQACBaAAD5FQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9AUBALsLACH1BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH8BQAAsBD8BSP9BUAAwQsAIf4FQAD0CwAhgAYAAJ8QgAYigQYBALwLACGCBgEAuwsAIYMGAQC7CwAhFgEAAP4QACACAACyEAAgIgAAsxAAICQAALQQACAlAAC2EAAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAh9AUBALsLACH1BQEAuwsAIfYFAQC7CwAh9wUBALsLACH4BQEAuwsAIfkFAQC7CwAh-gUBALwLACH8BQAAsBD8BSP9BUAAwQsAIf4FQAD0CwAhgAYAAJ8QgAYigQYBALwLACGCBgEAuwsAIYMGAQC7CwAhDNAFAQAAAAHbBQAAAIgHAuAFQAAAAAHhBUAAAAABjgYBAAAAAbAGQAAAAAH1BgEAAAAB9gYBAAAAAYUHAQAAAAGGB0AAAAABiAdAAAAAAYkHQAAAAAEDAAAANwAgYQAA7RUAIGIAAP0VACAPAAAANwAgGgAA5RIAIB4AAOcSACBaAAD9FQAg0AUBALsLACHbBQAA5BKSByLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeoGAgCzDQAhjQcBALsLACGPBwAA4xKPByKQBwIA8wsAIZIHAQC7CwAhDRoAAOUSACAeAADnEgAg0AUBALsLACHbBQAA5BKSByLgBUAAwQsAIeEFQADBCwAhxAYBALwLACHfBgEAuwsAIeoGAgCzDQAhjQcBALsLACGPBwAA4xKPByKQBwIA8wsAIZIHAQC7CwAhCNAFAQAAAAHgBUAAAAAB4QVAAAAAAfUGAQAAAAH2BgEAAAAB-gYgAAAAAYoHAQAAAAGMBwAAAIwHAgodAADBEgAg0AUBAAAAAdsFAAAA-AYC4AVAAAAAAeEFQAAAAAHfBgEAAAAB8wYBAAAAAfQGQAAAAAH1BkAAAAAB9gZAAAAAAQIAAABCACBhAAD_FQAgAwAAAEAAIGEAAP8VACBiAACDFgAgDAAAAEAAIB0AALYSACBaAACDFgAg0AUBALsLACHbBQAAtBL4BiLgBUAAwQsAIeEFQADBCwAh3wYBALwLACHzBgEAuwsAIfQGQADBCwAh9QZAAMELACH2BkAAwQsAIQodAAC2EgAg0AUBALsLACHbBQAAtBL4BiLgBUAAwQsAIeEFQADBCwAh3wYBALwLACHzBgEAuwsAIfQGQADBCwAh9QZAAMELACH2BkAAwQsAIQPQBQEAAAAB8AYBAAAAAfIGAAAA8gYCFgMAAL0RACAjAAC-EQAgNgAAvxEAIEQAAMERACBFAADCEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAAIUWACAP0AUBAAAAAeAFQAAAAAHhBUAAAAABzgYAAACXBwKTBwEAAAABlQcBAAAAAZcHAQAAAAGYBwEAAAABmQcBAAAAAZoHAQAAAAGbBwIAAAABnAcBAAAAAZ0HAQAAAAGeB0AAAAABnwdAAAAAARQ4AAD3DQAgOQAA-A0AIDoAAPwNACA7AAD5DQAg0AUBAAAAAeAFQAAAAAHhBUAAAAABzgYAAACXBwKTBwEAAAABlAcBAAAAAZUHAQAAAAGXBwEAAAABmAcBAAAAAZkHAQAAAAGaBwEAAAABmwcCAAAAAZwHAQAAAAGdBwEAAAABngdAAAAAAZ8HQAAAAAECAAAAiwEAIGEAAIgWACADAAAAiQEAIGEAAIgWACBiAACMFgAgFgAAAIkBACA4AAD1DQAgOQAA2w0AIDoAANwNACA7AADdDQAgWgAAjBYAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIc4GAADZDZcHIpMHAQC7CwAhlAcBALsLACGVBwEAvAsAIZcHAQC8CwAhmAcBALwLACGZBwEAvAsAIZoHAQC8CwAhmwcCALMNACGcBwEAvAsAIZ0HAQC8CwAhngdAAPQLACGfB0AA9AsAIRQ4AAD1DQAgOQAA2w0AIDoAANwNACA7AADdDQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhzgYAANkNlwcikwcBALsLACGUBwEAuwsAIZUHAQC8CwAhlwcBALwLACGYBwEAvAsAIZkHAQC8CwAhmgcBALwLACGbBwIAsw0AIZwHAQC8CwAhnQcBALwLACGeB0AA9AsAIZ8HQAD0CwAhA9AFAQAAAAHtBgEAAAAB7wZAAAAAAQMAAAADACBhAACFFgAgYgAAkBYAIBgAAAADACADAADCCwAgIwAAwwsAIDYAAMQLACBEAADGCwAgRQAAxwsAIEYAAMgLACBaAACQFgAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIRYDAADCCwAgIwAAwwsAIDYAAMQLACBEAADGCwAgRQAAxwsAIEYAAMgLACDQBQEAuwsAIdEFAQC8CwAh0gUBALsLACHTBQEAuwsAIdQFAQC7CwAh1QUBALsLACHWBQEAuwsAIdcFAQC8CwAh2QUAAL0L2QUi2wUAAL4L2wUi3AUgAL8LACHdBSAAvwsAId4FIAC_CwAh3wUAAMALACDgBUAAwQsAIeEFQADBCwAhCdAFAQAAAAHZBQAAAKQHAtsFAAAApQcC4AVAAAAAAeEFQAAAAAH0BQEAAAABpQcgAAAAAaYHQAAAAAGnB0AAAAABFDgAAPcNACA5AAD4DQAgOgAA_A0AID4AAPoNACDQBQEAAAAB4AVAAAAAAeEFQAAAAAHOBgAAAJcHApMHAQAAAAGUBwEAAAABlQcBAAAAAZcHAQAAAAGYBwEAAAABmQcBAAAAAZoHAQAAAAGbBwIAAAABnAcBAAAAAZ0HAQAAAAGeB0AAAAABnwdAAAAAAQIAAACLAQAgYQAAkhYAIA0CAACiDgAgOAAAqhEAID4AAKQOACDQBQEAAAAB2QUAAACkBwLbBQAAAKUHAuAFQAAAAAHhBUAAAAAB9AUBAAAAAZMHAQAAAAGlByAAAAABpgdAAAAAAacHQAAAAAECAAAAhQEAIGEAAJQWACALCwAAjxMAIDcAAKUOACBBAACnDgAg0AUBAAAAAdIFAQAAAAHgBUAAAAAB4QVAAAAAAaEGAQAAAAHEBgEAAAAB-gYgAAAAAagHAQAAAAECAAAA_QIAIGEAAJYWACADAAAAzwEAIGEAAJYWACBiAACaFgAgDQAAAM8BACALAACOEwAgNwAAxA0AIEEAAMYNACBaAACaFgAg0AUBALsLACHSBQEAuwsAIeAFQADBCwAh4QVAAMELACGhBgEAvAsAIcQGAQC8CwAh-gYgAL8LACGoBwEAvAsAIQsLAACOEwAgNwAAxA0AIEEAAMYNACDQBQEAuwsAIdIFAQC7CwAh4AVAAMELACHhBUAAwQsAIaEGAQC8CwAhxAYBALwLACH6BiAAvwsAIagHAQC8CwAhD9AFAQAAAAHgBUAAAAAB4QVAAAAAAc4GAAAAlwcCkwcBAAAAAZQHAQAAAAGVBwEAAAABlwcBAAAAAZgHAQAAAAGZBwEAAAABmgcBAAAAAZsHAgAAAAGcBwEAAAABngdAAAAAAZ8HQAAAAAENAgAAog4AIDgAAKoRACBCAACjDgAg0AUBAAAAAdkFAAAApAcC2wUAAAClBwLgBUAAAAAB4QVAAAAAAfQFAQAAAAGTBwEAAAABpQcgAAAAAaYHQAAAAAGnB0AAAAABAgAAAIUBACBhAACcFgAgAwAAAIMBACBhAACcFgAgYgAAoBYAIA8AAACDAQAgAgAAig4AIDgAAKgRACBCAACLDgAgWgAAoBYAINAFAQC7CwAh2QUAAIcOpAci2wUAAIgOpQci4AVAAMELACHhBUAAwQsAIfQFAQC7CwAhkwcBALsLACGlByAAvwsAIaYHQADBCwAhpwdAAPQLACENAgAAig4AIDgAAKgRACBCAACLDgAg0AUBALsLACHZBQAAhw6kByLbBQAAiA6lByLgBUAAwQsAIeEFQADBCwAh9AUBALsLACGTBwEAuwsAIaUHIAC_CwAhpgdAAMELACGnB0AA9AsAIQPQBQEAAAAB7gYBAAAAAe8GQAAAAAEDAAAAiQEAIGEAAJIWACBiAACkFgAgFgAAAIkBACA4AAD1DQAgOQAA2w0AIDoAANwNACA-AADeDQAgWgAApBYAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIc4GAADZDZcHIpMHAQC7CwAhlAcBALsLACGVBwEAvAsAIZcHAQC8CwAhmAcBALwLACGZBwEAvAsAIZoHAQC8CwAhmwcCALMNACGcBwEAvAsAIZ0HAQC8CwAhngdAAPQLACGfB0AA9AsAIRQ4AAD1DQAgOQAA2w0AIDoAANwNACA-AADeDQAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhzgYAANkNlwcikwcBALsLACGUBwEAuwsAIZUHAQC8CwAhlwcBALwLACGYBwEAvAsAIZkHAQC8CwAhmgcBALwLACGbBwIAsw0AIZwHAQC8CwAhnQcBALwLACGeB0AA9AsAIZ8HQAD0CwAhAwAAAIMBACBhAACUFgAgYgAApxYAIA8AAACDAQAgAgAAig4AIDgAAKgRACA-AACMDgAgWgAApxYAINAFAQC7CwAh2QUAAIcOpAci2wUAAIgOpQci4AVAAMELACHhBUAAwQsAIfQFAQC7CwAhkwcBALsLACGlByAAvwsAIaYHQADBCwAhpwdAAPQLACENAgAAig4AIDgAAKgRACA-AACMDgAg0AUBALsLACHZBQAAhw6kByLbBQAAiA6lByLgBUAAwQsAIeEFQADBCwAh9AUBALsLACGTBwEAuwsAIaUHIAC_CwAhpgdAAMELACGnB0AA9AsAIQ_QBQEAAAAB4AVAAAAAAeEFQAAAAAHOBgAAAJcHApQHAQAAAAGVBwEAAAABlwcBAAAAAZgHAQAAAAGZBwEAAAABmgcBAAAAAZsHAgAAAAGcBwEAAAABnQcBAAAAAZ4HQAAAAAGfB0AAAAABFgMAAL0RACAjAAC-EQAgNgAAvxEAIEMAAMARACBFAADCEQAgRgAAwxEAINAFAQAAAAHRBQEAAAAB0gUBAAAAAdMFAQAAAAHUBQEAAAAB1QUBAAAAAdYFAQAAAAHXBQEAAAAB2QUAAADZBQLbBQAAANsFAtwFIAAAAAHdBSAAAAAB3gUgAAAAAd8FAAC8EQAg4AVAAAAAAeEFQAAAAAECAAAAwAgAIGEAAKkWACADAAAAAwAgYQAAqRYAIGIAAK0WACAYAAAAAwAgAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEUAAMcLACBGAADICwAgWgAArRYAINAFAQC7CwAh0QUBALwLACHSBQEAuwsAIdMFAQC7CwAh1AUBALsLACHVBQEAuwsAIdYFAQC7CwAh1wUBALwLACHZBQAAvQvZBSLbBQAAvgvbBSLcBSAAvwsAId0FIAC_CwAh3gUgAL8LACHfBQAAwAsAIOAFQADBCwAh4QVAAMELACEWAwAAwgsAICMAAMMLACA2AADECwAgQwAAxQsAIEUAAMcLACBGAADICwAg0AUBALsLACHRBQEAvAsAIdIFAQC7CwAh0wUBALsLACHUBQEAuwsAIdUFAQC7CwAh1gUBALsLACHXBQEAvAsAIdkFAAC9C9kFItsFAAC-C9sFItwFIAC_CwAh3QUgAL8LACHeBSAAvwsAId8FAADACwAg4AVAAMELACHhBUAAwQsAIQMAAAC2AQAgYQAAvBUAIGIAALAWACAOAAAAtgEAIAEAANQSACBaAACwFgAg0AUBALsLACHbBQAAhRCEByLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGiBgEAuwsAIcQGAQC8CwAhzgYBALwLACHfBgEAuwsAIYEHEACFDAAhggcgAL8LACEMAQAA1BIAINAFAQC7CwAh2wUAAIUQhAci4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhogYBALsLACHEBgEAvAsAIc4GAQC8CwAh3wYBALsLACGBBxAAhQwAIYIHIAC_CwAhAwAAAOcCACBhAAC-FQAgYgAAsxYAIBUAAADnAgAgCAAAmBMAIA4AAJkTACAQAACaEwAgWgAAsxYAINAFAQC7CwAh0gUBALsLACHbBQAAlhOxByLgBUAAwQsAIeEFQADBCwAhqQcBALsLACGqBwEAuwsAIasHAQC7CwAhrAdAAMELACGtB0AA9AsAIa4HQAD0CwAhrwdAAPQLACGxByAAvwsAIbIHQAD0CwAhswcBALwLACG0B0AA9AsAIRMIAACYEwAgDgAAmRMAIBAAAJoTACDQBQEAuwsAIdIFAQC7CwAh2wUAAJYTsQci4AVAAMELACHhBUAAwQsAIakHAQC7CwAhqgcBALsLACGrBwEAuwsAIawHQADBCwAhrQdAAPQLACGuB0AA9AsAIa8HQAD0CwAhsQcgAL8LACGyB0AA9AsAIbMHAQC8CwAhtAdAAPQLACELCQEAAAAB0AUBAAAAAdsFAAAA7AYC4AVAAAAAAeEFQAAAAAGJBgEAAAABjwYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABEwcAAL8TACAIAADAEwAgDgAAwRMAINAFAQAAAAHSBQEAAAAB2wUAAACxBwLgBUAAAAAB4QVAAAAAAakHAQAAAAGqBwEAAAABqwcBAAAAAawHQAAAAAGtB0AAAAABrgdAAAAAAa8HQAAAAAGxByAAAAABsgdAAAAAAbMHAQAAAAG0B0AAAAABAgAAAOQCACBhAAC1FgAgAwAAAOcCACBhAAC1FgAgYgAAuRYAIBUAAADnAgAgBwAAlxMAIAgAAJgTACAOAACZEwAgWgAAuRYAINAFAQC7CwAh0gUBALsLACHbBQAAlhOxByLgBUAAwQsAIeEFQADBCwAhqQcBALsLACGqBwEAuwsAIasHAQC7CwAhrAdAAMELACGtB0AA9AsAIa4HQAD0CwAhrwdAAPQLACGxByAAvwsAIbIHQAD0CwAhswcBALwLACG0B0AA9AsAIRMHAACXEwAgCAAAmBMAIA4AAJkTACDQBQEAuwsAIdIFAQC7CwAh2wUAAJYTsQci4AVAAMELACHhBUAAwQsAIakHAQC7CwAhqgcBALsLACGrBwEAuwsAIawHQADBCwAhrQdAAPQLACGuB0AA9AsAIa8HQAD0CwAhsQcgAL8LACGyB0AA9AsAIbMHAQC8CwAhtAdAAPQLACEK0AUBAAAAAdsFAAAA_gYC4AVAAAAAAeEFQAAAAAGOBgEAAAABjwYBAAAAAdcGQAAAAAH-BgEAAAAB_wYBAAAAAYAHQAAAAAEWIwAAvhEAIDYAAL8RACBDAADAEQAgRAAAwREAIEUAAMIRACBGAADDEQAg0AUBAAAAAdEFAQAAAAHSBQEAAAAB0wUBAAAAAdQFAQAAAAHVBQEAAAAB1gUBAAAAAdcFAQAAAAHZBQAAANkFAtsFAAAA2wUC3AUgAAAAAd0FIAAAAAHeBSAAAAAB3wUAALwRACDgBUAAAAAB4QVAAAAAAQIAAADACAAgYQAAuxYAIBMHAAC_EwAgDgAAwRMAIBAAAMITACDQBQEAAAAB0gUBAAAAAdsFAAAAsQcC4AVAAAAAAeEFQAAAAAGpBwEAAAABqgcBAAAAAasHAQAAAAGsB0AAAAABrQdAAAAAAa4HQAAAAAGvB0AAAAABsQcgAAAAAbIHQAAAAAGzBwEAAAABtAdAAAAAAQIAAADkAgAgYQAAvRYAIBUBAACSEAAgCQEAAAABDwAA8g8AIBsAAPgPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBRAAD2DwAgUgAA9w8AIFMAAPkPACDQBQEAAAAB2wUAAADsBgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGJBgEAAAABjwYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABAgAAAA8AIGEAAL8WACAOCwAA8BMAICoAANYPACDQBQEAAAAB0gUBAAAAAdsFAAAAxwcC4AVAAAAAAeEFQAAAAAGhBgEAAAABygYCAAAAAc4GAAAAwwcC0AYgAAAAAcEHAQAAAAHDBxAAAAABxQcAAADFBwMCAAAAAQAgYQAAwRYAIAMAAADJAQAgYQAAwRYAIGIAAMUWACAQAAAAyQEAIAsAAO8TACAqAAD-DgAgWgAAxRYAINAFAQC7CwAh0gUBALsLACHbBQAA-w7HByLgBUAAwQsAIeEFQADBCwAhoQYBALsLACHKBgIA8wsAIc4GAAD5DsMHItAGIAC_CwAhwQcBALsLACHDBxAAhQwAIcUHAAD6DsUHIw4LAADvEwAgKgAA_g4AINAFAQC7CwAh0gUBALsLACHbBQAA-w7HByLgBUAAwQsAIeEFQADBCwAhoQYBALsLACHKBgIA8wsAIc4GAAD5DsMHItAGIAC_CwAhwQcBALsLACHDBxAAhQwAIcUHAAD6DsUHIwfQBQEAAAAB4AVAAAAAAeEFQAAAAAGOBgEAAAABvgcBAAAAAb8HEAAAAAHAB0AAAAABAwAAAA0AIGEAAL8WACBiAADJFgAgFwAAAA0AIAEAAJAQACAJAQC7CwAhDwAAtg0AIBsAALwNACA4AAC-DQAgTgAAtw0AIE8AALgNACBRAAC6DQAgUgAAuw0AIFMAAL0NACBaAADJFgAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEVAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFEAALoNACBSAAC7DQAgUwAAvQ0AINAFAQC7CwAh2wUAALQN7AYi4AVAAMELACHhBUAAwQsAIYMGAQC7CwAhiQYBALsLACGPBgEAuwsAIegGAQC7CwAh6QYAALINACDqBgIAsw0AIewGIAC_CwAhFNAFAQAAAAHgBUAAAAAB4QVAAAAAAZQGEAAAAAGhBgEAAAABogYBAAAAAaMGAQAAAAGkBhAAAAABpQaAAAAAAaYGAQAAAAGnBhAAAAABqAYQAAAAAakGEAAAAAGqBgEAAAABqwZAAAAAAawGEAAAAAGtBhAAAAABrgYBAAAAAa8GIAAAAAGwBkAAAAABAwAAAOcCACBhAAC9FgAgYgAAzRYAIBUAAADnAgAgBwAAlxMAIA4AAJkTACAQAACaEwAgWgAAzRYAINAFAQC7CwAh0gUBALsLACHbBQAAlhOxByLgBUAAwQsAIeEFQADBCwAhqQcBALsLACGqBwEAuwsAIasHAQC7CwAhrAdAAMELACGtB0AA9AsAIa4HQAD0CwAhrwdAAPQLACGxByAAvwsAIbIHQAD0CwAhswcBALwLACG0B0AA9AsAIRMHAACXEwAgDgAAmRMAIBAAAJoTACDQBQEAuwsAIdIFAQC7CwAh2wUAAJYTsQci4AVAAMELACHhBUAAwQsAIakHAQC7CwAhqgcBALsLACGrBwEAuwsAIawHQADBCwAhrQdAAPQLACGuB0AA9AsAIa8HQAD0CwAhsQcgAL8LACGyB0AA9AsAIbMHAQC8CwAhtAdAAPQLACEO0AUBAAAAAdsFAAAAkQYC4AVAAAAAAeEFQAAAAAGPBgEAAAABkQYQAAAAAZIGEAAAAAGTBhAAAAABlAYQAAAAAZUGQAAAAAGXBgAAAJcGApgGAQAAAAGZBkAAAAABmgYBAAAAAQfQBQEAAAAB4AVAAAAAAeEFQAAAAAGcBgAAAJwGAp0GAgAAAAGeBhAAAAABnwYBAAAAARMHAAC_EwAgCAAAwBMAIBAAAMITACDQBQEAAAAB0gUBAAAAAdsFAAAAsQcC4AVAAAAAAeEFQAAAAAGpBwEAAAABqgcBAAAAAasHAQAAAAGsB0AAAAABrQdAAAAAAa4HQAAAAAGvB0AAAAABsQcgAAAAAbIHQAAAAAGzBwEAAAABtAdAAAAAAQIAAADkAgAgYQAA0BYAIBUBAACSEAAgCQEAAAABDwAA8g8AIBsAAPgPACA4AAD6DwAgTgAA8w8AIE8AAPQPACBQAAD1DwAgUQAA9g8AIFMAAPkPACDQBQEAAAAB2wUAAADsBgLgBUAAAAAB4QVAAAAAAYMGAQAAAAGJBgEAAAABjwYBAAAAAegGAQAAAAHpBgAA8Q8AIOoGAgAAAAHsBiAAAAABAgAAAA8AIGEAANIWACADAAAADQAgYQAA0hYAIGIAANYWACAXAAAADQAgAQAAkBAAIAkBALsLACEPAAC2DQAgGwAAvA0AIDgAAL4NACBOAAC3DQAgTwAAuA0AIFAAALkNACBRAAC6DQAgUwAAvQ0AIFoAANYWACDQBQEAuwsAIdsFAAC0DewGIuAFQADBCwAh4QVAAMELACGDBgEAuwsAIYkGAQC7CwAhjwYBALsLACHoBgEAuwsAIekGAACyDQAg6gYCALMNACHsBiAAvwsAIRUBAACQEAAgCQEAuwsAIQ8AALYNACAbAAC8DQAgOAAAvg0AIE4AALcNACBPAAC4DQAgUAAAuQ0AIFEAALoNACBTAAC9DQAg0AUBALsLACHbBQAAtA3sBiLgBUAAwQsAIeEFQADBCwAhgwYBALsLACGJBgEAuwsAIY8GAQC7CwAh6AYBALsLACHpBgAAsg0AIOoGAgCzDQAh7AYgAL8LACEF0AUBAAAAAeAFQAAAAAHhBUAAAAABjAZAAAAAAaEGAQAAAAEDAAAA5wIAIGEAANAWACBiAADaFgAgFQAAAOcCACAHAACXEwAgCAAAmBMAIBAAAJoTACBaAADaFgAg0AUBALsLACHSBQEAuwsAIdsFAACWE7EHIuAFQADBCwAh4QVAAMELACGpBwEAuwsAIaoHAQC7CwAhqwcBALsLACGsB0AAwQsAIa0HQAD0CwAhrgdAAPQLACGvB0AA9AsAIbEHIAC_CwAhsgdAAPQLACGzBwEAvAsAIbQHQAD0CwAhEwcAAJcTACAIAACYEwAgEAAAmhMAINAFAQC7CwAh0gUBALsLACHbBQAAlhOxByLgBUAAwQsAIeEFQADBCwAhqQcBALsLACGqBwEAuwsAIasHAQC7CwAhrAdAAMELACGtB0AA9AsAIa4HQAD0CwAhrwdAAPQLACGxByAAvwsAIbIHQAD0CwAhswcBALwLACG0B0AA9AsAIQrQBQEAAAAB2wUAAACMBgLgBUAAAAAB4QVAAAAAAYgGAQAAAAGJBgEAAAABigYBAAAAAYwGQAAAAAGNBkAAAAABjgYBAAAAARYBAACAEQAgAgAA1xAAICAAANoQACAiAADYEAAgJAAA2RAAINAFAQAAAAHgBUAAAAAB4QVAAAAAAfQFAQAAAAH1BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH8BQAAAPwFA_0FQAAAAAH-BUAAAAABgAYAAACABgKBBgEAAAABggYBAAAAAYMGAQAAAAECAAAAqwEAIGEAANwWACAPIQAAyhAAICMAAN8OACDQBQEAAAAB2wUAAACIBwLgBUAAAAAB4QVAAAAAAY4GAQAAAAGwBkAAAAAB9QYBAAAAAfYGAQAAAAGEBwEAAAABhQcBAAAAAYYHQAAAAAGIB0AAAAABiQdAAAAAAQIAAABNACBhAADeFgAgAwAAAFsAIGEAANwWACBiAADiFgAgGAAAAFsAIAEAAP4QACACAACyEAAgIAAAtRAAICIAALMQACAkAAC0EAAgWgAA4hYAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhggYBALsLACGDBgEAuwsAIRYBAAD-EAAgAgAAshAAICAAALUQACAiAACzEAAgJAAAtBAAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIfQFAQC7CwAh9QUBALsLACH2BQEAuwsAIfcFAQC7CwAh-AUBALsLACH5BQEAuwsAIfoFAQC8CwAh_AUAALAQ_AUj_QVAAMELACH-BUAA9AsAIYAGAACfEIAGIoEGAQC8CwAhggYBALsLACGDBgEAuwsAIQMAAABLACBhAADeFgAgYgAA5RYAIBEAAABLACAhAADIEAAgIwAA0Q4AIFoAAOUWACDQBQEAuwsAIdsFAADPDogHIuAFQADBCwAh4QVAAMELACGOBgEAvAsAIbAGQAD0CwAh9QYBALsLACH2BgEAuwsAIYQHAQC7CwAhhQcBALsLACGGB0AAwQsAIYgHQAD0CwAhiQdAAPQLACEPIQAAyBAAICMAANEOACDQBQEAuwsAIdsFAADPDogHIuAFQADBCwAh4QVAAMELACGOBgEAvAsAIbAGQAD0CwAh9QYBALsLACH2BgEAuwsAIYQHAQC7CwAhhQcBALsLACGGB0AAwQsAIYgHQAD0CwAhiQdAAPQLACEJ0AUBAAAAAdsFAAAAuQYC4AVAAAAAAeEFQAAAAAGOBgEAAAABtwYBAAAAAboGAAAAugYCuwYBAAAAAbwGQAAAAAEQKQAAoBIAIDMAAMcPACDQBQEAAAAB2wUAAADoBgLgBUAAAAAB4QVAAAAAAcQGAQAAAAHeBgEAAAAB3wYBAAAAAeAGAQAAAAHhBkAAAAAB4gZAAAAAAeMGAgAAAAHkBgIAAAAB5QYgAAAAAeYGIAAAAAECAAAA1AUAIGEAAOcWACALKgAAjBIAIDEAAMUPACDQBQEAAAAB4AVAAAAAAeEFQAAAAAHKBgIAAAABywYBAAAAAcwGAQAAAAHOBgAAAM4GAs8GEAAAAAHQBiAAAAABAgAAAGMAIGEAAOkWACAIKwAAhRIAINAFAQAAAAHgBUAAAAAB4QVAAAAAAccGAQAAAAHIBgEAAAAByQYgAAAAAcoGAgAAAAECAAAAZwAgYQAA6xYAIAMAAABlACBhAADrFgAgYgAA7xYAIAoAAABlACArAACEEgAgWgAA7xYAINAFAQC7CwAh4AVAAMELACHhBUAAwQsAIccGAQC7CwAhyAYBALsLACHJBiAAvwsAIcoGAgDzCwAhCCsAAIQSACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHHBgEAuwsAIcgGAQC7CwAhyQYgAL8LACHKBgIA8wsAIQLQBQEAAAAB0gYBAAAAAQMAAABhACBhAADpFgAgYgAA8xYAIA0AAABhACAqAACLEgAgMQAAng8AIFoAAPMWACDQBQEAuwsAIeAFQADBCwAh4QVAAMELACHKBgIA8wsAIcsGAQC7CwAhzAYBALsLACHOBgAAnA_OBiLPBhAAhQwAIdAGIAC_CwAhCyoAAIsSACAxAACeDwAg0AUBALsLACHgBUAAwQsAIeEFQADBCwAhygYCAPMLACHLBgEAuwsAIcwGAQC7CwAhzgYAAJwPzgYizwYQAIUMACHQBiAAvwsAIQbQBQEAAAAB4AVAAAAAAeEFQAAAAAHHBgEAAAAByQYgAAAAAdQGEAAAAAEDAAAA2AEAIGEAAOcWACBiAAD3FgAgEgAAANgBACApAACfEgAgMwAAhQ8AIFoAAPcWACDQBQEAuwsAIdsFAACED-gGIuAFQADBCwAh4QVAAMELACHEBgEAvAsAId4GAQC7CwAh3wYBALsLACHgBgEAvAsAIeEGQADBCwAh4gZAAMELACHjBgIAsw0AIeQGAgDzCwAh5QYgAL8LACHmBiAAvwsAIRApAACfEgAgMwAAhQ8AINAFAQC7CwAh2wUAAIQP6AYi4AVAAMELACHhBUAAwQsAIcQGAQC8CwAh3gYBALsLACHfBgEAuwsAIeAGAQC8CwAh4QZAAMELACHiBkAAwQsAIeMGAgCzDQAh5AYCAPMLACHlBiAAvwsAIeYGIAC_CwAhDdAFAQAAAAHbBQAAANkGAuAFQAAAAAHhBUAAAAABywYBAAAAAdUGAgAAAAHWBkAAAAAB1wZAAAAAAdkGAgAAAAHaBgIAAAAB2wYCAAAAAdwGAgAAAAHdBhAAAAABAwAAAAMAIGEAALsWACBiAAD7FgAgGAAAAAMAICMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAgRgAAyAsAIFoAAPsWACDQBQEAuwsAIdEFAQC8CwAh0gUBALsLACHTBQEAuwsAIdQFAQC7CwAh1QUBALsLACHWBQEAuwsAIdcFAQC8CwAh2QUAAL0L2QUi2wUAAL4L2wUi3AUgAL8LACHdBSAAvwsAId4FIAC_CwAh3wUAAMALACDgBUAAwQsAIeEFQADBCwAhFiMAAMMLACA2AADECwAgQwAAxQsAIEQAAMYLACBFAADHCwAgRgAAyAsAINAFAQC7CwAh0QUBALwLACHSBQEAuwsAIdMFAQC7CwAh1AUBALsLACHVBQEAuwsAIdYFAQC7CwAh1wUBALwLACHZBQAAvQvZBSLbBQAAvgvbBSLcBSAAvwsAId0FIAC_CwAh3gUgAL8LACHfBQAAwAsAIOAFQADBCwAh4QVAAMELACEO0AUBAAAAAdsFAAAAiAYC4AVAAAAAAeEFQAAAAAH0BQEAAAAB9gUBAAAAAfcFAQAAAAH4BQEAAAAB-QUBAAAAAfoFAQAAAAH9BUAAAAABhAYBAAAAAYUGAQAAAAGGBkAAAAABAwAAAKEBACBhAACQFQAgYgAA_xYAIA8AAAChAQAgRwAA-REAIEkAAOkQACBKAADqEAAgWgAA_xYAINAFAQC7CwAh0gUBALsLACHTBQEAvAsAIdUFAQC8CwAh2wUAAM4LxgYi4AVAAMELACHhBUAAwQsAIcMGAQC7CwAhxAYBALwLACHGBgEAvAsAIQ1HAAD5EQAgSQAA6RAAIEoAAOoQACDQBQEAuwsAIdIFAQC7CwAh0wUBALwLACHVBQEAvAsAIdsFAADOC8YGIuAFQADBCwAh4QVAAMELACHDBgEAuwsAIcQGAQC8CwAhxgYBALwLACEECwACDQA-KtkBJFTXARALAQADDQA9DwAJG80BFjjQATFOADpPxwEgUMgBD1HLAQFSzAELU84BGwkHvAECDLkBOg0APCIABEm0AR9KtQEvS7MBBUy9AQ1NwAEGBQ0AOUcEBUipAQNJrAEfSq8BLwgDBgYNADgjgAEfNoIBL0OGATBEoAE1RaIBBEakAQMJAQADAgAFBAgHDQAuFgwIFzETGDIKJjYUNWAjAQMABgQDAAYNABIPAAkVJg8FBxACCBEIDQAODhUKEB4NBAMABgkACQwZCw0ADAIKAAoLAAIBDBoAAgEAAw8ACQQHHwAIIAAOIQAQIgAECycCDQAREQAIFCsQAhIADxMAAQEULAABFS0AAQMABgMDAAYnABUoXB8EDQAiIQAWIwAfJlkUBAsAAg0AHh8AFyBOFQQNAB0aABgbPxYeQxoCDQAZGToXARk7AAMMRxsNABwdABcCCwACHAAaAQxIAAIbSQAeSgABIE8ABwEAAwIABQ0AISBUFSIABCRTICVVFAILAAIjAB8DIFcAJFYAJVgAASZaAAQDAAYNAC0qACQyeSgEDQAsKQABM2QlNHYjBA0AKyoAJDFoJjJzKAMNACorACUwbCcCLgAoLwAmBA0AKSsAJSwAIy1tJwEtbgABMG8AAjF0ADJ1AAIzdwA0eAABMnoABRZ7ABd8ABh9ACZ-ADV_AAMBAAMCAAUiAAQFAgAFDQA3OAAxPpsBM0KaATIFC4cBAg0ANjeIATA_jAEyQZYBNQYNADQ4ADE5ADA6jQEyO44BMj6SATMCPAAyPQAwAjuTAQA-lAEAAjgAMUCXAQUCN5gBAD-ZAQACPp0BAEKcAQACQ6UBAESmAQADSLABAEmxAQBKsgEAAwEAAwe6AQINADsBB7sBAAYHxAEADMMBAEnBAQBKwgEATMUBAE3GAQAGG9UBAE_RAQBQ0gEAUdMBAFLUAQBT1gEAAVTaAQAAAQsAAgELAAIFDQBDZwBEaABFaQBGagBHAAAAAAAFDQBDZwBEaABFaQBGagBHAhIADxMAAQISAA8TAAEFDQBMZwBNaABOaQBPagBQAAAAAAAFDQBMZwBNaABOaQBPagBQAgsAAiMAHwILAAIjAB8DDQBVaQBWagBXAAAAAw0AVWkAVmoAVwIKAAoLAAICCgAKCwACAw0AXGkAXWoAXgAAAAMNAFxpAF1qAF4AAAUNAGNnAGRoAGVpAGZqAGcAAAAAAAUNAGNnAGRoAGVpAGZqAGcAAAADDQBtaQBuagBvAAAAAw0AbWkAbmoAbwAAAw0AdGkAdWoAdgAAAAMNAHRpAHVqAHYBC4kDAgELjwMCAw0Ae2kAfGoAfQAAAAMNAHtpAHxqAH0CAgAFOAAxAgIABTgAMQMNAIIBaQCDAWoAhAEAAAADDQCCAWkAgwFqAIQBAjgAMUC3AwUCOAAxQL0DBQMNAIkBaQCKAWoAiwEAAAADDQCJAWkAigFqAIsBAzgAMTkAMDrPAzIDOAAxOQAwOtUDMgUNAJABZwCRAWgAkgFpAJMBagCUAQAAAAAABQ0AkAFnAJEBaACSAWkAkwFqAJQBARoAGAEaABgFDQCZAWcAmgFoAJsBaQCcAWoAnQEAAAAAAAUNAJkBZwCaAWgAmwFpAJwBagCdAQILAAIfABcCCwACHwAXAw0AogFpAKMBagCkAQAAAAMNAKIBaQCjAWoApAECIQAWIwAfAiEAFiMAHwMNAKkBaQCqAWoAqwEAAAADDQCpAWkAqgFqAKsBAQEAAwEBAAMFDQCwAWcAsQFoALIBaQCzAWoAtAEAAAAAAAUNALABZwCxAWgAsgFpALMBagC0AQIBAAMPAAkCAQADDwAJAw0AuQFpALoBagC7AQAAAAMNALkBaQC6AWoAuwECIgAES9UEBQIiAARL2wQFAw0AwAFpAMEBagDCAQAAAAMNAMABaQDBAWoAwgEAAAAFDQDIAWcAyQFoAMoBaQDLAWoAzAEAAAAAAAUNAMgBZwDJAWgAygFpAMsBagDMAQEdABcBHQAXAw0A0QFpANIBagDTAQAAAAMNANEBaQDSAWoA0wECCwACHAAaAgsAAhwAGgMNANgBaQDZAWoA2gEAAAADDQDYAWkA2QFqANoBAjwAMj0AMAI8ADI9ADADDQDfAWkA4AFqAOEBAAAAAw0A3wFpAOABagDhAQMBAAMPAAlOADoDAQADDwAJTgA6BQ0A5gFnAOcBaADoAWkA6QFqAOoBAAAAAAAFDQDmAWcA5wFoAOgBaQDpAWoA6gEBKQABASkAAQUNAO8BZwDwAWgA8QFpAPIBagDzAQAAAAAABQ0A7wFnAPABaADxAWkA8gFqAPMBAgMABioAJAIDAAYqACQFDQD4AWcA-QFoAPoBaQD7AWoA_AEAAAAAAAUNAPgBZwD5AWgA-gFpAPsBagD8AQIrACUsACMCKwAlLAAjBQ0AgQJnAIICaACDAmkAhAJqAIUCAAAAAAAFDQCBAmcAggJoAIMCaQCEAmoAhQICLgAoLwAmAi4AKC8AJgMNAIoCaQCLAmoAjAIAAAADDQCKAmkAiwJqAIwCASoAJAEqACQFDQCRAmcAkgJoAJMCaQCUAmoAlQIAAAAAAAUNAJECZwCSAmgAkwJpAJQCagCVAgErACUBKwAlBQ0AmgJnAJsCaACcAmkAnQJqAJ4CAAAAAAAFDQCaAmcAmwJoAJwCaQCdAmoAngIBR-YGBQFH7AYFAw0AowJpAKQCagClAgAAAAMNAKMCaQCkAmoApQIDAQADAgAFIgAEAwEAAwIABSIABAMNAKoCaQCrAmoArAIAAAADDQCqAmkAqwJqAKwCAQMABgEDAAYFDQCxAmcAsgJoALMCaQC0AmoAtQIAAAAAAAUNALECZwCyAmgAswJpALQCagC1AgMDAAYnABUorAcfAwMABicAFSiyBx8DDQC6AmkAuwJqALwCAAAAAw0AugJpALsCagC8AgILxAcCEQAIAgvKBwIRAAgFDQDBAmcAwgJoAMMCaQDEAmoAxQIAAAAAAAUNAMECZwDCAmgAwwJpAMQCagDFAgEDAAYBAwAGBQ0AygJnAMsCaADMAmkAzQJqAM4CAAAAAAAFDQDKAmcAywJoAMwCaQDNAmoAzgICAwAGDwAJAgMABg8ACQUNANMCZwDUAmgA1QJpANYCagDXAgAAAAAABQ0A0wJnANQCaADVAmkA1gJqANcCAgMABgkACQIDAAYJAAkDDQDcAmkA3QJqAN4CAAAAAw0A3AJpAN0CagDeAgIBAAMCAAUCAQADAgAFAw0A4wJpAOQCagDlAgAAAAMNAOMCaQDkAmoA5QIDAQADAgAFIgAEAwEAAwIABSIABAMNAOoCaQDrAmoA7AIAAAADDQDqAmkA6wJqAOwCAAADDQDxAmkA8gJqAPMCAAAAAw0A8QJpAPICagDzAlUCAVbbAQFX3AEBWN0BAVneAQFb4AEBXOIBP13jAUBe5QEBX-cBP2DoAUFj6QEBZOoBAWXrAT9r7gFCbO8BSG3wARBu8QEQb_IBEHDzARBx9AEQcvYBEHP4AT90-QFJdfsBEHb9AT93_gFKeP8BEHmAAhB6gQI_e4QCS3yFAlF9hgIgfocCIH-IAiCAAYkCIIEBigIgggGMAiCDAY4CP4QBjwJShQGRAiCGAZMCP4cBlAJTiAGVAiCJAZYCIIoBlwI_iwGaAlSMAZsCWI0BnAILjgGdAguPAZ4CC5ABnwILkQGgAguSAaICC5MBpAI_lAGlAlmVAacCC5YBqQI_lwGqAlqYAasCC5kBrAILmgGtAj-bAbACW5wBsQJfnQGzAhieAbQCGJ8BtwIYoAG4AhihAbkCGKIBuwIYowG9Aj-kAb4CYKUBwAIYpgHCAj-nAcMCYagBxAIYqQHFAhiqAcYCP6sByQJirAHKAmitAcwCaa4BzQJprwHQAmmwAdECabEB0gJpsgHUAmmzAdYCP7QB1wJqtQHZAmm2AdsCP7cB3AJruAHdAmm5Ad4CaboB3wI_uwHiAmy8AeMCcL0B5QIJvgHmAgm_AekCCcAB6gIJwQHrAgnCAe0CCcMB7wI_xAHwAnHFAfICCcYB9AI_xwH1AnLIAfYCCckB9wIJygH4Aj_LAfsCc8wB_AJ3zQH-AjHOAf8CMc8BgQMx0AGCAzHRAYMDMdIBhQMx0wGHAz_UAYgDeNUBiwMx1gGNAz_XAY4DedgBkAMx2QGRAzHaAZIDP9sBlQN63AGWA37dAZcDMN4BmAMw3wGZAzDgAZoDMOEBmwMw4gGdAzDjAZ8DP-QBoAN_5QGiAzDmAaQDP-cBpQOAAegBpgMw6QGnAzDqAagDP-sBqwOBAewBrAOFAe0BrQM17gGuAzXvAa8DNfABsAM18QGxAzXyAbMDNfMBtQM_9AG2A4YB9QG5AzX2AbsDP_cBvAOHAfgBvgM1-QG_AzX6AcADP_sBwwOIAfwBxAOMAf0BxQMy_gHGAzL_AccDMoACyAMygQLJAzKCAssDMoMCzQM_hALOA40BhQLRAzKGAtMDP4cC1AOOAYgC1gMyiQLXAzKKAtgDP4sC2wOPAYwC3AOVAY0C3QMXjgLeAxePAt8DF5AC4AMXkQLhAxeSAuMDF5MC5QM_lALmA5YBlQLoAxeWAuoDP5cC6wOXAZgC7AMXmQLtAxeaAu4DP5sC8QOYAZwC8gOeAZ0C8wMWngL0AxafAvUDFqAC9gMWoQL3AxaiAvkDFqMC-wM_pAL8A58BpQL-AxamAoAEP6cCgQSgAagCggQWqQKDBBaqAoQEP6sChwShAawCiASlAa0CiQQVrgKKBBWvAosEFbACjAQVsQKNBBWyAo8EFbMCkQQ_tAKSBKYBtQKUBBW2ApYEP7cClwSnAbgCmAQVuQKZBBW6ApoEP7sCnQSoAbwCngSsAb0CnwQ6vgKgBDq_AqEEOsACogQ6wQKjBDrCAqUEOsMCpwQ_xAKoBK0BxQKqBDrGAqwEP8cCrQSuAcgCrgQ6yQKvBDrKArAEP8sCswSvAcwCtAS1Ac0CtQQNzgK2BA3PArcEDdACuAQN0QK5BA3SArsEDdMCvQQ_1AK-BLYB1QLABA3WAsIEP9cCwwS3AdgCxAQN2QLFBA3aAsYEP9sCyQS4AdwCygS8Ad0CywQD3gLMBAPfAs0EA-ACzgQD4QLPBAPiAtEEA-MC0wQ_5ALUBL0B5QLXBAPmAtkEP-cC2gS-AegC3AQD6QLdBAPqAt4EP-sC4QS_AewC4gTDAe0C5ATEAe4C5QTEAe8C6ATEAfAC6QTEAfEC6gTEAfIC7ATEAfMC7gQ_9ALvBMUB9QLxBMQB9gLzBD_3AvQExgH4AvUExAH5AvYExAH6AvcEP_sC-gTHAfwC-wTNAf0C_AQa_gL9BBr_Av4EGoAD_wQagQOABRqCA4IFGoMDhAU_hAOFBc4BhQOHBRqGA4kFP4cDigXPAYgDiwUaiQOMBRqKA40FP4sDkAXQAYwDkQXUAY0DkgUbjgOTBRuPA5QFG5ADlQUbkQOWBRuSA5gFG5MDmgU_lAObBdUBlQOdBRuWA58FP5cDoAXWAZgDoQUbmQOiBRuaA6MFP5sDpgXXAZwDpwXbAZ0DqAUzngOpBTOfA6oFM6ADqwUzoQOsBTOiA64FM6MDsAU_pAOxBdwBpQOzBTOmA7UFP6cDtgXdAagDtwUzqQO4BTOqA7kFP6sDvAXeAawDvQXiAa0DvgUCrgO_BQKvA8AFArADwQUCsQPCBQKyA8QFArMDxgU_tAPHBeMBtQPJBQK2A8sFP7cDzAXkAbgDzQUCuQPOBQK6A88FP7sD0gXlAbwD0wXrAb0D1QUkvgPWBSS_A9gFJMAD2QUkwQPaBSTCA9wFJMMD3gU_xAPfBewBxQPhBSTGA-MFP8cD5AXtAcgD5QUkyQPmBSTKA-cFP8sD6gXuAcwD6wX0Ac0D7AUjzgPtBSPPA-4FI9AD7wUj0QPwBSPSA_IFI9MD9AU_1AP1BfUB1QP3BSPWA_kFP9cD-gX2AdgD-wUj2QP8BSPaA_0FP9sDgAb3AdwDgQb9Ad0DggYo3gODBijfA4QGKOADhQYo4QOGBijiA4gGKOMDigY_5AOLBv4B5QONBijmA48GP-cDkAb_AegDkQYo6QOSBijqA5MGP-sDlgaAAuwDlwaGAu0DmAYn7gOZBifvA5oGJ_ADmwYn8QOcBifyA54GJ_MDoAY_9AOhBocC9QOjBif2A6UGP_cDpgaIAvgDpwYn-QOoBif6A6kGP_sDrAaJAvwDrQaNAv0DrgYl_gOvBiX_A7AGJYAEsQYlgQSyBiWCBLQGJYMEtgY_hAS3Bo4ChQS5BiWGBLsGP4cEvAaPAogEvQYliQS-BiWKBL8GP4sEwgaQAowEwwaWAo0ExAYmjgTFBiaPBMYGJpAExwYmkQTIBiaSBMoGJpMEzAY_lATNBpcClQTPBiaWBNEGP5cE0gaYApgE0wYmmQTUBiaaBNUGP5sE2AaZApwE2QafAp0E2wYEngTcBgSfBN4GBKAE3wYEoQTgBgSiBOIGBKME5AY_pATlBqACpQToBgSmBOoGP6cE6wahAqgE7QYEqQTuBgSqBO8GP6sE8gaiAqwE8wamAq0E9AYvrgT1Bi-vBPYGL7AE9wYvsQT4Bi-yBPoGL7ME_AY_tAT9BqcCtQT_Bi-2BIEHP7cEggeoArgEgwcvuQSEBy-6BIUHP7sEiAepArwEiQetAr0EiwcHvgSMBwe_BI4HB8AEjwcHwQSQBwfCBJIHB8MElAc_xASVB64CxQSXBwfGBJkHP8cEmgevAsgEmwcHyQScBwfKBJ0HP8sEoAewAswEoQe2As0EogcUzgSjBxTPBKQHFNAEpQcU0QSmBxTSBKgHFNMEqgc_1ASrB7cC1QSuBxTWBLAHP9cEsQe4AtgEswcU2QS0BxTaBLUHP9sEuAe5AtwEuQe9At0EugcP3gS7Bw_fBLwHD-AEvQcP4QS-Bw_iBMAHD-MEwgc_5ATDB74C5QTGBw_mBMgHP-cEyQe_AugEywcP6QTMBw_qBM0HP-sE0AfAAuwE0QfGAu0E0gcT7gTTBxPvBNQHE_AE1QcT8QTWBxPyBNgHE_ME2gc_9ATbB8cC9QTdBxP2BN8HP_cE4AfIAvgE4QcT-QTiBxP6BOMHP_sE5gfJAvwE5wfPAv0E6AcI_gTpBwj_BOoHCIAF6wcIgQXsBwiCBe4HCIMF8Ac_hAXxB9AChQXzBwiGBfUHP4cF9gfRAogF9wcIiQX4BwiKBfkHP4sF_AfSAowF_QfYAo0F_gcKjgX_BwqPBYAICpAFgQgKkQWCCAqSBYQICpMFhgg_lAWHCNkClQWJCAqWBYsIP5cFjAjaApgFjQgKmQWOCAqaBY8IP5sFkgjbApwFkwjfAp0FlAgGngWVCAafBZYIBqAFlwgGoQWYCAaiBZoIBqMFnAg_pAWdCOACpQWfCAamBaEIP6cFogjhAqgFowgGqQWkCAaqBaUIP6sFqAjiAqwFqQjmAq0FqggfrgWrCB-vBawIH7AFrQgfsQWuCB-yBbAIH7MFsgg_tAWzCOcCtQW1CB-2BbcIP7cFuAjoArgFuQgfuQW6CB-6BbsIP7sFvgjpArwFvwjtAr0FwQgFvgXCCAW_BcQIBcAFxQgFwQXGCAXCBcgIBcMFygg_xAXLCO4CxQXNCAXGBc8IP8cF0AjvAsgF0QgFyQXSCAXKBdMIP8sF1gjwAswF1wj0Ag"
 };
 async function decodeBase64AsWasm(wasmBase64) {
   const { Buffer: Buffer2 } = await import("buffer");
@@ -9050,13 +10366,16 @@ __export(prismaNamespace_exports, {
   DbNull: () => DbNull3,
   Decimal: () => Decimal3,
   DisciplineScalarFieldEnum: () => DisciplineScalarFieldEnum,
+  DisciplineTermResultScalarFieldEnum: () => DisciplineTermResultScalarFieldEnum,
   ExamRoomScalarFieldEnum: () => ExamRoomScalarFieldEnum,
   ExamSessionCourseScalarFieldEnum: () => ExamSessionCourseScalarFieldEnum,
   ExamSessionScalarFieldEnum: () => ExamSessionScalarFieldEnum,
   JsonNull: () => JsonNull3,
+  JsonNullValueFilter: () => JsonNullValueFilter,
   MessageReadReceiptScalarFieldEnum: () => MessageReadReceiptScalarFieldEnum,
   ModelName: () => ModelName,
   NullTypes: () => NullTypes3,
+  NullableJsonNullValueInput: () => NullableJsonNullValueInput,
   NullsOrder: () => NullsOrder,
   OfferedCourseInstructorScalarFieldEnum: () => OfferedCourseInstructorScalarFieldEnum,
   OfferedCourseScalarFieldEnum: () => OfferedCourseScalarFieldEnum,
@@ -9136,6 +10455,7 @@ var ModelName = {
   ClassSchedule: "ClassSchedule",
   ClassSession: "ClassSession",
   Course: "Course",
+  DisciplineTermResult: "DisciplineTermResult",
   Discipline: "Discipline",
   ExamRoom: "ExamRoom",
   ExamSession: "ExamSession",
@@ -9236,6 +10556,9 @@ var AcademicTermScalarFieldEnum = {
   registrationEnd: "registrationEnd",
   status: "status",
   isCurrent: "isCurrent",
+  resultsPublishedAt: "resultsPublishedAt",
+  resultsPublishedById: "resultsPublishedById",
+  completedAt: "completedAt",
   createdAt: "createdAt",
   updatedAt: "updatedAt"
 };
@@ -9336,6 +10659,19 @@ var CourseScalarFieldEnum = {
   status: "status",
   type: "type",
   disciplineId: "disciplineId",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt"
+};
+var DisciplineTermResultScalarFieldEnum = {
+  id: "id",
+  termId: "termId",
+  disciplineId: "disciplineId",
+  status: "status",
+  submittedById: "submittedById",
+  submittedAt: "submittedAt",
+  returnedById: "returnedById",
+  returnedAt: "returnedAt",
+  remarks: "remarks",
   createdAt: "createdAt",
   updatedAt: "updatedAt"
 };
@@ -9520,6 +10856,11 @@ var StudentCourseResultScalarFieldEnum = {
   id: "id",
   enrollmentId: "enrollmentId",
   offeredCourseId: "offeredCourseId",
+  courseCode: "courseCode",
+  courseTitle: "courseTitle",
+  courseCredit: "courseCredit",
+  assessmentBreakdown: "assessmentBreakdown",
+  returnRemarks: "returnRemarks",
   finalExamMarks: "finalExamMarks",
   autoAttendanceMarks: "autoAttendanceMarks",
   attendanceMarksOverride: "attendanceMarksOverride",
@@ -9554,6 +10895,10 @@ var StudentTermEnrollmentScalarFieldEnum = {
   creditsAttempted: "creditsAttempted",
   creditsEarned: "creditsEarned",
   resultPublishedAt: "resultPublishedAt",
+  reviewStatus: "reviewStatus",
+  reviewedById: "reviewedById",
+  reviewedAt: "reviewedAt",
+  reviewRemarks: "reviewRemarks",
   createdAt: "createdAt",
   updatedAt: "updatedAt"
 };
@@ -9628,6 +10973,10 @@ var SortOrder = {
   asc: "asc",
   desc: "desc"
 };
+var NullableJsonNullValueInput = {
+  DbNull: DbNull3,
+  JsonNull: JsonNull3
+};
 var QueryMode = {
   default: "default",
   insensitive: "insensitive"
@@ -9635,6 +10984,11 @@ var QueryMode = {
 var NullsOrder = {
   first: "first",
   last: "last"
+};
+var JsonNullValueFilter = {
+  DbNull: DbNull3,
+  JsonNull: JsonNull3,
+  AnyNull: AnyNull3
 };
 var defineExtension = runtime2.Extensions.defineExtension;
 
@@ -9698,6 +11052,15 @@ var AcademicStanding = {
   PROBATION: "PROBATION",
   SUSPENDED: "SUSPENDED",
   GRADUATED: "GRADUATED"
+};
+var ResultReviewStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  RETURNED: "RETURNED"
+};
+var DisciplineResultStatus = {
+  SUBMITTED: "SUBMITTED",
+  RETURNED: "RETURNED"
 };
 var AssessmentType = {
   CONTINUOUS_ASSESSMENT: "CONTINUOUS_ASSESSMENT",
@@ -9870,7 +11233,12 @@ var adapter = new PrismaPg({ connectionString });
 var prisma = new PrismaClient({ adapter });
 
 // src/modules/users/user.service.ts
+import bcrypt2 from "bcryptjs";
+
+// src/utils/password.ts
 import bcrypt from "bcryptjs";
+var hashPassword = (password) => bcrypt.hash(password, Number(config_default.bcrypt_salt_round));
+var verifyPassword = (password, stored) => stored.startsWith("$2") ? bcrypt.compare(password, stored) : Promise.resolve(password === stored);
 
 // src/lib/nodemailer.ts
 import nodemailer from "nodemailer";
@@ -10721,6 +12089,7 @@ var createUser = async (payload) => {
   });
   if (isUserExist)
     throw AppError_default.conflict("User with this email already exist");
+  if (!passwordHash) throw AppError_default.badRequest("Password is required");
   const cloudinaryResult = await new Promise(
     (resolve, reject) => {
       cloudinary.uploader.upload_stream(
@@ -10743,7 +12112,7 @@ var createUser = async (payload) => {
     data: {
       name,
       email,
-      passwordHash,
+      passwordHash: await hashPassword(passwordHash),
       phone,
       profileImage: imageUrl,
       imagePublicId,
@@ -10769,18 +12138,12 @@ var changePassword = async (oldPass, newPass, email) => {
   if (!user.passwordHash) {
     throw AppError_default.forbidden("No password is configured for this account.");
   }
-  if (user.isFirstPasswordChanged === true) {
-    const isOldPasswordMatched = await bcrypt.compare(
-      oldPass,
-      user.passwordHash
+  if (!await verifyPassword(oldPass, user.passwordHash)) {
+    throw AppError_default.forbidden(
+      "The current password is incorrect. Please try again."
     );
-    if (!isOldPasswordMatched) {
-      throw AppError_default.forbidden(
-        "The current password is incorrect. Please try again."
-      );
-    }
   }
-  const newHashedPassword = await bcrypt.hash(
+  const newHashedPassword = await bcrypt2.hash(
     newPass,
     Number(config_default.bcrypt_salt_round)
   );
@@ -10921,6 +12284,9 @@ var userServices = {
 var createUserIntoDB = catchAsync(
   async (req, res, next) => {
     const imageFile = req?.file?.buffer;
+    if (req.user.role !== UserRole.SUPER_ADMIN && req.body.role !== UserRole.STUDENT && req.body.role !== UserRole.TEACHER) {
+      throw AppError_default.forbidden("Only a super admin can create this user");
+    }
     const payload = {
       email: req.body.email,
       name: req.body.name,
@@ -11957,12 +13323,12 @@ P2.plus = P2.add = function(y2) {
   y2.e = getBase10Exponent(xd, e);
   return external ? finalise(y2, pr, rm) : y2;
 };
-P2.precision = P2.sd = function(z17) {
+P2.precision = P2.sd = function(z18) {
   var k2, x2 = this;
-  if (z17 !== void 0 && z17 !== !!z17 && z17 !== 1 && z17 !== 0) throw Error(invalidArgument + z17);
+  if (z18 !== void 0 && z18 !== !!z18 && z18 !== 1 && z18 !== 0) throw Error(invalidArgument + z18);
   if (x2.d) {
     k2 = getPrecision(x2.d);
-    if (z17 && x2.e + 1 > k2) k2 = x2.e + 1;
+    if (z18 && x2.e + 1 > k2) k2 = x2.e + 1;
   } else {
     k2 = NaN;
   }
@@ -13606,6 +14972,7 @@ var upload = multer({ storage });
 var userRoutes = Router();
 userRoutes.post(
   "/create-user",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   upload.single("profileImage"),
   validateRequest(userValidators.createUserValidationSchema),
   userController.createUserIntoDB
@@ -13803,11 +15170,16 @@ var schoolController = {
 var schoolRoutes = Router2();
 schoolRoutes.post(
   "/create-school",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(schoolValidators.createSchoolValidationSchema),
   schoolController.createSchoolIntoDB
 );
 schoolRoutes.get("/all", schoolController.getAllSchoolFromDB);
-schoolRoutes.post("/create-schools", schoolController.createManySchoolIntoDB);
+schoolRoutes.post(
+  "/create-schools",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  schoolController.createManySchoolIntoDB
+);
 var school_routes_default = schoolRoutes;
 
 // src/modules/disciplines/discipline.routes.ts
@@ -14033,12 +15405,14 @@ var disciplineController = {
 var disciplineRoutes = Router3();
 disciplineRoutes.post(
   "/create-discipline",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(DisciplineValidation.createDisciplineValidationSchema),
   disciplineController.createDisciplineIntoDB
 );
 disciplineRoutes.get("/all", disciplineController.getAllDisciplineFromDB);
 disciplineRoutes.post(
   "/create-disciplines",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   disciplineController.createManyDisciplineIntoDB
 );
 var discipline_routes_default = disciplineRoutes;
@@ -14706,6 +16080,7 @@ var StudentController = {
 var studentRoutes = Router4();
 studentRoutes.post(
   "/create-student",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(studentValidator.createStudentProfileValidationSchema),
   StudentController.createStudentIntoDB
 );
@@ -14726,7 +16101,7 @@ studentRoutes.get(
 );
 studentRoutes.get(
   "/:id",
-  // auth([UserRole.STUDENT]),
+  auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
   StudentController.studentProfile
 );
 var student_routes_default = studentRoutes;
@@ -14771,6 +16146,7 @@ var getOfferedCoursesQuerySchema = z6.object({
   academicYear: z6.string().trim().optional(),
   academicTerm: z6.string().trim().optional(),
   disciplineId: z6.string().trim().optional(),
+  termId: z6.string().trim().optional(),
   page: z6.coerce.number().int().positive().optional(),
   limit: z6.coerce.number().int().positive().max(100).optional(),
   sortBy: z6.string().trim().optional(),
@@ -14786,6 +16162,188 @@ var courseValidation = {
   getCoursesQuerySchema,
   getOfferedCoursesQuerySchema,
   updateMultipleOfferedCourseStatusSchema
+};
+
+// src/utils/examSchedule.constant.ts
+var EXAM_TIME_ZONE = "Asia/Dhaka";
+var EXAM_UTC_OFFSET = "+06:00";
+var EXAM_WEEKEND_DAYS = [5, 6];
+var MAX_DISCIPLINES_PER_SESSION = 3;
+var EXAM_ROOM_TYPES = [
+  RoomType.CLASSROOM,
+  RoomType.SEMINAR_ROOM,
+  RoomType.AUDITORIUM
+];
+var UNUSABLE_ROOM_STATUSES = [
+  RoomStatus.UNDER_MAINTENANCE,
+  RoomStatus.UNAVAILABLE
+];
+var DEFAULT_EXAM_SHIFTS = [
+  { startTime: "10:00", endTime: "13:00" },
+  { startTime: "14:00", endTime: "17:00" }
+];
+var ENROLLED_REGISTRATION_STATUSES = [
+  TermRegistrationStatus.PENDING,
+  TermRegistrationStatus.APPROVED
+];
+var EXAMINABLE_COURSE_STATUSES = [
+  OfferedCourseStatus.OPEN,
+  OfferedCourseStatus.IN_PROGRESS,
+  OfferedCourseStatus.COMPLETED
+];
+var EXAM_TRANSACTION_OPTIONS = {
+  maxWait: 1e4,
+  timeout: 3e4
+};
+
+// src/utils/examSchedule.utils.ts
+var toDateColumn = (date) => /* @__PURE__ */ new Date(`${date}T00:00:00.000Z`);
+var toDateString = (date) => date.toISOString().slice(0, 10);
+var toInstant = (date, time) => /* @__PURE__ */ new Date(`${date}T${time}:00.000${EXAM_UTC_OFFSET}`);
+var clockFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: EXAM_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+});
+var toClock = (instant) => clockFormat.format(instant);
+var todayString = () => new Intl.DateTimeFormat("en-CA", { timeZone: EXAM_TIME_ZONE }).format(
+  /* @__PURE__ */ new Date()
+);
+var isOverlapping = (a3, b2) => a3.start < b2.end && b2.start < a3.end;
+
+// src/utils/termLifecycle.ts
+var ACTIVE_REGISTRATION_STATUSES = [
+  TermRegistrationStatus.PENDING,
+  TermRegistrationStatus.APPROVED
+];
+var ACTIVE_TERM_STATUSES = [
+  TermStatus.REGISTRATION_OPEN,
+  TermStatus.IN_PROGRESS
+];
+var TERM_TRANSITIONS = {
+  PLANNED: ["REGISTRATION_OPEN", "CANCELLED"],
+  REGISTRATION_OPEN: ["IN_PROGRESS", "CANCELLED"],
+  // back to REGISTRATION_OPEN = late registration
+  IN_PROGRESS: ["REGISTRATION_OPEN", "CANCELLED"],
+  COMPLETED: [],
+  CANCELLED: []
+};
+var TERM_ACTIONS = {
+  REGISTER: {
+    label: "Term registration",
+    allowed: ["REGISTRATION_OPEN"]
+  },
+  // Students can only register for courses that already exist, so offering has to
+  // be possible before the term is in progress
+  OFFER_COURSE: {
+    label: "Offering courses",
+    allowed: ["PLANNED", "REGISTRATION_OPEN", "IN_PROGRESS"]
+  },
+  APPROVE_REGISTRATION: {
+    label: "Updating registrations",
+    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
+  },
+  SCHEDULE_CLASS: {
+    label: "Changing class schedules",
+    allowed: ["IN_PROGRESS"]
+  },
+  SCHEDULE_EXAM: {
+    label: "Changing the exam routine",
+    allowed: ["IN_PROGRESS"]
+  },
+  // COMPLETED: terms that were completed before results had a review step
+  RESULTS: {
+    label: "Processing results",
+    allowed: ["IN_PROGRESS", "COMPLETED"]
+  }
+};
+var readable = (status) => status.toLowerCase().replaceAll("_", " ");
+var assertTermAllows = (term, action) => {
+  const { label, allowed } = TERM_ACTIONS[action];
+  if (!allowed.includes(term.status)) {
+    throw AppError_default.conflict(
+      `${label} is not possible while ${term.name} is ${readable(term.status)}. It must be ${allowed.map(readable).join(" or ")}`
+    );
+  }
+  if (ACTIVE_TERM_STATUSES.includes(term.status) && !term.isCurrent) {
+    throw AppError_default.conflict(
+      `${term.name} is not the current academic term. Make it current in Term Management first`
+    );
+  }
+};
+var assertRegistrationWindow = (term) => {
+  if (!term.registrationStart || !term.registrationEnd) {
+    throw AppError_default.badRequest("Registration dates are not set for this term");
+  }
+  const today = todayString();
+  const start = toDateString(term.registrationStart);
+  const end = toDateString(term.registrationEnd);
+  if (today < start) {
+    throw AppError_default.badRequest(
+      `Registration for ${term.name} starts on ${start}`
+    );
+  }
+  if (today > end) {
+    throw AppError_default.badRequest(`Registration for ${term.name} ended on ${end}`);
+  }
+};
+var runLock = async (query) => {
+  try {
+    await query;
+  } catch (error) {
+    if (/40001|40P01|could not serialize|deadlock/i.test(String(error))) {
+      throw AppError_default.conflict(
+        "This record was just changed by someone else. Please try again"
+      );
+    }
+    throw error;
+  }
+};
+var lockTerm = async (tx, termId, mode) => {
+  await runLock(
+    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR UPDATE` : tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR SHARE`
+  );
+  const term = await tx.academicTerm.findUnique({ where: { id: termId } });
+  if (!term) throw AppError_default.notFound("Academic term not found");
+  return term;
+};
+var lockOfferedCourseTerm = async (tx, offeredCourseId, action) => {
+  const offered = await tx.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { termId: true }
+  });
+  if (!offered) throw AppError_default.notFound("Offered course not found");
+  const term = await lockTerm(tx, offered.termId, "SHARE");
+  assertTermAllows(term, action);
+  return term;
+};
+var lockEnrollments = async (tx, enrollmentIds) => {
+  if (!enrollmentIds.length) return;
+  await runLock(
+    tx.$queryRaw`SELECT "id" FROM "student_term_enrollments" WHERE "id" = ANY(${enrollmentIds}) ORDER BY "id" FOR UPDATE`
+  );
+};
+var lockCourseResult = async (tx, resultId) => runLock(
+  tx.$queryRaw`SELECT "id" FROM "student_course_results" WHERE "id" = ${resultId} FOR UPDATE`
+);
+var lockCurrentTerm = async (tx) => runLock(tx.$executeRaw`SELECT pg_advisory_xact_lock(726001)`);
+var refreshOfferedFlags = async (tx, courseIds) => {
+  const { count } = await tx.course.updateMany({
+    where: {
+      id: { in: courseIds },
+      isOffered: true,
+      offeredCourses: {
+        none: {
+          term: {
+            status: { notIn: [TermStatus.COMPLETED, TermStatus.CANCELLED] }
+          }
+        }
+      }
+    },
+    data: { isOffered: false }
+  });
+  return count;
 };
 
 // src/modules/courses/course.service.ts
@@ -15008,13 +16566,8 @@ var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicY
     if (course.status !== CourseStatus.ACTIVE) {
       throw AppError_default.badRequest("Only active courses can be offered.");
     }
-    const term = await tx.academicTerm.findUnique({
-      where: { id: cleanTermId },
-      select: { id: true, name: true, status: true }
-    });
-    if (!term) {
-      throw AppError_default.notFound("Academic term not found.");
-    }
+    const term = await lockTerm(tx, cleanTermId, "SHARE");
+    assertTermAllows(term, "OFFER_COURSE");
     const discipline = await tx.discipline.findUnique({
       where: { id: cleanDisciplineId },
       select: { id: true, name: true, code: true }
@@ -15097,11 +16650,8 @@ var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm,
         `Only active courses can be offered. Inactive: ${inactive.map((c) => c.courseCode).join(", ")}`
       );
     }
-    const term = await tx.academicTerm.findUnique({
-      where: { id: cleanTermId },
-      select: { id: true }
-    });
-    if (!term) throw AppError_default.notFound("Academic term not found.");
+    const term = await lockTerm(tx, cleanTermId, "SHARE");
+    assertTermAllows(term, "OFFER_COURSE");
     const discipline = await tx.discipline.findUnique({
       where: { id: cleanDisciplineId },
       select: { id: true }
@@ -15160,12 +16710,13 @@ var OFFERED_COURSE_SORT_FIELDS = [
   "createdAt"
 ];
 var getOfferCourses = async (filters = {}) => {
-  const { academicYear, academicTerm, disciplineId } = filters;
+  const { academicYear, academicTerm, disciplineId, termId } = filters;
   const { page, limit, skip: skip2, sortBy, sortOrder } = calculatePagination(filters);
   const where = {
     ...academicYear && { academicYear },
     ...academicTerm && { academicTerm },
-    ...disciplineId && { disciplineId }
+    ...disciplineId && { disciplineId },
+    ...termId && { termId }
   };
   const orderField = sortBy && OFFERED_COURSE_SORT_FIELDS.includes(sortBy) ? sortBy : "createdAt";
   const orderDir = sortOrder === "asc" ? "asc" : "desc";
@@ -15685,18 +17236,31 @@ var courseController = {
 var courseRoutes = Router5();
 courseRoutes.post(
   "/create-course",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(courseValidation.createCourseValidationSchema),
   courseController.createCourseIntoDB
 );
-courseRoutes.post("/create-courses", courseController.createManyCourseIntoDB);
+courseRoutes.post(
+  "/create-courses",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.createManyCourseIntoDB
+);
 courseRoutes.get(
   "/all",
   validateRequest(courseValidation.getCoursesQuerySchema),
   courseController.getAllCoursesFromDB
 );
 courseRoutes.get("/offer-courses/all", courseController.getOfferCourses);
-courseRoutes.patch("/update-status", courseController.updateCourseStatusIntoDB);
-courseRoutes.post("/offer-course", courseController.offerCourseForNewTerm);
+courseRoutes.patch(
+  "/update-status",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.updateCourseStatusIntoDB
+);
+courseRoutes.post(
+  "/offer-course",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.offerCourseForNewTerm
+);
 courseRoutes.patch(
   "/offer-courses/status/all",
   validateRequest(courseValidation.updateMultipleOfferedCourseStatusSchema),
@@ -15710,9 +17274,14 @@ courseRoutes.post(
   courseController.offerMultipleCoursesforNewTerm
 );
 courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
-courseRoutes.post("/assign-teacher/:id", courseController.assignCourseTeacher);
+courseRoutes.post(
+  "/assign-teacher/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.assignCourseTeacher
+);
 courseRoutes.delete(
   "/remove-teacher/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   courseController.removeCourseTeacher
 );
 var course_routes_default = courseRoutes;
@@ -15724,7 +17293,7 @@ import { Router as Router6 } from "express";
 import httpStatus9 from "http-status";
 
 // src/modules/auth/auth.service.ts
-import bcrypt2 from "bcryptjs";
+import bcrypt3 from "bcryptjs";
 import crypto3 from "crypto";
 var loginUserService = async (payload) => {
   const { uid, email, password } = payload;
@@ -15738,11 +17307,8 @@ var loginUserService = async (payload) => {
   if (!user || !user.passwordHash) {
     throw AppError_default.unauthorized("Invalid credentials");
   }
-  if (user.isFirstPasswordChanged === true) {
-    const isMatch = await bcrypt2.compare(password, user.passwordHash);
-    if (!isMatch) {
-      throw AppError_default.unauthorized("Invalid credentials");
-    }
+  if (!await verifyPassword(password, user.passwordHash)) {
+    throw AppError_default.unauthorized("Invalid credentials");
   }
   if (user.status === UserStatus.SUSPENDED) {
     throw AppError_default.forbidden(
@@ -15838,7 +17404,7 @@ var resetPasswordService = async (payload) => {
   if (!isUserExist) {
     throw AppError_default.notFound(`User not found with this ${payload.uid}`);
   }
-  const hashedPassword = await bcrypt2.hash(
+  const hashedPassword = await bcrypt3.hash(
     payload.password,
     Number(config_default.bcrypt_salt_round)
   );
@@ -16082,50 +17648,144 @@ var STUDENT_VISIBLE_STATUSES = [
   TermStatus.IN_PROGRESS
 ];
 var FULL_ACCESS_ROLES = ["STAFF", "SUPER_ADMIN"];
-var createAcademicTerm = async (payload) => {
-  const exists = await prisma.academicTerm.findUnique({
-    where: {
-      year_termNo_academicSession: {
-        year: payload.year,
-        termNo: payload.termNo,
-        academicSession: payload.academicSession
-      }
-    }
-  });
-  if (exists) throw new Error("Academic term already exists");
-  return prisma.$transaction(async (tx) => {
-    if (payload.isCurrent) {
-      await tx.academicTerm.updateMany({
-        where: { isCurrent: true },
-        data: { isCurrent: false }
-      });
-    }
-    return tx.academicTerm.create({ data: payload });
-  });
-};
-var updateAcademicTerm = async (payload, termId) => {
-  const existing = await prisma.academicTerm.findUnique({
-    where: { id: termId }
-  });
-  if (!existing) throw new Error("Academic term not found");
-  const merged = { ...existing, ...payload };
-  if (merged.endDate && merged.endDate < merged.startDate) {
-    throw new Error("End date must be on or after the start date");
+var assertTermDates = (term) => {
+  if (term.endDate && new Date(term.endDate) < new Date(term.startDate)) {
+    throw AppError_default.badRequest("End date must be on or after the start date");
   }
-  if (merged.registrationStart && merged.registrationEnd && merged.registrationEnd < merged.registrationStart) {
-    throw new Error(
+  if (term.registrationStart && term.registrationEnd && new Date(term.registrationEnd) < new Date(term.registrationStart)) {
+    throw AppError_default.badRequest(
       "Registration end date must be on or after registration start date"
     );
   }
-  if (merged.status === TermStatus.REGISTRATION_OPEN && (!merged.registrationStart || !merged.registrationEnd)) {
-    throw new Error(
+  if (term.status === TermStatus.REGISTRATION_OPEN && (!term.registrationStart || !term.registrationEnd)) {
+    throw AppError_default.badRequest(
       "Registration dates are required when status is REGISTRATION_OPEN"
     );
   }
-  return prisma.academicTerm.update({
-    where: { id: termId },
-    data: payload
+};
+var findOtherCurrentTerm = (tx, termId) => tx.academicTerm.findFirst({
+  where: {
+    isCurrent: true,
+    status: { in: ACTIVE_TERM_STATUSES },
+    ...termId && { id: { not: termId } }
+  },
+  select: { name: true, academicSession: true }
+});
+var claimCurrentTerm = (tx) => tx.academicTerm.updateMany({
+  where: { isCurrent: true },
+  data: { isCurrent: false }
+});
+var createAcademicTerm = async (payload) => {
+  const { isCurrent: _ignored, ...data } = payload;
+  const status = data.status ?? TermStatus.PLANNED;
+  if (status !== TermStatus.PLANNED && status !== TermStatus.REGISTRATION_OPEN) {
+    throw AppError_default.badRequest(
+      "A new term must start as PLANNED or REGISTRATION_OPEN"
+    );
+  }
+  assertTermDates({ ...data, status });
+  return prisma.$transaction(async (tx) => {
+    await lockCurrentTerm(tx);
+    const exists = await tx.academicTerm.findUnique({
+      where: {
+        year_termNo_academicSession: {
+          year: data.year,
+          termNo: data.termNo,
+          academicSession: data.academicSession
+        }
+      }
+    });
+    if (exists) throw AppError_default.conflict("Academic term already exists");
+    const isCurrent = ACTIVE_TERM_STATUSES.includes(status);
+    if (isCurrent) {
+      const other = await findOtherCurrentTerm(tx);
+      if (other) {
+        throw AppError_default.conflict(
+          `${other.name} (${other.academicSession}) is still running. Complete it before opening registration for a new term`
+        );
+      }
+      await claimCurrentTerm(tx);
+    }
+    return tx.academicTerm.create({ data: { ...data, status, isCurrent } });
   });
+};
+var updateAcademicTerm = async (payload, termId, role) => prisma.$transaction(async (tx) => {
+  await lockCurrentTerm(tx);
+  const existing = await lockTerm(tx, termId, "UPDATE");
+  const status = payload.status ?? existing.status;
+  const isTransition = status !== existing.status;
+  if (isTransition) {
+    if (status === TermStatus.COMPLETED) {
+      throw AppError_default.badRequest(
+        "Use the complete term action, so that the term's data is cleaned up"
+      );
+    }
+    if (!TERM_TRANSITIONS[existing.status].includes(status)) {
+      throw AppError_default.conflict(
+        `A term cannot change from ${existing.status} to ${status}`
+      );
+    }
+    if (status === TermStatus.CANCELLED && role !== UserRole.SUPER_ADMIN) {
+      throw AppError_default.forbidden("Only a super admin can cancel a term");
+    }
+    if (status === TermStatus.CANCELLED && existing.resultsPublishedAt) {
+      throw AppError_default.conflict(
+        "Results of this term are published, so it cannot be cancelled"
+      );
+    }
+  } else if (status === TermStatus.COMPLETED || status === TermStatus.CANCELLED) {
+    throw AppError_default.conflict(
+      `A ${status.toLowerCase()} term cannot be changed`
+    );
+  }
+  const { isCurrent: _ignored, ...data } = payload;
+  assertTermDates({
+    startDate: data.startDate ?? existing.startDate,
+    endDate: data.endDate === void 0 ? existing.endDate : data.endDate,
+    registrationStart: data.registrationStart === void 0 ? existing.registrationStart : data.registrationStart,
+    registrationEnd: data.registrationEnd === void 0 ? existing.registrationEnd : data.registrationEnd,
+    status
+  });
+  let isCurrent = existing.isCurrent && ACTIVE_TERM_STATUSES.includes(status);
+  if (!isCurrent && ACTIVE_TERM_STATUSES.includes(status)) {
+    const other = await findOtherCurrentTerm(tx, termId);
+    if (other && isTransition) {
+      throw AppError_default.conflict(
+        `${other.name} (${other.academicSession}) is still running. Complete it first`
+      );
+    }
+    if (!other) {
+      await claimCurrentTerm(tx);
+      isCurrent = true;
+    }
+  }
+  const term = await tx.academicTerm.update({
+    where: { id: termId },
+    data: { ...data, isCurrent }
+  });
+  if (isTransition && status === TermStatus.CANCELLED) {
+    await releaseCancelledTerm(tx, termId);
+  }
+  return term;
+});
+var releaseCancelledTerm = async (tx, termId) => {
+  const ofTerm = { offeredCourse: { termId } };
+  await tx.classSchedule.updateMany({
+    where: ofTerm,
+    data: { isActive: false }
+  });
+  await tx.examSession.updateMany({
+    where: { courses: { some: ofTerm } },
+    data: { status: ExamScheduleStatus.CANCELLED }
+  });
+  const offered = await tx.offeredCourse.findMany({
+    where: { termId },
+    select: { courseId: true }
+  });
+  await refreshOfferedFlags(
+    tx,
+    offered.map((item) => item.courseId)
+  );
 };
 var getAcademicTerm = async (termId, role) => {
   const hasFullAccess = !!role && FULL_ACCESS_ROLES.includes(role);
@@ -16151,10 +17811,15 @@ var termRegistration = async (studentId, payload) => {
     academicSession,
     academicYear,
     academicRegTerm,
-    remarks,
+    remarks: remarks2,
     courses
   } = payload;
-  const offeredCourseIds = courses.map((course) => course.id);
+  const offeredCourseIds = [
+    ...new Set((courses ?? []).map((course) => course.id))
+  ];
+  if (!offeredCourseIds.length) {
+    throw AppError_default.badRequest("Select at least one course");
+  }
   const student = await prisma.student.findUnique({
     where: { id: studentId },
     select: { id: true, disciplineId: true, status: true }
@@ -16172,9 +17837,8 @@ var termRegistration = async (studentId, payload) => {
       "Academic session does not match the selected term"
     );
   }
-  if (academicTerm.status !== TermStatus.REGISTRATION_OPEN) {
-    throw AppError_default.badRequest("Registration has ended for this term");
-  }
+  assertTermAllows(academicTerm, "REGISTER");
+  assertRegistrationWindow(academicTerm);
   const existingRegistration = await prisma.studentTermRegistration.findUnique({
     where: {
       studentId_academicTermId: { studentId: student.id, academicTermId }
@@ -16207,6 +17871,9 @@ var termRegistration = async (studentId, payload) => {
   }
   try {
     return await prisma.$transaction(async (tx) => {
+      const lockedTerm = await lockTerm(tx, academicTermId, "SHARE");
+      assertTermAllows(lockedTerm, "REGISTER");
+      assertRegistrationWindow(lockedTerm);
       await tx.studentTermEnrollment.upsert({
         where: {
           studentId_termId: { studentId: student.id, termId: academicTerm.id }
@@ -16219,7 +17886,7 @@ var termRegistration = async (studentId, payload) => {
           studentId: student.id,
           academicTermId,
           status: TermRegistrationStatus.PENDING,
-          remarks,
+          remarks: remarks2,
           academicRegTerm,
           academicYear,
           courses: {
@@ -16363,35 +18030,7 @@ var allowedStatusTransitions = {
   CANCELLED: []
 };
 var StudentRegistrationStatusUpdate = async (registrationId, status) => {
-  const registration = await prisma.studentTermRegistration.findUnique({
-    where: {
-      id: registrationId
-    },
-    select: {
-      id: true,
-      status: true
-    }
-  });
-  if (!registration) {
-    throw AppError_default.notFound("No registration found");
-  }
-  if (registration.status === status) {
-    throw AppError_default.badRequest(`Registration is already ${status}`);
-  }
-  const allowedStatuses = allowedStatusTransitions[registration.status];
-  if (!allowedStatuses.includes(status)) {
-    throw AppError_default.badRequest(
-      `Cannot change registration status from ${registration.status} to ${status}`
-    );
-  }
-  await prisma.studentTermRegistration.update({
-    where: {
-      id: registrationId
-    },
-    data: {
-      status
-    }
-  });
+  await updateTermRegistrationStatus(registrationId, status);
   return {
     message: `Registration status has been updated to ${status}`,
     status
@@ -16541,24 +18180,80 @@ var updateTermRegistrationStatus = async (ids, status) => {
   if (uniqueIds.length === 0) {
     throw AppError_default.badRequest("No registration ids provided");
   }
-  const existing = await prisma.studentTermRegistration.findMany({
-    where: { id: { in: uniqueIds } },
-    select: { id: true }
-  });
-  const existingIds = existing.map((r2) => r2.id);
-  const notFoundIds = uniqueIds.filter((id2) => !existingIds.includes(id2));
-  if (existingIds.length === 0) {
-    throw AppError_default.notFound("Term registration not found");
+  if (!Object.values(TermRegistrationStatus).includes(status)) {
+    throw AppError_default.badRequest("Invalid registration status");
   }
-  const { count } = await prisma.studentTermRegistration.updateMany({
-    where: { id: { in: existingIds } },
-    data: { status }
-  });
-  return {
-    status,
-    updatedCount: count,
-    notFoundIds
-  };
+  return prisma.$transaction(
+    async (tx) => {
+      const found = await tx.studentTermRegistration.findMany({
+        where: { id: { in: uniqueIds } },
+        select: { id: true, studentId: true, academicTermId: true }
+      });
+      if (found.length === 0) {
+        throw AppError_default.notFound("Term registration not found");
+      }
+      const enrollmentIds = [];
+      const termIds = [...new Set(found.map((r2) => r2.academicTermId))].sort();
+      for (const termId of termIds) {
+        const term = await lockTerm(tx, termId, "SHARE");
+        assertTermAllows(term, "APPROVE_REGISTRATION");
+        const enrollments = await tx.studentTermEnrollment.findMany({
+          where: {
+            termId,
+            studentId: {
+              in: found.filter((r2) => r2.academicTermId === termId).map((r2) => r2.studentId)
+            }
+          },
+          select: { id: true }
+        });
+        enrollmentIds.push(...enrollments.map((e) => e.id));
+      }
+      await lockEnrollments(tx, enrollmentIds);
+      const reviewed = await tx.studentTermEnrollment.count({
+        where: {
+          id: { in: enrollmentIds },
+          OR: [
+            { reviewStatus: "APPROVED" },
+            { resultPublishedAt: { not: null } }
+          ]
+        }
+      });
+      if (reviewed > 0) {
+        throw AppError_default.conflict(
+          `Results of ${reviewed} selected student(s) are already approved, so their registration cannot change`
+        );
+      }
+      const registrations = await tx.studentTermRegistration.findMany({
+        where: { id: { in: found.map((r2) => r2.id) } },
+        select: { id: true, status: true }
+      });
+      const changing = registrations.filter((r2) => r2.status !== status);
+      const invalid = changing.filter(
+        (r2) => !allowedStatusTransitions[r2.status].includes(status)
+      );
+      if (invalid.length > 0) {
+        throw AppError_default.badRequest(
+          `${invalid.length} registration(s) cannot change from ${[
+            ...new Set(invalid.map((r2) => r2.status))
+          ].join(" / ")} to ${status}`
+        );
+      }
+      const { count } = await tx.studentTermRegistration.updateMany({
+        where: { id: { in: changing.map((r2) => r2.id) } },
+        data: {
+          status,
+          approvedAt: status === TermRegistrationStatus.APPROVED ? /* @__PURE__ */ new Date() : null
+        }
+      });
+      const foundIds = new Set(found.map((r2) => r2.id));
+      return {
+        status,
+        updatedCount: count,
+        notFoundIds: uniqueIds.filter((id2) => !foundIds.has(id2))
+      };
+    },
+    { maxWait: 1e4, timeout: 3e4 }
+  );
 };
 var termService = {
   createAcademicTerm,
@@ -16572,6 +18267,275 @@ var termService = {
   getSingleTermRegistration,
   updateTermRegistrationStatus
 };
+
+// src/utils/resultSnapshot.ts
+var snapshotTermResults = async (tx, termId) => tx.$executeRaw`
+    UPDATE "student_course_results" r
+    SET "courseCode" = c."courseCode",
+        "courseTitle" = c."title",
+        "courseCredit" = c."credit",
+        "assessmentBreakdown" = COALESCE((
+          SELECT jsonb_agg(
+            jsonb_build_object(
+              'id', m."id",
+              'componentId', a."id",
+              'name', a."name",
+              'type', a."type",
+              'maxMarks', a."maxMarks",
+              'section', a."section",
+              'isRequired', a."isRequired",
+              'displayOrder', a."displayOrder",
+              'marksObtained', m."marksObtained",
+              'remarks', m."remarks",
+              'evaluatedAt', m."evaluatedAt"
+            ) ORDER BY a."displayOrder", a."name"
+          )
+          FROM "course_assessment_marks" m
+          JOIN "course_assessment_components" a ON a."id" = m."assessmentComponentId"
+          WHERE m."studentCourseResultId" = r."id"
+            AND a."type" NOT IN ('ATTENDANCE', 'FINAL_EXAM')
+        ), '[]'::jsonb)
+    FROM "offered_courses" o
+    JOIN "courses" c ON c."id" = o."courseId"
+    WHERE o."id" = r."offeredCourseId"
+      AND o."termId" = ${termId}
+      AND r."isFinalized"
+      AND r."courseCode" IS NULL`;
+
+// src/modules/resultReview/resultReview.rules.ts
+var reviewableEnrollments = (termId, disciplineId) => ({
+  termId,
+  ...disciplineId && { student: { disciplineId } },
+  OR: [
+    {
+      student: {
+        termRegistrations: {
+          some: {
+            academicTermId: termId,
+            status: { in: ACTIVE_REGISTRATION_STATUSES }
+          }
+        }
+      }
+    },
+    { courseResults: { some: { isFinalized: true } } }
+  ]
+});
+var reviewSelect = (termId) => ({
+  id: true,
+  studentId: true,
+  reviewStatus: true,
+  reviewedById: true,
+  reviewedAt: true,
+  reviewRemarks: true,
+  resultPublishedAt: true,
+  student: {
+    select: {
+      studentId: true,
+      disciplineId: true,
+      user: { select: { name: true } },
+      termRegistrations: {
+        where: {
+          academicTermId: termId,
+          status: { in: ACTIVE_REGISTRATION_STATUSES }
+        },
+        select: {
+          status: true,
+          academicYear: true,
+          academicRegTerm: true,
+          courses: {
+            select: {
+              offeredCourseId: true,
+              offeredCourse: {
+                select: {
+                  course: {
+                    select: { courseCode: true, title: true, credit: true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  courseResults: {
+    select: {
+      id: true,
+      offeredCourseId: true,
+      courseCode: true,
+      courseTitle: true,
+      courseCredit: true,
+      finalExamMarks: true,
+      autoAttendanceMarks: true,
+      attendanceMarksOverride: true,
+      totalMarks: true,
+      gradePoint: true,
+      letterGrade: true,
+      creditsEarned: true,
+      isFinalized: true,
+      returnRemarks: true,
+      offeredCourse: {
+        select: {
+          course: { select: { courseCode: true, title: true, credit: true } }
+        }
+      }
+    }
+  }
+});
+var getReviewBlockers = (enrollment) => {
+  const blockers = [];
+  const registration = enrollment.student.termRegistrations[0];
+  if (registration?.status === TermRegistrationStatus.PENDING) {
+    blockers.push("Term registration is not approved yet");
+  }
+  const finalized = new Set(
+    enrollment.courseResults.filter((r2) => r2.isFinalized && r2.gradePoint !== null && r2.letterGrade).map((r2) => r2.offeredCourseId)
+  );
+  for (const { offeredCourseId, offeredCourse } of registration?.courses ?? []) {
+    if (!finalized.has(offeredCourseId)) {
+      blockers.push(`${offeredCourse.course.courseCode} is not finalized`);
+    }
+  }
+  if (!finalized.size && !blockers.length) {
+    blockers.push("There is no finalized result");
+  }
+  return blockers;
+};
+
+// src/modules/terms/termCompletion.service.ts
+var getBlockers = async (tx, term) => {
+  if (term.completedAt) return ["This term is already completed"];
+  if (term.status !== TermStatus.IN_PROGRESS && term.status !== TermStatus.COMPLETED) {
+    return ["Only a term that is in progress can be completed"];
+  }
+  const unpublished = await tx.studentTermEnrollment.count({
+    where: { ...reviewableEnrollments(term.id), resultPublishedAt: null }
+  });
+  return unpublished > 0 ? [
+    `Results of ${unpublished} student(s) are not published yet. Completing the term deletes the marks and attendance they are based on`
+  ] : [];
+};
+var getCompletionCheck = async (termId) => {
+  const term = await prisma.academicTerm.findUnique({ where: { id: termId } });
+  if (!term) throw AppError_default.notFound("Academic term not found");
+  const ofTerm = { offeredCourse: { termId } };
+  const [
+    blockers,
+    offeredCourses,
+    classSchedules,
+    classSessions,
+    examSessions,
+    assessments,
+    chatGroups,
+    publishedResults
+  ] = await Promise.all([
+    getBlockers(prisma, term),
+    prisma.offeredCourse.count({ where: { termId } }),
+    prisma.classSchedule.count({ where: ofTerm }),
+    prisma.classSession.count({ where: { classSchedule: ofTerm } }),
+    prisma.examSession.count({ where: { courses: { some: ofTerm } } }),
+    prisma.courseAssessmentComponent.count({ where: ofTerm }),
+    prisma.chatGroup.count({ where: ofTerm }),
+    prisma.studentCourseResult.count({
+      where: { enrollment: { termId, resultPublishedAt: { not: null } } }
+    })
+  ]);
+  return {
+    termId,
+    canComplete: blockers.length === 0,
+    blockers,
+    willDelete: {
+      offeredCourses,
+      classSchedules,
+      classSessions,
+      examSessions,
+      assessments
+    },
+    willKeep: { publishedResults, archivedChatGroups: chatGroups }
+  };
+};
+var completeTerm = async (termId) => prisma.$transaction(
+  async (tx) => {
+    await lockCurrentTerm(tx);
+    const term = await lockTerm(tx, termId, "UPDATE");
+    const blockers = await getBlockers(tx, term);
+    if (blockers.length) throw AppError_default.conflict(blockers.join(". "));
+    const ofTerm = { offeredCourse: { termId } };
+    await snapshotTermResults(tx, termId);
+    await tx.courseAssessmentMark.deleteMany({
+      where: { assessmentComponent: ofTerm }
+    });
+    await tx.quizAttempt.deleteMany({
+      where: { quiz: { assessment: ofTerm } }
+    });
+    await tx.quiz.deleteMany({ where: { assessment: ofTerm } });
+    const assessments = await tx.courseAssessmentComponent.deleteMany({
+      where: ofTerm
+    });
+    await tx.studentCourseResult.deleteMany({
+      where: { ...ofTerm, isFinalized: false }
+    });
+    await tx.studentAttendance.deleteMany({
+      where: { classSession: { classSchedule: ofTerm } }
+    });
+    const classSessions = await tx.classSession.deleteMany({
+      where: { classSchedule: ofTerm }
+    });
+    const classSchedules = await tx.classSchedule.deleteMany({
+      where: ofTerm
+    });
+    const examSessionIds = (await tx.examSession.findMany({
+      where: { courses: { some: ofTerm } },
+      select: { id: true }
+    })).map((session) => session.id);
+    await tx.examSessionCourse.deleteMany({ where: ofTerm });
+    const examSessions = await tx.examSession.deleteMany({
+      where: { id: { in: examSessionIds }, courses: { none: {} } }
+    });
+    await tx.chatGroup.updateMany({
+      where: ofTerm,
+      data: { isActive: false, offeredCourseId: null }
+    });
+    await tx.studentCourseResult.updateMany({
+      where: ofTerm,
+      data: { offeredCourseId: null }
+    });
+    await tx.studentTermRegistrationCourse.deleteMany({ where: ofTerm });
+    const courseIds = (await tx.offeredCourse.findMany({
+      where: { termId },
+      select: { courseId: true }
+    })).map((offered) => offered.courseId);
+    const offeredCourses = await tx.offeredCourse.deleteMany({
+      where: { termId }
+    });
+    await tx.studentTermEnrollment.updateMany({
+      where: { termId, resultPublishedAt: { not: null } },
+      data: { status: "COMPLETED" }
+    });
+    const completed = await tx.academicTerm.update({
+      where: { id: termId },
+      data: {
+        status: TermStatus.COMPLETED,
+        isCurrent: false,
+        completedAt: /* @__PURE__ */ new Date()
+      }
+    });
+    const coursesReset = await refreshOfferedFlags(tx, courseIds);
+    return {
+      term: completed,
+      deleted: {
+        offeredCourses: offeredCourses.count,
+        classSchedules: classSchedules.count,
+        classSessions: classSessions.count,
+        examSessions: examSessions.count,
+        assessments: assessments.count
+      },
+      coursesReset
+    };
+  },
+  { maxWait: 1e4, timeout: 12e4 }
+);
+var termCompletionService = { getCompletionCheck, completeTerm };
 
 // src/modules/terms/term.controller.ts
 import httpStatus10 from "http-status";
@@ -16592,12 +18556,39 @@ var updateAcademicTermIntoDB = catchAsync(
   async (req, res, next) => {
     const result = await termService.updateAcademicTerm(
       req.body,
-      req.params.id
+      req.params.id,
+      req.user.role
     );
     sendResponse(res, {
       success: true,
       statusCode: httpStatus10.OK,
       message: "Academic Term updated successfully",
+      data: result
+    });
+  }
+);
+var getTermCompletionCheck = catchAsync(
+  async (req, res, next) => {
+    const result = await termCompletionService.getCompletionCheck(
+      req.params.id
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus10.OK,
+      message: "Term completion check",
+      data: result
+    });
+  }
+);
+var completeAcademicTerm = catchAsync(
+  async (req, res, next) => {
+    const result = await termCompletionService.completeTerm(
+      req.params.id
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus10.OK,
+      message: "Academic term completed successfully",
       data: result
     });
   }
@@ -16719,6 +18710,8 @@ var updateMultipleRegistrationStatus = catchAsync(
 var termController = {
   createNewAcademicTermIntoDB,
   updateAcademicTermIntoDB,
+  getTermCompletionCheck,
+  completeAcademicTerm,
   getAcademicTermFromDB,
   getAllAcademicTermFromDB,
   newTermRegistration,
@@ -16738,6 +18731,7 @@ termRoutes.post(
 );
 termRoutes.get(
   "/term-registration/all",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.getAllATermRegistrations
 );
 termRoutes.patch(
@@ -16749,6 +18743,7 @@ termRoutes.patch(
 termRoutes.patch(
   "/term-registration/status/:id",
   // validateRequest(StudentRegistrationStatusUpdateValidation),
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.updateRegistrationStatus
 );
 termRoutes.get(
@@ -16777,6 +18772,16 @@ termRoutes.patch(
   validateRequest(updateTermSchema),
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.updateAcademicTermIntoDB
+);
+termRoutes.get(
+  "/:id/completion-check",
+  auth([UserRole.SUPER_ADMIN]),
+  termController.getTermCompletionCheck
+);
+termRoutes.post(
+  "/:id/complete",
+  auth([UserRole.SUPER_ADMIN]),
+  termController.completeAcademicTerm
 );
 termRoutes.get(
   "/:id",
@@ -17715,10 +19720,15 @@ var TeacherController = {
 var teacherRoutes = Router8();
 teacherRoutes.post(
   "/create-teacher",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createTeacherValidationSchema),
   TeacherController.createTeacherIntoDB
 );
-teacherRoutes.get("/all", TeacherController.allTeachersFromDB);
+teacherRoutes.get(
+  "/all",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  TeacherController.allTeachersFromDB
+);
 teacherRoutes.get(
   "/assigned-courses",
   auth([UserRole.TEACHER]),
@@ -17745,7 +19755,7 @@ teacherRoutes.get(
   auth([UserRole.TEACHER]),
   TeacherController.getTeacherAssignedStudents
 );
-teacherRoutes.get("/:id", TeacherController.teacherProfile);
+teacherRoutes.get("/:id", auth(), TeacherController.teacherProfile);
 var teacher_routes_default = teacherRoutes;
 
 // src/modules/ca/ca.routes.ts
@@ -17837,14 +19847,26 @@ var getAssessmentData = async (assessmentId) => {
     students
   };
 };
+var assertNotFinalized = async (offeredCourseId) => {
+  const finalized = await prisma.studentCourseResult.count({
+    where: { offeredCourseId, isFinalized: true }
+  });
+  if (finalized > 0) {
+    throw AppError_default.conflict(
+      "Results of this course are already finalized, so its assessments cannot change"
+    );
+  }
+};
 var updateAssessmentData = async (assessmentId, payload, teacherId) => {
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
     select: {
       id: true,
       createdById: true,
+      offeredCourseId: true,
       type: true,
-      section: true
+      section: true,
+      maxMarks: true
     }
   });
   if (!assessment) {
@@ -17864,6 +19886,9 @@ var updateAssessmentData = async (assessmentId, payload, teacherId) => {
     nextType,
     payload.section === void 0 ? currentSection : payload.section
   );
+  if (nextType !== assessment.type || section !== assessment.section || payload.maxMarks !== void 0 && !assessment.maxMarks.eq(payload.maxMarks)) {
+    await assertNotFinalized(assessment.offeredCourseId);
+  }
   const updatedAssessment = await prisma.courseAssessmentComponent.update({
     where: { id: assessmentId },
     data: {
@@ -17878,7 +19903,7 @@ var updateAssessmentData = async (assessmentId, payload, teacherId) => {
   });
   return updatedAssessment;
 };
-var inputCourseAseesmentMarks = async (assessmentId, items) => {
+var inputCourseAseesmentMarks = async (assessmentId, items, teacherId) => {
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
     select: {
@@ -17886,11 +19911,19 @@ var inputCourseAseesmentMarks = async (assessmentId, items) => {
       type: true,
       maxMarks: true,
       offeredCourseId: true,
-      offeredCourse: { select: { termId: true } }
-      // adjust if termId lives elsewhere
+      offeredCourse: {
+        select: {
+          termId: true,
+          // adjust if termId lives elsewhere
+          instructors: { where: { teacherId }, select: { id: true } }
+        }
+      }
     }
   });
   if (!assessment) throw AppError_default.notFound("Course assessment is not found");
+  if (!assessment.offeredCourse.instructors.length) {
+    throw AppError_default.forbidden("You are not assigned to this offered course");
+  }
   if (isResultPageType(assessment.type)) {
     throw AppError_default.badRequest(RESULT_PAGE_TYPE_MESSAGE);
   }
@@ -17918,6 +19951,17 @@ var inputCourseAseesmentMarks = async (assessmentId, items) => {
   const now = /* @__PURE__ */ new Date();
   await prisma.$transaction(
     async (tx) => {
+      const enrollments = await tx.studentTermEnrollment.findMany({
+        where: {
+          termId: assessment.offeredCourse.termId,
+          studentId: { in: studentIds }
+        },
+        select: { id: true }
+      });
+      await lockEnrollments(
+        tx,
+        enrollments.map((e) => e.id)
+      );
       for (const item of items) {
         const enrollment = await tx.studentTermEnrollment.findUnique({
           where: {
@@ -18036,7 +20080,8 @@ var deleteAssessment = async (assessmentId, userId) => {
     where: { id: assessmentId },
     select: {
       id: true,
-      createdById: true
+      createdById: true,
+      offeredCourseId: true
     }
   });
   if (!assessment) {
@@ -18047,6 +20092,7 @@ var deleteAssessment = async (assessmentId, userId) => {
       "You are not authorized to delete this assessment"
     );
   }
+  await assertNotFinalized(assessment.offeredCourseId);
   await prisma.$transaction(async (tx) => {
     await tx.courseAssessmentMark.deleteMany({
       where: {
@@ -18118,7 +20164,8 @@ var inputAssessmentMarks = catchAsync(
     const { marks } = req.body;
     const result = await CAServices.inputCourseAseesmentMarks(
       assessmentId,
-      marks
+      marks,
+      req.user.tid
     );
     sendResponse(res, {
       success: true,
@@ -18190,7 +20237,11 @@ caRoutes.get(
   auth([UserRole.TEACHER]),
   CAControllers.getTeacherAssessmentsData
 );
-caRoutes.get("/assessment/:id", CAControllers.getAssessmentData);
+caRoutes.get(
+  "/assessment/:id",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getAssessmentData
+);
 caRoutes.patch(
   "/assessment/:id",
   auth([UserRole.TEACHER]),
@@ -18199,6 +20250,7 @@ caRoutes.patch(
 );
 caRoutes.put(
   "/assessment/:id/marks",
+  auth([UserRole.TEACHER]),
   validateRequest(saveAssessmentMarksSchema),
   CAControllers.inputAssessmentMarks
 );
@@ -18825,31 +20877,37 @@ commonRoutes.get("/classroom/all", commonController.getAllClassrooms);
 commonRoutes.get("/academic-building/all", commonController.getAllBuildings);
 commonRoutes.post(
   "/classroom/create",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createClassroomSchema),
   commonController.createClassroom
 );
 commonRoutes.post(
   "/classroom/create-many",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createManyClassroomSchema),
   commonController.createManyClassrooms
 );
 commonRoutes.put(
   "/classroom/update/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(updateClassroomSchema),
   commonController.updateClassroom
 );
 commonRoutes.post(
   "/academic-building/create",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createAcademicBuildingSchema),
   commonController.createAcademicBuildingIntoDB
 );
 commonRoutes.post(
   "/academic-building/create-many",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createManyAcademicBuildingSchema),
   commonController.createAcademicBuildingMany
 );
 commonRoutes.post(
   "/academic-building/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(updateAcademicBuildingSchema),
   commonController.updateAcademicBuilding
 );
@@ -18965,6 +21023,7 @@ var createClassSchedule = async (payload) => {
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
         const existingSchedules = await tx.classSchedule.findMany({
           where: {
             day,
@@ -19123,6 +21182,7 @@ var createMultipleClassSchedules = async (payload) => {
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
         const existingSchedules = await tx.classSchedule.findMany({
           where: { day: { in: [...seenDays] }, isActive: true },
           select: {
@@ -19505,6 +21565,11 @@ var updateClassSchedule = async (classScheduleId, payload) => {
   try {
     return await prisma.$transaction(
       async (tx) => {
+        await lockOfferedCourseTerm(
+          tx,
+          existing.offeredCourseId,
+          "SCHEDULE_CLASS"
+        );
         const existingSchedules = await tx.classSchedule.findMany({
           where: {
             day,
@@ -19591,12 +21656,23 @@ var updateClassSchedule = async (classScheduleId, payload) => {
 var deleteClassSchedule = async (classScheduleId) => {
   const existing = await prisma.classSchedule.findUnique({
     where: { id: classScheduleId },
-    select: { id: true }
+    select: { offeredCourseId: true }
   });
   if (!existing) {
     throw AppError_default.notFound("Class schedule not found");
   }
-  await prisma.classSchedule.delete({ where: { id: classScheduleId } });
+  await prisma.$transaction(async (tx) => {
+    await lockOfferedCourseTerm(tx, existing.offeredCourseId, "SCHEDULE_CLASS");
+    const sessions = await tx.classSession.count({
+      where: { classScheduleId }
+    });
+    if (sessions > 0) {
+      throw AppError_default.conflict(
+        "Attendance was already taken for this schedule, so it cannot be deleted"
+      );
+    }
+    await tx.classSchedule.delete({ where: { id: classScheduleId } });
+  });
   return null;
 };
 var classScheduleService = {
@@ -19727,6 +21803,7 @@ var classScheduleController = {
 var classScheduleRoutes = Router11();
 classScheduleRoutes.post(
   "/create-schedule",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createClassScheduleSchema),
   classScheduleController.createNewClassSchedule
 );
@@ -21605,7 +23682,11 @@ var chatController = {
 // src/modules/courseChat/courseChat.routes.ts
 var chatRoutes = Router13();
 var chatAccess = auth([UserRole.TEACHER, UserRole.STUDENT]);
-chatRoutes.post("/create-chat-group", chatController.createChatGroupIntoDB);
+chatRoutes.post(
+  "/create-chat-group",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  chatController.createChatGroupIntoDB
+);
 chatRoutes.get(
   "/unread-counts",
   chatAccess,
@@ -21888,6 +23969,7 @@ var staffSchema = z14.object({
 var saRoutes = Router14();
 saRoutes.post(
   "/staff/create-staff",
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(staffSchema),
   superAdminController.createStaffIntoDB
 );
@@ -22364,6 +24446,14 @@ var gradeSync = async (tx, attempt, submittedAt) => {
       create: { enrollmentId: enrollment.id, offeredCourseId },
       update: {}
     });
+  }
+  await lockCourseResult(tx, studentCourseResult.id);
+  const { isFinalized } = await tx.studentCourseResult.findUniqueOrThrow({
+    where: { id: studentCourseResult.id },
+    select: { isFinalized: true }
+  });
+  if (isFinalized) {
+    return { attempt: updatedAttempt, metrics: gradingResult };
   }
   await tx.courseAssessmentMark.upsert({
     where: {
@@ -22882,10 +24972,7 @@ var calcSectionalAssessment = (components, markByComponent) => {
   });
   const best = Object.values(AssessmentSection).map((section) => ({
     section,
-    top: scored.filter((s2) => s2.component.section === section && s2.raw !== null).reduce(
-      (top, s2) => !top || s2.scaled.gt(top.scaled) ? s2 : top,
-      null
-    )
+    top: scored.filter((s2) => s2.component.section === section && s2.raw !== null).reduce((top, s2) => !top || s2.scaled.gt(top.scaled) ? s2 : top, null)
   }));
   const selectedIds = new Set(best.map((b2) => b2.top?.component.id));
   const items = scored.map(({ component, raw: raw5, scaled }) => ({
@@ -22922,7 +25009,7 @@ var assertTeacherAssigned = async (teacherId, offeredCourseId) => {
     throw AppError_default.forbidden("You are not assigned to this offered course");
   }
 };
-var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides = [], finalExamInputs = []) => {
+var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides = [], finalExamInputs = [], isWrite = false) => {
   const offered = await tx.offeredCourse.findUnique({
     where: { id: offeredCourseId },
     select: {
@@ -22941,7 +25028,10 @@ var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides
   const regs = await tx.studentTermRegistrationCourse.findMany({
     where: {
       offeredCourseId,
-      ...studentIds ? { registration: { studentId: { in: studentIds } } } : {}
+      registration: {
+        status: { in: ACTIVE_REGISTRATION_STATUSES },
+        ...studentIds && { studentId: { in: studentIds } }
+      }
     },
     select: {
       registration: {
@@ -22969,6 +25059,12 @@ var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides
     where: { termId: offered.termId, studentId: { in: registeredIds } },
     select: { id: true, studentId: true }
   });
+  if (isWrite) {
+    await lockEnrollments(
+      tx,
+      enrollments.map((e) => e.id)
+    );
+  }
   const enrollmentByStudent = new Map(
     enrollments.map((e) => [e.studentId, e.id])
   );
@@ -23038,7 +25134,14 @@ var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides
       attendanceMarksOverride: true,
       attendanceOverriddenById: true,
       attendanceOverriddenAt: true,
-      enrollment: { select: { studentId: true } },
+      returnRemarks: true,
+      enrollment: {
+        select: {
+          studentId: true,
+          reviewStatus: true,
+          resultPublishedAt: true
+        }
+      },
       assessmentMarks: {
         select: { assessmentComponentId: true, marksObtained: true }
       }
@@ -23158,6 +25261,7 @@ var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides
         gradePoint,
         creditsEarned: creditsEarned.toNumber(),
         isFinalized: false,
+        returnRemarks: prev?.returnRemarks ?? null,
         warnings
       };
     }
@@ -23190,6 +25294,15 @@ var generateCourseResults = async (teacherId, offeredCourseId, input) => {
   } = input;
   return prisma.$transaction(
     async (tx) => {
+      if (!dryRun) {
+        const offered = await tx.offeredCourse.findUnique({
+          where: { id: offeredCourseId },
+          select: { termId: true }
+        });
+        if (!offered) throw AppError_default.notFound("Offered course not found");
+        const term = await lockTerm(tx, offered.termId, "SHARE");
+        if (finalize) assertTermAllows(term, "RESULTS");
+      }
       const {
         computed,
         existingByStudent,
@@ -23201,10 +25314,16 @@ var generateCourseResults = async (teacherId, offeredCourseId, input) => {
         offeredCourseId,
         studentIds,
         attendanceOverrides,
-        finalExamMarks
+        finalExamMarks,
+        !dryRun
       );
-      if (!overwriteFinalized && [...attendanceOverrides ?? [], ...finalExamMarks ?? []].some(
-        (o2) => existingByStudent.get(o2.studentId)?.isFinalized
+      const isLocked = (studentId) => {
+        const prev = existingByStudent.get(studentId);
+        if (!prev?.isFinalized) return false;
+        return !overwriteFinalized || prev.enrollment.reviewStatus === ResultReviewStatus.APPROVED || !!prev.enrollment.resultPublishedAt;
+      };
+      if ([...attendanceOverrides ?? [], ...finalExamMarks ?? []].some(
+        (o2) => isLocked(o2.studentId)
       )) {
         throw AppError_default.badRequest("Result is finalized and cannot be changed");
       }
@@ -23214,7 +25333,7 @@ var generateCourseResults = async (teacherId, offeredCourseId, input) => {
       const now = /* @__PURE__ */ new Date();
       for (const r2 of computed) {
         const prev = existingByStudent.get(r2.studentId);
-        if (prev?.isFinalized && !overwriteFinalized) {
+        if (prev && isLocked(r2.studentId)) {
           skippedFinalized.push(r2.studentId);
           r2.isFinalized = true;
           r2.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
@@ -23256,7 +25375,8 @@ var generateCourseResults = async (teacherId, offeredCourseId, input) => {
           letterGrade: r2.letterGrade,
           creditsEarned: r2.creditsEarned,
           isFinalized: canFinalize,
-          finalizedAt: canFinalize ? now : null
+          finalizedAt: canFinalize ? now : null,
+          ...canFinalize && { returnRemarks: null }
         };
         await tx.studentCourseResult.upsert({
           where: {
@@ -23343,8 +25463,8 @@ var myCourseResult = async (studentId, offeredCourseId) => {
     where: {
       offeredCourseId,
       isFinalized: true,
-      // students only see published results
-      enrollment: { studentId: student.id }
+      // students only see results the super admin has published
+      enrollment: { studentId: student.id, resultPublishedAt: { not: null } }
     },
     select: {
       id: true,
@@ -23562,6 +25682,9 @@ import { Router as Router18 } from "express";
 // src/modules/termResult/termResult.controller.ts
 import httpStatus21 from "http-status";
 
+// src/modules/termResult/termResult.service.ts
+import { randomUUID as randomUUID2 } from "crypto";
+
 // src/utils/grading.ts
 var toNum = (v2) => v2 === null || v2 === void 0 ? 0 : Number(v2);
 var round22 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -23581,127 +25704,492 @@ function deriveStanding(cgpa) {
   return AcademicStanding.GOOD_STANDING;
 }
 
+// src/modules/resultReview/resultReview.service.ts
+var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
+var nullable = (value) => value === null ? null : toNum(value);
+var getUserNames = async (tx, ids) => {
+  const users = await tx.user.findMany({
+    where: { id: { in: ids.filter((id2) => id2 !== null) } },
+    select: { id: true, name: true }
+  });
+  return new Map(users.map((user) => [user.id, user.name]));
+};
+var staffDiscipline = (reviewer) => {
+  if (!reviewer.disciplineId) {
+    throw AppError_default.forbidden(
+      "Your staff account is not assigned to any discipline"
+    );
+  }
+  return reviewer.disciplineId;
+};
+var toReviewStudent = (enrollment, names) => {
+  const registration = enrollment.student.termRegistrations[0];
+  const courses = enrollment.courseResults.map((r2) => {
+    const attendance = nullable(
+      r2.attendanceMarksOverride ?? r2.autoAttendanceMarks
+    );
+    const finalExam = nullable(r2.finalExamMarks);
+    const total = nullable(r2.totalMarks);
+    return {
+      resultId: r2.id,
+      courseCode: r2.courseCode ?? r2.offeredCourse?.course.courseCode ?? "",
+      title: r2.courseTitle ?? r2.offeredCourse?.course.title ?? "",
+      credits: toNum(r2.courseCredit ?? r2.offeredCourse?.course.credit),
+      finalExamMarks: finalExam,
+      attendanceMarks: attendance,
+      assessmentMarks: total === null ? null : round22(total - (finalExam ?? 0) - (attendance ?? 0)),
+      totalMarks: total,
+      letterGrade: r2.letterGrade,
+      gradePoint: nullable(r2.gradePoint),
+      isFinalized: r2.isFinalized,
+      returnRemarks: r2.returnRemarks
+    };
+  });
+  const known = new Set(enrollment.courseResults.map((r2) => r2.offeredCourseId));
+  for (const { offeredCourseId, offeredCourse } of registration?.courses ?? []) {
+    if (known.has(offeredCourseId)) continue;
+    courses.push({
+      resultId: null,
+      courseCode: offeredCourse.course.courseCode,
+      title: offeredCourse.course.title,
+      credits: toNum(offeredCourse.course.credit),
+      finalExamMarks: null,
+      attendanceMarks: null,
+      assessmentMarks: null,
+      totalMarks: null,
+      letterGrade: null,
+      gradePoint: null,
+      isFinalized: false,
+      returnRemarks: null
+    });
+  }
+  courses.sort((a3, b2) => a3.courseCode.localeCompare(b2.courseCode));
+  const blockers = getReviewBlockers(enrollment);
+  return {
+    enrollmentId: enrollment.id,
+    studentId: enrollment.student.studentId,
+    name: enrollment.student.user.name,
+    academicYear: registration?.academicYear ?? null,
+    academicTerm: registration?.academicRegTerm ?? null,
+    reviewStatus: enrollment.reviewStatus,
+    reviewedBy: names.get(enrollment.reviewedById ?? "") ?? null,
+    reviewedAt: enrollment.reviewedAt,
+    remarks: enrollment.reviewRemarks,
+    blockers,
+    courses,
+    termGpa: courses.every((c) => c.isFinalized) ? computeTotals(
+      courses.map((c) => ({
+        gradePoint: c.gradePoint ?? 0,
+        credits: c.credits,
+        creditsEarned: 0
+      }))
+    ).gpa : null
+  };
+};
+var getDisciplineProgress = async (tx, termId) => {
+  const [enrollments, submissions] = [
+    await tx.studentTermEnrollment.findMany({
+      where: reviewableEnrollments(termId),
+      select: {
+        reviewStatus: true,
+        student: {
+          select: {
+            discipline: { select: { id: true, name: true, code: true } }
+          }
+        }
+      }
+    }),
+    await tx.disciplineTermResult.findMany({ where: { termId } })
+  ];
+  const names = await getUserNames(
+    tx,
+    submissions.map((s2) => s2.submittedById)
+  );
+  const submissionOf = new Map(submissions.map((s2) => [s2.disciplineId, s2]));
+  const progress = /* @__PURE__ */ new Map();
+  for (const { reviewStatus, student } of enrollments) {
+    const { discipline } = student;
+    let item = progress.get(discipline.id);
+    if (!item) {
+      const submission = submissionOf.get(discipline.id);
+      item = {
+        discipline,
+        status: submission?.status ?? "IN_REVIEW",
+        total: 0,
+        approved: 0,
+        returned: 0,
+        submittedBy: names.get(submission?.submittedById ?? "") ?? null,
+        submittedAt: submission?.submittedAt ?? null,
+        remarks: submission?.remarks ?? null
+      };
+      progress.set(discipline.id, item);
+    }
+    item.total++;
+    if (reviewStatus === ResultReviewStatus.APPROVED) item.approved++;
+    if (reviewStatus === ResultReviewStatus.RETURNED) item.returned++;
+  }
+  return [...progress.values()].sort(
+    (a3, b2) => a3.discipline.name.localeCompare(b2.discipline.name)
+  );
+};
+var isReadyToPublish = (progress) => progress.length > 0 && progress.every(
+  (d3) => d3.status === DisciplineResultStatus.SUBMITTED && d3.approved === d3.total
+);
+var termSelect = {
+  id: true,
+  name: true,
+  year: true,
+  termNo: true,
+  academicSession: true,
+  status: true,
+  resultsPublishedAt: true
+};
+var findTerm = async (termId) => {
+  const term = await prisma.academicTerm.findUnique({
+    where: { id: termId },
+    select: termSelect
+  });
+  if (!term) throw AppError_default.notFound("Academic term not found");
+  return term;
+};
+var getOverview = async (termId) => {
+  const term = await findTerm(termId);
+  const disciplines = await getDisciplineProgress(prisma, termId);
+  return {
+    term,
+    disciplines,
+    isUnlocked: isReadyToPublish(disciplines),
+    isPublished: !!term.resultsPublishedAt
+  };
+};
+var getDisciplineReview = async (reviewer, termId, requestedDisciplineId) => {
+  const term = await findTerm(termId);
+  let disciplineId;
+  if (reviewer.role === UserRole.STAFF) {
+    disciplineId = staffDiscipline(reviewer);
+  } else {
+    if (!requestedDisciplineId) {
+      throw AppError_default.badRequest("Select a discipline");
+    }
+    disciplineId = requestedDisciplineId;
+    if (!term.resultsPublishedAt && !isReadyToPublish(await getDisciplineProgress(prisma, termId))) {
+      throw AppError_default.forbidden(
+        "Results can be rechecked once every discipline has submitted them"
+      );
+    }
+  }
+  const [discipline, submission, enrollments] = await Promise.all([
+    prisma.discipline.findUnique({
+      where: { id: disciplineId },
+      select: { id: true, name: true, code: true }
+    }),
+    prisma.disciplineTermResult.findUnique({
+      where: { termId_disciplineId: { termId, disciplineId } }
+    }),
+    prisma.studentTermEnrollment.findMany({
+      where: reviewableEnrollments(termId, disciplineId),
+      select: reviewSelect(termId),
+      orderBy: { student: { studentId: "asc" } }
+    })
+  ]);
+  if (!discipline) throw AppError_default.notFound("Discipline not found");
+  const names = await getUserNames(prisma, [
+    submission?.submittedById ?? null,
+    ...enrollments.map((e) => e.reviewedById)
+  ]);
+  const students = enrollments.map((e) => toReviewStudent(e, names));
+  return {
+    term,
+    discipline,
+    status: submission?.status ?? "IN_REVIEW",
+    submittedBy: names.get(submission?.submittedById ?? "") ?? null,
+    submittedAt: submission?.submittedAt ?? null,
+    remarks: submission?.remarks ?? null,
+    canSubmit: !term.resultsPublishedAt && submission?.status !== DisciplineResultStatus.SUBMITTED && students.length > 0 && students.every((s2) => s2.reviewStatus === ResultReviewStatus.APPROVED),
+    students
+  };
+};
+var decideOnStudent = async (reviewer, termId, enrollmentId, decide) => {
+  const disciplineId = staffDiscipline(reviewer);
+  return prisma.$transaction(async (tx) => {
+    const term = await lockTerm(tx, termId, "SHARE");
+    assertTermAllows(term, "RESULTS");
+    if (term.resultsPublishedAt) {
+      throw AppError_default.conflict("Results of this term are already published");
+    }
+    await lockEnrollments(tx, [enrollmentId]);
+    const enrollment = await tx.studentTermEnrollment.findFirst({
+      // Another discipline's student is "not found", not "forbidden"
+      where: {
+        ...reviewableEnrollments(termId, disciplineId),
+        id: enrollmentId
+      },
+      select: reviewSelect(termId)
+    });
+    if (!enrollment) {
+      throw AppError_default.notFound("Student result not found in your discipline");
+    }
+    if (enrollment.resultPublishedAt) {
+      throw AppError_default.conflict("This result is already published");
+    }
+    const submission = await tx.disciplineTermResult.findUnique({
+      where: { termId_disciplineId: { termId, disciplineId } },
+      select: { status: true }
+    });
+    if (submission?.status === DisciplineResultStatus.SUBMITTED) {
+      throw AppError_default.conflict(
+        "Your discipline's results are already submitted. The super admin has to return them first"
+      );
+    }
+    return decide(tx, enrollment);
+  }, TX_OPTIONS2);
+};
+var approveStudent = async (reviewer, termId, enrollmentId, remarks2) => decideOnStudent(reviewer, termId, enrollmentId, async (tx, enrollment) => {
+  if (enrollment.reviewStatus === ResultReviewStatus.APPROVED) {
+    throw AppError_default.conflict("This student is already approved");
+  }
+  const blockers = getReviewBlockers(enrollment);
+  if (blockers.length) throw AppError_default.badRequest(blockers.join(". "));
+  return tx.studentTermEnrollment.update({
+    where: { id: enrollment.id },
+    data: {
+      reviewStatus: ResultReviewStatus.APPROVED,
+      reviewedById: reviewer.userId,
+      reviewedAt: /* @__PURE__ */ new Date(),
+      reviewRemarks: remarks2 || null
+    },
+    select: { id: true, reviewStatus: true }
+  });
+});
+var returnStudent = async (reviewer, termId, enrollmentId, resultIds, remarks2) => decideOnStudent(reviewer, termId, enrollmentId, async (tx, enrollment) => {
+  const { count } = await tx.studentCourseResult.updateMany({
+    where: {
+      id: { in: resultIds },
+      enrollmentId: enrollment.id,
+      isFinalized: true,
+      offeredCourseId: { not: null }
+    },
+    data: { isFinalized: false, finalizedAt: null, returnRemarks: remarks2 }
+  });
+  if (count !== new Set(resultIds).size) {
+    throw AppError_default.badRequest("Only finalized results can be returned");
+  }
+  return tx.studentTermEnrollment.update({
+    where: { id: enrollment.id },
+    data: {
+      reviewStatus: ResultReviewStatus.RETURNED,
+      reviewedById: reviewer.userId,
+      reviewedAt: /* @__PURE__ */ new Date(),
+      reviewRemarks: remarks2
+    },
+    select: { id: true, reviewStatus: true }
+  });
+});
+var submitDiscipline = async (reviewer, termId) => {
+  const disciplineId = staffDiscipline(reviewer);
+  return prisma.$transaction(async (tx) => {
+    const term = await lockTerm(tx, termId, "UPDATE");
+    assertTermAllows(term, "RESULTS");
+    if (term.resultsPublishedAt) {
+      throw AppError_default.conflict("Results of this term are already published");
+    }
+    const key = { termId_disciplineId: { termId, disciplineId } };
+    const submission = await tx.disciplineTermResult.findUnique({ where: key });
+    if (submission?.status === DisciplineResultStatus.SUBMITTED) {
+      throw AppError_default.conflict(
+        "Your discipline's results are already submitted"
+      );
+    }
+    const enrollments = await tx.studentTermEnrollment.findMany({
+      where: reviewableEnrollments(termId, disciplineId),
+      select: { reviewStatus: true }
+    });
+    if (!enrollments.length) {
+      throw AppError_default.badRequest("There are no student results to submit");
+    }
+    const open = enrollments.filter(
+      (e) => e.reviewStatus !== ResultReviewStatus.APPROVED
+    ).length;
+    if (open > 0) {
+      throw AppError_default.conflict(
+        `${open} student(s) are not approved yet. Approve everyone before submitting`
+      );
+    }
+    const data = {
+      status: DisciplineResultStatus.SUBMITTED,
+      submittedById: reviewer.userId,
+      submittedAt: /* @__PURE__ */ new Date(),
+      remarks: null
+    };
+    return tx.disciplineTermResult.upsert({
+      where: key,
+      create: { termId, disciplineId, ...data },
+      update: data
+    });
+  }, TX_OPTIONS2);
+};
+var returnDiscipline = async (reviewer, termId, disciplineId, remarks2) => prisma.$transaction(async (tx) => {
+  const term = await lockTerm(tx, termId, "UPDATE");
+  if (term.resultsPublishedAt) {
+    throw AppError_default.conflict("Results of this term are already published");
+  }
+  const { count } = await tx.disciplineTermResult.updateMany({
+    where: {
+      termId,
+      disciplineId,
+      status: DisciplineResultStatus.SUBMITTED
+    },
+    data: {
+      status: DisciplineResultStatus.RETURNED,
+      returnedById: reviewer.userId,
+      returnedAt: /* @__PURE__ */ new Date(),
+      remarks: remarks2
+    }
+  });
+  if (!count) {
+    throw AppError_default.conflict("This discipline has not submitted its results");
+  }
+  return { termId, disciplineId, status: DisciplineResultStatus.RETURNED };
+}, TX_OPTIONS2);
+var resultReviewService = {
+  getOverview,
+  getDisciplineReview,
+  approveStudent,
+  returnStudent,
+  submitDiscipline,
+  returnDiscipline
+};
+
 // src/modules/termResult/termResult.service.ts
 var courseSelect = { courseCode: true, title: true, credit: true };
 var byTermOrder = (a3, b2) => a3.startDate.getTime() - b2.startDate.getTime() || a3.year.localeCompare(b2.year, void 0, { numeric: true }) || a3.termNo.localeCompare(b2.termNo, void 0, { numeric: true });
-var publishTermResults = async (termId) => {
-  const term = await prisma.academicTerm.findUnique({
-    where: { id: termId },
-    select: { id: true, status: true }
-  });
-  if (!term) throw AppError_default.notFound("Academic term not found");
-  if (term.status !== "COMPLETED") {
-    throw AppError_default.conflict(
-      "Results can only be published for a COMPLETED term"
+var creditOf = (r2) => toNum(r2.courseCredit ?? r2.offeredCourse?.course.credit);
+var gradedSelect = {
+  gradePoint: true,
+  creditsEarned: true,
+  courseCredit: true,
+  offeredCourse: { select: { course: { select: { credit: true } } } }
+};
+var totalsOf = (results) => computeTotals(
+  results.map((r2) => ({
+    gradePoint: toNum(r2.gradePoint),
+    credits: creditOf(r2),
+    creditsEarned: toNum(r2.creditsEarned)
+  }))
+);
+var publishTermResults = async (termId, userId) => prisma.$transaction(
+  async (tx) => {
+    const term = await lockTerm(tx, termId, "UPDATE");
+    assertTermAllows(term, "RESULTS");
+    if (term.resultsPublishedAt) {
+      throw AppError_default.conflict("Results already published for this term");
+    }
+    const progress = await getDisciplineProgress(tx, termId);
+    if (!progress.length) {
+      throw AppError_default.notFound("No student results found for this term");
+    }
+    if (!isReadyToPublish(progress)) {
+      const waiting = progress.filter(
+        (d3) => d3.status !== "SUBMITTED" || d3.approved !== d3.total
+      );
+      throw AppError_default.conflict(
+        `Not every discipline has submitted its results: ${waiting.map((d3) => `${d3.discipline.name} (${d3.approved}/${d3.total})`).join(", ")}`
+      );
+    }
+    await snapshotTermResults(tx, termId);
+    const publishedAt = /* @__PURE__ */ new Date();
+    const { count } = await tx.studentTermEnrollment.updateMany({
+      where: { ...reviewableEnrollments(termId), resultPublishedAt: null },
+      data: { resultPublishedAt: publishedAt }
+    });
+    if (!count) {
+      throw AppError_default.conflict("Results already published for this term");
+    }
+    await tx.academicTerm.update({
+      where: { id: termId },
+      data: {
+        resultsPublishedAt: publishedAt,
+        resultsPublishedById: userId
+      }
+    });
+    const enrollments = await tx.studentTermEnrollment.findMany({
+      where: { termId, resultPublishedAt: publishedAt },
+      select: { studentId: true }
+    });
+    await recomputeCumulative(
+      tx,
+      enrollments.map((e) => e.studentId)
     );
-  }
-  const enrollments = await prisma.studentTermEnrollment.findMany({
-    where: { termId },
+    return { termId, publishedEnrollments: count, publishedAt };
+  },
+  { maxWait: 1e4, timeout: 12e4 }
+);
+var recomputeCumulative = async (tx, studentIds) => {
+  const published = await tx.studentTermEnrollment.findMany({
+    where: {
+      studentId: { in: studentIds },
+      resultPublishedAt: { not: null }
+    },
     select: {
       id: true,
       studentId: true,
-      resultPublishedAt: true,
-      courseResults: {
-        select: {
-          id: true,
-          gradePoint: true,
-          letterGrade: true,
-          creditsEarned: true,
-          isFinalized: true,
-          offeredCourse: { select: { course: { select: courseSelect } } }
-        }
-      }
-    }
-  });
-  if (enrollments.length === 0)
-    throw AppError_default.notFound("No enrollments found for this term");
-  const pending = enrollments.filter((e) => !e.resultPublishedAt);
-  if (pending.length === 0)
-    throw AppError_default.conflict("Results already published for this term");
-  const unfinalized = pending.flatMap(
-    (e) => e.courseResults.filter((r2) => !r2.isFinalized || r2.gradePoint === null || !r2.letterGrade).map((r2) => r2.id)
-  );
-  if (unfinalized.length > 0) {
-    throw AppError_default.conflict(
-      `${unfinalized.length} course result(s) are not finalized. Finalize them before publishing.`
-    );
-  }
-  const publishedAt = /* @__PURE__ */ new Date();
-  await prisma.$transaction(
-    async (tx) => {
-      for (const e of pending) {
-        const totals = computeTotals(
-          e.courseResults.map((r2) => ({
-            gradePoint: toNum(r2.gradePoint),
-            credits: toNum(r2.offeredCourse.course.credit),
-            creditsEarned: toNum(r2.creditsEarned)
-          }))
-        );
-        await tx.studentTermEnrollment.update({
-          where: { id: e.id },
-          data: {
-            termGpa: totals.gpa,
-            creditsAttempted: totals.creditsAttempted,
-            creditsEarned: totals.creditsEarned,
-            resultPublishedAt: publishedAt
-          }
-        });
-      }
-      for (const studentId of new Set(pending.map((e) => e.studentId))) {
-        await recomputeStudentCumulative(tx, studentId);
-      }
-    },
-    { timeout: 6e4 }
-  );
-  return { termId, publishedEnrollments: pending.length, publishedAt };
-};
-var recomputeStudentCumulative = async (tx, studentId) => {
-  const published = await tx.studentTermEnrollment.findMany({
-    where: { studentId, resultPublishedAt: { not: null } },
-    select: {
-      id: true,
       term: { select: { startDate: true, year: true, termNo: true } },
-      courseResults: {
-        select: {
-          gradePoint: true,
-          creditsEarned: true,
-          offeredCourse: { select: { course: { select: { credit: true } } } }
-        }
-      }
+      courseResults: { where: { isFinalized: true }, select: gradedSelect }
     }
   });
   published.sort((a3, b2) => byTermOrder(a3.term, b2.term));
-  let qp = 0;
-  let attempted = 0;
-  let earned = 0;
-  for (const e of published) {
-    const t = computeTotals(
-      e.courseResults.map((r2) => ({
-        gradePoint: toNum(r2.gradePoint),
-        credits: toNum(r2.offeredCourse.course.credit),
-        creditsEarned: toNum(r2.creditsEarned)
-      }))
-    );
-    qp += t.qualityPoints;
-    attempted += t.creditsAttempted;
-    earned += t.creditsEarned;
-    await tx.studentTermEnrollment.update({
-      where: { id: e.id },
-      data: { cumulativeGpa: attempted > 0 ? round22(qp / attempted) : 0 }
-    });
-  }
-  const cgpa = attempted > 0 ? round22(qp / attempted) : 0;
-  const data = {
-    cumulativeGpa: cgpa,
-    totalCreditsAttempted: attempted,
-    totalCreditsEarned: earned,
-    academicStanding: deriveStanding(cgpa)
-  };
-  await tx.studentAcademicProfile.upsert({
-    where: { studentId },
-    create: { studentId, ...data },
-    update: data
+  const running = /* @__PURE__ */ new Map();
+  const terms = published.map((e) => {
+    const t = totalsOf(e.courseResults);
+    const r2 = running.get(e.studentId) ?? { qp: 0, attempted: 0, earned: 0 };
+    r2.qp += t.qualityPoints;
+    r2.attempted += t.creditsAttempted;
+    r2.earned += t.creditsEarned;
+    running.set(e.studentId, r2);
+    return {
+      id: e.id,
+      gpa: t.gpa,
+      cgpa: r2.attempted > 0 ? round22(r2.qp / r2.attempted) : 0,
+      attempted: t.creditsAttempted,
+      earned: t.creditsEarned
+    };
   });
+  const profiles = [...running].map(([studentId, r2]) => {
+    const cgpa = r2.attempted > 0 ? round22(r2.qp / r2.attempted) : 0;
+    return {
+      id: randomUUID2(),
+      studentId,
+      cgpa,
+      attempted: r2.attempted,
+      earned: r2.earned,
+      standing: deriveStanding(cgpa)
+    };
+  });
+  await tx.$executeRaw`
+    UPDATE "student_term_enrollments" e
+    SET "termGpa" = d.gpa,
+        "cumulativeGpa" = d.cgpa,
+        "creditsAttempted" = d.attempted,
+        "creditsEarned" = d.earned,
+        "updatedAt" = now()
+    FROM jsonb_to_recordset(${JSON.stringify(terms)}::jsonb)
+      AS d(id text, gpa numeric, cgpa numeric, attempted numeric, earned numeric)
+    WHERE e."id" = d.id`;
+  await tx.$executeRaw`
+    INSERT INTO "student_academic_profiles"
+      ("id", "studentId", "cumulativeGpa", "totalCreditsAttempted", "totalCreditsEarned", "academicStanding", "updatedAt")
+    SELECT d.id, d."studentId", d.cgpa, d.attempted, d.earned, d.standing::"AcademicStanding", now()
+    FROM jsonb_to_recordset(${JSON.stringify(profiles)}::jsonb)
+      AS d(id text, "studentId" text, cgpa numeric, attempted numeric, earned numeric, standing text)
+    ON CONFLICT ("studentId") DO UPDATE
+    SET "cumulativeGpa" = EXCLUDED."cumulativeGpa",
+        "totalCreditsAttempted" = EXCLUDED."totalCreditsAttempted",
+        "totalCreditsEarned" = EXCLUDED."totalCreditsEarned",
+        "academicStanding" = CASE
+          WHEN "student_academic_profiles"."academicStanding" IN ('SUSPENDED', 'GRADUATED')
+          THEN "student_academic_profiles"."academicStanding"
+          ELSE EXCLUDED."academicStanding" END,
+        "updatedAt" = now()`;
 };
 var getTermResult = async (studentId, termId, { publishedOnly, includeAssessments = false }) => {
   const enrollment = await prisma.studentTermEnrollment.findUnique({
@@ -23725,6 +26213,11 @@ var getTermResult = async (studentId, termId, { publishedOnly, includeAssessment
       courseResults: {
         select: {
           id: true,
+          offeredCourseId: true,
+          courseCode: true,
+          courseTitle: true,
+          courseCredit: true,
+          assessmentBreakdown: true,
           finalExamMarks: true,
           autoAttendanceMarks: true,
           attendanceMarksOverride: true,
@@ -23735,7 +26228,7 @@ var getTermResult = async (studentId, termId, { publishedOnly, includeAssessment
           isFinalized: true,
           finalizedAt: true,
           offeredCourse: {
-            select: { id: true, course: { select: courseSelect } }
+            select: { course: { select: courseSelect } }
           },
           ...includeAssessments ? {
             assessmentMarks: {
@@ -23767,12 +26260,13 @@ var getTermResult = async (studentId, termId, { publishedOnly, includeAssessment
   const isPublished = !!enrollment.resultPublishedAt;
   if (publishedOnly && !isPublished)
     throw AppError_default.notFound("Result not published yet");
-  const courses = enrollment.courseResults.map((r2) => ({
+  const visibleResults = isPublished ? enrollment.courseResults.filter((r2) => r2.isFinalized) : enrollment.courseResults;
+  const courses = visibleResults.map((r2) => ({
     id: r2.id,
-    offeredCourseId: r2.offeredCourse.id,
-    courseCode: r2.offeredCourse.course.courseCode,
-    title: r2.offeredCourse.course.title,
-    credits: toNum(r2.offeredCourse.course.credit),
+    offeredCourseId: r2.offeredCourseId,
+    courseCode: r2.courseCode ?? r2.offeredCourse?.course.courseCode,
+    title: r2.courseTitle ?? r2.offeredCourse?.course.title,
+    credits: creditOf(r2),
     finalExamMarks: r2.finalExamMarks === null ? null : toNum(r2.finalExamMarks),
     attendanceMarks: r2.attendanceMarksOverride === null && r2.autoAttendanceMarks === null ? null : toNum(r2.attendanceMarksOverride ?? r2.autoAttendanceMarks),
     totalMarks: r2.totalMarks === null ? null : toNum(r2.totalMarks),
@@ -23782,7 +26276,7 @@ var getTermResult = async (studentId, termId, { publishedOnly, includeAssessment
     isFinalized: r2.isFinalized,
     finalizedAt: r2.finalizedAt,
     ...includeAssessments ? {
-      assessments: (r2.assessmentMarks ?? []).filter((m2) => !isResultPageType(m2.assessmentComponent.type)).map((m2) => ({
+      assessments: r2.assessmentBreakdown ?? (r2.assessmentMarks ?? []).filter((m2) => !isResultPageType(m2.assessmentComponent.type)).map((m2) => ({
         id: m2.id,
         componentId: m2.assessmentComponent.id,
         name: m2.assessmentComponent.name,
@@ -23797,6 +26291,9 @@ var getTermResult = async (studentId, termId, { publishedOnly, includeAssessment
       })).sort((a3, b2) => a3.displayOrder - b2.displayOrder)
     } : {}
   }));
+  courses.sort(
+    (a3, b2) => String(a3.courseCode).localeCompare(String(b2.courseCode))
+  );
   if (isPublished) {
     return {
       status: "PUBLISHED",
@@ -23886,8 +26383,8 @@ var getCumulativeResult = async (studentId) => {
 };
 var myTermResult = (studentId, termId, includeAssessments = false) => getTermResult(studentId, termId, { publishedOnly: true, includeAssessments });
 var myCumulativeResult = (studentId) => getCumulativeResult(studentId);
-var getStudentTermResult = (studentId, termId, includeAssessments = false) => getTermResult(studentId, termId, {
-  publishedOnly: false,
+var getStudentTermResult = async (role, studentId, termId, includeAssessments = false) => getTermResult(studentId, termId, {
+  publishedOnly: role !== UserRole.SUPER_ADMIN || !isReadyToPublish(await getDisciplineProgress(prisma, termId)),
   includeAssessments
 });
 var TermResultService = {
@@ -23903,7 +26400,10 @@ var includeAssessmentsOf = (req) => req.query.includeAssessments === "true";
 var publishTermResults2 = catchAsync(
   async (req, res, next) => {
     const { termId } = req.params;
-    const result = await TermResultService.publishTermResults(termId);
+    const result = await TermResultService.publishTermResults(
+      termId,
+      req.user.id
+    );
     sendResponse(res, {
       success: true,
       statusCode: httpStatus21.OK,
@@ -23951,6 +26451,7 @@ var getStudentTermResult2 = catchAsync(
   async (req, res, next) => {
     const { studentId, termId } = req.params;
     const result = await TermResultService.getStudentTermResult(
+      req.user.role,
       studentId,
       termId,
       includeAssessmentsOf(req)
@@ -24014,62 +26515,179 @@ termResultRoutes.get(
 );
 var termResult_routes_default = termResultRoutes;
 
-// src/modules/exam/examSchedule.route.ts
+// src/modules/resultReview/resultReview.routes.ts
 import { Router as Router19 } from "express";
 
-// src/modules/exam/examSchedule.controller.ts
+// src/modules/resultReview/resultReview.controller.ts
 import httpStatus22 from "http-status";
-
-// src/modules/exam/examSchedule.service.ts
-import { randomUUID as randomUUID3 } from "crypto";
-
-// src/utils/examSchedule.constant.ts
-var EXAM_TIME_ZONE = "Asia/Dhaka";
-var EXAM_UTC_OFFSET = "+06:00";
-var EXAM_WEEKEND_DAYS = [5, 6];
-var MAX_DISCIPLINES_PER_SESSION = 3;
-var EXAM_ROOM_TYPES = [
-  RoomType.CLASSROOM,
-  RoomType.SEMINAR_ROOM,
-  RoomType.AUDITORIUM
-];
-var UNUSABLE_ROOM_STATUSES = [
-  RoomStatus.UNDER_MAINTENANCE,
-  RoomStatus.UNAVAILABLE
-];
-var DEFAULT_EXAM_SHIFTS = [
-  { startTime: "10:00", endTime: "13:00" },
-  { startTime: "14:00", endTime: "17:00" }
-];
-var ENROLLED_REGISTRATION_STATUSES = [
-  TermRegistrationStatus.PENDING,
-  TermRegistrationStatus.APPROVED
-];
-var EXAMINABLE_COURSE_STATUSES = [
-  OfferedCourseStatus.OPEN,
-  OfferedCourseStatus.IN_PROGRESS,
-  OfferedCourseStatus.COMPLETED
-];
-var EXAM_TRANSACTION_OPTIONS = {
-  maxWait: 1e4,
-  timeout: 3e4
+var reviewerOf = (req) => ({
+  userId: req.user.id,
+  role: req.user.role,
+  disciplineId: req.user.disciplineId
+});
+var getOverview2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.getOverview(
+      req.params.termId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Result review overview retrieved successfully",
+      data: result
+    });
+  }
+);
+var getDisciplineReview2 = catchAsync(
+  async (req, res, next) => {
+    const { disciplineId } = req.query;
+    const result = await resultReviewService.getDisciplineReview(
+      reviewerOf(req),
+      req.params.termId,
+      typeof disciplineId === "string" ? disciplineId : void 0
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Discipline results retrieved successfully",
+      data: result
+    });
+  }
+);
+var approveStudent2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.approveStudent(
+      reviewerOf(req),
+      req.params.termId,
+      req.params.enrollmentId,
+      req.body.remarks
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Student result approved",
+      data: result
+    });
+  }
+);
+var returnStudent2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.returnStudent(
+      reviewerOf(req),
+      req.params.termId,
+      req.params.enrollmentId,
+      req.body.resultIds,
+      req.body.remarks
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Result returned to the teacher",
+      data: result
+    });
+  }
+);
+var submitDiscipline2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.submitDiscipline(
+      reviewerOf(req),
+      req.params.termId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Discipline results submitted to the super admin",
+      data: result
+    });
+  }
+);
+var returnDiscipline2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.returnDiscipline(
+      reviewerOf(req),
+      req.params.termId,
+      req.params.disciplineId,
+      req.body.remarks
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "Results returned to the discipline",
+      data: result
+    });
+  }
+);
+var resultReviewController = {
+  getOverview: getOverview2,
+  getDisciplineReview: getDisciplineReview2,
+  approveStudent: approveStudent2,
+  returnStudent: returnStudent2,
+  submitDiscipline: submitDiscipline2,
+  returnDiscipline: returnDiscipline2
 };
 
-// src/utils/examSchedule.utils.ts
-var toDateColumn = (date) => /* @__PURE__ */ new Date(`${date}T00:00:00.000Z`);
-var toDateString = (date) => date.toISOString().slice(0, 10);
-var toInstant = (date, time) => /* @__PURE__ */ new Date(`${date}T${time}:00.000${EXAM_UTC_OFFSET}`);
-var clockFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: EXAM_TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23"
+// src/modules/resultReview/resultReview.validation.ts
+import { z as z16 } from "zod";
+var remarks = z16.string("Remarks are required").trim().min(3, "Explain what has to be corrected").max(500, "Remarks cannot exceed 500 characters");
+var approveStudentSchema = z16.object({
+  remarks: z16.string().trim().max(500, "Remarks cannot exceed 500 characters").optional()
 });
-var toClock = (instant) => clockFormat.format(instant);
-var todayString = () => new Intl.DateTimeFormat("en-CA", { timeZone: EXAM_TIME_ZONE }).format(
-  /* @__PURE__ */ new Date()
+var returnStudentSchema = z16.object({
+  resultIds: z16.array(z16.string().min(1)).min(1, "Select at least one course to return"),
+  remarks
+});
+var returnDisciplineSchema = z16.object({ remarks });
+var resultReviewValidation = {
+  approveStudentSchema,
+  returnStudentSchema,
+  returnDisciplineSchema
+};
+
+// src/modules/resultReview/resultReview.routes.ts
+var resultReviewRoutes = Router19();
+resultReviewRoutes.get(
+  "/terms/:termId/overview",
+  auth([UserRole.SUPER_ADMIN]),
+  resultReviewController.getOverview
 );
-var isOverlapping = (a3, b2) => a3.start < b2.end && b2.start < a3.end;
+resultReviewRoutes.get(
+  "/terms/:termId",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  resultReviewController.getDisciplineReview
+);
+resultReviewRoutes.patch(
+  "/terms/:termId/students/:enrollmentId/approve",
+  auth([UserRole.STAFF]),
+  validateRequest(resultReviewValidation.approveStudentSchema),
+  resultReviewController.approveStudent
+);
+resultReviewRoutes.patch(
+  "/terms/:termId/students/:enrollmentId/return",
+  auth([UserRole.STAFF]),
+  validateRequest(resultReviewValidation.returnStudentSchema),
+  resultReviewController.returnStudent
+);
+resultReviewRoutes.post(
+  "/terms/:termId/submit",
+  auth([UserRole.STAFF]),
+  resultReviewController.submitDiscipline
+);
+resultReviewRoutes.patch(
+  "/terms/:termId/disciplines/:disciplineId/return",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(resultReviewValidation.returnDisciplineSchema),
+  resultReviewController.returnDiscipline
+);
+var resultReview_routes_default = resultReviewRoutes;
+
+// src/modules/exam/examSchedule.route.ts
+import { Router as Router20 } from "express";
+
+// src/modules/exam/examSchedule.controller.ts
+import httpStatus23 from "http-status";
+
+// src/modules/exam/examSchedule.service.ts
+import { randomUUID as randomUUID4 } from "crypto";
 
 // src/utils/examSchedule.rules.ts
 var getCalendarError = (calendar, date) => {
@@ -24138,7 +26756,7 @@ var getRoomError = (room, courses, slot, sessions) => {
 };
 
 // src/utils/examSchedule.generator.ts
-import { randomUUID as randomUUID2 } from "crypto";
+import { randomUUID as randomUUID3 } from "crypto";
 var buildRoutine = ({
   courses,
   rooms,
@@ -24208,7 +26826,7 @@ var buildRoutine = ({
         else added.push({ sessionId: shared.id, course });
       } else {
         const session = {
-          id: randomUUID2(),
+          id: randomUUID3(),
           roomId: room.id,
           ...slot,
           isPublished: false,
@@ -24329,6 +26947,7 @@ var getCurrentTerm = async (tx) => {
 };
 var loadContext = async (tx) => {
   const term = await getCurrentTerm(tx);
+  assertTermAllows(await lockTerm(tx, term.id, "SHARE"), "SCHEDULE_EXAM");
   const window2 = {
     gte: toDateColumn(term.startDate),
     lte: toDateColumn(term.endDate)
@@ -24575,7 +27194,7 @@ var generateExamRoutine = async (role, payload) => {
       ),
       ...added
     ].map((item) => ({
-      id: randomUUID3(),
+      id: randomUUID4(),
       examSessionId: item.sessionId,
       offeredCourseId: item.course.id,
       examType: payload.examType
@@ -24809,44 +27428,44 @@ var examScheduleServices = {
 };
 
 // src/modules/exam/examSchedule.validation.ts
-import { z as z16 } from "zod";
-var dateSchema2 = z16.string().date("Date must be YYYY-MM-DD");
-var timeSchema = z16.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm (24 hour)");
+import { z as z17 } from "zod";
+var dateSchema2 = z17.string().date("Date must be YYYY-MM-DD");
+var timeSchema = z17.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm (24 hour)");
 var endAfterStart = (d3) => d3.startTime < d3.endTime;
-var shiftSchema = z16.object({ startTime: timeSchema, endTime: timeSchema }).refine(endAfterStart, {
+var shiftSchema = z17.object({ startTime: timeSchema, endTime: timeSchema }).refine(endAfterStart, {
   message: "Start time must be earlier than end time",
   path: ["endTime"]
 });
-var createExamScheduleSchema = z16.object({
-  title: z16.string().trim().max(150).optional(),
-  roomId: z16.string().uuid("Select a room"),
+var createExamScheduleSchema = z17.object({
+  title: z17.string().trim().max(150).optional(),
+  roomId: z17.string().uuid("Select a room"),
   examDate: dateSchema2,
   startTime: timeSchema,
   endTime: timeSchema,
-  offeredCourseId: z16.string().uuid("Select a course"),
-  examType: z16.enum(ExamType)
+  offeredCourseId: z17.string().uuid("Select a course"),
+  examType: z17.enum(ExamType)
 }).refine(endAfterStart, {
   message: "Start time must be earlier than end time",
   path: ["endTime"]
 });
-var generateExamRoutineSchema = z16.object({
-  examType: z16.enum(ExamType),
+var generateExamRoutineSchema = z17.object({
+  examType: z17.enum(ExamType),
   startDate: dateSchema2.optional(),
   endDate: dateSchema2.optional(),
-  shifts: z16.array(shiftSchema).min(1).max(4).optional()
+  shifts: z17.array(shiftSchema).min(1).max(4).optional()
 }).refine((d3) => !d3.startDate || !d3.endDate || d3.startDate <= d3.endDate, {
   message: "startDate must not be after endDate",
   path: ["endDate"]
 });
-var examTypeSchema = z16.object({
-  examType: z16.enum(ExamType, "A valid examType is required")
+var examTypeSchema = z17.object({
+  examType: z17.enum(ExamType, "A valid examType is required")
 });
-var upsertCalendarDaysSchema = z16.object({
-  days: z16.array(
-    z16.object({
+var upsertCalendarDaysSchema = z17.object({
+  days: z17.array(
+    z17.object({
       date: dateSchema2,
-      type: z16.enum(AcademicCalendarDayType),
-      title: z16.string().trim().max(150).optional()
+      type: z17.enum(AcademicCalendarDayType),
+      title: z17.string().trim().max(150).optional()
     })
   ).min(1, "Send at least one day").max(200).refine((days) => new Set(days.map((d3) => d3.date)).size === days.length, {
     message: "Each date can appear only once"
@@ -24866,7 +27485,7 @@ var getScheduleOptionsFromDB = catchAsync(
     const result = await examScheduleServices.getScheduleOptions(req.user.role);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Scheduling options retrieved successfully",
       data: result
     });
@@ -24880,7 +27499,7 @@ var getExamSessionsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam sessions retrieved successfully",
       data: result
     });
@@ -24894,7 +27513,7 @@ var createExamScheduleIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.CREATED,
+      statusCode: httpStatus23.CREATED,
       message: "Exam scheduled as a draft",
       data: result
     });
@@ -24908,7 +27527,7 @@ var generateExamRoutineIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.CREATED,
+      statusCode: httpStatus23.CREATED,
       message: "Draft exam routine generated",
       data: result
     });
@@ -24922,7 +27541,7 @@ var publishExamRoutineIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam routine published successfully",
       data: result
     });
@@ -24936,7 +27555,7 @@ var publishExamSessionIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam session published successfully",
       data: result
     });
@@ -24950,7 +27569,7 @@ var unpublishExamSessionIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam session moved back to draft",
       data: result
     });
@@ -24964,7 +27583,7 @@ var deleteExamSessionFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Draft exam session deleted",
       data: result
     });
@@ -24978,7 +27597,7 @@ var discardExamDraftsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Draft routine discarded",
       data: result
     });
@@ -24989,7 +27608,7 @@ var getExamCalendarFromDB = catchAsync(
     const result = await examScheduleServices.getCalendarDays(req.user.role);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam calendar retrieved successfully",
       data: result
     });
@@ -25003,7 +27622,7 @@ var upsertExamCalendarIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam calendar saved",
       data: result
     });
@@ -25014,7 +27633,7 @@ var getMyExamRoutineFromDB = catchAsync(
     const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus23.OK,
       message: "Exam routine retrieved successfully",
       data: result
     });
@@ -25036,7 +27655,7 @@ var examScheduleController = {
 };
 
 // src/modules/exam/examSchedule.route.ts
-var examScheduleRoutes = Router19();
+var examScheduleRoutes = Router20();
 examScheduleRoutes.get(
   "/my-routine",
   auth([UserRole.STUDENT]),
@@ -25140,6 +27759,7 @@ app.use("/api/v1/quiz", quiz_route_default);
 app.use("/api/v1/quiz-attempt", quizAttempt_route_default);
 app.use("/api/v1/result", result_route_default);
 app.use("/api/v1/term-results", termResult_routes_default);
+app.use("/api/v1/result-review", resultReview_routes_default);
 app.use("/api/v1/exam", examSchedule_route_default);
 app.use((req, res) => {
   sendResponse(res, {

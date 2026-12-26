@@ -1,0 +1,23 @@
+// One discipline's hand-off of a term's results. No row = staff are still reviewing.
+model DisciplineTermResult {
+  id           String                 @id @default(uuid())
+  termId       String
+  disciplineId String
+  status       DisciplineResultStatus
+
+  submittedById String? // user id
+  submittedAt   DateTime? @db.Timestamptz(3)
+  returnedById  String? // user id
+  returnedAt    DateTime? @db.Timestamptz(3)
+  remarks       String?   @db.VarChar(500)
+
+  term       AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discipline Discipline   @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([termId, disciplineId])
+  @@index([disciplineId])
+  @@map("discipline_term_results")
+}

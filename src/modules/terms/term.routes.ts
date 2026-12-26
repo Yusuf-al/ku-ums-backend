@@ -17,6 +17,7 @@ termRoutes.post(
 // Get all term registrations
 termRoutes.get(
   "/term-registration/all",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.getAllATermRegistrations,
 );
 
@@ -31,6 +32,7 @@ termRoutes.patch(
 termRoutes.patch(
   "/term-registration/status/:id",
   // validateRequest(StudentRegistrationStatusUpdateValidation),
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.updateRegistrationStatus,
 );
 
@@ -67,6 +69,19 @@ termRoutes.patch(
   validateRequest(updateTermSchema),
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.updateAcademicTermIntoDB,
+);
+
+// Complete a term: preview what is deleted, then do it
+termRoutes.get(
+  "/:id/completion-check",
+  auth([UserRole.SUPER_ADMIN]),
+  termController.getTermCompletionCheck,
+);
+
+termRoutes.post(
+  "/:id/complete",
+  auth([UserRole.SUPER_ADMIN]),
+  termController.completeAcademicTerm,
 );
 
 // Get academic term by ID (dynamic route, must stay LAST)

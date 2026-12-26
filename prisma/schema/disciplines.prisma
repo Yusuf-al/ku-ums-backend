@@ -17,6 +17,7 @@ model Discipline {
   staffs         StaffProfile[]
   courses        Course[]
   offeredCourses OfferedCourse[]
+  termResults    DisciplineTermResult[]
   students       Student[]       @relation("DisciplineStudent")
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
