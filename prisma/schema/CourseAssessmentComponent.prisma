@@ -5,7 +5,7 @@ model CourseAssessmentComponent {
   name             String         @db.VarChar(100)
   type             AssessmentType
   maxMarks         Decimal        @db.Decimal(6, 2)
-  weightPercentage Decimal        @db.Decimal(5, 2)
+  section          AssessmentSection? // null for ATTENDANCE, MIDTERM, FINAL_EXAM
   isRequired       Boolean        @default(true)
   displayOrder     Int            @default(0)
 

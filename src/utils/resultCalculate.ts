@@ -24,10 +24,22 @@ export const calculateAttendanceMarks = (
 export const WEIGHTS = {
   FINAL_EXAM: 60,
   ATTENDANCE: 10,
-  OTHER: 30,
+  ASSESSMENT: 30,
 } as const;
 
-export const BEST_OTHER_COUNT = 2;
+/** Machine flags added to a result row's `warnings` */
+export const RESULT_FLAGS = {
+  MISSING_FINAL_EXAM: "MISSING_FINAL_EXAM",
+  MISSING_SECTION_MARK: "MISSING_SECTION_MARK",
+  UNASSIGNED_SECTION: "UNASSIGNED_SECTION",
+  ALREADY_FINALIZED: "ALREADY_FINALIZED",
+} as const;
+
+/** A row with any of these stays in draft */
+export const FINALIZE_BLOCKERS: ReadonlyArray<string> = [
+  RESULT_FLAGS.MISSING_FINAL_EXAM,
+  RESULT_FLAGS.UNASSIGNED_SECTION,
+];
 
 export const ATTENDANCE_BRACKETS: ReadonlyArray<{
   min: number;

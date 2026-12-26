@@ -10,6 +10,7 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { ITeacherStudentQuery } from "./teacher.interface";
 
+import { resolveSection } from "../../utils/assessmentSection";
 import { generateOfficialsId } from "../../utils/generateStaffId";
 import {
   buildPaginationMeta,
@@ -467,7 +468,7 @@ const getAssignedCourses = async (teacherId: string) => {
               },
               name: true,
               maxMarks: true,
-              weightPercentage: true,
+              section: true,
               type: true,
               status: true,
             },
@@ -515,6 +516,9 @@ const createCourseAssessment = async (
   teacherId: string,
   payload: ICreateCourseAssessment,
 ) => {
+  // 1. Sectional types need a section, exempt types must not have one
+  const section = resolveSection(payload.type, payload.section);
+
   const newCA = await prisma.$transaction(
     async (tx) => {
       // 2. Check offered course
@@ -541,30 +545,7 @@ const createCourseAssessment = async (
         throw AppError.notFound("Teacher is not found");
       }
 
-      // 3. Calculate existing assessment weight
-      const existingAssessments = await tx.courseAssessmentComponent.aggregate({
-        where: {
-          offeredCourseId: offeredCourse.id,
-        },
-        _sum: {
-          weightPercentage: true,
-        },
-      });
-
-      const existingWeight = Number(
-        existingAssessments._sum.weightPercentage ?? 0,
-      );
-
-      const totalWeight = existingWeight + payload.weightPercentage;
-
-      // 4. Ensure total weight does not exceed 100%
-      if (totalWeight > 100) {
-        throw AppError.badRequest(
-          `Total assessment weight cannot exceed 100%. Currently allocated: ${existingWeight}%. Available: ${100 - existingWeight}%.`,
-        );
-      }
-
-      // 5. Create assessment component
+      // 3. Create assessment component
       return tx.courseAssessmentComponent.create({
         data: {
           name: payload.name,
@@ -572,7 +553,7 @@ const createCourseAssessment = async (
           createdById: teacher.id,
           type: payload.type,
           maxMarks: payload.maxMarks,
-          weightPercentage: payload.weightPercentage,
+          section,
           isRequired: payload.isRequired,
           displayOrder: payload.displayOrder,
           status: payload.status ?? AssignmentStatus.PLANNED,
@@ -641,7 +622,7 @@ const getAssignCourseData = async (
           id: true,
           name: true,
           maxMarks: true,
-          weightPercentage: true,
+          section: true,
           type: true,
           status: true,
         },

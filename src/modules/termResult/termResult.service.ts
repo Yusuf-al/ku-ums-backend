@@ -10,7 +10,7 @@ import {
 
 type Tx = Prisma.TransactionClient;
 
-const courseSelect = { courseCode: true, title: true, credits: true } as const;
+const courseSelect = { courseCode: true, title: true, credit: true } as const;
 
 const byTermOrder = (
   a: { startDate: Date; year: string; termNo: string },
@@ -77,7 +77,7 @@ const publishTermResults = async (termId: string) => {
         const totals = computeTotals(
           e.courseResults.map((r) => ({
             gradePoint: toNum(r.gradePoint),
-            credits: toNum(r.offeredCourse.course.credits),
+            credits: toNum(r.offeredCourse.course.credit),
             creditsEarned: toNum(r.creditsEarned),
           })),
         );
@@ -209,7 +209,7 @@ const getTermResult = async (
                         name: true,
                         type: true,
                         maxMarks: true,
-                        weightPercentage: true,
+                        section: true,
                         isRequired: true,
                         displayOrder: true,
                       },
@@ -235,7 +235,7 @@ const getTermResult = async (
     offeredCourseId: r.offeredCourse.id,
     courseCode: r.offeredCourse.course.courseCode,
     title: r.offeredCourse.course.title,
-    credits: toNum(r.offeredCourse.course.credits),
+    credits: toNum(r.offeredCourse.course.credit),
     totalMarks: r.totalMarks === null ? null : toNum(r.totalMarks),
     gradePoint: r.gradePoint === null ? null : toNum(r.gradePoint),
     letterGrade: r.letterGrade,
@@ -251,7 +251,7 @@ const getTermResult = async (
               name: m.assessmentComponent.name,
               type: m.assessmentComponent.type,
               maxMarks: toNum(m.assessmentComponent.maxMarks),
-              weightPercentage: toNum(m.assessmentComponent.weightPercentage),
+              section: m.assessmentComponent.section,
               isRequired: m.assessmentComponent.isRequired,
               displayOrder: m.assessmentComponent.displayOrder,
               marksObtained:

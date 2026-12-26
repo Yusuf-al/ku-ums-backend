@@ -14,7 +14,7 @@ export const createTermSchema = z
     registrationStart: optionalDateSchema,
     registrationEnd: optionalDateSchema,
     status: z.enum(TermStatus).optional(),
-    isCurrent: z.boolean().optional().default(true),
+    isCurrent: z.boolean().optional(),
   })
   .refine((data) => !data.endDate || data.endDate >= data.startDate, {
     message: "End date must be on or after the start date",

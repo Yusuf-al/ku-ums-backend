@@ -6,7 +6,7 @@ export interface AssessmentMarkDTO {
   name: string;
   type: string;
   maxMarks: number;
-  weightPercentage: number;
+  section: string | null;
   isRequired: boolean;
   displayOrder: number;
   marksObtained: number | null;

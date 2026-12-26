@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
 } from "../../../generated/prisma/client";
@@ -20,11 +21,7 @@ export const updateCourseAssessmentSchema = z.object({
     .max(9999.99, "Maximum marks cannot exceed 9999.99")
     .optional(),
 
-  weightPercentage: z.coerce
-    .number()
-    .positive("Weight percentage must be greater than zero")
-    .max(100, "Weight percentage cannot exceed 100")
-    .optional(),
+  section: z.enum(AssessmentSection).nullable().optional(),
 
   isRequired: z.boolean().optional(),
 
@@ -38,7 +35,7 @@ const markValue = z.number().min(0).max(9999.99).nullable(); // null = clear the
 const markItemSchema = z.object({
   studentId: z.string(),
   marksObtained: markValue,
-  remarks: z.string().trim().max(500).optional(),
+  remarks: z.string().trim().max(500).nullable().optional(), // null = clear the remark
 });
 
 // Put / update marks for many students at once

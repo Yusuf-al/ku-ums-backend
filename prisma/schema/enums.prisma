@@ -95,7 +95,13 @@ enum AssessmentType {
   ASSIGNMENT
   PRESENTATION
   LAB
+  VIVA
   OTHER
+}
+
+enum AssessmentSection {
+  SECTION_1
+  SECTION_2
 }
 
 enum DesignationType {

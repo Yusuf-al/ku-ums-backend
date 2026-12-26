@@ -13,6 +13,7 @@ model Classroom {
   academicBuilding   AcademicBuilding @relation(fields: [academicBuildingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   classSchedules ClassSchedule[]
+  examSessions   ExamSession[]
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)

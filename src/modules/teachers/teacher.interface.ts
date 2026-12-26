@@ -1,4 +1,5 @@
 import {
+  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
   DesignationType,
@@ -64,7 +65,7 @@ export interface ICreateCourseAssessment {
   name: string;
   type: AssessmentType;
   maxMarks: number;
-  weightPercentage: number;
+  section?: AssessmentSection | null;
   isRequired?: boolean;
   displayOrder?: number;
   status?: AssignmentStatus;

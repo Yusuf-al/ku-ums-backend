@@ -1,4 +1,5 @@
 import {
+  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
 } from "../../../generated/prisma/client";
@@ -7,7 +8,7 @@ export interface IUpdateCourseAssessment {
   name?: string;
   type?: AssessmentType;
   maxMarks?: number;
-  weightPercentage?: number;
+  section?: AssessmentSection | null;
   isRequired?: boolean;
   displayOrder?: number;
   status?: AssignmentStatus;

@@ -1,26 +1,30 @@
 // courseResult.service.ts
 
 import {
+  AssessmentSection,
   AssessmentType,
   AttendanceStatus,
   Prisma,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { isSectionExempt, SECTION_LABELS } from "../../utils/assessmentSection";
 import {
   ATTENDANCE_BRACKETS,
-  BEST_OTHER_COUNT,
+  FINALIZE_BLOCKERS,
   GRADE_SCALE,
   PASS_MIN_GRADE_POINT,
+  RESULT_FLAGS,
   WEIGHTS,
 } from "../../utils/resultCalculate";
 import {
+  IAssessmentItem,
   IAttendanceBreakdown,
   IComputedCourseResult,
   IFinalizeCourseResultInput,
   IGenerateCourseResultInput,
   IGenerateCourseResultSummary,
-  IOtherAssessmentItem,
+  ISectionScore,
 } from "./result.interface";
 import { ListCourseResultsQuery } from "./result.validation";
 
@@ -63,10 +67,86 @@ export const calcGrade = (total: Prisma.Decimal) => {
   return { letterGrade: g!.letter, gradePoint: g!.point };
 };
 
-const clampRatio = (obtained: Prisma.Decimal, max: Prisma.Decimal) => {
-  if (max.lte(0)) return D(0);
-  const r = obtained.div(max);
-  return r.lt(0) ? D(0) : r.gt(1) ? D(1) : r;
+/** Scales a raw mark to `outOf`, keeping it within 0..outOf. */
+export const scaleMarks = (
+  obtained: DecimalInput,
+  max: DecimalInput,
+  outOf: number,
+): Prisma.Decimal => {
+  if (D(max).lte(0)) return D(0);
+  const capped = Prisma.Decimal.min(Prisma.Decimal.max(D(obtained), 0), max);
+  return capped.mul(outOf).div(max); // multiply first so 20/30 of 30 stays exact
+};
+
+export type SectionalComponent = {
+  id: string;
+  name: string;
+  type: AssessmentType;
+  section: AssessmentSection | null;
+  maxMarks: DecimalInput;
+  displayOrder: number;
+};
+
+/**
+ * Assessment slot (30 marks): every raw mark is scaled to 30, the best scaled
+ * mark of each section is taken and the two are averaged. A section without a
+ * mark counts as 0. Ties go to the lower displayOrder, then the name, which only
+ * affects the item shown as selected and never the marks.
+ */
+export const calcSectionalAssessment = (
+  components: SectionalComponent[],
+  markByComponent: Map<string, DecimalInput | null>,
+) => {
+  const scored = [...components]
+    .sort(
+      (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
+    )
+    .map((component) => {
+      const raw = markByComponent.get(component.id) ?? null;
+      return {
+        component,
+        raw,
+        scaled:
+          raw === null
+            ? D(0)
+            : scaleMarks(raw, component.maxMarks, WEIGHTS.ASSESSMENT),
+      };
+    });
+
+  const best = Object.values(AssessmentSection).map((section) => ({
+    section,
+    top: scored
+      .filter((s) => s.component.section === section && s.raw !== null)
+      .reduce<
+        (typeof scored)[number] | null
+      >((top, s) => (!top || s.scaled.gt(top.scaled) ? s : top), null),
+  }));
+
+  const selectedIds = new Set(best.map((b) => b.top?.component.id));
+
+  const items: IAssessmentItem[] = scored.map(({ component, raw, scaled }) => ({
+    componentId: component.id,
+    name: component.name,
+    type: component.type,
+    section: component.section,
+    obtained: raw === null ? null : D(raw).toNumber(),
+    maxMarks: D(component.maxMarks).toNumber(),
+    scaledMarks: round2(scaled).toNumber(),
+    selected: selectedIds.has(component.id),
+  }));
+
+  const sectionScores: ISectionScore[] = best.map(({ section, top }) => ({
+    section,
+    componentId: top?.component.id ?? null,
+    scaledMarks: round2(top?.scaled ?? D(0)).toNumber(),
+  }));
+
+  // unrounded: only the final total is rounded
+  const marks = best
+    .reduce((sum, b) => sum.add(b.top?.scaled ?? 0), D(0))
+    .div(best.length);
+
+  return { marks, items, sectionScores };
 };
 
 /* ------------------------------------------------------------------ */
@@ -177,17 +257,55 @@ const loadAndCompute = async (
   // 3) Assessment components + existing results/marks
   const components = await tx.courseAssessmentComponent.findMany({
     where: { offeredCourseId },
-    select: { id: true, name: true, type: true, maxMarks: true },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      section: true,
+      maxMarks: true,
+      displayOrder: true,
+      quiz: { select: { questions: { select: { marks: true } } } },
+    },
   });
 
   const finalComp = components.find(
     (c) => c.type === AssessmentType.FINAL_EXAM,
   );
-  const otherComps = components.filter(
-    (c) =>
-      c.type !== AssessmentType.FINAL_EXAM &&
-      c.type !== AssessmentType.ATTENDANCE,
-  );
+  const sectionalComps = components.filter((c) => !isSectionExempt(c.type));
+  const unassigned = sectionalComps.filter((c) => !c.section);
+
+  // Set-up problems, reported once for the course instead of on every student
+  const courseWarnings: string[] = [];
+  if (!finalComp)
+    courseWarnings.push("No FINAL_EXAM component defined for this course");
+  if (components.filter((c) => c.type === AssessmentType.FINAL_EXAM).length > 1)
+    courseWarnings.push(
+      `More than one FINAL_EXAM component; only "${finalComp!.name}" is used`,
+    );
+  if (unassigned.length)
+    courseWarnings.push(
+      `No section set for: ${unassigned.map((c) => c.name).join(", ")}. Set Section 1 or 2 before finalizing`,
+    );
+  for (const section of Object.values(AssessmentSection)) {
+    if (!sectionalComps.some((c) => c.section === section))
+      courseWarnings.push(
+        `${SECTION_LABELS[section]} has no assessment and counts as 0 for every student`,
+      );
+  }
+  if (components.some((c) => c.type === AssessmentType.MIDTERM))
+    courseWarnings.push("Midterm marks are not part of the result");
+  // Quiz marks are stored as the raw sum of question marks
+  for (const c of sectionalComps) {
+    if (!c.quiz?.questions.length) continue;
+    const quizTotal = c.quiz.questions.reduce(
+      (sum, q) => sum.add(D(q.marks as DecimalInput)),
+      D(0),
+    );
+    if (!quizTotal.eq(D(c.maxMarks as DecimalInput)))
+      courseWarnings.push(
+        `"${c.name}": quiz questions total ${quizTotal} but the assessment's max marks is ${c.maxMarks}, so scores are scaled against ${c.maxMarks}`,
+      );
+  }
 
   const existing = await tx.studentCourseResult.findMany({
     where: {
@@ -197,6 +315,10 @@ const loadAndCompute = async (
     select: {
       id: true,
       isFinalized: true,
+      totalMarks: true,
+      gradePoint: true,
+      letterGrade: true,
+      creditsEarned: true,
       enrollment: { select: { studentId: true } },
       assessmentMarks: {
         select: { assessmentComponentId: true, marksObtained: true },
@@ -250,20 +372,20 @@ const loadAndCompute = async (
 
       if (!finalComp) {
         missingFinal = true;
-        warnings.push("No FINAL_EXAM component defined for this course");
       } else {
         const obtained = markByComp.get(finalComp.id);
         if (obtained == null) {
           missingFinal = true;
           warnings.push("Final exam mark not entered");
         } else {
-          const max = D(finalComp.maxMarks as DecimalInput);
-          const obtainedD = D(obtained);
-          if (obtainedD.gt(max))
-            warnings.push("Final exam mark exceeds max; capped");
-          finalExamMarks = clampRatio(obtainedD, max).mul(WEIGHTS.FINAL_EXAM);
+          finalExamMarks = scaleMarks(
+            obtained,
+            finalComp.maxMarks as DecimalInput,
+            WEIGHTS.FINAL_EXAM,
+          );
         }
       }
+      if (missingFinal) warnings.push(RESULT_FLAGS.MISSING_FINAL_EXAM);
 
       // Attendance -> 10
       const a = attMap.get(studentId) ?? { attended: 0, counted: 0 };
@@ -271,43 +393,35 @@ const loadAndCompute = async (
       if (a.counted === 0)
         warnings.push("No marked attendance sessions; attendance marks = 0");
 
-      // Other assessments -> best two -> 30 (each slot worth 30/2 = 15)
-      const items: IOtherAssessmentItem[] = otherComps.map((c) => {
+      // Assessments -> average of the best score of each section -> 30
+      const {
+        marks: assessmentMarks,
+        items: assessments,
+        sectionScores,
+      } = calcSectionalAssessment(sectionalComps, markByComp);
+
+      for (const { section, componentId } of sectionScores) {
+        if (componentId) continue;
+        warnings.push(`No mark in ${SECTION_LABELS[section]}; it counts as 0`);
+      }
+      if (sectionScores.some((s) => !s.componentId))
+        warnings.push(RESULT_FLAGS.MISSING_SECTION_MARK);
+      if (unassigned.length) warnings.push(RESULT_FLAGS.UNASSIGNED_SECTION);
+
+      // maxMarks may have been lowered after marks were entered
+      for (const c of components) {
         const raw = markByComp.get(c.id);
-        const max = D(c.maxMarks as DecimalInput);
-        const obtained = raw == null ? D(0) : D(raw);
-
-        return {
-          componentId: c.id,
-          name: c.name,
-          type: c.type,
-          obtained: obtained.toNumber(),
-          maxMarks: max.toNumber(),
-          percentage: round2(clampRatio(obtained, max).mul(100)).toNumber(),
-          selected: false,
-        };
-      });
-
-      const ranked = [...items]
-        .sort((x, y) => y.percentage - x.percentage)
-        .slice(0, BEST_OTHER_COUNT);
-      ranked.forEach((r) => (r.selected = true));
-
-      if (items.length < BEST_OTHER_COUNT)
-        warnings.push(
-          `Only ${items.length} other assessment(s) defined; missing slots score 0`,
-        );
-
-      const perSlot = D(WEIGHTS.OTHER).div(BEST_OTHER_COUNT);
-      const otherMarks = ranked.reduce(
-        (sum, r) =>
-          sum.add(clampRatio(D(r.obtained), D(r.maxMarks)).mul(perSlot)),
-        D(0),
-      );
+        if (
+          raw != null &&
+          (c.id === finalComp?.id || c.section) &&
+          D(raw).gt(D(c.maxMarks as DecimalInput))
+        )
+          warnings.push(`${c.name} mark exceeds max marks; capped`);
+      }
 
       // Total
       const total = round2(
-        finalExamMarks.add(attendance.marks).add(otherMarks),
+        finalExamMarks.add(attendance.marks).add(assessmentMarks),
       );
       const { letterGrade, gradePoint } = calcGrade(total);
       const creditsEarned = D(gradePoint).gte(PASS_MIN_GRADE_POINT)
@@ -324,14 +438,15 @@ const loadAndCompute = async (
         offeredCourseId,
         finalExamMarks: round2(finalExamMarks).toNumber(),
         attendance,
-        otherAssessmentMarks: round2(otherMarks).toNumber(),
-        otherAssessments: items,
+        assessmentMarks: round2(assessmentMarks).toNumber(),
+        sectionScores,
+        assessments,
         totalMarks: total.toNumber(),
         letterGrade,
         gradePoint,
         creditsEarned: creditsEarned.toNumber(),
         isFinalized: false,
-        warnings: missingFinal ? [...warnings, "MISSING_FINAL_EXAM"] : warnings,
+        warnings,
       };
     },
   );
@@ -345,7 +460,13 @@ const loadAndCompute = async (
 
   computed.sort((a, b) => a.studentUID.localeCompare(b.studentUID));
 
-  return { computed, existingByStudent, skippedNoEnrollment, offeredCourse };
+  return {
+    computed,
+    existingByStudent,
+    skippedNoEnrollment,
+    offeredCourse,
+    courseWarnings,
+  };
 };
 
 /* ------------------------------------------------------------------ */
@@ -374,6 +495,7 @@ const generateCourseResults = async (
         existingByStudent,
         skippedNoEnrollment,
         offeredCourse,
+        courseWarnings,
       } = await loadAndCompute(tx, offeredCourseId, studentIds);
 
       const skippedFinalized: string[] = [];
@@ -388,14 +510,29 @@ const generateCourseResults = async (
         if (prev?.isFinalized && !overwriteFinalized) {
           skippedFinalized.push(r.studentId);
           r.isFinalized = true;
-          r.warnings.push("ALREADY_FINALIZED");
+          r.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
+
+          // Show the recorded result, not today's recalculation of it
+          const recordedTotal = Number(prev.totalMarks ?? 0);
+          if (recordedTotal !== r.totalMarks)
+            r.warnings.unshift(
+              `Finalized at ${recordedTotal}; current marks and rules give ${r.totalMarks}`,
+            );
+          r.totalMarks = recordedTotal;
+          r.gradePoint = Number(prev.gradePoint ?? 0);
+          r.letterGrade = prev.letterGrade ?? r.letterGrade;
+          r.creditsEarned = Number(prev.creditsEarned ?? 0);
           continue;
         }
 
         const canFinalize =
-          finalize && !r.warnings.includes("MISSING_FINAL_EXAM");
+          finalize && !r.warnings.some((w) => FINALIZE_BLOCKERS.includes(w));
         if (finalize && !canFinalize)
-          r.warnings.push("Not finalized: final exam mark missing");
+          r.warnings.push(
+            r.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM)
+              ? "Not finalized: final exam mark missing"
+              : "Not finalized: some assessments have no section",
+          );
         r.isFinalized = canFinalize;
 
         if (dryRun) continue;
@@ -433,6 +570,7 @@ const generateCourseResults = async (
         finalized,
         skippedFinalized,
         skippedNoEnrollment,
+        courseWarnings,
         results: computed,
       };
     },
@@ -446,21 +584,15 @@ const finalizeCourseResults = async (
   offeredCourseId: string,
   input: IFinalizeCourseResultInput,
 ) => {
-  await assertTeacherAssigned(teacherId, offeredCourseId);
+  // Recalculate first: a stored draft may predate the latest marks, sections or
+  // grading rule, and the same blockers have to apply here.
+  const { finalized } = await generateCourseResults(
+    teacherId,
+    offeredCourseId,
+    { studentIds: input.studentIds, finalize: true },
+  );
 
-  const res = await prisma.studentCourseResult.updateMany({
-    where: {
-      offeredCourseId,
-      isFinalized: false,
-      totalMarks: { not: null },
-      ...(input.studentIds
-        ? { enrollment: { studentId: { in: input.studentIds } } }
-        : {}),
-    },
-    data: { isFinalized: true, finalizedAt: new Date() },
-  });
-
-  return { offeredCourseId, finalized: res.count };
+  return { offeredCourseId, finalized };
 };
 
 // GET /:offeredCourseId/results  (teacher)

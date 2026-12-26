@@ -325,7 +325,7 @@ const getStudentRegisteredCourse = async (studentId: string) => {
                 id: true,
                 name: true,
                 maxMarks: true,
-                weightPercentage: true,
+                section: true,
                 status: true,
                 type: true,
                 studentMarks: {
@@ -357,7 +357,6 @@ const getStudentRegisteredCourse = async (studentId: string) => {
         return {
           ...assessment,
           maxMarks: Number(assessment.maxMarks),
-          weightPercentage: Number(assessment.weightPercentage),
           myMark: mark
             ? {
                 marksObtained: Number(mark.marksObtained),

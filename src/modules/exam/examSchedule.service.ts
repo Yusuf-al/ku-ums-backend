@@ -11,6 +11,7 @@ import { prisma } from "../../lib/prisma";
 import {
   ICreateExamSchedule,
   IExamCourse,
+  IExamRoomInfo,
   IGenerateExamRoutine,
   IPlannedSession,
   IUpsertCalendarDays,
@@ -18,8 +19,10 @@ import {
 import {
   DEFAULT_EXAM_SHIFTS,
   ENROLLED_REGISTRATION_STATUSES,
+  EXAM_ROOM_TYPES,
   EXAM_TRANSACTION_OPTIONS,
   EXAMINABLE_COURSE_STATUSES,
+  UNUSABLE_ROOM_STATUSES,
 } from "../../utils/examSchedule.constant";
 import {
   toClock,
@@ -118,6 +121,34 @@ const toExamCourse = (row: CourseRow): IExamCourse => ({
   ),
 });
 
+// Exam rooms are the university's classrooms
+const roomSelect = {
+  id: true,
+  roomNo: true,
+  roomType: true,
+  status: true,
+  capacity: true,
+  academicBuilding: { select: { code: true } },
+} satisfies Prisma.ClassroomSelect;
+
+type RoomRow = Prisma.ClassroomGetPayload<{ select: typeof roomSelect }>;
+
+const toExamRoom = (row: RoomRow): IExamRoomInfo => ({
+  id: row.id,
+  buildingNumber: row.academicBuilding.code,
+  roomNumber: row.roomNo,
+  capacity: row.capacity ?? 0,
+  isActive:
+    !!row.capacity &&
+    EXAM_ROOM_TYPES.includes(row.roomType) &&
+    !UNUSABLE_ROOM_STATUSES.includes(row.status),
+});
+
+const getExamRooms = async (tx: Tx) => {
+  const rows = await tx.classroom.findMany({ select: roomSelect });
+  return rows.map(toExamRoom);
+};
+
 const getCurrentTerm = async (tx: Tx) => {
   const term = await tx.academicTerm.findFirst({
     where: { isCurrent: true },
@@ -180,7 +211,7 @@ const loadContext = async (tx: Tx) => {
 };
 
 const sessionInclude = {
-  room: true,
+  room: { select: roomSelect },
   courses: { include: { offeredCourse: { select: courseSelect } } },
 } satisfies Prisma.ExamSessionInclude;
 
@@ -190,6 +221,8 @@ type SessionRow = Prisma.ExamSessionGetPayload<{
 
 // Student IDs stay on the server; clients only get counts
 const toSessionDto = (session: SessionRow) => {
+  const { id, buildingNumber, roomNumber, capacity } = toExamRoom(session.room);
+
   const courses = session.courses.map((item) => ({
     offeredCourseId: item.offeredCourseId,
     examType: item.examType,
@@ -208,12 +241,7 @@ const toSessionDto = (session: SessionRow) => {
     examDate: toDateString(session.examDate),
     startTime: toClock(session.startTime),
     endTime: toClock(session.endTime),
-    room: {
-      id: session.room.id,
-      buildingNumber: session.room.buildingNumber,
-      roomNumber: session.room.roomNumber,
-      capacity: session.room.capacity,
-    },
+    room: { id, buildingNumber, roomNumber, capacity },
     studentCount: new Set(
       session.courses.flatMap((item) =>
         item.offeredCourse.studentRegistrations.map(
@@ -240,30 +268,17 @@ const getScheduleOptions = async (role: UserRole) => {
 
   const term = await getCurrentTerm(prisma);
 
-  const [courses, rooms] = await Promise.all([
-    prisma.offeredCourse.findMany({
-      where: { termId: term.id, status: { in: EXAMINABLE_COURSE_STATUSES } },
-      select: {
-        ...courseSelect,
-        examSessionCourses: { select: { examType: true } },
-      },
-      orderBy: { course: { courseCode: "asc" } },
-    }),
-    prisma.examRoom.findMany({
-      where: { isActive: true },
-      orderBy: [{ buildingNumber: "asc" }, { roomNumber: "asc" }],
-      select: {
-        id: true,
-        buildingNumber: true,
-        roomNumber: true,
-        capacity: true,
-      },
-    }),
-  ]);
+  const courses = await prisma.offeredCourse.findMany({
+    where: { termId: term.id, status: { in: EXAMINABLE_COURSE_STATUSES } },
+    select: {
+      ...courseSelect,
+      examSessionCourses: { select: { examType: true } },
+    },
+    orderBy: { course: { courseCode: "asc" } },
+  });
 
   return {
     term,
-    rooms,
     courses: courses.map((row) => ({
       id: row.id,
       courseCode: row.course.courseCode,
@@ -350,11 +365,17 @@ const createExamSchedule = async (
 
     assertRule(getCalendarError(calendar, slot.date), "bad");
 
-    const room = await tx.examRoom.findUnique({
+    const classroom = await tx.classroom.findUnique({
       where: { id: payload.roomId },
+      select: roomSelect,
     });
-    if (!room || !room.isActive) {
-      throw AppError.notFound("Active exam room not found");
+    if (!classroom) throw AppError.notFound("Classroom not found");
+
+    const room = toExamRoom(classroom);
+    if (!room.isActive) {
+      throw AppError.badRequest(
+        "This classroom cannot hold exams. Check its capacity, room type and status",
+      );
     }
 
     assertRule(getRoomError(room, [course], slot, sessions), "conflict");
@@ -422,8 +443,12 @@ const generateExamRoutine = async (
       );
     }
 
-    const rooms = await tx.examRoom.findMany({ where: { isActive: true } });
-    if (!rooms.length) throw AppError.badRequest("No active exam rooms");
+    const rooms = (await getExamRooms(tx)).filter((r) => r.isActive);
+    if (!rooms.length) {
+      throw AppError.badRequest(
+        "No classroom can hold exams. Set a capacity on your classrooms",
+      );
+    }
 
     const from = payload.startDate ?? todayString();
     const to = payload.endDate ?? term.endDate;
@@ -503,7 +528,7 @@ const generateExamRoutine = async (
 /** Registrations and the calendar may have changed since the draft was made. */
 const publishSessions = async (tx: Tx, ids: string[]) => {
   const { calendar, sessions } = await loadContext(tx);
-  const rooms = await tx.examRoom.findMany();
+  const rooms = await getExamRooms(tx);
 
   for (const id of ids) {
     const session = sessions.find((s) => s.id === id);
@@ -723,7 +748,7 @@ const getMyExamRoutine = async (studentId: string | undefined) => {
       examSession: { status: ExamScheduleStatus.PUBLISHED },
     },
     include: {
-      examSession: { include: { room: true } },
+      examSession: { include: { room: { select: roomSelect } } },
       offeredCourse: {
         select: {
           course: { select: { courseCode: true, title: true } },
@@ -744,8 +769,8 @@ const getMyExamRoutine = async (studentId: string | undefined) => {
     startTime: toClock(examSession.startTime),
     endTime: toClock(examSession.endTime),
     room: {
-      buildingNumber: examSession.room.buildingNumber,
-      roomNumber: examSession.room.roomNumber,
+      buildingNumber: examSession.room.academicBuilding.code,
+      roomNumber: examSession.room.roomNo,
     },
     course: offeredCourse.course,
     discipline: offeredCourse.discipline,

@@ -1,4 +1,5 @@
 // courseResult.interface.ts
+import { AssessmentSection } from "../../../generated/prisma/client";
 
 export interface IAuthUser {
   id: string; // user id
@@ -29,14 +30,21 @@ export interface IAttendanceBreakdown {
   marks: number; // 0-10
 }
 
-export interface IOtherAssessmentItem {
+export interface IAssessmentItem {
   componentId: string;
   name: string;
   type: string;
-  obtained: number;
+  section: AssessmentSection | null; // null = legacy component, not counted
+  obtained: number | null; // raw mark; null = not entered
   maxMarks: number;
-  percentage: number; // 0-100
-  selected: boolean; // part of best-two
+  scaledMarks: number; // raw mark scaled to 30
+  selected: boolean; // best score of its section
+}
+
+export interface ISectionScore {
+  section: AssessmentSection;
+  componentId: string | null; // null = no mark in this section
+  scaledMarks: number; // 0-30
 }
 
 export interface IComputedCourseResult {
@@ -48,8 +56,9 @@ export interface IComputedCourseResult {
 
   finalExamMarks: number; // out of 60
   attendance: IAttendanceBreakdown; // out of 10
-  otherAssessmentMarks: number; // out of 30
-  otherAssessments: IOtherAssessmentItem[];
+  assessmentMarks: number; // out of 30, average of the two section scores
+  sectionScores: ISectionScore[];
+  assessments: IAssessmentItem[];
 
   totalMarks: number; // out of 100
   letterGrade: string;
@@ -74,5 +83,6 @@ export interface IGenerateCourseResultSummary {
   finalized: number;
   skippedFinalized: string[]; // studentIds
   skippedNoEnrollment: string[]; // studentIds
+  courseWarnings: string[]; // set-up problems that affect every student
   results: IComputedCourseResult[];
 }

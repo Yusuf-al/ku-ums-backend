@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  AssessmentSection,
   AssessmentType,
   AssignmentStatus,
   DesignationType,
@@ -85,10 +86,8 @@ export const createCourseAssessmentSchema = z.object({
     .positive("Maximum marks must be greater than zero")
     .max(9999.99, "Maximum marks cannot exceed 9999.99"),
 
-  weightPercentage: z.coerce
-    .number()
-    .positive("Weight percentage must be greater than zero")
-    .max(100, "Weight percentage cannot exceed 100"),
+  // required for sectional types, null for exempt ones (see resolveSection)
+  section: z.enum(AssessmentSection).nullable().optional(),
 
   isRequired: z.boolean().optional().default(true),
 

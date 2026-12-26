@@ -4,6 +4,7 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { isSectionExempt, resolveSection } from "../../utils/assessmentSection";
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = async (assessmentId: string) => {
@@ -97,7 +98,6 @@ const getAssessmentData = async (assessmentId: string) => {
     assessment: {
       ...assessmentData,
       maxMarks: Number(assessmentData.maxMarks),
-      weightPercentage: Number(assessmentData.weightPercentage),
     },
     offeredCourse: offeredCourseData,
     students,
@@ -114,6 +114,8 @@ const updateAssessmentData = async (
     select: {
       id: true,
       createdById: true,
+      type: true,
+      section: true,
     },
   });
 
@@ -128,13 +130,22 @@ const updateAssessmentData = async (
     );
   }
 
+  // Validate the type/section pair as it will be after this update. Switching to
+  // an exempt type drops the old section unless the client sent one explicitly.
+  const nextType = payload.type ?? assessment.type;
+  const currentSection = isSectionExempt(nextType) ? null : assessment.section;
+  const section = resolveSection(
+    nextType,
+    payload.section === undefined ? currentSection : payload.section,
+  );
+
   const updatedAssessment = await prisma.courseAssessmentComponent.update({
     where: { id: assessmentId },
     data: {
       name: payload.name,
       type: payload.type as AssessmentType,
       maxMarks: payload.maxMarks,
-      weightPercentage: payload.weightPercentage,
+      section,
       isRequired: payload.isRequired,
       displayOrder: payload.displayOrder,
       status: payload.status as AssignmentStatus,
@@ -283,6 +294,7 @@ const getTeacherCreatedAssignments = async (userId: string) => {
       id: true,
       name: true,
       type: true,
+      section: true,
       maxMarks: true,
       status: true,
 

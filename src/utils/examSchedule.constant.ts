@@ -2,6 +2,8 @@
 
 import {
   OfferedCourseStatus,
+  RoomStatus,
+  RoomType,
   TermRegistrationStatus,
 } from "../../generated/prisma/client";
 
@@ -13,6 +15,18 @@ export const EXAM_UTC_OFFSET = "+06:00";
 export const EXAM_WEEKEND_DAYS: number[] = [5, 6];
 
 export const MAX_DISCIPLINES_PER_SESSION = 3;
+
+// Which classrooms can hold an exam. OCCUPIED is only a present-moment state.
+export const EXAM_ROOM_TYPES: RoomType[] = [
+  RoomType.CLASSROOM,
+  RoomType.SEMINAR_ROOM,
+  RoomType.AUDITORIUM,
+];
+
+export const UNUSABLE_ROOM_STATUSES: RoomStatus[] = [
+  RoomStatus.UNDER_MAINTENANCE,
+  RoomStatus.UNAVAILABLE,
+];
 
 export const DEFAULT_EXAM_SHIFTS = [
   { startTime: "10:00", endTime: "13:00" },
