@@ -8,14 +8,25 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { computeTotals, round2, toNum } from "../../utils/grading";
 import {
+  buildPaginationMeta,
+  calculatePagination,
+} from "../../utils/paginationHelper";
+import {
   assertTermAllows,
   lockEnrollments,
   lockTerm,
 } from "../../utils/termLifecycle";
 import {
+  countByStatus,
+  filterByStatus,
+  filterStudents,
+  getFilterOptions,
+} from "./resultReview.filter";
+import {
   IDisciplineProgress,
   IReviewCourse,
   IReviewer,
+  IReviewQuery,
   IReviewStudent,
 } from "./resultReview.interface";
 import {
@@ -113,6 +124,7 @@ const toReviewStudent = (
     name: enrollment.student.user.name,
     academicYear: registration?.academicYear ?? null,
     academicTerm: registration?.academicRegTerm ?? null,
+    admissionSession: enrollment.student.admissionSession,
     reviewStatus: enrollment.reviewStatus,
     reviewedBy: names.get(enrollment.reviewedById ?? "") ?? null,
     reviewedAt: enrollment.reviewedAt,
@@ -128,6 +140,7 @@ const toReviewStudent = (
           })),
         ).gpa
       : null,
+    matchedCourseCodes: [],
   };
 };
 
@@ -230,11 +243,15 @@ const getOverview = async (termId: string) => {
 /**
  * One discipline's results, student by student. Staff always get their own
  * discipline. The super admin picks one, once every discipline is handed over.
+ *
+ * The filters only narrow down `students`. The summary and `canSubmit` always
+ * cover the whole discipline: hidden students must not be submitted unnoticed.
  */
 const getDisciplineReview = async (
   reviewer: IReviewer,
   termId: string,
   requestedDisciplineId?: string,
+  query: IReviewQuery = {},
 ) => {
   const term = await findTerm(termId);
   let disciplineId: string;
@@ -277,7 +294,21 @@ const getDisciplineReview = async (
     submission?.submittedById ?? null,
     ...enrollments.map((e) => e.reviewedById),
   ]);
-  const students = enrollments.map((e) => toReviewStudent(e, names));
+  const allStudents = enrollments.map((e) => toReviewStudent(e, names));
+
+  const filterOptions = getFilterOptions(allStudents);
+  const matching = filterStudents(allStudents, query, filterOptions);
+  const students = filterByStatus(matching, query.status);
+
+  const pagination = query.limit
+    ? calculatePagination(query)
+    : { page: 1, limit: Math.max(students.length, 1) };
+  const { limit } = pagination;
+  // Approving the last student of the last page must not leave an empty page
+  const page = Math.min(
+    pagination.page,
+    Math.max(Math.ceil(students.length / limit), 1),
+  );
 
   return {
     term,
@@ -289,9 +320,13 @@ const getDisciplineReview = async (
     canSubmit:
       !term.resultsPublishedAt &&
       submission?.status !== DisciplineResultStatus.SUBMITTED &&
-      students.length > 0 &&
-      students.every((s) => s.reviewStatus === ResultReviewStatus.APPROVED),
-    students,
+      allStudents.length > 0 &&
+      allStudents.every((s) => s.reviewStatus === ResultReviewStatus.APPROVED),
+    summary: countByStatus(allStudents), // the whole discipline
+    statusCounts: countByStatus(matching), // within the filters
+    filterOptions,
+    students: students.slice((page - 1) * limit, page * limit),
+    meta: buildPaginationMeta(students.length, { page, limit }),
   };
 };
 

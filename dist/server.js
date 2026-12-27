@@ -18431,6 +18431,7 @@ var reviewSelect = (termId) => ({
   student: {
     select: {
       studentId: true,
+      admissionSession: true,
       disciplineId: true,
       user: { select: { name: true } },
       termRegistrations: {
@@ -25814,6 +25815,78 @@ function deriveStanding(cgpa) {
   return AcademicStanding.GOOD_STANDING;
 }
 
+// src/modules/resultReview/resultReview.filter.ts
+var normalize = (text2) => text2.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+var distinct = (values) => [...new Set(values.filter((value) => !!value))].sort(
+  (a3, b2) => a3.localeCompare(b2, void 0, { numeric: true })
+);
+var isReady = (student) => student.reviewStatus !== ResultReviewStatus.APPROVED && !student.blockers.length;
+var getFilterOptions = (students) => {
+  const courses = new Map(
+    students.flatMap((s2) => s2.courses.map((c) => [c.courseCode, c.title]))
+  );
+  return {
+    academicYears: distinct(students.map((s2) => s2.academicYear)),
+    academicTerms: distinct(students.map((s2) => s2.academicTerm)),
+    admissionSessions: distinct(students.map((s2) => s2.admissionSession)),
+    courses: distinct([...courses.keys()]).map((courseCode) => ({
+      courseCode,
+      title: courses.get(courseCode) ?? ""
+    }))
+  };
+};
+var filterStudents = (students, query, options) => {
+  const known = (value, values) => value && values.includes(value) ? value : void 0;
+  const year = known(query.academicYear, options.academicYears);
+  const term = known(query.academicTerm, options.academicTerms);
+  const session = known(query.admissionSession, options.admissionSessions);
+  const courseCode = known(
+    query.courseCode,
+    options.courses.map((course) => course.courseCode)
+  );
+  const keyword = normalize(query.searchTerm ?? "");
+  return students.flatMap((student) => {
+    if (year && student.academicYear !== year) return [];
+    if (term && student.academicTerm !== term) return [];
+    if (session && student.admissionSession !== session) return [];
+    const found = keyword ? student.courses.filter(
+      (course) => [
+        course.courseCode,
+        course.title,
+        `${course.courseCode}${course.title}`
+      ].some((text2) => normalize(text2).includes(keyword))
+    ) : [];
+    const isPersonFound = [student.name, student.studentId].some(
+      (text2) => normalize(text2).includes(keyword)
+    );
+    if (keyword && !found.length && !isPersonFound) return [];
+    const selected = student.courses.filter((c) => c.courseCode === courseCode);
+    if (courseCode && !selected.length) return [];
+    return [
+      {
+        ...student,
+        matchedCourseCodes: (courseCode ? selected : found).map(
+          (course) => course.courseCode
+        )
+      }
+    ];
+  });
+};
+var countByStatus = (students) => ({
+  ALL: students.length,
+  READY: students.filter(isReady).length,
+  PENDING: students.filter((s2) => s2.reviewStatus === "PENDING").length,
+  RETURNED: students.filter((s2) => s2.reviewStatus === "RETURNED").length,
+  APPROVED: students.filter((s2) => s2.reviewStatus === "APPROVED").length
+});
+var filterByStatus = (students, status) => {
+  if (status === "READY") return students.filter(isReady);
+  if (status && Object.hasOwn(ResultReviewStatus, status)) {
+    return students.filter((student) => student.reviewStatus === status);
+  }
+  return students;
+};
+
 // src/modules/resultReview/resultReview.service.ts
 var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
 var nullable = (value) => value === null ? null : toNum(value);
@@ -25881,6 +25954,7 @@ var toReviewStudent = (enrollment, names) => {
     name: enrollment.student.user.name,
     academicYear: registration?.academicYear ?? null,
     academicTerm: registration?.academicRegTerm ?? null,
+    admissionSession: enrollment.student.admissionSession,
     reviewStatus: enrollment.reviewStatus,
     reviewedBy: names.get(enrollment.reviewedById ?? "") ?? null,
     reviewedAt: enrollment.reviewedAt,
@@ -25893,7 +25967,8 @@ var toReviewStudent = (enrollment, names) => {
         credits: c.credits,
         creditsEarned: 0
       }))
-    ).gpa : null
+    ).gpa : null,
+    matchedCourseCodes: []
   };
 };
 var getDisciplineProgress = async (tx, termId) => {
@@ -25972,7 +26047,7 @@ var getOverview = async (termId) => {
     isPublished: !!term.resultsPublishedAt
   };
 };
-var getDisciplineReview = async (reviewer, termId, requestedDisciplineId) => {
+var getDisciplineReview = async (reviewer, termId, requestedDisciplineId, query = {}) => {
   const term = await findTerm(termId);
   let disciplineId;
   if (reviewer.role === UserRole.STAFF) {
@@ -26007,7 +26082,16 @@ var getDisciplineReview = async (reviewer, termId, requestedDisciplineId) => {
     submission?.submittedById ?? null,
     ...enrollments.map((e) => e.reviewedById)
   ]);
-  const students = enrollments.map((e) => toReviewStudent(e, names));
+  const allStudents = enrollments.map((e) => toReviewStudent(e, names));
+  const filterOptions = getFilterOptions(allStudents);
+  const matching = filterStudents(allStudents, query, filterOptions);
+  const students = filterByStatus(matching, query.status);
+  const pagination = query.limit ? calculatePagination(query) : { page: 1, limit: Math.max(students.length, 1) };
+  const { limit } = pagination;
+  const page = Math.min(
+    pagination.page,
+    Math.max(Math.ceil(students.length / limit), 1)
+  );
   return {
     term,
     discipline,
@@ -26015,8 +26099,14 @@ var getDisciplineReview = async (reviewer, termId, requestedDisciplineId) => {
     submittedBy: names.get(submission?.submittedById ?? "") ?? null,
     submittedAt: submission?.submittedAt ?? null,
     remarks: submission?.remarks ?? null,
-    canSubmit: !term.resultsPublishedAt && submission?.status !== DisciplineResultStatus.SUBMITTED && students.length > 0 && students.every((s2) => s2.reviewStatus === ResultReviewStatus.APPROVED),
-    students
+    canSubmit: !term.resultsPublishedAt && submission?.status !== DisciplineResultStatus.SUBMITTED && allStudents.length > 0 && allStudents.every((s2) => s2.reviewStatus === ResultReviewStatus.APPROVED),
+    summary: countByStatus(allStudents),
+    // the whole discipline
+    statusCounts: countByStatus(matching),
+    // within the filters
+    filterOptions,
+    students: students.slice((page - 1) * limit, page * limit),
+    meta: buildPaginationMeta(students.length, { page, limit })
   };
 };
 var decideOnStudent = async (reviewer, termId, enrollmentId, decide2) => {
@@ -26702,6 +26792,9 @@ var reviewerOf = (req) => ({
   role: req.user.role,
   disciplineId: req.user.disciplineId
 });
+var textQuery = (req) => Object.fromEntries(
+  Object.entries(req.query).filter(([, value]) => typeof value === "string")
+);
 var getOverview2 = catchAsync(
   async (req, res, next) => {
     const result = await resultReviewService.getOverview(
@@ -26717,11 +26810,12 @@ var getOverview2 = catchAsync(
 );
 var getDisciplineReview2 = catchAsync(
   async (req, res, next) => {
-    const { disciplineId } = req.query;
+    const { disciplineId, ...query } = textQuery(req);
     const result = await resultReviewService.getDisciplineReview(
       reviewerOf(req),
       req.params.termId,
-      typeof disciplineId === "string" ? disciplineId : void 0
+      disciplineId,
+      query
     );
     sendResponse(res, {
       success: true,

@@ -34,6 +34,7 @@ export interface IReviewStudent {
   name: string;
   academicYear: string | null;
   academicTerm: string | null;
+  admissionSession: string | null;
   reviewStatus: ResultReviewStatus;
   reviewedBy: string | null;
   reviewedAt: Date | null;
@@ -41,7 +42,31 @@ export interface IReviewStudent {
   blockers: string[]; // why the student cannot be approved yet
   courses: IReviewCourse[];
   termGpa: number | null; // provisional; null until every course is finalized
+  matchedCourseCodes: string[]; // courses the search or course filter found
 }
+
+export interface IReviewQuery {
+  searchTerm?: string; // student name or ID, course code or title
+  academicYear?: string;
+  academicTerm?: string;
+  admissionSession?: string;
+  courseCode?: string;
+  status?: string; // a ResultReviewStatus, or READY = can be approved now
+  page?: string;
+  limit?: string; // without it every student is returned
+}
+
+export interface IReviewFilterOptions {
+  academicYears: string[];
+  academicTerms: string[];
+  admissionSessions: string[];
+  courses: { courseCode: string; title: string }[];
+}
+
+export type IReviewStatusCounts = Record<
+  "ALL" | "READY" | ResultReviewStatus,
+  number
+>;
 
 export interface IDisciplineProgress {
   discipline: { id: string; name: string; code: string };

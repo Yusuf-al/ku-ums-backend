@@ -42,6 +42,7 @@ export const reviewSelect = (termId: string) =>
     student: {
       select: {
         studentId: true,
+        admissionSession: true,
         disciplineId: true,
         user: { select: { name: true } },
         termRegistrations: {

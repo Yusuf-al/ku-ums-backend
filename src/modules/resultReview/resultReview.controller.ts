@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import { IReviewer } from "./resultReview.interface";
+import { IReviewer, IReviewQuery } from "./resultReview.interface";
 import { resultReviewService } from "./resultReview.service";
 
 const reviewerOf = (req: Request): IReviewer => ({
@@ -10,6 +10,12 @@ const reviewerOf = (req: Request): IReviewer => ({
   role: req.user.role,
   disciplineId: req.user.disciplineId,
 });
+
+/** Repeated parameters arrive as arrays; only plain text is a filter */
+const textQuery = (req: Request): Record<string, string | undefined> =>
+  Object.fromEntries(
+    Object.entries(req.query).filter(([, value]) => typeof value === "string"),
+  ) as Record<string, string>;
 
 const getOverview = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -28,11 +34,12 @@ const getOverview = catchAsync(
 
 const getDisciplineReview = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const { disciplineId } = req.query;
+    const { disciplineId, ...query } = textQuery(req);
     const result = await resultReviewService.getDisciplineReview(
       reviewerOf(req),
       req.params.termId as string,
-      typeof disciplineId === "string" ? disciplineId : undefined,
+      disciplineId,
+      query as IReviewQuery,
     );
 
     sendResponse(res, {
