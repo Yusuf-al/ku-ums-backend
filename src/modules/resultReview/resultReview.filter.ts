@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { ResultReviewStatus } from "../../../generated/prisma/client";
 import {
   IReviewFilterOptions,
@@ -19,6 +20,33 @@ const distinct = (values: (string | null)[]) =>
 const isReady = (student: IReviewStudent) =>
   student.reviewStatus !== ResultReviewStatus.APPROVED &&
   !student.blockers.length;
+
+/**
+ * Fingerprint of the results a reviewer has on screen. "Approve and submit all"
+ * sends it back, so results that changed in the meantime are never approved unseen.
+ */
+export const getReviewToken = (students: IReviewStudent[]) =>
+  createHash("sha256")
+    .update(
+      JSON.stringify(
+        students
+          .map((student) => [
+            student.enrollmentId,
+            student.blockers,
+            student.courses.map((course) => [
+              course.courseCode,
+              course.isFinalized,
+              course.finalExamMarks,
+              course.attendanceMarks,
+              course.totalMarks,
+              course.gradePoint,
+              course.letterGrade,
+            ]),
+          ])
+          .sort(([a], [b]) => String(a).localeCompare(String(b))),
+      ),
+    )
+    .digest("hex");
 
 /** Only values that really occur, so no filter leads to an empty list by itself */
 export const getFilterOptions = (

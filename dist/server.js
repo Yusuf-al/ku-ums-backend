@@ -25816,11 +25816,29 @@ function deriveStanding(cgpa) {
 }
 
 // src/modules/resultReview/resultReview.filter.ts
+import { createHash } from "crypto";
 var normalize = (text2) => text2.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 var distinct = (values) => [...new Set(values.filter((value) => !!value))].sort(
   (a3, b2) => a3.localeCompare(b2, void 0, { numeric: true })
 );
 var isReady = (student) => student.reviewStatus !== ResultReviewStatus.APPROVED && !student.blockers.length;
+var getReviewToken = (students) => createHash("sha256").update(
+  JSON.stringify(
+    students.map((student) => [
+      student.enrollmentId,
+      student.blockers,
+      student.courses.map((course) => [
+        course.courseCode,
+        course.isFinalized,
+        course.finalExamMarks,
+        course.attendanceMarks,
+        course.totalMarks,
+        course.gradePoint,
+        course.letterGrade
+      ])
+    ]).sort(([a3], [b2]) => String(a3).localeCompare(String(b2)))
+  )
+).digest("hex");
 var getFilterOptions = (students) => {
   const courses = new Map(
     students.flatMap((s2) => s2.courses.map((c) => [c.courseCode, c.title]))
@@ -26027,6 +26045,7 @@ var termSelect = {
   termNo: true,
   academicSession: true,
   status: true,
+  isCurrent: true,
   resultsPublishedAt: true
 };
 var findTerm = async (termId) => {
@@ -26100,6 +26119,7 @@ var getDisciplineReview = async (reviewer, termId, requestedDisciplineId, query 
     submittedAt: submission?.submittedAt ?? null,
     remarks: submission?.remarks ?? null,
     canSubmit: !term.resultsPublishedAt && submission?.status !== DisciplineResultStatus.SUBMITTED && allStudents.length > 0 && allStudents.every((s2) => s2.reviewStatus === ResultReviewStatus.APPROVED),
+    reviewToken: getReviewToken(allStudents),
     summary: countByStatus(allStudents),
     // the whole discipline
     statusCounts: countByStatus(matching),
@@ -26185,21 +26205,37 @@ var returnStudent = async (reviewer, termId, enrollmentId, resultIds, remarks3) 
     select: { id: true, reviewStatus: true }
   });
 });
+var lockForSubmission = async (tx, termId, disciplineId) => {
+  const term = await lockTerm(tx, termId, "UPDATE");
+  assertTermAllows(term, "RESULTS");
+  if (term.resultsPublishedAt) {
+    throw AppError_default.conflict("Results of this term are already published");
+  }
+  const submission = await tx.disciplineTermResult.findUnique({
+    where: { termId_disciplineId: { termId, disciplineId } }
+  });
+  if (submission?.status === DisciplineResultStatus.SUBMITTED) {
+    throw AppError_default.conflict("Your discipline's results are already submitted");
+  }
+  return term;
+};
+var markSubmitted = (tx, termId, disciplineId, userId) => {
+  const data = {
+    status: DisciplineResultStatus.SUBMITTED,
+    submittedById: userId,
+    submittedAt: /* @__PURE__ */ new Date(),
+    remarks: null
+  };
+  return tx.disciplineTermResult.upsert({
+    where: { termId_disciplineId: { termId, disciplineId } },
+    create: { termId, disciplineId, ...data },
+    update: data
+  });
+};
 var submitDiscipline = async (reviewer, termId) => {
   const disciplineId = staffDiscipline(reviewer);
   return prisma.$transaction(async (tx) => {
-    const term = await lockTerm(tx, termId, "UPDATE");
-    assertTermAllows(term, "RESULTS");
-    if (term.resultsPublishedAt) {
-      throw AppError_default.conflict("Results of this term are already published");
-    }
-    const key = { termId_disciplineId: { termId, disciplineId } };
-    const submission = await tx.disciplineTermResult.findUnique({ where: key });
-    if (submission?.status === DisciplineResultStatus.SUBMITTED) {
-      throw AppError_default.conflict(
-        "Your discipline's results are already submitted"
-      );
-    }
+    await lockForSubmission(tx, termId, disciplineId);
     const enrollments = await tx.studentTermEnrollment.findMany({
       where: reviewableEnrollments(termId, disciplineId),
       select: { reviewStatus: true }
@@ -26215,17 +26251,65 @@ var submitDiscipline = async (reviewer, termId) => {
         `${open} student(s) are not approved yet. Approve everyone before submitting`
       );
     }
-    const data = {
-      status: DisciplineResultStatus.SUBMITTED,
-      submittedById: reviewer.userId,
-      submittedAt: /* @__PURE__ */ new Date(),
-      remarks: null
-    };
-    return tx.disciplineTermResult.upsert({
-      where: key,
-      create: { termId, disciplineId, ...data },
-      update: data
+    return markSubmitted(tx, termId, disciplineId, reviewer.userId);
+  }, TX_OPTIONS2);
+};
+var approveAndSubmitDiscipline = async (reviewer, termId, reviewToken) => {
+  const disciplineId = staffDiscipline(reviewer);
+  return prisma.$transaction(async (tx) => {
+    const term = await lockForSubmission(tx, termId, disciplineId);
+    if (!term.isCurrent) {
+      throw AppError_default.conflict(
+        `${term.name} is not the current academic term, so its results cannot be approved all at once`
+      );
+    }
+    const where = reviewableEnrollments(termId, disciplineId);
+    const ids = await tx.studentTermEnrollment.findMany({
+      where,
+      select: { id: true }
     });
+    if (!ids.length) {
+      throw AppError_default.badRequest("There are no student results to submit");
+    }
+    await lockEnrollments(
+      tx,
+      ids.map(({ id: id2 }) => id2)
+    );
+    const enrollments = await tx.studentTermEnrollment.findMany({
+      where,
+      select: reviewSelect(termId)
+    });
+    const students = enrollments.map((e) => toReviewStudent(e, /* @__PURE__ */ new Map()));
+    const blocked = students.filter((student) => student.blockers.length);
+    if (blocked.length) {
+      throw AppError_default.conflict(
+        `${blocked.length} student(s) still have unfinished results: ${blocked.slice(0, 5).map((student) => student.studentId).join(", ")}${blocked.length > 5 ? ", ..." : ""}`
+      );
+    }
+    if (getReviewToken(students) !== reviewToken) {
+      throw AppError_default.conflict(
+        "Some results changed since you opened the list. Check them again before submitting"
+      );
+    }
+    const { count } = await tx.studentTermEnrollment.updateMany({
+      where: {
+        id: { in: enrollments.map((e) => e.id) },
+        reviewStatus: { not: ResultReviewStatus.APPROVED }
+      },
+      data: {
+        reviewStatus: ResultReviewStatus.APPROVED,
+        reviewedById: reviewer.userId,
+        reviewedAt: /* @__PURE__ */ new Date(),
+        reviewRemarks: null
+      }
+    });
+    const submission = await markSubmitted(
+      tx,
+      termId,
+      disciplineId,
+      reviewer.userId
+    );
+    return { submission, approved: count, total: students.length };
   }, TX_OPTIONS2);
 };
 var returnDiscipline = async (reviewer, termId, disciplineId, remarks3) => prisma.$transaction(async (tx) => {
@@ -26257,6 +26341,7 @@ var resultReviewService = {
   approveStudent,
   returnStudent,
   submitDiscipline,
+  approveAndSubmitDiscipline,
   returnDiscipline
 };
 
@@ -26872,6 +26957,21 @@ var submitDiscipline2 = catchAsync(
     });
   }
 );
+var approveAndSubmitDiscipline2 = catchAsync(
+  async (req, res, next) => {
+    const result = await resultReviewService.approveAndSubmitDiscipline(
+      reviewerOf(req),
+      req.params.termId,
+      req.body.reviewToken
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus22.OK,
+      message: "All results approved and submitted to the super admin",
+      data: result
+    });
+  }
+);
 var returnDiscipline2 = catchAsync(
   async (req, res, next) => {
     const result = await resultReviewService.returnDiscipline(
@@ -26894,6 +26994,7 @@ var resultReviewController = {
   approveStudent: approveStudent2,
   returnStudent: returnStudent2,
   submitDiscipline: submitDiscipline2,
+  approveAndSubmitDiscipline: approveAndSubmitDiscipline2,
   returnDiscipline: returnDiscipline2
 };
 
@@ -26907,10 +27008,14 @@ var returnStudentSchema = z16.object({
   resultIds: z16.array(z16.string().min(1)).min(1, "Select at least one course to return"),
   remarks
 });
+var approveAndSubmitSchema = z16.object({
+  reviewToken: z16.string("Review the results first").min(1)
+});
 var returnDisciplineSchema = z16.object({ remarks });
 var resultReviewValidation = {
   approveStudentSchema,
   returnStudentSchema,
+  approveAndSubmitSchema,
   returnDisciplineSchema
 };
 
@@ -26942,6 +27047,12 @@ resultReviewRoutes.post(
   "/terms/:termId/submit",
   auth([UserRole.STAFF]),
   resultReviewController.submitDiscipline
+);
+resultReviewRoutes.post(
+  "/terms/:termId/approve-and-submit",
+  auth([UserRole.STAFF]),
+  validateRequest(resultReviewValidation.approveAndSubmitSchema),
+  resultReviewController.approveAndSubmitDiscipline
 );
 resultReviewRoutes.patch(
   "/terms/:termId/disciplines/:disciplineId/return",

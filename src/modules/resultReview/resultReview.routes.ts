@@ -43,6 +43,14 @@ resultReviewRoutes.post(
   resultReviewController.submitDiscipline,
 );
 
+// STAFF: approve everyone and hand the discipline over in one step (current term)
+resultReviewRoutes.post(
+  "/terms/:termId/approve-and-submit",
+  auth([UserRole.STAFF]),
+  validateRequest(resultReviewValidation.approveAndSubmitSchema),
+  resultReviewController.approveAndSubmitDiscipline,
+);
+
 // SUPER_ADMIN: hand it back
 resultReviewRoutes.patch(
   "/terms/:termId/disciplines/:disciplineId/return",

@@ -21,10 +21,15 @@ const returnStudentSchema = z.object({
   remarks,
 });
 
+const approveAndSubmitSchema = z.object({
+  reviewToken: z.string("Review the results first").min(1),
+});
+
 const returnDisciplineSchema = z.object({ remarks });
 
 export const resultReviewValidation = {
   approveStudentSchema,
   returnStudentSchema,
+  approveAndSubmitSchema,
   returnDisciplineSchema,
 };

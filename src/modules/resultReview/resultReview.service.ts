@@ -21,6 +21,7 @@ import {
   filterByStatus,
   filterStudents,
   getFilterOptions,
+  getReviewToken,
 } from "./resultReview.filter";
 import {
   IDisciplineProgress,
@@ -215,6 +216,7 @@ const termSelect = {
   termNo: true,
   academicSession: true,
   status: true,
+  isCurrent: true,
   resultsPublishedAt: true,
 } satisfies Prisma.AcademicTermSelect;
 
@@ -322,6 +324,7 @@ const getDisciplineReview = async (
       submission?.status !== DisciplineResultStatus.SUBMITTED &&
       allStudents.length > 0 &&
       allStudents.every((s) => s.reviewStatus === ResultReviewStatus.APPROVED),
+    reviewToken: getReviewToken(allStudents),
     summary: countByStatus(allStudents), // the whole discipline
     statusCounts: countByStatus(matching), // within the filters
     filterOptions,
@@ -443,23 +446,51 @@ const returnStudent = async (
 
 // ---------- Hand-off ----------
 
+/** Locks the term and checks that the discipline can still be handed over */
+const lockForSubmission = async (
+  tx: Tx,
+  termId: string,
+  disciplineId: string,
+) => {
+  const term = await lockTerm(tx, termId, "UPDATE");
+  assertTermAllows(term, "RESULTS");
+  if (term.resultsPublishedAt) {
+    throw AppError.conflict("Results of this term are already published");
+  }
+
+  const submission = await tx.disciplineTermResult.findUnique({
+    where: { termId_disciplineId: { termId, disciplineId } },
+  });
+  if (submission?.status === DisciplineResultStatus.SUBMITTED) {
+    throw AppError.conflict("Your discipline's results are already submitted");
+  }
+  return term;
+};
+
+const markSubmitted = (
+  tx: Tx,
+  termId: string,
+  disciplineId: string,
+  userId: string,
+) => {
+  const data = {
+    status: DisciplineResultStatus.SUBMITTED,
+    submittedById: userId,
+    submittedAt: new Date(),
+    remarks: null,
+  };
+  return tx.disciplineTermResult.upsert({
+    where: { termId_disciplineId: { termId, disciplineId } },
+    create: { termId, disciplineId, ...data },
+    update: data,
+  });
+};
+
 const submitDiscipline = async (reviewer: IReviewer, termId: string) => {
   const disciplineId = staffDiscipline(reviewer);
 
   return prisma.$transaction(async (tx) => {
-    const term = await lockTerm(tx, termId, "UPDATE");
-    assertTermAllows(term, "RESULTS");
-    if (term.resultsPublishedAt) {
-      throw AppError.conflict("Results of this term are already published");
-    }
-
-    const key = { termId_disciplineId: { termId, disciplineId } };
-    const submission = await tx.disciplineTermResult.findUnique({ where: key });
-    if (submission?.status === DisciplineResultStatus.SUBMITTED) {
-      throw AppError.conflict(
-        "Your discipline's results are already submitted",
-      );
-    }
+    await lockForSubmission(tx, termId, disciplineId);
 
     const enrollments = await tx.studentTermEnrollment.findMany({
       where: reviewableEnrollments(termId, disciplineId),
@@ -477,17 +508,85 @@ const submitDiscipline = async (reviewer: IReviewer, termId: string) => {
       );
     }
 
-    const data = {
-      status: DisciplineResultStatus.SUBMITTED,
-      submittedById: reviewer.userId,
-      submittedAt: new Date(),
-      remarks: null,
-    };
-    return tx.disciplineTermResult.upsert({
-      where: key,
-      create: { termId, disciplineId, ...data },
-      update: data,
+    return markSubmitted(tx, termId, disciplineId, reviewer.userId);
+  }, TX_OPTIONS);
+};
+
+/**
+ * Approves every student of the staff member's discipline and hands it over, all
+ * or nothing. Current term only. One unfinalized course stops the whole step.
+ */
+const approveAndSubmitDiscipline = async (
+  reviewer: IReviewer,
+  termId: string,
+  reviewToken: string,
+) => {
+  const disciplineId = staffDiscipline(reviewer);
+
+  return prisma.$transaction(async (tx) => {
+    const term = await lockForSubmission(tx, termId, disciplineId);
+    if (!term.isCurrent) {
+      throw AppError.conflict(
+        `${term.name} is not the current academic term, so its results cannot be approved all at once`,
+      );
+    }
+
+    const where = reviewableEnrollments(termId, disciplineId);
+    const ids = await tx.studentTermEnrollment.findMany({
+      where,
+      select: { id: true },
     });
+    if (!ids.length) {
+      throw AppError.badRequest("There are no student results to submit");
+    }
+    await lockEnrollments(
+      tx,
+      ids.map(({ id }) => id),
+    );
+
+    // Read behind the locks: nothing below can change until the commit
+    const enrollments = await tx.studentTermEnrollment.findMany({
+      where,
+      select: reviewSelect(termId),
+    });
+    const students = enrollments.map((e) => toReviewStudent(e, new Map()));
+
+    const blocked = students.filter((student) => student.blockers.length);
+    if (blocked.length) {
+      throw AppError.conflict(
+        `${blocked.length} student(s) still have unfinished results: ${blocked
+          .slice(0, 5)
+          .map((student) => student.studentId)
+          .join(", ")}${blocked.length > 5 ? ", ..." : ""}`,
+      );
+    }
+    if (getReviewToken(students) !== reviewToken) {
+      throw AppError.conflict(
+        "Some results changed since you opened the list. Check them again before submitting",
+      );
+    }
+
+    // Students approved earlier keep their own reviewer and date
+    const { count } = await tx.studentTermEnrollment.updateMany({
+      where: {
+        id: { in: enrollments.map((e) => e.id) },
+        reviewStatus: { not: ResultReviewStatus.APPROVED },
+      },
+      data: {
+        reviewStatus: ResultReviewStatus.APPROVED,
+        reviewedById: reviewer.userId,
+        reviewedAt: new Date(),
+        reviewRemarks: null,
+      },
+    });
+    const submission = await markSubmitted(
+      tx,
+      termId,
+      disciplineId,
+      reviewer.userId,
+    );
+
+    return { submission, approved: count, total: students.length };
   }, TX_OPTIONS);
 };
 
@@ -530,5 +629,6 @@ export const resultReviewService = {
   approveStudent,
   returnStudent,
   submitDiscipline,
+  approveAndSubmitDiscipline,
   returnDiscipline,
 };

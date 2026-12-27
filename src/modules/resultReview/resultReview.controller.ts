@@ -104,6 +104,23 @@ const submitDiscipline = catchAsync(
   },
 );
 
+const approveAndSubmitDiscipline = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await resultReviewService.approveAndSubmitDiscipline(
+      reviewerOf(req),
+      req.params.termId as string,
+      req.body.reviewToken,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "All results approved and submitted to the super admin",
+      data: result,
+    });
+  },
+);
+
 const returnDiscipline = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await resultReviewService.returnDiscipline(
@@ -128,5 +145,6 @@ export const resultReviewController = {
   approveStudent,
   returnStudent,
   submitDiscipline,
+  approveAndSubmitDiscipline,
   returnDiscipline,
 };
