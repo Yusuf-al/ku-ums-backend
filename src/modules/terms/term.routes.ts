@@ -58,16 +58,16 @@ termRoutes.get(
 // Create academic term
 termRoutes.post(
   "/create-term",
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(createTermSchema),
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.createNewAcademicTermIntoDB,
 );
 
 // Update academic term
 termRoutes.patch(
   "/update/:id",
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(updateTermSchema),
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   termController.updateAcademicTermIntoDB,
 );
 
