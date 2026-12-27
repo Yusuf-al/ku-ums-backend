@@ -5,7 +5,11 @@ import { sendResponse } from "../../utils/sendResponse";
 import { authService } from "./auth.service";
 import AppError from "../../errors/AppError";
 import { IResetPassword } from "./auth.interface";
-import config from "../../config";
+import {
+  ACCESS_COOKIE_AGE,
+  authCookieOptions,
+  REFRESH_COOKIE_AGE,
+} from "../../utils/authCookies";
 
 const loginUser = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -15,17 +19,13 @@ const loginUser = catchAsync(
       await authService.loginUserService(payload);
 
     res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: config.node_env === "development" ? false : true,
-      sameSite: config.node_env === "development" ? "lax" : "none",
-      maxAge: 1000 * 60 * 60 * 24,
+      ...authCookieOptions(),
+      maxAge: ACCESS_COOKIE_AGE,
     });
 
     res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: config.node_env === "development" ? false : true,
-      sameSite: config.node_env === "development" ? "lax" : "none",
-      maxAge: 1000 * 60 * 60 * 24 * 7,
+      ...authCookieOptions(),
+      maxAge: REFRESH_COOKIE_AGE,
     });
 
     sendResponse(res, {
@@ -42,10 +42,8 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
 
   const { newAccessToken } = await authService.tokenRefresh(refreshToken);
   res.cookie("accessToken", newAccessToken, {
-    httpOnly: true,
-    secure: config.node_env === "development" ? false : true,
-    sameSite: config.node_env === "development" ? "lax" : "none",
-    maxAge: 1000 * 60 * 60 * 24, // 1 day
+    ...authCookieOptions(),
+    maxAge: ACCESS_COOKIE_AGE,
   });
 
   sendResponse(res, {
@@ -93,16 +91,8 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const logoutUser = catchAsync(async (req: Request, res: Response) => {
-  const isProduction = config.node_env === "production";
-  const cookieOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? ("none" as const) : ("lax" as const),
-    path: "/",
-  };
-
-  res.clearCookie("accessToken", cookieOptions);
-  res.clearCookie("refreshToken", cookieOptions);
+  res.clearCookie("accessToken", authCookieOptions());
+  res.clearCookie("refreshToken", authCookieOptions());
 
   sendResponse(res, {
     success: true,

@@ -1,62 +1,51 @@
-import { prisma } from "../lib/prisma";
+import { Prisma } from "../../generated/prisma/client";
+import AppError from "../errors/AppError";
+import { lockUids, nextFreeUid } from "./generateUid";
 
+/** Call it in the transaction that creates the student, so the ID stays free */
 export async function generateStudentId(
+  tx: Prisma.TransactionClient,
   disciplineId: string,
   admissionSession: string,
 ): Promise<string> {
   // 1. Validate the admission session (e.g. "2026-2027")
-  const sessionMatch = admissionSession.trim().match(/^(\d{4})-(\d{4})$/);
+  const session = admissionSession.trim();
+  const sessionMatch = session.match(/^(\d{4})-(\d{4})$/);
 
   if (!sessionMatch) {
-    throw new Error("Invalid admission session. Expected format: YYYY-YYYY");
+    throw AppError.badRequest(
+      "Invalid admission session. Expected format: YYYY-YYYY",
+    );
   }
 
   const startYear = Number(sessionMatch[1]);
   const endYear = Number(sessionMatch[2]);
 
   if (endYear !== startYear + 1) {
-    throw new Error("Admission session must contain consecutive years");
-  }
-
-  // 2. Take the last two digits of the ending year
-  const year = String(endYear).slice(-2);
-
-  // 3. Find the discipline and its code
-  const discipline = await prisma.discipline.findUnique({
-    where: {
-      id: disciplineId,
-    },
-    select: {
-      code: true,
-    },
-  });
-
-  if (!discipline) {
-    throw new Error("Discipline not found");
-  }
-
-  // Ensure the discipline code has at least 2 digits
-  const disciplineCode = discipline.code.padStart(2, "0");
-
-  // 4. Count students in this discipline AND admission session
-  const studentCount = await prisma.student.count({
-    where: {
-      disciplineId,
-      admissionSession: admissionSession.trim(),
-    },
-  });
-
-  // 5. Generate a 2-digit serial number
-  const nextSerial = studentCount + 1;
-
-  if (nextSerial > 99) {
-    throw new Error(
-      "Student serial limit reached for this discipline and session",
+    throw AppError.badRequest(
+      "Admission session must contain consecutive years",
     );
   }
 
-  const serialNumber = String(nextSerial).padStart(2, "0");
+  // 2. Find the discipline and its code
+  const discipline = await tx.discipline.findUnique({
+    where: { id: disciplineId },
+    select: { code: true },
+  });
 
-  // 6. Return the generated student ID
-  return `${year}${disciplineCode}${serialNumber}`;
+  if (!discipline) {
+    throw AppError.notFound("Discipline not found");
+  }
+
+  // 3. Count behind the lock: nobody else can take the same serial
+  await lockUids(tx);
+  const studentCount = await tx.student.count({
+    where: { disciplineId, admissionSession: session },
+  });
+
+  // 4. <last two digits of the ending year><discipline code><serial>
+  const year = String(endYear).slice(-2);
+  const disciplineCode = discipline.code.padStart(2, "0");
+
+  return nextFreeUid(tx, `${year}${disciplineCode}`, studentCount + 1, 2);
 }

@@ -12292,6 +12292,9 @@ var verifyUserEmail = async (payload) => {
     },
     data: {
       isEmailVerified: true
+    },
+    omit: {
+      passwordHash: true
     }
   });
   const html = emailVerificationSuccessTemplate(
@@ -15060,11 +15063,20 @@ var user_routes_default = userRoutes;
 
 // src/middleware/globalErrorHandler.ts
 import httpStatus4 from "http-status";
+import { MulterError } from "multer";
+import { ZodError } from "zod";
+var isClientError = (err) => err?.expose === true && err.statusCode >= 400 && err.statusCode < 500;
 var globalErrorHandler = (err, req, res, next) => {
   let statusCode = httpStatus4.INTERNAL_SERVER_ERROR;
   let message = "Something went wrong!";
-  if (err instanceof AppError_default) {
+  if (err instanceof AppError_default || isClientError(err)) {
     statusCode = err.statusCode;
+    message = err.message;
+  } else if (err instanceof ZodError) {
+    statusCode = httpStatus4.BAD_REQUEST;
+    message = err.issues[0]?.message ?? "Validation failed";
+  } else if (err instanceof MulterError) {
+    statusCode = httpStatus4.BAD_REQUEST;
     message = err.message;
   } else if (err instanceof prismaNamespace_exports.PrismaClientKnownRequestError) {
     if (err.code === "P2025") {
@@ -15072,22 +15084,26 @@ var globalErrorHandler = (err, req, res, next) => {
       message = "Resource not found";
     } else if (err.code === "P2002") {
       statusCode = httpStatus4.CONFLICT;
-      message = `Duplicate value for: ${err.meta?.target}`;
+      message = "This record already exists";
     } else if (err.code === "P2003") {
       statusCode = httpStatus4.CONFLICT;
-      message = `Foregin kew constrain failed`;
-    } else {
-      message = err.message;
+      message = "This record is linked to other data";
     }
   } else if (err instanceof prismaNamespace_exports.PrismaClientValidationError) {
-    statusCode = httpStatus4.BAD_REQUEST, message = "Incorrect fields or missing fields";
-  } else if (err instanceof Error) {
-    message = err.message;
+    statusCode = httpStatus4.BAD_REQUEST;
+    message = "Incorrect fields or missing fields";
   }
+  if (statusCode >= 500) {
+    console.error(`${req.method} ${req.originalUrl}`, err);
+  }
+  const isDevelopment = config_default.node_env === "development";
   res.status(statusCode).json({
     success: false,
     message,
-    stack: err?.stack || void 0
+    ...isDevelopment && {
+      error: err?.message,
+      stack: err?.stack
+    }
   });
 };
 
@@ -15519,44 +15535,52 @@ var studentValidator = {
 // src/modules/students/student.controller.ts
 import httpStatus7 from "http-status";
 
+// src/utils/generateUid.ts
+var lockUids = (tx) => tx.$executeRaw`SELECT pg_advisory_xact_lock(726002)`;
+var nextFreeUid = async (tx, prefix, serial, minDigits) => {
+  const users = await tx.user.findMany({
+    where: { uid: { startsWith: prefix } },
+    select: { uid: true }
+  });
+  const taken = new Set(users.map((user) => user.uid));
+  let next = serial;
+  let uid;
+  do {
+    uid = `${prefix}${String(next++).padStart(minDigits, "0")}`;
+  } while (taken.has(uid));
+  return uid;
+};
+
 // src/utils/generateStudentId.ts
-async function generateStudentId(disciplineId, admissionSession) {
-  const sessionMatch = admissionSession.trim().match(/^(\d{4})-(\d{4})$/);
+async function generateStudentId(tx, disciplineId, admissionSession) {
+  const session = admissionSession.trim();
+  const sessionMatch = session.match(/^(\d{4})-(\d{4})$/);
   if (!sessionMatch) {
-    throw new Error("Invalid admission session. Expected format: YYYY-YYYY");
+    throw AppError_default.badRequest(
+      "Invalid admission session. Expected format: YYYY-YYYY"
+    );
   }
   const startYear = Number(sessionMatch[1]);
   const endYear = Number(sessionMatch[2]);
   if (endYear !== startYear + 1) {
-    throw new Error("Admission session must contain consecutive years");
-  }
-  const year = String(endYear).slice(-2);
-  const discipline = await prisma.discipline.findUnique({
-    where: {
-      id: disciplineId
-    },
-    select: {
-      code: true
-    }
-  });
-  if (!discipline) {
-    throw new Error("Discipline not found");
-  }
-  const disciplineCode = discipline.code.padStart(2, "0");
-  const studentCount = await prisma.student.count({
-    where: {
-      disciplineId,
-      admissionSession: admissionSession.trim()
-    }
-  });
-  const nextSerial = studentCount + 1;
-  if (nextSerial > 99) {
-    throw new Error(
-      "Student serial limit reached for this discipline and session"
+    throw AppError_default.badRequest(
+      "Admission session must contain consecutive years"
     );
   }
-  const serialNumber = String(nextSerial).padStart(2, "0");
-  return `${year}${disciplineCode}${serialNumber}`;
+  const discipline = await tx.discipline.findUnique({
+    where: { id: disciplineId },
+    select: { code: true }
+  });
+  if (!discipline) {
+    throw AppError_default.notFound("Discipline not found");
+  }
+  await lockUids(tx);
+  const studentCount = await tx.student.count({
+    where: { disciplineId, admissionSession: session }
+  });
+  const year = String(endYear).slice(-2);
+  const disciplineCode = discipline.code.padStart(2, "0");
+  return nextFreeUid(tx, `${year}${disciplineCode}`, studentCount + 1, 2);
 }
 
 // src/utils/paginationHelper.ts
@@ -15614,8 +15638,8 @@ var createStudent = async (payload) => {
       passwordHash: true
     }
   });
-  const studentId = await generateStudentId(discipline, admissionSession);
   const newStudent = await prisma.$transaction(async (tx) => {
+    const studentId = await generateStudentId(tx, discipline, admissionSession);
     const newStudent2 = await tx.student.create({
       data: {
         userId,
@@ -16264,6 +16288,14 @@ var courseValidation = {
   updateMultipleOfferedCourseStatusSchema
 };
 
+// src/utils/disciplineScope.ts
+var scopeOf = (user) => user.role === UserRole.SUPER_ADMIN ? void 0 : requireDiscipline(user);
+var assertInScope = (scope, disciplineId, what) => {
+  if (scope && scope !== disciplineId) {
+    throw AppError_default.forbidden(`You can only manage ${what} of your discipline`);
+  }
+};
+
 // src/utils/examSchedule.constant.ts
 var EXAM_TIME_ZONE = "Asia/Dhaka";
 var EXAM_UTC_OFFSET = "+06:00";
@@ -16628,7 +16660,7 @@ var updateCourseStatus = async (courseId, status) => {
   });
   return course;
 };
-var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicYear) => {
+var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicYear, scope) => {
   const cleanCourseId = courseId?.trim();
   const cleanTermId = termId?.trim();
   const cleanDisciplineId = disciplineId?.trim();
@@ -16643,6 +16675,7 @@ var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicY
   if (!cleanDisciplineId) {
     throw AppError_default.badRequest("Academic discipline ID is required.");
   }
+  assertInScope(scope, cleanDisciplineId, "offered courses");
   if (!cleanAcademicTerm) {
     throw AppError_default.badRequest("Academic term is required.");
   }
@@ -16715,7 +16748,7 @@ var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicY
     return offeredCourse;
   });
 };
-var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm, academicYear) => {
+var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm, academicYear, scope) => {
   const cleanCourseIds = [
     ...new Set((courseIds ?? []).map((id2) => id2?.trim()).filter(Boolean))
   ];
@@ -16730,6 +16763,7 @@ var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm,
     throw AppError_default.badRequest("Academic session ID is required.");
   if (!cleanDisciplineId)
     throw AppError_default.badRequest("Academic discipline ID is required.");
+  assertInScope(scope, cleanDisciplineId, "offered courses");
   if (!cleanAcademicTerm)
     throw AppError_default.badRequest("Academic term is required.");
   if (!cleanAcademicYear)
@@ -16992,7 +17026,7 @@ var getSingleOfferedCourse = async (offerCourseId) => {
   }
   return offeredCourse;
 };
-var assignTeacherToCourse = async (payload, offeredCourseId) => {
+var assignTeacherToCourse = async (payload, offeredCourseId, scope) => {
   const teacherIds = [...new Set((payload.teacherIds ?? []).filter(Boolean))];
   if (teacherIds.length === 0) {
     throw AppError_default.badRequest("At least one teacher id is required");
@@ -17004,11 +17038,12 @@ var assignTeacherToCourse = async (payload, offeredCourseId) => {
   }
   const offeredCourse = await prisma.offeredCourse.findUnique({
     where: { id: offeredCourseId },
-    select: { id: true }
+    select: { id: true, disciplineId: true }
   });
   if (!offeredCourse) {
     throw AppError_default.notFound("Course is not offered");
   }
+  assertInScope(scope, offeredCourse.disciplineId, "teacher assignments");
   const teachers = await prisma.teacher.findMany({
     where: { id: { in: teacherIds } },
     select: { id: true }
@@ -17067,7 +17102,15 @@ var assignTeacherToCourse = async (payload, offeredCourseId) => {
     });
   });
 };
-var removeTeacherFromCourse = async (teacherId, offeredCourseId) => {
+var removeTeacherFromCourse = async (teacherId, offeredCourseId, scope) => {
+  const offeredCourse = await prisma.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { disciplineId: true }
+  });
+  if (!offeredCourse) {
+    throw AppError_default.notFound("Course is not offered");
+  }
+  assertInScope(scope, offeredCourse.disciplineId, "teacher assignments");
   const assignment = await prisma.offeredCourseInstructor.findUnique({
     where: {
       offeredCourseId_teacherId: { offeredCourseId, teacherId }
@@ -17075,13 +17118,6 @@ var removeTeacherFromCourse = async (teacherId, offeredCourseId) => {
     select: { id: true }
   });
   if (!assignment) {
-    const offeredCourse = await prisma.offeredCourse.findUnique({
-      where: { id: offeredCourseId },
-      select: { id: true }
-    });
-    if (!offeredCourse) {
-      throw AppError_default.notFound("Course is not offered");
-    }
     throw AppError_default.notFound("Teacher is not assigned to this course");
   }
   return prisma.$transaction(async (tx) => {
@@ -17115,19 +17151,18 @@ var removeTeacherFromCourse = async (teacherId, offeredCourseId) => {
     });
   });
 };
-var updateMultipleOfferedCourseStatus = async (ids, status, userId) => {
+var updateMultipleOfferedCourseStatus = async (ids, status, scope) => {
   const uniqueIds = [...new Set(ids)];
   if (uniqueIds.length === 0) {
     throw AppError_default.badRequest("No offered course ids provided");
   }
-  const staff = await prisma.staffProfile.findUnique({
-    where: { userId },
-    select: { disciplineId: true }
-  });
   const existing = await prisma.offeredCourse.findMany({
     where: { id: { in: uniqueIds } },
     select: { id: true, disciplineId: true }
   });
+  for (const course of existing) {
+    assertInScope(scope, course.disciplineId, "offered courses");
+  }
   const existingIds = existing.map((c) => c.id);
   const notFoundIds = uniqueIds.filter((id2) => !existingIds.includes(id2));
   if (existingIds.length === 0) {
@@ -17218,7 +17253,8 @@ var offerCourseForNewTerm = catchAsync(
       disciplineId,
       termId,
       academicTerm,
-      academicYear
+      academicYear,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -17260,7 +17296,8 @@ var assignCourseTeacher = catchAsync(
   async (req, res, next) => {
     const result = await courseService.assignTeacherToCourse(
       req.body,
-      req.params.id
+      req.params.id,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -17274,7 +17311,8 @@ var removeCourseTeacher = catchAsync(
   async (req, res, next) => {
     const result = await courseService.removeTeacherFromCourse(
       req.body.teacherId,
-      req.params.id
+      req.params.id,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -17292,7 +17330,8 @@ var offerMultipleCoursesforNewTerm = catchAsync(
       disciplineId,
       termId,
       academicTerm,
-      academicYear
+      academicYear,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -17308,7 +17347,7 @@ var updateMultipleOfferedCourseStatus2 = catchAsync(
     const result = await courseService.updateMultipleOfferedCourseStatus(
       ids,
       status,
-      req.user.id
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -17568,22 +17607,32 @@ var authService = {
   resendOTPservice
 };
 
+// src/utils/authCookies.ts
+var authCookieOptions = () => {
+  const isDevelopment = config_default.node_env === "development";
+  return {
+    httpOnly: true,
+    secure: !isDevelopment,
+    sameSite: isDevelopment ? "lax" : "none",
+    path: "/"
+  };
+};
+var DAY = 1e3 * 60 * 60 * 24;
+var ACCESS_COOKIE_AGE = DAY;
+var REFRESH_COOKIE_AGE = 7 * DAY;
+
 // src/modules/auth/auth.controller.ts
 var loginUser = catchAsync(
   async (req, res, next) => {
     const payload = req.body;
     const { refreshToken: refreshToken2, accessToken } = await authService.loginUserService(payload);
     res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: config_default.node_env === "development" ? false : true,
-      sameSite: config_default.node_env === "development" ? "lax" : "none",
-      maxAge: 1e3 * 60 * 60 * 24
+      ...authCookieOptions(),
+      maxAge: ACCESS_COOKIE_AGE
     });
     res.cookie("refreshToken", refreshToken2, {
-      httpOnly: true,
-      secure: config_default.node_env === "development" ? false : true,
-      sameSite: config_default.node_env === "development" ? "lax" : "none",
-      maxAge: 1e3 * 60 * 60 * 24 * 7
+      ...authCookieOptions(),
+      maxAge: REFRESH_COOKIE_AGE
     });
     sendResponse(res, {
       success: true,
@@ -17597,11 +17646,8 @@ var refreshToken = catchAsync(async (req, res) => {
   const refreshToken2 = req.cookies.refreshToken;
   const { newAccessToken } = await authService.tokenRefresh(refreshToken2);
   res.cookie("accessToken", newAccessToken, {
-    httpOnly: true,
-    secure: config_default.node_env === "development" ? false : true,
-    sameSite: config_default.node_env === "development" ? "lax" : "none",
-    maxAge: 1e3 * 60 * 60 * 24
-    // 1 day
+    ...authCookieOptions(),
+    maxAge: ACCESS_COOKIE_AGE
   });
   sendResponse(res, {
     success: true,
@@ -17642,15 +17688,8 @@ var resetPassword = catchAsync(async (req, res) => {
   });
 });
 var logoutUser = catchAsync(async (req, res) => {
-  const isProduction = config_default.node_env === "production";
-  const cookieOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/"
-  };
-  res.clearCookie("accessToken", cookieOptions);
-  res.clearCookie("refreshToken", cookieOptions);
+  res.clearCookie("accessToken", authCookieOptions());
+  res.clearCookie("refreshToken", authCookieOptions());
   sendResponse(res, {
     success: true,
     statusCode: httpStatus9.OK,
@@ -18129,23 +18168,16 @@ var allowedStatusTransitions = {
   REJECTED: ["PENDING", "CANCELLED"],
   CANCELLED: []
 };
-var StudentRegistrationStatusUpdate = async (registrationId, status) => {
-  await updateTermRegistrationStatus(registrationId, status);
+var StudentRegistrationStatusUpdate = async (registrationId, status, scope) => {
+  await updateTermRegistrationStatus(registrationId, status, scope);
   return {
     message: `Registration status has been updated to ${status}`,
     status
   };
 };
-var getAllTermRegistrations = async (query) => {
-  const {
-    searchTerm,
-    name,
-    studentId,
-    academicYear,
-    academicTerm,
-    status,
-    disciplineId
-  } = query;
+var getAllTermRegistrations = async (query, scope) => {
+  const { searchTerm, name, studentId, academicYear, academicTerm, status } = query;
+  const disciplineId = scope ?? query.disciplineId;
   const { page, limit, skip: skip2, sortBy, sortOrder } = calculatePagination(query);
   const andConditions = [];
   if (searchTerm) {
@@ -18275,7 +18307,7 @@ var getSingleTermRegistration = async (id2) => {
   }
   return result;
 };
-var updateTermRegistrationStatus = async (ids, status) => {
+var updateTermRegistrationStatus = async (ids, status, scope) => {
   const uniqueIds = [...new Set(Array.isArray(ids) ? ids : [ids])];
   if (uniqueIds.length === 0) {
     throw AppError_default.badRequest("No registration ids provided");
@@ -18287,10 +18319,18 @@ var updateTermRegistrationStatus = async (ids, status) => {
     async (tx) => {
       const found = await tx.studentTermRegistration.findMany({
         where: { id: { in: uniqueIds } },
-        select: { id: true, studentId: true, academicTermId: true }
+        select: {
+          id: true,
+          studentId: true,
+          academicTermId: true,
+          student: { select: { disciplineId: true } }
+        }
       });
       if (found.length === 0) {
         throw AppError_default.notFound("Term registration not found");
+      }
+      for (const { student } of found) {
+        assertInScope(scope, student.disciplineId, "registrations");
       }
       const enrollmentIds = [];
       const termIds = [...new Set(found.map((r2) => r2.academicTermId))].sort();
@@ -18724,7 +18764,8 @@ var getAllAcademicTermFromDB = catchAsync(
 var getAllATermRegistrations = catchAsync(
   async (req, res, next) => {
     const result = await termService.getAllTermRegistrations(
-      req.query
+      req.query,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -18783,7 +18824,8 @@ var updateRegistrationStatus = catchAsync(
     const status = req.body.status;
     const result = await termService.StudentRegistrationStatusUpdate(
       registrationId,
-      status
+      status,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -18798,7 +18840,8 @@ var updateMultipleRegistrationStatus = catchAsync(
     const { ids, status } = req.body;
     const result = await termService.updateTermRegistrationStatus(
       ids,
-      status
+      status,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -18984,39 +19027,27 @@ var createCourseAssessmentSchema = z9.object({
 import httpStatus11 from "http-status";
 
 // src/utils/generateStaffId.ts
-async function generateOfficialsId(joiningDate) {
+async function generateOfficialsId(tx, joiningDate) {
   const date = new Date(joiningDate);
   if (Number.isNaN(date.getTime())) {
-    throw new Error("Invalid joining date");
+    throw AppError_default.badRequest("Invalid joining date");
   }
   const year = date.getFullYear();
-  const yearPrefix = String(year).slice(-2);
-  const startDate = new Date(year, 0, 1);
-  const endDate = new Date(year + 1, 0, 1);
-  const [teacherCount, staffCount] = await Promise.all([
-    prisma.teacher.count({
-      where: {
-        joiningDate: {
-          gte: startDate,
-          lt: endDate
-        }
-      }
-    }),
-    prisma.staffProfile.count({
-      where: {
-        joiningDate: {
-          gte: startDate,
-          lt: endDate
-        }
-      }
-    })
-  ]);
-  const nextSerial = teacherCount + staffCount + 1;
-  if (nextSerial > 9999) {
-    throw new Error("Official ID serial limit reached for this year");
-  }
-  const serialNumber = String(nextSerial).padStart(4, "0");
-  return `${yearPrefix}${serialNumber}`;
+  const joinedThatYear = {
+    joiningDate: {
+      gte: new Date(year, 0, 1),
+      lt: new Date(year + 1, 0, 1)
+    }
+  };
+  await lockUids(tx);
+  const teacherCount = await tx.teacher.count({ where: joinedThatYear });
+  const staffCount = await tx.staffProfile.count({ where: joinedThatYear });
+  return nextFreeUid(
+    tx,
+    String(year).slice(-2),
+    teacherCount + staffCount + 1,
+    4
+  );
 }
 
 // src/modules/teachers/teacher.service.ts
@@ -19104,8 +19135,8 @@ var createTeacher = async (payload) => {
       "Joining date cannot be earlier than date of birth"
     );
   }
-  const employeeId = await generateOfficialsId(joining ?? /* @__PURE__ */ new Date());
   const result = await prisma.$transaction(async (tx) => {
+    const employeeId = await generateOfficialsId(tx, joining ?? /* @__PURE__ */ new Date());
     const newTeacher = await tx.teacher.create({
       data: {
         userId,
@@ -19134,7 +19165,7 @@ var createTeacher = async (payload) => {
         id: newTeacher.id
       },
       include: {
-        user: true,
+        user: { omit: { passwordHash: true } },
         school: true,
         discipline: true
       }
@@ -19457,19 +19488,23 @@ var createCourseAssessment = async (offerCourseId, teacherId, payload) => {
       if (!offeredCourse) {
         throw AppError_default.notFound("This course is not offered");
       }
-      const teacher = await tx.teacher.findUnique({
+      const assignment = await tx.offeredCourseInstructor.findUnique({
         where: {
-          id: teacherId
-        }
+          offeredCourseId_teacherId: {
+            offeredCourseId: offerCourseId,
+            teacherId
+          }
+        },
+        select: { id: true }
       });
-      if (!teacher) {
-        throw AppError_default.notFound("Teacher is not found");
+      if (!assignment) {
+        throw AppError_default.forbidden("You are not assigned to this offered course");
       }
       return tx.courseAssessmentComponent.create({
         data: {
           name: payload.name,
           offeredCourseId: offeredCourse.id,
-          createdById: teacher.id,
+          createdById: teacherId,
           type: payload.type,
           maxMarks: payload.maxMarks,
           section,
@@ -21098,7 +21133,7 @@ var isTimeOverlapping = (existingStart, existingEnd, newStart, newEnd) => {
 };
 
 // src/modules/classchedule/cs.service.ts
-var createClassSchedule = async (payload) => {
+var createClassSchedule = async (payload, scope) => {
   const { offeredCourseId, classroomId, day, startTime, endTime, isActive } = payload;
   const { start, end } = validateScheduleTime(startTime, endTime);
   const offeredCourse = await prisma.offeredCourse.findUnique({
@@ -21106,12 +21141,14 @@ var createClassSchedule = async (payload) => {
     select: {
       id: true,
       status: true,
+      disciplineId: true,
       instructorIds: true
     }
   });
   if (!offeredCourse) {
     throw AppError_default.notFound("Offered course not found");
   }
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
   if (offeredCourse.status === OfferedCourseStatus.CANCELLED || offeredCourse.status === OfferedCourseStatus.COMPLETED) {
     throw AppError_default.badRequest(
       `Cannot schedule a ${offeredCourse.status.toLowerCase()} course`
@@ -21247,7 +21284,7 @@ var createClassSchedule = async (payload) => {
     throw error;
   }
 };
-var createMultipleClassSchedules = async (payload) => {
+var createMultipleClassSchedules = async (payload, scope) => {
   const { offeredCourseId, schedules, isActive } = payload;
   const entries = schedules.map((item) => {
     const { start, end } = validateScheduleTime(item.startTime, item.endTime);
@@ -21269,9 +21306,10 @@ var createMultipleClassSchedules = async (payload) => {
   }
   const offeredCourse = await prisma.offeredCourse.findUnique({
     where: { id: offeredCourseId },
-    select: { id: true, status: true, instructorIds: true }
+    select: { id: true, status: true, disciplineId: true, instructorIds: true }
   });
   if (!offeredCourse) throw AppError_default.notFound("Offered course not found");
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
   if (offeredCourse.status === OfferedCourseStatus.CANCELLED || offeredCourse.status === OfferedCourseStatus.COMPLETED) {
     throw AppError_default.badRequest(
       `Cannot schedule a ${offeredCourse.status.toLowerCase()} course`
@@ -21633,7 +21671,7 @@ var getTeacherAssignedCourseSchedule = async (teacherId) => {
   });
   return courseClassSchedules;
 };
-var updateClassSchedule = async (classScheduleId, payload) => {
+var updateClassSchedule = async (classScheduleId, payload, scope) => {
   const existing = await prisma.classSchedule.findUnique({
     where: { id: classScheduleId },
     select: {
@@ -21645,7 +21683,12 @@ var updateClassSchedule = async (classScheduleId, payload) => {
       endTime: true,
       offeredCourseId: true,
       offeredCourse: {
-        select: { id: true, status: true, instructorIds: true }
+        select: {
+          id: true,
+          status: true,
+          disciplineId: true,
+          instructorIds: true
+        }
       }
     }
   });
@@ -21653,6 +21696,7 @@ var updateClassSchedule = async (classScheduleId, payload) => {
     throw AppError_default.notFound("Class schedule not found");
   }
   const offeredCourse = existing.offeredCourse;
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
   if (offeredCourse.status === OfferedCourseStatus.CANCELLED || offeredCourse.status === OfferedCourseStatus.COMPLETED) {
     throw AppError_default.badRequest(
       `Cannot update a schedule of a ${offeredCourse.status.toLowerCase()} course`
@@ -21764,14 +21808,18 @@ var updateClassSchedule = async (classScheduleId, payload) => {
     throw error;
   }
 };
-var deleteClassSchedule = async (classScheduleId) => {
+var deleteClassSchedule = async (classScheduleId, scope) => {
   const existing = await prisma.classSchedule.findUnique({
     where: { id: classScheduleId },
-    select: { offeredCourseId: true }
+    select: {
+      offeredCourseId: true,
+      offeredCourse: { select: { disciplineId: true } }
+    }
   });
   if (!existing) {
     throw AppError_default.notFound("Class schedule not found");
   }
+  assertInScope(scope, existing.offeredCourse.disciplineId, "class schedules");
   await prisma.$transaction(async (tx) => {
     await lockOfferedCourseTerm(tx, existing.offeredCourseId, "SCHEDULE_CLASS");
     const sessions = await tx.classSession.count({
@@ -21801,7 +21849,8 @@ var classScheduleService = {
 var createNewClassSchedule = catchAsync(
   async (req, res, next) => {
     const result = await classScheduleService.createClassSchedule(
-      req.body
+      req.body,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -21814,7 +21863,8 @@ var createNewClassSchedule = catchAsync(
 var createMultipleClassSchedules2 = catchAsync(
   async (req, res, next) => {
     const result = await classScheduleService.createMultipleClassSchedules(
-      req.body
+      req.body,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -21879,7 +21929,8 @@ var ClassScheduleById = catchAsync(
 var updateClassSchedule2 = catchAsync(async (req, res) => {
   const result = await classScheduleService.updateClassSchedule(
     req.params.classScheduleId,
-    req.body
+    req.body,
+    scopeOf(req.user)
   );
   sendResponse(res, {
     success: true,
@@ -21890,7 +21941,8 @@ var updateClassSchedule2 = catchAsync(async (req, res) => {
 });
 var deleteClassSchedule2 = catchAsync(async (req, res) => {
   await classScheduleService.deleteClassSchedule(
-    req.params.classScheduleId
+    req.params.classScheduleId,
+    scopeOf(req.user)
   );
   sendResponse(res, {
     success: true,
@@ -22791,7 +22843,7 @@ var canMemberSendMessage = ({
 };
 
 // src/modules/courseChat/courseChat.service.ts
-var createCourseChatGroup = async (offeredCourseId) => {
+var createCourseChatGroup = async (offeredCourseId, scope) => {
   return prisma.$transaction(async (tx) => {
     const offeredCourse = await tx.offeredCourse.findUnique({
       where: { id: offeredCourseId },
@@ -22817,6 +22869,7 @@ var createCourseChatGroup = async (offeredCourseId) => {
     if (!offeredCourse) {
       throw AppError_default.notFound("Offered course not found");
     }
+    assertInScope(scope, offeredCourse.disciplineId, "chat groups");
     const group = await tx.chatGroup.upsert({
       where: { offeredCourseId },
       update: {},
@@ -22907,7 +22960,7 @@ var getMembership = async (groupId, userId) => {
     }
   });
   if (!membership) {
-    throw new Error("You are not an active member of this group");
+    throw AppError_default.forbidden("You are not an active member of this group");
   }
   return membership;
 };
@@ -22920,7 +22973,7 @@ var verifySendPermission = async (groupId, userId) => {
     canSendMessage: membership.canSendMessage
   });
   if (!allowed) {
-    throw new Error("You are not allowed to send messages");
+    throw AppError_default.forbidden("You are not allowed to send messages");
   }
   return membership;
 };
@@ -22936,7 +22989,7 @@ var createMessage = async (groupId, userId, payload) => {
       select: { id: true }
     });
     if (!replyMessage) {
-      throw new Error("Reply message not found in this group");
+      throw AppError_default.notFound("Reply message not found in this group");
     }
   }
   const attachment = payload.attachment ?? null;
@@ -23008,7 +23061,7 @@ var editMessage = async (messageId, userId, payload) => {
     }
   });
   if (!message) {
-    throw new Error("Message not found or permission denied");
+    throw AppError_default.notFound("Message not found or permission denied");
   }
   if (message.type !== "TEXT") {
     throw AppError_default.badRequest("Only text messages can be edited");
@@ -23033,13 +23086,13 @@ var deleteMessage = async (messageId, userId) => {
     }
   });
   if (!message) {
-    throw new Error("Message not found");
+    throw AppError_default.notFound("Message not found");
   }
   const membership = await getMembership(message.chatGroupId, userId);
   const isSender = message.sender.userId === userId;
   const isAdmin = membership.role === ChatGroupRole.ADMIN;
   if (!isSender && !isAdmin) {
-    throw new Error("You cannot delete this message");
+    throw AppError_default.forbidden("You cannot delete this message");
   }
   return prisma.chatMessage.update({
     where: { id: messageId },
@@ -23057,7 +23110,7 @@ var deleteMessage = async (messageId, userId) => {
 var updateGroupPolicy = async (groupId, userId, policy) => {
   const membership = await getMembership(groupId, userId);
   if (membership.role !== ChatGroupRole.ADMIN && membership.role !== ChatGroupRole.MODERATOR) {
-    throw new Error("You cannot manage group policies");
+    throw AppError_default.forbidden("You cannot manage group policies");
   }
   return prisma.chatGroupPolicy.upsert({
     where: { chatGroupId: groupId },
@@ -23075,7 +23128,7 @@ var updateGroupPolicy = async (groupId, userId, policy) => {
 var updateMemberPermission = async (groupId, userId, memberId, canSend) => {
   const requester = await getMembership(groupId, userId);
   if (requester.role !== ChatGroupRole.ADMIN && requester.role !== ChatGroupRole.MODERATOR) {
-    throw new Error("You cannot update member permissions");
+    throw AppError_default.forbidden("You cannot update member permissions");
   }
   const target = await prisma.chatGroupMember.findFirst({
     where: {
@@ -23086,7 +23139,7 @@ var updateMemberPermission = async (groupId, userId, memberId, canSend) => {
     }
   });
   if (!target) {
-    throw new Error("Active student member not found");
+    throw AppError_default.notFound("Active student member not found");
   }
   return prisma.chatGroupMember.update({
     where: { id: memberId },
@@ -23096,7 +23149,7 @@ var updateMemberPermission = async (groupId, userId, memberId, canSend) => {
 var assignModerator = async (groupId, userId, memberId) => {
   const requester = await getMembership(groupId, userId);
   if (requester.role !== ChatGroupRole.ADMIN) {
-    throw new Error("Only group admins can assign moderators");
+    throw AppError_default.forbidden("Only group admins can assign moderators");
   }
   return prisma.$transaction(async (tx) => {
     const target = await tx.chatGroupMember.findFirst({
@@ -23108,7 +23161,7 @@ var assignModerator = async (groupId, userId, memberId) => {
       }
     });
     if (!target) {
-      throw new Error("Eligible student member not found");
+      throw AppError_default.notFound("Eligible student member not found");
     }
     await tx.chatGroupMember.updateMany({
       where: {
@@ -23216,7 +23269,7 @@ var chatServices = {
 };
 
 // src/modules/courseChat/courseChat.upload.ts
-import multer2, { MulterError } from "multer";
+import multer2, { MulterError as MulterError2 } from "multer";
 import { randomUUID } from "crypto";
 import { Readable } from "stream";
 
@@ -23334,7 +23387,7 @@ var assertCanUpload = async (req, _res, next) => {
 var parseChatFile = (req, res, next) => {
   parser(req, res, (err) => {
     if (!err) return next();
-    if (err instanceof MulterError) {
+    if (err instanceof MulterError2) {
       return next(
         err.code === "LIMIT_FILE_SIZE" ? AppError_default.badRequest("File is too large. Maximum size is 15 MB") : AppError_default.badRequest(err.message)
       );
@@ -23584,7 +23637,8 @@ var notifyUnread = async (io2, groupId, exceptUserId) => {
 var createChatGroupIntoDB = catchAsync(
   async (req, res, next) => {
     const result = await chatServices.createCourseChatGroup(
-      req.body.offeredCourseId
+      req.body.offeredCourseId,
+      scopeOf(req.user)
     );
     sendResponse(res, {
       success: true,
@@ -23980,10 +24034,6 @@ var createStaff = async (payload) => {
       "Selected discipline does not belong to the selected school"
     );
   }
-  const employeeNumber = await generateOfficialsId(joining);
-  if (!employeeNumber?.trim()) {
-    throw AppError_default.badRequest("Failed to generate employee number");
-  }
   const createdStaff = await prisma.$transaction(async (tx) => {
     const staffExists = await tx.staffProfile.findUnique({
       where: {
@@ -23996,19 +24046,7 @@ var createStaff = async (payload) => {
     if (staffExists) {
       throw AppError_default.conflict("Staff profile already exists for this user");
     }
-    const employeeExists = await tx.staffProfile.findUnique({
-      where: {
-        employeeNumber
-      },
-      select: {
-        id: true
-      }
-    });
-    if (employeeExists) {
-      throw AppError_default.conflict(
-        "Generated employee number already exists. Please try again"
-      );
-    }
+    const employeeNumber = await generateOfficialsId(tx, joining);
     const staff = await tx.staffProfile.create({
       data: {
         schoolId,
@@ -24438,7 +24476,7 @@ function grade(questions, answers) {
     const ids = map.get(q2.id) || [];
     const set = new Set(ids);
     if (ids.some((id2) => !q2.options.some((o2) => o2.id === id2)))
-      throw Error("Invalid option ID");
+      throw AppError_default.badRequest("Invalid option ID");
     const correct = q2.options.filter((o2) => o2.isCorrect).map((o2) => o2.id);
     const hits = correct.filter((id2) => set.has(id2)).length;
     const attempted = set.size > 0;

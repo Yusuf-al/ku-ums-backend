@@ -4,6 +4,7 @@ import {
   Prisma,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
+import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 import { capitalize } from "../../utils/capitalize";
 import { calculatePagination } from "../../utils/paginationHelper";
@@ -241,6 +242,7 @@ const offerCourse = async (
   termId: string,
   academicTerm: string,
   academicYear: string,
+  scope: DisciplineScope,
 ) => {
   // Trim once so we validate and store the same cleaned values.
   const cleanCourseId = courseId?.trim();
@@ -258,6 +260,7 @@ const offerCourse = async (
   if (!cleanDisciplineId) {
     throw AppError.badRequest("Academic discipline ID is required.");
   }
+  assertInScope(scope, cleanDisciplineId, "offered courses");
   if (!cleanAcademicTerm) {
     throw AppError.badRequest("Academic term is required.");
   }
@@ -350,6 +353,7 @@ const offerMultipleCourses = async (
   termId: string,
   academicTerm: string,
   academicYear: string,
+  scope: DisciplineScope,
 ) => {
   // Trim and de-duplicate
   const cleanCourseIds = [
@@ -367,6 +371,7 @@ const offerMultipleCourses = async (
     throw AppError.badRequest("Academic session ID is required.");
   if (!cleanDisciplineId)
     throw AppError.badRequest("Academic discipline ID is required.");
+  assertInScope(scope, cleanDisciplineId, "offered courses");
   if (!cleanAcademicTerm)
     throw AppError.badRequest("Academic term is required.");
   if (!cleanAcademicYear)
@@ -666,6 +671,7 @@ const getSingleOfferedCourse = async (offerCourseId: string) => {
 const assignTeacherToCourse = async (
   payload: IAssignTeachersPayload,
   offeredCourseId: string,
+  scope: DisciplineScope,
 ) => {
   // 1. Normalise input (remove duplicates / empty values)
   const teacherIds = [...new Set((payload.teacherIds ?? []).filter(Boolean))];
@@ -686,12 +692,13 @@ const assignTeacherToCourse = async (
   // 2. Offered course must exist
   const offeredCourse = await prisma.offeredCourse.findUnique({
     where: { id: offeredCourseId },
-    select: { id: true },
+    select: { id: true, disciplineId: true },
   });
 
   if (!offeredCourse) {
     throw AppError.notFound("Course is not offered");
   }
+  assertInScope(scope, offeredCourse.disciplineId, "teacher assignments");
 
   // 3. Every teacher id must exist
   const teachers = await prisma.teacher.findMany({
@@ -767,9 +774,19 @@ const assignTeacherToCourse = async (
 const removeTeacherFromCourse = async (
   teacherId: string,
   offeredCourseId: string,
+  scope: DisciplineScope,
 ) => {
-  // 1. The teacher must currently be assigned to this offered course
-  //    (this also proves both the course and the teacher exist)
+  // 1. The course has to belong to the discipline, and the teacher to the course
+  const offeredCourse = await prisma.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { disciplineId: true },
+  });
+
+  if (!offeredCourse) {
+    throw AppError.notFound("Course is not offered");
+  }
+  assertInScope(scope, offeredCourse.disciplineId, "teacher assignments");
+
   const assignment = await prisma.offeredCourseInstructor.findUnique({
     where: {
       offeredCourseId_teacherId: { offeredCourseId, teacherId },
@@ -778,15 +795,6 @@ const removeTeacherFromCourse = async (
   });
 
   if (!assignment) {
-    const offeredCourse = await prisma.offeredCourse.findUnique({
-      where: { id: offeredCourseId },
-      select: { id: true },
-    });
-
-    if (!offeredCourse) {
-      throw AppError.notFound("Course is not offered");
-    }
-
     throw AppError.notFound("Teacher is not assigned to this course");
   }
 
@@ -829,7 +837,7 @@ const removeTeacherFromCourse = async (
 const updateMultipleOfferedCourseStatus = async (
   ids: string[],
   status: OfferedCourseStatus,
-  userId: string,
+  scope: DisciplineScope,
 ) => {
   const uniqueIds = [...new Set(ids)];
 
@@ -837,19 +845,13 @@ const updateMultipleOfferedCourseStatus = async (
     throw AppError.badRequest("No offered course ids provided");
   }
 
-  const staff = await prisma.staffProfile.findUnique({
-    where: { userId },
-    select: { disciplineId: true },
-  });
-
-  // const scope: Prisma.OfferedCourseWhereInput = staff?.disciplineId
-  //   ? { disciplineId: staff.disciplineId }
-  //   : {};
-
   const existing = await prisma.offeredCourse.findMany({
     where: { id: { in: uniqueIds } },
     select: { id: true, disciplineId: true },
   });
+  for (const course of existing) {
+    assertInScope(scope, course.disciplineId, "offered courses");
+  }
 
   const existingIds = existing.map((c) => c.id);
   const notFoundIds = uniqueIds.filter((id) => !existingIds.includes(id));

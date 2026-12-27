@@ -52,9 +52,9 @@ const createStudent = async (payload: IStudentProfile) => {
     },
   });
 
-  const studentId = await generateStudentId(discipline, admissionSession);
-
   const newStudent = await prisma.$transaction(async (tx) => {
+    const studentId = await generateStudentId(tx, discipline, admissionSession);
+
     // 1. Create student profile
     const newStudent = await tx.student.create({
       data: {

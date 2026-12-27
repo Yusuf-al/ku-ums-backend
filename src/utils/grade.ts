@@ -1,4 +1,5 @@
 import { Prisma } from "../../generated/prisma/client";
+import AppError from "../errors/AppError";
 
 const { Decimal } = Prisma;
 
@@ -18,7 +19,7 @@ export function grade(questions: any[], answers: any[]) {
     const set = new Set(ids); // removes duplicates
 
     if (ids.some((id) => !q.options.some((o: any) => o.id === id)))
-      throw Error("Invalid option ID");
+      throw AppError.badRequest("Invalid option ID");
 
     const correct: string[] = q.options
       .filter((o: any) => o.isCorrect)

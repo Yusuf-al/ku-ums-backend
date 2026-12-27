@@ -198,6 +198,9 @@ const verifyUserEmail = async (payload: IVerifyEmail) => {
     data: {
       isEmailVerified: true,
     },
+    omit: {
+      passwordHash: true,
+    },
   });
 
   const html = emailVerificationSuccessTemplate(

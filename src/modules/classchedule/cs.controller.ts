@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
+import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
 import { classScheduleService } from "./cs.service";
 import { IClassSchedule } from "./cs.interface";
@@ -9,6 +10,7 @@ const createNewClassSchedule = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await classScheduleService.createClassSchedule(
       req.body as IClassSchedule,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -24,6 +26,7 @@ const createMultipleClassSchedules = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await classScheduleService.createMultipleClassSchedules(
       req.body,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -99,6 +102,7 @@ const updateClassSchedule = catchAsync(async (req: Request, res: Response) => {
   const result = await classScheduleService.updateClassSchedule(
     req.params.classScheduleId as string,
     req.body,
+    scopeOf(req.user),
   );
 
   sendResponse(res, {
@@ -112,6 +116,7 @@ const updateClassSchedule = catchAsync(async (req: Request, res: Response) => {
 const deleteClassSchedule = catchAsync(async (req: Request, res: Response) => {
   await classScheduleService.deleteClassSchedule(
     req.params.classScheduleId as string,
+    scopeOf(req.user),
   );
 
   sendResponse(res, {

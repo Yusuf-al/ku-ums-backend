@@ -3,6 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { courseService } from "./course.service";
 import { IAssignTeachersPayload, ICourse } from "./course.interface";
 import { sendResponse } from "../../utils/sendResponse";
+import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
 import { CourseStatus } from "../../../generated/prisma/client";
 import { courseValidation, IGetCoursesQuery } from "./course.validation";
@@ -79,6 +80,7 @@ const offerCourseForNewTerm = catchAsync(
       termId as string,
       academicTerm as string,
       academicYear as string,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -127,6 +129,7 @@ const assignCourseTeacher = catchAsync(
     const result = await courseService.assignTeacherToCourse(
       req.body as IAssignTeachersPayload,
       req.params.id as string,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -142,6 +145,7 @@ const removeCourseTeacher = catchAsync(
     const result = await courseService.removeTeacherFromCourse(
       req.body.teacherId as string,
       req.params.id as string,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -164,6 +168,7 @@ const offerMultipleCoursesforNewTerm = catchAsync(
       termId,
       academicTerm,
       academicYear,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -181,7 +186,7 @@ const updateMultipleOfferedCourseStatus = catchAsync(
     const result = await courseService.updateMultipleOfferedCourseStatus(
       ids,
       status,
-      req.user.id as string,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {

@@ -137,12 +137,6 @@ const createStaff = async (payload: IStaff) => {
     );
   }
 
-  const employeeNumber = await generateOfficialsId(joining);
-
-  if (!employeeNumber?.trim()) {
-    throw AppError.badRequest("Failed to generate employee number");
-  }
-
   const createdStaff = await prisma.$transaction(async (tx) => {
     // Recheck profile existence inside transaction
     const staffExists = await tx.staffProfile.findUnique({
@@ -158,21 +152,7 @@ const createStaff = async (payload: IStaff) => {
       throw AppError.conflict("Staff profile already exists for this user");
     }
 
-    // Ensure employee number is unique
-    const employeeExists = await tx.staffProfile.findUnique({
-      where: {
-        employeeNumber,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (employeeExists) {
-      throw AppError.conflict(
-        "Generated employee number already exists. Please try again",
-      );
-    }
+    const employeeNumber = await generateOfficialsId(tx, joining);
 
     const staff = await tx.staffProfile.create({
       data: {

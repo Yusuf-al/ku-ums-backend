@@ -9,6 +9,7 @@ import {
   ITermRegistrationQuery,
   IUpdateTerm,
 } from "./term.interface";
+import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
 import { TermRegistrationStatus } from "../../../generated/prisma/client";
 
@@ -110,6 +111,7 @@ const getAllATermRegistrations = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await termService.getAllTermRegistrations(
       req.query as ITermRegistrationQuery,
+      scopeOf(req.user),
     );
 
     sendResponse(res, {
@@ -178,6 +180,7 @@ const updateRegistrationStatus = catchAsync(
     const result = await termService.StudentRegistrationStatusUpdate(
       registrationId as string,
       status,
+      scopeOf(req.user),
     );
     sendResponse(res, {
       success: true,
@@ -195,6 +198,7 @@ const updateMultipleRegistrationStatus = catchAsync(
     const result = await termService.updateTermRegistrationStatus(
       ids as string | string[],
       status,
+      scopeOf(req.user),
     );
     sendResponse(res, {
       success: true,

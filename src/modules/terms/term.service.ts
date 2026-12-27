@@ -7,6 +7,7 @@ import {
   UserRole,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
+import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 import {
   ICreateTerm,
@@ -528,8 +529,9 @@ const allowedStatusTransitions: Record<
 const StudentRegistrationStatusUpdate = async (
   registrationId: string,
   status: TermRegistrationStatus,
+  scope: DisciplineScope,
 ) => {
-  await updateTermRegistrationStatus(registrationId, status);
+  await updateTermRegistrationStatus(registrationId, status, scope);
 
   return {
     message: `Registration status has been updated to ${status}`,
@@ -539,16 +541,14 @@ const StudentRegistrationStatusUpdate = async (
 
 // const searchableFields = ["name", "studentId"];
 
-const getAllTermRegistrations = async (query: ITermRegistrationQuery) => {
-  const {
-    searchTerm,
-    name,
-    studentId,
-    academicYear,
-    academicTerm,
-    status,
-    disciplineId,
-  } = query;
+const getAllTermRegistrations = async (
+  query: ITermRegistrationQuery,
+  scope: DisciplineScope,
+) => {
+  const { searchTerm, name, studentId, academicYear, academicTerm, status } =
+    query;
+  // Staff always get their own discipline; the super admin can pick one
+  const disciplineId = scope ?? query.disciplineId;
 
   const { page, limit, skip, sortBy, sortOrder } = calculatePagination(query);
 
@@ -701,6 +701,7 @@ const getSingleTermRegistration = async (id: string) => {
 const updateTermRegistrationStatus = async (
   ids: string | string[],
   status: TermRegistrationStatus,
+  scope: DisciplineScope,
 ) => {
   const uniqueIds = [...new Set(Array.isArray(ids) ? ids : [ids])];
 
@@ -716,10 +717,18 @@ const updateTermRegistrationStatus = async (
     async (tx) => {
       const found = await tx.studentTermRegistration.findMany({
         where: { id: { in: uniqueIds } },
-        select: { id: true, studentId: true, academicTermId: true },
+        select: {
+          id: true,
+          studentId: true,
+          academicTermId: true,
+          student: { select: { disciplineId: true } },
+        },
       });
       if (found.length === 0) {
         throw AppError.notFound("Term registration not found");
+      }
+      for (const { student } of found) {
+        assertInScope(scope, student.disciplineId, "registrations");
       }
 
       // Lock first, then judge what is stored now

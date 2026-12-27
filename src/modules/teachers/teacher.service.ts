@@ -129,11 +129,10 @@ const createTeacher = async (payload: ICreateTeacher) => {
     );
   }
 
-  // 6. Generate employee ID
-  const employeeId = await generateOfficialsId(joining ?? new Date());
-
-  // 7. Create teacher and update user UID
+  // 6. Generate the employee ID, create teacher and update user UID
   const result = await prisma.$transaction(async (tx) => {
+    const employeeId = await generateOfficialsId(tx, joining ?? new Date());
+
     const newTeacher = await tx.teacher.create({
       data: {
         userId,
@@ -170,7 +169,7 @@ const createTeacher = async (payload: ICreateTeacher) => {
         id: newTeacher.id,
       },
       include: {
-        user: true,
+        user: { omit: { passwordHash: true } },
         school: true,
         discipline: true,
       },
@@ -542,14 +541,18 @@ const createCourseAssessment = async (
         throw AppError.notFound("This course is not offered");
       }
 
-      const teacher = await tx.teacher.findUnique({
+      const assignment = await tx.offeredCourseInstructor.findUnique({
         where: {
-          id: teacherId,
+          offeredCourseId_teacherId: {
+            offeredCourseId: offerCourseId,
+            teacherId,
+          },
         },
+        select: { id: true },
       });
 
-      if (!teacher) {
-        throw AppError.notFound("Teacher is not found");
+      if (!assignment) {
+        throw AppError.forbidden("You are not assigned to this offered course");
       }
 
       // 3. Create assessment component
@@ -557,7 +560,7 @@ const createCourseAssessment = async (
         data: {
           name: payload.name,
           offeredCourseId: offeredCourse.id,
-          createdById: teacher.id,
+          createdById: teacherId,
           type: payload.type,
           maxMarks: payload.maxMarks,
           section,

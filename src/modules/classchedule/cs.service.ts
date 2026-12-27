@@ -10,11 +10,15 @@ import {
   isTimeOverlapping,
   validateScheduleTime,
 } from "../../utils/convertTime";
+import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { lockOfferedCourseTerm } from "../../utils/termLifecycle";
 import { IClassSchedule } from "./cs.interface";
 import { IMultipleClassSchedule, IUpdateClassSchedule } from "./cs.validation";
 
-const createClassSchedule = async (payload: IClassSchedule) => {
+const createClassSchedule = async (
+  payload: IClassSchedule,
+  scope: DisciplineScope,
+) => {
   const { offeredCourseId, classroomId, day, startTime, endTime, isActive } =
     payload;
 
@@ -27,6 +31,7 @@ const createClassSchedule = async (payload: IClassSchedule) => {
     select: {
       id: true,
       status: true,
+      disciplineId: true,
       instructorIds: true,
     },
   });
@@ -34,6 +39,7 @@ const createClassSchedule = async (payload: IClassSchedule) => {
   if (!offeredCourse) {
     throw AppError.notFound("Offered course not found");
   }
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
 
   if (
     offeredCourse.status === OfferedCourseStatus.CANCELLED ||
@@ -227,6 +233,7 @@ const createClassSchedule = async (payload: IClassSchedule) => {
 
 const createMultipleClassSchedules = async (
   payload: IMultipleClassSchedule,
+  scope: DisciplineScope,
 ) => {
   const { offeredCourseId, schedules, isActive } = payload;
 
@@ -256,9 +263,10 @@ const createMultipleClassSchedules = async (
   // 3. Offered course
   const offeredCourse = await prisma.offeredCourse.findUnique({
     where: { id: offeredCourseId },
-    select: { id: true, status: true, instructorIds: true },
+    select: { id: true, status: true, disciplineId: true, instructorIds: true },
   });
   if (!offeredCourse) throw AppError.notFound("Offered course not found");
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
 
   if (
     offeredCourse.status === OfferedCourseStatus.CANCELLED ||
@@ -687,6 +695,7 @@ const getTeacherAssignedCourseSchedule = async (teacherId: string) => {
 const updateClassSchedule = async (
   classScheduleId: string,
   payload: IUpdateClassSchedule,
+  scope: DisciplineScope,
 ) => {
   // 1. Existing schedule
   const existing = await prisma.classSchedule.findUnique({
@@ -700,7 +709,12 @@ const updateClassSchedule = async (
       endTime: true,
       offeredCourseId: true,
       offeredCourse: {
-        select: { id: true, status: true, instructorIds: true },
+        select: {
+          id: true,
+          status: true,
+          disciplineId: true,
+          instructorIds: true,
+        },
       },
     },
   });
@@ -711,6 +725,7 @@ const updateClassSchedule = async (
 
   // 2. Check offered course
   const offeredCourse = existing.offeredCourse;
+  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
 
   if (
     offeredCourse.status === OfferedCourseStatus.CANCELLED ||
@@ -864,15 +879,22 @@ const updateClassSchedule = async (
   }
 };
 
-const deleteClassSchedule = async (classScheduleId: string) => {
+const deleteClassSchedule = async (
+  classScheduleId: string,
+  scope: DisciplineScope,
+) => {
   const existing = await prisma.classSchedule.findUnique({
     where: { id: classScheduleId },
-    select: { offeredCourseId: true },
+    select: {
+      offeredCourseId: true,
+      offeredCourse: { select: { disciplineId: true } },
+    },
   });
 
   if (!existing) {
     throw AppError.notFound("Class schedule not found");
   }
+  assertInScope(scope, existing.offeredCourse.disciplineId, "class schedules");
 
   await prisma.$transaction(async (tx) => {
     await lockOfferedCourseTerm(tx, existing.offeredCourseId, "SCHEDULE_CLASS");

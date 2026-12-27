@@ -1,5 +1,6 @@
 import { z } from "zod";
 import AppError from "../../errors/AppError";
+import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 import { canMemberSendMessage } from "./courseChat.interface";
 import {
@@ -17,7 +18,10 @@ import {
 
 type TransactionClient = Prisma.TransactionClient;
 
-const createCourseChatGroup = async (offeredCourseId: string) => {
+const createCourseChatGroup = async (
+  offeredCourseId: string,
+  scope: DisciplineScope,
+) => {
   return prisma.$transaction(async (tx) => {
     const offeredCourse = await tx.offeredCourse.findUnique({
       where: { id: offeredCourseId },
@@ -44,6 +48,7 @@ const createCourseChatGroup = async (offeredCourseId: string) => {
     if (!offeredCourse) {
       throw AppError.notFound("Offered course not found");
     }
+    assertInScope(scope, offeredCourse.disciplineId, "chat groups");
 
     const group = await tx.chatGroup.upsert({
       where: { offeredCourseId },
@@ -320,7 +325,7 @@ const getMembership = async (groupId: string, userId: string) => {
   });
 
   if (!membership) {
-    throw new Error("You are not an active member of this group");
+    throw AppError.forbidden("You are not an active member of this group");
   }
 
   return membership;
@@ -362,7 +367,7 @@ const verifySendPermission = async (groupId: string, userId: string) => {
   });
 
   if (!allowed) {
-    throw new Error("You are not allowed to send messages");
+    throw AppError.forbidden("You are not allowed to send messages");
   }
 
   return membership;
@@ -386,7 +391,7 @@ const createMessage = async (
     });
 
     if (!replyMessage) {
-      throw new Error("Reply message not found in this group");
+      throw AppError.notFound("Reply message not found in this group");
     }
   }
 
@@ -491,7 +496,7 @@ const editMessage = async (
   });
 
   if (!message) {
-    throw new Error("Message not found or permission denied");
+    throw AppError.notFound("Message not found or permission denied");
   }
 
   if (message.type !== "TEXT") {
@@ -520,7 +525,7 @@ const deleteMessage = async (messageId: string, userId: string) => {
   });
 
   if (!message) {
-    throw new Error("Message not found");
+    throw AppError.notFound("Message not found");
   }
 
   const membership = await getMembership(message.chatGroupId, userId);
@@ -529,7 +534,7 @@ const deleteMessage = async (messageId: string, userId: string) => {
   const isAdmin = membership.role === ChatGroupRole.ADMIN;
 
   if (!isSender && !isAdmin) {
-    throw new Error("You cannot delete this message");
+    throw AppError.forbidden("You cannot delete this message");
   }
 
   return prisma.chatMessage.update({
@@ -557,7 +562,7 @@ const updateGroupPolicy = async (
     membership.role !== ChatGroupRole.ADMIN &&
     membership.role !== ChatGroupRole.MODERATOR
   ) {
-    throw new Error("You cannot manage group policies");
+    throw AppError.forbidden("You cannot manage group policies");
   }
 
   return prisma.chatGroupPolicy.upsert({
@@ -586,7 +591,7 @@ const updateMemberPermission = async (
     requester.role !== ChatGroupRole.ADMIN &&
     requester.role !== ChatGroupRole.MODERATOR
   ) {
-    throw new Error("You cannot update member permissions");
+    throw AppError.forbidden("You cannot update member permissions");
   }
 
   const target = await prisma.chatGroupMember.findFirst({
@@ -599,7 +604,7 @@ const updateMemberPermission = async (
   });
 
   if (!target) {
-    throw new Error("Active student member not found");
+    throw AppError.notFound("Active student member not found");
   }
 
   return prisma.chatGroupMember.update({
@@ -616,7 +621,7 @@ const assignModerator = async (
   const requester = await getMembership(groupId, userId);
 
   if (requester.role !== ChatGroupRole.ADMIN) {
-    throw new Error("Only group admins can assign moderators");
+    throw AppError.forbidden("Only group admins can assign moderators");
   }
 
   return prisma.$transaction(async (tx: TransactionClient) => {
@@ -630,7 +635,7 @@ const assignModerator = async (
     });
 
     if (!target) {
-      throw new Error("Eligible student member not found");
+      throw AppError.notFound("Eligible student member not found");
     }
 
     await tx.chatGroupMember.updateMany({
