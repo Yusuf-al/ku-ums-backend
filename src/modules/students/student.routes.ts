@@ -3,6 +3,7 @@ import { validateRequest } from "../../middleware/validateRequest";
 import { studentValidator } from "./student.validation";
 import { StudentController } from "./student.controller";
 import { auth } from "../../middleware/auth";
+import { requireProfileAccess } from "../../middleware/profileAccess";
 import { UserRole } from "../../../generated/prisma/client";
 
 const studentRoutes = Router();
@@ -15,7 +16,7 @@ studentRoutes.post(
 );
 studentRoutes.get(
   "/all",
-  auth([UserRole.STAFF, UserRole.TEACHER]),
+  auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
   StudentController.allStudentsFromDB,
 );
 
@@ -34,6 +35,7 @@ studentRoutes.get(
 studentRoutes.get(
   "/:id",
   auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
+  requireProfileAccess("student"),
   StudentController.studentProfile,
 );
 

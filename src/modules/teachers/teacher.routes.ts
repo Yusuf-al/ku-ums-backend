@@ -7,6 +7,7 @@ import {
 } from "./teacher.validation";
 import { TeacherController } from "./teacher.controller";
 import { auth } from "../../middleware/auth";
+import { requireProfileAccess } from "../../middleware/profileAccess";
 import { UserRole } from "../../../generated/prisma/client";
 
 const teacherRoutes = Router();
@@ -19,7 +20,7 @@ teacherRoutes.post(
 );
 teacherRoutes.get(
   "/all",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
   TeacherController.allTeachersFromDB,
 );
 teacherRoutes.get(
@@ -53,6 +54,11 @@ teacherRoutes.get(
   TeacherController.getTeacherAssignedStudents,
 );
 
-teacherRoutes.get("/:id", auth(), TeacherController.teacherProfile);
+teacherRoutes.get(
+  "/:id",
+  auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
+  requireProfileAccess("teacher"),
+  TeacherController.teacherProfile,
+);
 
 export default teacherRoutes;

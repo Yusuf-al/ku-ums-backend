@@ -428,6 +428,80 @@ const getCumulativeResult = async (studentId: string) => {
   };
 };
 
+/**
+ * The whole result card: every published term with its courses, oldest first.
+ * Empty instead of "not found" when nothing is published yet.
+ */
+const getResultCard = async (studentId: string) => {
+  const [profile, enrollments] = await Promise.all([
+    prisma.studentAcademicProfile.findUnique({ where: { studentId } }),
+    prisma.studentTermEnrollment.findMany({
+      where: { studentId, resultPublishedAt: { not: null } },
+      select: {
+        termGpa: true,
+        cumulativeGpa: true,
+        creditsAttempted: true,
+        creditsEarned: true,
+        resultPublishedAt: true,
+        term: {
+          select: {
+            id: true,
+            name: true,
+            year: true,
+            termNo: true,
+            academicSession: true,
+            startDate: true,
+          },
+        },
+        courseResults: {
+          where: { isFinalized: true },
+          select: {
+            id: true,
+            courseCode: true,
+            courseTitle: true,
+            courseCredit: true,
+            totalMarks: true,
+            gradePoint: true,
+            letterGrade: true,
+            creditsEarned: true,
+            offeredCourse: { select: { course: { select: courseSelect } } },
+          },
+        },
+      },
+    }),
+  ]);
+
+  enrollments.sort((a, b) => byTermOrder(a.term, b.term));
+
+  return {
+    cumulativeGpa:
+      profile && enrollments.length ? toNum(profile.cumulativeGpa) : null,
+    totalCreditsAttempted: toNum(profile?.totalCreditsAttempted),
+    totalCreditsEarned: toNum(profile?.totalCreditsEarned),
+    academicStanding: profile?.academicStanding ?? null,
+    terms: enrollments.map(({ term: { startDate, ...term }, ...e }) => ({
+      term,
+      termGpa: toNum(e.termGpa),
+      cumulativeGpa: toNum(e.cumulativeGpa),
+      creditsAttempted: toNum(e.creditsAttempted),
+      creditsEarned: toNum(e.creditsEarned),
+      resultPublishedAt: e.resultPublishedAt,
+      courses: e.courseResults
+        .map((r) => ({
+          id: r.id,
+          courseCode: r.courseCode ?? r.offeredCourse?.course.courseCode ?? "",
+          title: r.courseTitle ?? r.offeredCourse?.course.title ?? "",
+          credits: creditOf(r),
+          totalMarks: r.totalMarks === null ? null : toNum(r.totalMarks),
+          gradePoint: r.gradePoint === null ? null : toNum(r.gradePoint),
+          letterGrade: r.letterGrade,
+          creditsEarned: toNum(r.creditsEarned),
+        }))
+        .sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
+    })),
+  };
+};
+
 /* Student-facing wrappers (published only) */
 const myTermResult = (
   studentId: string,
@@ -462,4 +536,5 @@ export const TermResultService = {
   myCumulativeResult,
   getStudentTermResult,
   getStudentCumulativeResult: getCumulativeResult,
+  getResultCard,
 };

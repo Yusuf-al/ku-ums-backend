@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import { TermResultController } from "./termResult.controller";
 import { auth } from "../../middleware/auth";
+import { requireProfileAccess } from "../../middleware/profileAccess";
 import { UserRole } from "../../../generated/prisma/client";
 
 const termResultRoutes = Router();
@@ -26,16 +27,18 @@ termResultRoutes.get(
   TermResultController.myTermResult,
 );
 
-// ADMIN / TEACHER: any student
+// ADMIN: any student. TEACHER / STAFF: students of their own discipline
 termResultRoutes.get(
   "/students/:studentId/cumulative",
-  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER]),
+  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER, UserRole.STAFF]),
+  requireProfileAccess("student", "studentId"),
   TermResultController.getStudentCumulativeResult,
 );
 
 termResultRoutes.get(
   "/students/:studentId/terms/:termId",
-  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER]),
+  auth([UserRole.SUPER_ADMIN, UserRole.TEACHER, UserRole.STAFF]),
+  requireProfileAccess("student", "studentId"),
   TermResultController.getStudentTermResult,
 );
 

@@ -9,6 +9,7 @@ import {
   ITeacherQuery,
 } from "./teacher.interface";
 import { UserRole } from "../../../generated/prisma/client";
+import { requireDiscipline } from "../../utils/profileAccess";
 
 const createTeacherIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -28,6 +29,10 @@ const allTeachersFromDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await TeacherService.getAllTeacher(
       req.query as ITeacherQuery,
+      // Staff and teachers only see their own discipline
+      req.user.role === UserRole.SUPER_ADMIN
+        ? undefined
+        : requireDiscipline(req.user),
     );
 
     sendResponse(res, {

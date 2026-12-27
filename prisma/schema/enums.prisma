@@ -250,6 +250,15 @@ enum ExamScheduleStatus {
   CANCELLED
 }
 
+// APPROVED = discipline staff may make the requested edit once, then COMPLETED
+enum ProfileChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
 enum AcademicCalendarDayType {
   HOLIDAY
   NON_EXAM_DAY

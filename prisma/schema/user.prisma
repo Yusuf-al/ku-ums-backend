@@ -22,6 +22,8 @@ model User {
   chatMemberships     ChatGroupMember[]
   updatedChatPolicies ChatGroupPolicy[]
 
+  profileChangeRequests ProfileChangeRequest[]
+
   schoolAsDean School? @relation("SchoolDean")
 
   disciplineAsHead Discipline? @relation("DisciplineHead")

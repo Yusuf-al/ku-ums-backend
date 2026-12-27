@@ -1,0 +1,26 @@
+// A student or teacher asks discipline staff to correct their own profile
+model ProfileChangeRequest {
+  id     String                     @id @default(uuid())
+  userId String // the profile owner
+  status ProfileChangeRequestStatus @default(PENDING)
+  reason String                     @db.VarChar(500)
+
+  // Both hold [{ field, from, to }]
+  changes        Json // what the owner asked for
+  appliedChanges Json? // what staff actually saved
+
+  reviewedById  String? // user id
+  reviewedAt    DateTime? @db.Timestamptz(3)
+  reviewRemarks String?   @db.VarChar(500)
+  completedById String? // user id
+  completedAt   DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("profile_change_requests")
+}

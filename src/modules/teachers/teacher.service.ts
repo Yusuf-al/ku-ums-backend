@@ -180,7 +180,10 @@ const createTeacher = async (payload: ICreateTeacher) => {
   return result;
 };
 
-const getAllTeacher = async (query: ITeacherQuery) => {
+const getAllTeacher = async (
+  query: ITeacherQuery,
+  disciplineId?: string, // set = only this discipline
+) => {
   const { searchTerm, name, designation, school, discipline, status } = query;
 
   const { page, limit, skip, sortBy, sortOrder } = calculatePagination(query);
@@ -195,6 +198,10 @@ const getAllTeacher = async (query: ITeacherQuery) => {
       },
     },
   });
+
+  if (disciplineId) {
+    andConditions.push({ disciplineId });
+  }
 
   // Global search
   if (searchTerm) {
