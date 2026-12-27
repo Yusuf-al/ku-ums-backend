@@ -18460,6 +18460,21 @@ var reviewableEnrollments = (termId, disciplineId) => ({
     { courseResults: { some: { isFinalized: true } } }
   ]
 });
+var reviewCourseSelect = {
+  course: { select: { courseCode: true, title: true, credit: true } },
+  instructors: {
+    orderBy: [{ isLeadInstructor: "desc" }, { assignedAt: "asc" }],
+    select: {
+      isLeadInstructor: true,
+      teacher: {
+        select: {
+          id: true,
+          user: { select: { name: true, email: true, phone: true } }
+        }
+      }
+    }
+  }
+};
 var reviewSelect = (termId) => ({
   id: true,
   studentId: true,
@@ -18486,13 +18501,7 @@ var reviewSelect = (termId) => ({
           courses: {
             select: {
               offeredCourseId: true,
-              offeredCourse: {
-                select: {
-                  course: {
-                    select: { courseCode: true, title: true, credit: true }
-                  }
-                }
-              }
+              offeredCourse: { select: reviewCourseSelect }
             }
           }
         }
@@ -18515,11 +18524,7 @@ var reviewSelect = (termId) => ({
       creditsEarned: true,
       isFinalized: true,
       returnRemarks: true,
-      offeredCourse: {
-        select: {
-          course: { select: { courseCode: true, title: true, credit: true } }
-        }
-      }
+      offeredCourse: { select: reviewCourseSelect }
     }
   }
 });
@@ -25961,6 +25966,11 @@ var staffDiscipline = (reviewer) => {
   }
   return reviewer.disciplineId;
 };
+var toReviewTeachers = (offeredCourse) => (offeredCourse?.instructors ?? []).map(({ teacher, isLeadInstructor }) => ({
+  id: teacher.id,
+  ...teacher.user,
+  isLeadInstructor
+}));
 var toReviewStudent = (enrollment, names) => {
   const registration = enrollment.student.termRegistrations[0];
   const courses = enrollment.courseResults.map((r2) => {
@@ -25981,7 +25991,8 @@ var toReviewStudent = (enrollment, names) => {
       letterGrade: r2.letterGrade,
       gradePoint: nullable(r2.gradePoint),
       isFinalized: r2.isFinalized,
-      returnRemarks: r2.returnRemarks
+      returnRemarks: r2.returnRemarks,
+      teachers: toReviewTeachers(r2.offeredCourse)
     };
   });
   const known = new Set(enrollment.courseResults.map((r2) => r2.offeredCourseId));
@@ -25999,7 +26010,8 @@ var toReviewStudent = (enrollment, names) => {
       letterGrade: null,
       gradePoint: null,
       isFinalized: false,
-      returnRemarks: null
+      returnRemarks: null,
+      teachers: toReviewTeachers(offeredCourse)
     });
   }
   courses.sort((a3, b2) => a3.courseCode.localeCompare(b2.courseCode));

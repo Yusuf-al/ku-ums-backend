@@ -29,6 +29,7 @@ import {
   IReviewer,
   IReviewQuery,
   IReviewStudent,
+  IReviewTeacher,
 } from "./resultReview.interface";
 import {
   getReviewBlockers,
@@ -63,6 +64,15 @@ const staffDiscipline = (reviewer: IReviewer) => {
 
 // ---------- Reads ----------
 
+const toReviewTeachers = (
+  offeredCourse: ReviewEnrollment["courseResults"][number]["offeredCourse"],
+): IReviewTeacher[] =>
+  (offeredCourse?.instructors ?? []).map(({ teacher, isLeadInstructor }) => ({
+    id: teacher.id,
+    ...teacher.user,
+    isLeadInstructor,
+  }));
+
 const toReviewStudent = (
   enrollment: ReviewEnrollment,
   names: Map<string, string>,
@@ -92,6 +102,7 @@ const toReviewStudent = (
       gradePoint: nullable(r.gradePoint),
       isFinalized: r.isFinalized,
       returnRemarks: r.returnRemarks,
+      teachers: toReviewTeachers(r.offeredCourse),
     };
   });
 
@@ -113,6 +124,7 @@ const toReviewStudent = (
       gradePoint: null,
       isFinalized: false,
       returnRemarks: null,
+      teachers: toReviewTeachers(offeredCourse),
     });
   }
   courses.sort((a, b) => a.courseCode.localeCompare(b.courseCode));

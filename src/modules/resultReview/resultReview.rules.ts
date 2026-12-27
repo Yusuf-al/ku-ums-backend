@@ -29,6 +29,22 @@ export const reviewableEnrollments = (
   ],
 });
 
+const reviewCourseSelect = {
+  course: { select: { courseCode: true, title: true, credit: true } },
+  instructors: {
+    orderBy: [{ isLeadInstructor: "desc" }, { assignedAt: "asc" }],
+    select: {
+      isLeadInstructor: true,
+      teacher: {
+        select: {
+          id: true,
+          user: { select: { name: true, email: true, phone: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.OfferedCourseSelect;
+
 /** Everything needed to show and judge one student's term results */
 export const reviewSelect = (termId: string) =>
   ({
@@ -57,13 +73,7 @@ export const reviewSelect = (termId: string) =>
             courses: {
               select: {
                 offeredCourseId: true,
-                offeredCourse: {
-                  select: {
-                    course: {
-                      select: { courseCode: true, title: true, credit: true },
-                    },
-                  },
-                },
+                offeredCourse: { select: reviewCourseSelect },
               },
             },
           },
@@ -86,11 +96,7 @@ export const reviewSelect = (termId: string) =>
         creditsEarned: true,
         isFinalized: true,
         returnRemarks: true,
-        offeredCourse: {
-          select: {
-            course: { select: { courseCode: true, title: true, credit: true } },
-          },
-        },
+        offeredCourse: { select: reviewCourseSelect },
       },
     },
   }) satisfies Prisma.StudentTermEnrollmentSelect;

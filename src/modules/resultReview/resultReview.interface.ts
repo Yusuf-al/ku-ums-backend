@@ -13,6 +13,15 @@ export interface IReviewer {
 /** IN_REVIEW is derived: staff have not handed the discipline over yet */
 export type DisciplineReviewStatus = "IN_REVIEW" | DisciplineResultStatus;
 
+/** Whom staff contact when a mark has to be checked or changed */
+export interface IReviewTeacher {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  isLeadInstructor: boolean;
+}
+
 export interface IReviewCourse {
   resultId: string | null; // null = the teacher has not started this result
   courseCode: string;
@@ -26,6 +35,7 @@ export interface IReviewCourse {
   gradePoint: number | null;
   isFinalized: boolean;
   returnRemarks: string | null;
+  teachers: IReviewTeacher[]; // lead first; empty once the term is completed
 }
 
 export interface IReviewStudent {
