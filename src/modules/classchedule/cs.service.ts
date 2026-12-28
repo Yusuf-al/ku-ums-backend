@@ -519,9 +519,8 @@ const getStudentRegisteredCourseSchedule = async (studentId: string) => {
     },
   });
 
-  if (!registeredTerm) {
-    throw AppError.notFound("Registration not found");
-  }
+  // Between two terms nobody is registered
+  if (!registeredTerm) return [];
 
   // 3. Get all registered courses
   const registeredCourses = await prisma.studentTermRegistrationCourse.findMany(

@@ -3,6 +3,11 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { snapshotTermResults } from "../../utils/resultSnapshot";
 import {
+  chatGroupsOfTerm,
+  deleteChatFiles,
+  deleteChatGroups,
+} from "../courseChat/courseChat.cleanup";
+import {
   lockCurrentTerm,
   lockTerm,
   refreshOfferedFlags,
@@ -36,12 +41,44 @@ const getBlockers = async (
     : [];
 };
 
+/**
+ * This term, and terms completed when registrations and reviews were still kept.
+ * Their leftovers would otherwise stay in the staff queue for good.
+ */
+const finishedTerms = (termId: string): Prisma.AcademicTermWhereInput => ({
+  OR: [{ id: termId }, { completedAt: { not: null } }],
+});
+
+/** Published results as they must still be after the clean-up */
+const countPreserved = async (tx: Tx) => {
+  const published = { resultPublishedAt: { not: null } };
+  const [enrollments, courseResults, profiles, incomplete] = [
+    await tx.studentTermEnrollment.count({ where: published }),
+    await tx.studentCourseResult.count({
+      where: { enrollment: published, isFinalized: true },
+    }),
+    await tx.studentAcademicProfile.count(),
+    // A result without its own copy of the course would lose its name and credit
+    await tx.studentCourseResult.count({
+      where: {
+        enrollment: published,
+        isFinalized: true,
+        offeredCourseId: null,
+        OR: [{ courseCode: null }, { courseCredit: null }],
+      },
+    }),
+  ];
+  return { enrollments, courseResults, profiles, incomplete };
+};
+
 /** What completing the term would do, for the confirmation dialog */
 const getCompletionCheck = async (termId: string) => {
   const term = await prisma.academicTerm.findUnique({ where: { id: termId } });
   if (!term) throw AppError.notFound("Academic term not found");
 
   const ofTerm = { offeredCourse: { termId } };
+  const chats = chatGroupsOfTerm(termId);
+  const finished = finishedTerms(termId);
 
   const [
     blockers,
@@ -51,6 +88,10 @@ const getCompletionCheck = async (termId: string) => {
     examSessions,
     assessments,
     chatGroups,
+    chatMessages,
+    chatFiles,
+    registrations,
+    resultReviews,
     publishedResults,
   ] = await Promise.all([
     getBlockers(prisma, term),
@@ -59,7 +100,13 @@ const getCompletionCheck = async (termId: string) => {
     prisma.classSession.count({ where: { classSchedule: ofTerm } }),
     prisma.examSession.count({ where: { courses: { some: ofTerm } } }),
     prisma.courseAssessmentComponent.count({ where: ofTerm }),
-    prisma.chatGroup.count({ where: ofTerm }),
+    prisma.chatGroup.count({ where: chats }),
+    prisma.chatMessage.count({ where: { chatGroup: chats } }),
+    prisma.chatMessage.count({
+      where: { chatGroup: chats, filePublicId: { not: null } },
+    }),
+    prisma.studentTermRegistration.count({ where: { academicTerm: finished } }),
+    prisma.disciplineTermResult.count({ where: { term: finished } }),
     prisma.studentCourseResult.count({
       where: { enrollment: { termId, resultPublishedAt: { not: null } } },
     }),
@@ -75,17 +122,21 @@ const getCompletionCheck = async (termId: string) => {
       classSessions,
       examSessions,
       assessments,
+      chatGroups,
+      chatMessages,
+      chatFiles,
+      registrations,
+      resultReviews,
     },
-    willKeep: { publishedResults, archivedChatGroups: chatGroups },
+    willKeep: { publishedResults },
   };
 };
 
 /**
- * Ends a term. Everything operational is deleted, children first because the
- * foreign keys are RESTRICT. Results, enrollments, registrations and academic
- * profiles stay; chat groups are archived with their messages.
+ * Everything operational is deleted, children first because the foreign keys are
+ * RESTRICT. Published results, their enrollments and the academic profiles stay.
  */
-const completeTerm = async (termId: string) =>
+const deleteTermData = (termId: string) =>
   prisma.$transaction(
     async (tx) => {
       await lockCurrentTerm(tx);
@@ -95,9 +146,22 @@ const completeTerm = async (termId: string) =>
       if (blockers.length) throw AppError.conflict(blockers.join(". "));
 
       const ofTerm = { offeredCourse: { termId } };
+      const finished = finishedTerms(termId);
+      const before = await countPreserved(tx);
 
       // 1. Results no longer need the rows deleted below
       await snapshotTermResults(tx, termId);
+      // The year and term of study are stored on the registration only
+      await tx.$executeRaw`
+        UPDATE "student_term_enrollments" e
+        SET "academicYear" = r."academicYear",
+            "academicTerm" = r."academicRegTerm"
+        FROM "student_term_registrations" r
+        JOIN "academic_terms" t ON t."id" = r."academicTermId"
+        WHERE r."studentId" = e."studentId"
+          AND r."academicTermId" = e."termId"
+          AND e."academicYear" IS NULL
+          AND (t."id" = ${termId} OR t."completedAt" IS NOT NULL)`;
 
       // 2. Assessments, quizzes and marks
       await tx.courseAssessmentMark.deleteMany({
@@ -139,16 +203,22 @@ const completeTerm = async (termId: string) =>
         where: { id: { in: examSessionIds }, courses: { none: {} } },
       });
 
-      // 5. Offered courses
-      await tx.chatGroup.updateMany({
-        where: ofTerm,
-        data: { isActive: false, offeredCourseId: null },
-      });
+      // 5. Course chats
+      const chats = await deleteChatGroups(tx, chatGroupsOfTerm(termId));
+
+      // 6. Registrations and offered courses
       await tx.studentCourseResult.updateMany({
         where: ofTerm,
         data: { offeredCourseId: null },
       });
-      await tx.studentTermRegistrationCourse.deleteMany({ where: ofTerm });
+      await tx.studentTermRegistrationCourse.deleteMany({
+        where: {
+          OR: [ofTerm, { registration: { academicTerm: finished } }],
+        },
+      });
+      const registrations = await tx.studentTermRegistration.deleteMany({
+        where: { academicTerm: finished },
+      });
 
       const courseIds = (
         await tx.offeredCourse.findMany({
@@ -160,7 +230,24 @@ const completeTerm = async (termId: string) =>
         where: { termId },
       });
 
-      // 6. The term itself
+      // 7. Result review. Who approved a published result stays on its enrollment
+      const resultReviews = await tx.disciplineTermResult.deleteMany({
+        where: { term: finished },
+      });
+      await tx.studentTermEnrollment.updateMany({
+        where: { term: finished, reviewRemarks: { not: null } },
+        data: { reviewRemarks: null },
+      });
+      // Left by rejected or cancelled registrations: there is no result in them
+      await tx.studentTermEnrollment.deleteMany({
+        where: {
+          term: finished,
+          resultPublishedAt: null,
+          courseResults: { none: {} },
+        },
+      });
+
+      // 8. The term itself
       await tx.studentTermEnrollment.updateMany({
         where: { termId, resultPublishedAt: { not: null } },
         data: { status: "COMPLETED" },
@@ -176,6 +263,19 @@ const completeTerm = async (termId: string) =>
 
       const coursesReset = await refreshOfferedFlags(tx, courseIds);
 
+      // 9. Roll everything back if a published result was touched
+      const after = await countPreserved(tx);
+      if (
+        after.incomplete > before.incomplete ||
+        after.enrollments !== before.enrollments ||
+        after.courseResults !== before.courseResults ||
+        after.profiles !== before.profiles
+      ) {
+        throw AppError.conflict(
+          "The clean-up would change published results, so nothing was deleted",
+        );
+      }
+
       return {
         term: completed,
         deleted: {
@@ -184,11 +284,24 @@ const completeTerm = async (termId: string) =>
           classSessions: classSessions.count,
           examSessions: examSessions.count,
           assessments: assessments.count,
+          chatGroups: chats.groups,
+          chatMessages: chats.messages,
+          registrations: registrations.count,
+          resultReviews: resultReviews.count,
         },
         coursesReset,
+        chatFiles: chats.files,
       };
     },
     { maxWait: 10_000, timeout: 120_000 },
   );
+
+/** Ends a term and permanently deletes its operational data */
+const completeTerm = async (termId: string) => {
+  const { chatFiles, ...result } = await deleteTermData(termId);
+
+  // Vercel stops working once the response is sent, so wait for the files too
+  return { ...result, chatFiles: await deleteChatFiles(chatFiles) };
+};
 
 export const termCompletionService = { getCompletionCheck, completeTerm };

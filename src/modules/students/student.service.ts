@@ -288,28 +288,24 @@ const getAllStudent = async (query: IStudentQuery, userId: string) => {
   }
 
   if (academicTerm) {
+    const matches = { contains: academicTerm, mode: "insensitive" as const };
+    // Completed terms keep it on the enrollment
     andConditions.push({
-      termRegistrations: {
-        some: {
-          academicRegTerm: {
-            contains: academicTerm,
-            mode: "insensitive",
-          },
-        },
-      },
+      OR: [
+        { termRegistrations: { some: { academicRegTerm: matches } } },
+        { termEnrollments: { some: { academicTerm: matches } } },
+      ],
     });
   }
 
   if (academicYear) {
+    const matches = { contains: academicYear, mode: "insensitive" as const };
+    // Completed terms keep it on the enrollment
     andConditions.push({
-      termRegistrations: {
-        some: {
-          academicYear: {
-            contains: academicYear,
-            mode: "insensitive",
-          },
-        },
-      },
+      OR: [
+        { termRegistrations: { some: { academicYear: matches } } },
+        { termEnrollments: { some: { academicYear: matches } } },
+      ],
     });
   }
 
@@ -379,14 +375,11 @@ const getAllStudent = async (query: IStudentQuery, userId: string) => {
             profileImage: true,
           },
         },
-        termRegistrations: {
-          select: {
-            academicTerm: {
-              select: {
-                academicSession: true,
-              },
-            },
-          },
+        // Newest term. Unlike registrations, enrollments stay after a term
+        termEnrollments: {
+          orderBy: { term: { startDate: "desc" } },
+          take: 1,
+          select: { term: { select: { academicSession: true } } },
         },
 
         discipline: {

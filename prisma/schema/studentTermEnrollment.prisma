@@ -4,6 +4,11 @@ model StudentTermEnrollment {
   termId    String
   status    EnrollmentStatus @default(REGISTERED)
 
+  // Copied from the registration when the term is completed and registrations are
+  // deleted, e.g. "1st Year" and "2nd Term"
+  academicYear String? @db.VarChar(20)
+  academicTerm String? @db.VarChar(20)
+
   // Official term-level result snapshot, finalized when results are published
   termGpa           Decimal?  @db.Decimal(4, 2)
   cumulativeGpa     Decimal?  @db.Decimal(4, 2)

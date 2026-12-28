@@ -230,6 +230,7 @@ const termSelect = {
   status: true,
   isCurrent: true,
   resultsPublishedAt: true,
+  completedAt: true,
 } satisfies Prisma.AcademicTermSelect;
 
 const findTerm = async (termId: string) => {
@@ -238,6 +239,11 @@ const findTerm = async (termId: string) => {
     select: termSelect,
   });
   if (!term) throw AppError.notFound("Academic term not found");
+  if (term.completedAt) {
+    throw AppError.conflict(
+      `${term.name} is completed, so its result review is closed. Published results are on the student profiles`,
+    );
+  }
   return term;
 };
 

@@ -1,6 +1,6 @@
 model ChatGroup {
   id              String @id @default(uuid())
-  offeredCourseId String? @unique // null once the term is completed
+  offeredCourseId String? @unique // null only for archived groups from before chats were deleted
 
   name        String  @db.VarChar(150)
   description String? @db.VarChar(500)
