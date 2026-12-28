@@ -40,6 +40,7 @@ export const seedHandbook = async () => {
         disciplines.map((d) => [nameKey(d.name), d]),
       );
       const claimed = new Set<string>();
+      const created: Prisma.DisciplineCreateManyInput[] = [];
 
       for (const { disciplines: entries, ...school } of HANDBOOK_SCHOOLS) {
         const homes = entries.map(
@@ -80,12 +81,13 @@ export const seedHandbook = async () => {
               `⚠️ Handbook: ${entry.name} skipped, code ${entry.code} is taken in its school`,
             );
           } else {
-            await tx.discipline.create({
-              data: { ...entry, ...content, schoolId },
-            });
+            created.push({ ...entry, ...content, schoolId });
           }
         }
       }
+
+      // One query instead of one per discipline: a cold start must stay short
+      await tx.discipline.createMany({ data: created });
 
       console.log("📘 Schools and disciplines filled from the handbook.");
     },

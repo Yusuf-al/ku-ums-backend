@@ -21,7 +21,10 @@ async function main() {
     await seedDatabase();
     await seedCourses();
     await seedAcademicBuildings();
-    await seedHandbook();
+    // Extra content only: a failure must never keep the API offline
+    await seedHandbook().catch((error) =>
+      console.error("Handbook seed failed:", error),
+    );
 
     await redisClient.connect();
     console.log("Redis connected");

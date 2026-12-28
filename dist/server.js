@@ -32948,6 +32948,7 @@ var seedHandbook = async () => {
         disciplines.map((d3) => [nameKey(d3.name), d3])
       );
       const claimed = /* @__PURE__ */ new Set();
+      const created = [];
       for (const { disciplines: entries, ...school } of HANDBOOK_SCHOOLS) {
         const homes = entries.map(
           ({ name }) => disciplineByName.get(nameKey(name))?.schoolId
@@ -32976,12 +32977,11 @@ var seedHandbook = async () => {
               `\u26A0\uFE0F Handbook: ${entry.name} skipped, code ${entry.code} is taken in its school`
             );
           } else {
-            await tx.discipline.create({
-              data: { ...entry, ...content, schoolId }
-            });
+            created.push({ ...entry, ...content, schoolId });
           }
         }
       }
+      await tx.discipline.createMany({ data: created });
       console.log("\u{1F4D8} Schools and disciplines filled from the handbook.");
     },
     { timeout: 6e4, maxWait: 15e3 }
@@ -32997,7 +32997,9 @@ async function main() {
     await seedDatabase();
     await seedCourses();
     await seedAcademicBuildings();
-    await seedHandbook();
+    await seedHandbook().catch(
+      (error) => console.error("Handbook seed failed:", error)
+    );
     await redisClient.connect();
     console.log("Redis connected");
     await transpoter.verify();
