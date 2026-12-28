@@ -18,6 +18,7 @@ export const dateSchema = z.union([z.string(), z.date()]).refine((value) => {
 
 export const createTeacherValidationSchema = z.object({
   userId: z.string("Invalid user ID"),
+  initialPassword: z.string().max(255).optional(),
 
   fatherName: z
     .string()

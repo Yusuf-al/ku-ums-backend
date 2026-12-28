@@ -15,6 +15,8 @@ export interface IStudentProfile {
   admissionDate: Date;
   admissionSession: string;
   pastAcademicProfile?: IStudentPastAcademicProfile[] | [];
+  /** The password set in step 1 of the form, only for the welcome email */
+  initialPassword?: string;
 }
 
 export interface IUpdateStudentProfile {

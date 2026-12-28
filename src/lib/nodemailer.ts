@@ -7,4 +7,8 @@ export const transpoter = nodemailer.createTransport({
     user: config.smtp_user,
     pass: config.smtp_password,
   },
+  // The default is minutes, and requests wait for the email
+  connectionTimeout: 10_000,
+  greetingTimeout: 10_000,
+  socketTimeout: 20_000,
 });

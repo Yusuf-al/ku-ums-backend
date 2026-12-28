@@ -25,6 +25,8 @@ export interface ICreateTeacher {
   disciplineId: string;
 
   officeLocation?: string;
+  /** The password set in step 1 of the form, only for the welcome email */
+  initialPassword?: string;
 }
 
 export interface IUpdateTeacher {

@@ -1,13 +1,10 @@
-import bcrypt from "bcryptjs";
 import {
   Prisma,
   ProfileStatus,
   UserRole,
   UserStatus,
 } from "../../../generated/prisma/client";
-import config from "../../config";
 import AppError from "../../errors/AppError";
-import { transpoter } from "../../lib/nodemailer";
 import { prisma } from "../../lib/prisma";
 
 import { generateStudentId } from "../../utils/generateStudentId";
@@ -16,7 +13,7 @@ import {
   calculatePagination,
 } from "../../utils/paginationHelper";
 import { IStudentProfile, IStudentQuery } from "./student.interface";
-import { userCredentialsEmailTemplate } from "../../utils/emailTamplates";
+import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
 
 const studentSearchableFields: (keyof Prisma.StudentWhereInput)[] = [
   "studentId",
@@ -38,6 +35,7 @@ const createStudent = async (payload: IStudentProfile) => {
     admissionDate,
     admissionSession,
     userId,
+    initialPassword,
   } = payload;
 
   const user = await prisma.user.findFirst({
@@ -51,6 +49,8 @@ const createStudent = async (payload: IStudentProfile) => {
       passwordHash: true,
     },
   });
+
+  if (!user) throw AppError.notFound("User not found");
 
   const newStudent = await prisma.$transaction(async (tx) => {
     const studentId = await generateStudentId(tx, discipline, admissionSession);
@@ -107,24 +107,14 @@ const createStudent = async (payload: IStudentProfile) => {
     });
   });
 
-  const userInnitialPassword = user?.passwordHash;
-
-  const html = userCredentialsEmailTemplate(
+  const emailSent = await sendCredentialsEmail(
+    "Student",
     newStudent.studentId,
-    user?.name as string,
-    user?.email as string,
-    user?.phone as string,
-    userInnitialPassword as string,
+    user,
+    initialPassword,
   );
 
-  await transpoter.sendMail({
-    from: config.email_sender,
-    to: user!.email,
-    subject: "Welcome to Khulna University - Your Student Account Details",
-    html,
-  });
-
-  return newStudent;
+  return { ...newStudent, emailSent };
 };
 
 const getAllStudent = async (query: IStudentQuery, userId: string) => {

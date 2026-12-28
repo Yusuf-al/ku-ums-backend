@@ -23,6 +23,7 @@ const createStudentProfileValidationSchema = z.object({
   address: z.string().trim().nullable().optional(),
   discipline: z.string().trim(),
   userId: z.string(),
+  initialPassword: z.string().max(255).optional(),
   dateOfBirth: z.coerce.date({
     message: "Invalid date of birth",
   }),

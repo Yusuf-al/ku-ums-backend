@@ -10,6 +10,7 @@ export const staffSchema = z.object({
     .min(1, "Job title is required")
     .max(120, "Job title is too long"),
   userId: z.string().trim().min(1, "User ID is required"),
+  initialPassword: z.string().max(255).optional(),
   fatherName: z
     .string()
     .trim()

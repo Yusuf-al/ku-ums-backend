@@ -189,18 +189,23 @@ export const forgetEmailSendEmailTemplates = (
 `;
 };
 
+export type AccountType = "Student" | "Teacher" | "Staff";
+
 export const userCredentialsEmailTemplate = (
+  accountType: AccountType,
   uniId: string,
   name: string,
   email: string,
   phone: string,
-  initialPassword: string,
+  /** Left out when it is not known */
+  initialPassword?: string,
 ) => {
   const safeUniId = escapeHtml(uniId);
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safePhone = escapeHtml(phone);
-  const safePassword = escapeHtml(initialPassword);
+  const safePassword = initialPassword ? escapeHtml(initialPassword) : null;
+  const account = accountType.toLowerCase();
 
   return `
 <!DOCTYPE html>
@@ -209,7 +214,7 @@ export const userCredentialsEmailTemplate = (
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>Student Account Credentials | Khulna University</title>
+    <title>${accountType} Account Credentials | Khulna University</title>
 </head>
 
 <body style="margin:0; padding:0; background-color:#f3f6fa; font-family:Arial,Helvetica,sans-serif; color:#263445;">
@@ -272,19 +277,19 @@ export const userCredentialsEmailTemplate = (
                             <p style="margin:0 0 24px; text-align:center; font-size:14px; line-height:1.8; color:#64748b;">
                                 Dear <strong style="color:#243b53;">${safeName}</strong>,
                                 <br />
-                                Your student account has been successfully created.
+                                Your ${account} account has been successfully created.
                                 We are delighted to welcome you to Khulna University.
                                 Below are your registered account details and initial login credentials.
                             </p>
 
-                            <!-- Student ID -->
+                            <!-- Login ID -->
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
                                 style="margin-bottom:20px; background-color:#f0f9ff; border:1px solid #cceeff; border-radius:12px;">
                                 <tr>
                                     <td align="center" style="padding:20px 16px;">
 
                                         <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:1.2px; color:#0369a1; text-transform:uppercase;">
-                                            Your University Student ID
+                                            Your University ${accountType} ID
                                         </p>
 
                                         <p style="margin:0; font-size:28px; line-height:1.4; font-weight:700; letter-spacing:2px; color:#075985; word-break:break-word;">
@@ -304,7 +309,7 @@ export const userCredentialsEmailTemplate = (
                                     <td style="padding:15px 16px; border-bottom:1px solid #e8edf3;">
 
                                         <p style="margin:0 0 5px; font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#94a3b8;">
-                                            Student Name
+                                            ${accountType} Name
                                         </p>
 
                                         <p style="margin:0; font-size:14px; font-weight:600; color:#334155; word-break:break-word;">
@@ -373,12 +378,12 @@ export const userCredentialsEmailTemplate = (
 
                                         <div style="padding:13px 14px; background-color:#ffffff; border:1px dashed #7dd3fc; border-radius:8px;">
                                             <p style="margin:0; font-size:18px; font-weight:700; letter-spacing:1px; color:#075985; word-break:break-all;">
-                                                ${safePassword}
+                                                ${safePassword ?? "Ask your administrator, or use Forgot password on the login page"}
                                             </p>
                                         </div>
 
                                         <p style="margin:14px 0 0; font-size:12px; line-height:1.8; color:#475569;">
-                                            Use your Student ID or registered email address and the initial password above to sign in to your student account.
+                                            Use your ${accountType} ID or registered email address and ${safePassword ? "the initial password above" : "your password"} to sign in to your ${account} account.
                                         </p>
 
                                     </td>
@@ -398,7 +403,7 @@ export const userCredentialsEmailTemplate = (
                                         </p>
 
                                         <p style="margin:0; font-size:12px; line-height:1.8; color:#79502a;">
-                                            This is your initial account password. For your account security, please change your password immediately after your first login. Never share your password with anyone.
+                                            ${safePassword ? "This is your initial account password. " : ""}For your account security, please change your password immediately after your first login. Never share your password with anyone.
                                         </p>
 
                                     </td>
@@ -408,7 +413,7 @@ export const userCredentialsEmailTemplate = (
 
                             <!-- Closing message -->
                             <p style="margin:22px 0 0; text-align:center; font-size:13px; line-height:1.8; color:#64748b;">
-                                We wish you a successful and rewarding academic journey at Khulna University!
+                                ${accountType === "Student" ? "We wish you a successful and rewarding academic journey at Khulna University!" : "We are glad to have you with us at Khulna University!"}
                             </p>
 
                         </td>
@@ -437,7 +442,7 @@ export const userCredentialsEmailTemplate = (
 
                 <!-- Bottom note -->
                 <p style="max-width:480px; margin:18px auto 0; text-align:center; font-size:10px; line-height:1.6; color:#a0aaba;">
-                    This email contains confidential student account information intended only for the registered student.
+                    This email contains confidential account information intended only for its registered owner.
                 </p>
 
             </td>

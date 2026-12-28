@@ -2,6 +2,7 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { IStaff } from "./sa.interface";
 import { generateOfficialsId } from "../../utils/generateStaffId";
+import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
 
 const createStaff = async (payload: IStaff) => {
   const {
@@ -16,6 +17,7 @@ const createStaff = async (payload: IStaff) => {
     disciplineId,
     address,
     dateOfBirth,
+    initialPassword,
   } = payload;
 
   if (!userId?.trim()) {
@@ -87,6 +89,10 @@ const createStaff = async (payload: IStaff) => {
       id: true,
       role: true,
       uid: true,
+      email: true,
+      name: true,
+      phone: true,
+      passwordHash: true,
     },
   });
 
@@ -183,7 +189,14 @@ const createStaff = async (payload: IStaff) => {
     return staff;
   });
 
-  return createdStaff;
+  const emailSent = await sendCredentialsEmail(
+    "Staff",
+    createdStaff.employeeNumber,
+    user,
+    initialPassword,
+  );
+
+  return { ...createdStaff, emailSent };
 };
 
 export const superAdminServices = {

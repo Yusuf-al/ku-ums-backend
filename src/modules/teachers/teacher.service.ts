@@ -12,6 +12,7 @@ import { ITeacherStudentQuery } from "./teacher.interface";
 
 import { resolveSection } from "../../utils/assessmentSection";
 import { generateOfficialsId } from "../../utils/generateStaffId";
+import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
 import {
   buildPaginationMeta,
   calculatePagination,
@@ -42,6 +43,7 @@ const createTeacher = async (payload: ICreateTeacher) => {
     schoolId,
     joiningDate,
     officeLocation,
+    initialPassword,
   } = payload;
 
   // 1. Validate user
@@ -52,6 +54,10 @@ const createTeacher = async (payload: ICreateTeacher) => {
       uid: true,
       role: true,
       status: true,
+      email: true,
+      name: true,
+      phone: true,
+      passwordHash: true,
     },
   });
 
@@ -176,7 +182,14 @@ const createTeacher = async (payload: ICreateTeacher) => {
     });
   });
 
-  return result;
+  const emailSent = await sendCredentialsEmail(
+    "Teacher",
+    result.employeeOId,
+    user,
+    initialPassword,
+  );
+
+  return { ...result, emailSent };
 };
 
 const getAllTeacher = async (

@@ -11338,7 +11338,11 @@ var transpoter = nodemailer.createTransport({
   auth: {
     user: config_default.smtp_user,
     pass: config_default.smtp_password
-  }
+  },
+  // The default is minutes, and requests wait for the email
+  connectionTimeout: 1e4,
+  greetingTimeout: 1e4,
+  socketTimeout: 2e4
 });
 
 // src/lib/redis.ts
@@ -11540,12 +11544,13 @@ var forgetEmailSendEmailTemplates = (otp, name, uid) => {
 </html>
 `;
 };
-var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) => {
+var userCredentialsEmailTemplate = (accountType, uniId, name, email, phone, initialPassword) => {
   const safeUniId = escapeHtml(uniId);
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safePhone = escapeHtml(phone);
-  const safePassword = escapeHtml(initialPassword);
+  const safePassword = initialPassword ? escapeHtml(initialPassword) : null;
+  const account = accountType.toLowerCase();
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -11553,7 +11558,7 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>Student Account Credentials | Khulna University</title>
+    <title>${accountType} Account Credentials | Khulna University</title>
 </head>
 
 <body style="margin:0; padding:0; background-color:#f3f6fa; font-family:Arial,Helvetica,sans-serif; color:#263445;">
@@ -11616,19 +11621,19 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
                             <p style="margin:0 0 24px; text-align:center; font-size:14px; line-height:1.8; color:#64748b;">
                                 Dear <strong style="color:#243b53;">${safeName}</strong>,
                                 <br />
-                                Your student account has been successfully created.
+                                Your ${account} account has been successfully created.
                                 We are delighted to welcome you to Khulna University.
                                 Below are your registered account details and initial login credentials.
                             </p>
 
-                            <!-- Student ID -->
+                            <!-- Login ID -->
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
                                 style="margin-bottom:20px; background-color:#f0f9ff; border:1px solid #cceeff; border-radius:12px;">
                                 <tr>
                                     <td align="center" style="padding:20px 16px;">
 
                                         <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:1.2px; color:#0369a1; text-transform:uppercase;">
-                                            Your University Student ID
+                                            Your University ${accountType} ID
                                         </p>
 
                                         <p style="margin:0; font-size:28px; line-height:1.4; font-weight:700; letter-spacing:2px; color:#075985; word-break:break-word;">
@@ -11648,7 +11653,7 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
                                     <td style="padding:15px 16px; border-bottom:1px solid #e8edf3;">
 
                                         <p style="margin:0 0 5px; font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#94a3b8;">
-                                            Student Name
+                                            ${accountType} Name
                                         </p>
 
                                         <p style="margin:0; font-size:14px; font-weight:600; color:#334155; word-break:break-word;">
@@ -11717,12 +11722,12 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
 
                                         <div style="padding:13px 14px; background-color:#ffffff; border:1px dashed #7dd3fc; border-radius:8px;">
                                             <p style="margin:0; font-size:18px; font-weight:700; letter-spacing:1px; color:#075985; word-break:break-all;">
-                                                ${safePassword}
+                                                ${safePassword ?? "Ask your administrator, or use Forgot password on the login page"}
                                             </p>
                                         </div>
 
                                         <p style="margin:14px 0 0; font-size:12px; line-height:1.8; color:#475569;">
-                                            Use your Student ID or registered email address and the initial password above to sign in to your student account.
+                                            Use your ${accountType} ID or registered email address and ${safePassword ? "the initial password above" : "your password"} to sign in to your ${account} account.
                                         </p>
 
                                     </td>
@@ -11742,7 +11747,7 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
                                         </p>
 
                                         <p style="margin:0; font-size:12px; line-height:1.8; color:#79502a;">
-                                            This is your initial account password. For your account security, please change your password immediately after your first login. Never share your password with anyone.
+                                            ${safePassword ? "This is your initial account password. " : ""}For your account security, please change your password immediately after your first login. Never share your password with anyone.
                                         </p>
 
                                     </td>
@@ -11752,7 +11757,7 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
 
                             <!-- Closing message -->
                             <p style="margin:22px 0 0; text-align:center; font-size:13px; line-height:1.8; color:#64748b;">
-                                We wish you a successful and rewarding academic journey at Khulna University!
+                                ${accountType === "Student" ? "We wish you a successful and rewarding academic journey at Khulna University!" : "We are glad to have you with us at Khulna University!"}
                             </p>
 
                         </td>
@@ -11781,7 +11786,7 @@ var userCredentialsEmailTemplate = (uniId, name, email, phone, initialPassword) 
 
                 <!-- Bottom note -->
                 <p style="max-width:480px; margin:18px auto 0; text-align:center; font-size:10px; line-height:1.6; color:#a0aaba;">
-                    This email contains confidential student account information intended only for the registered student.
+                    This email contains confidential account information intended only for its registered owner.
                 </p>
 
             </td>
@@ -15943,6 +15948,7 @@ var createStudentProfileValidationSchema = z5.object({
   address: z5.string().trim().nullable().optional(),
   discipline: z5.string().trim(),
   userId: z5.string(),
+  initialPassword: z5.string().max(255).optional(),
   dateOfBirth: z5.coerce.date({
     message: "Invalid date of birth"
   }),
@@ -16036,6 +16042,33 @@ var buildPaginationMeta = (total, { page, limit }) => ({
   totalPages: limit > 0 ? Math.ceil(total / limit) : 0
 });
 
+// src/utils/sendCredentialsEmail.ts
+var sendCredentialsEmail = async (accountType, uid, user, initialPassword) => {
+  try {
+    const isCorrect = !!initialPassword && await verifyPassword(initialPassword, user.passwordHash);
+    await transpoter.sendMail({
+      from: config_default.email_sender,
+      to: user.email,
+      subject: `Welcome to Khulna University - Your ${accountType} Account Details`,
+      html: userCredentialsEmailTemplate(
+        accountType,
+        uid,
+        user.name,
+        user.email,
+        user.phone,
+        isCorrect ? initialPassword : void 0
+      )
+    });
+    return true;
+  } catch (error) {
+    console.error(
+      `Welcome email for ${uid} was not sent:`,
+      error instanceof Error ? error.message : error
+    );
+    return false;
+  }
+};
+
 // src/modules/students/student.service.ts
 var studentSearchableFields = [
   "studentId",
@@ -16055,7 +16088,8 @@ var createStudent = async (payload) => {
     pastAcademicProfile,
     admissionDate,
     admissionSession,
-    userId
+    userId,
+    initialPassword
   } = payload;
   const user = await prisma.user.findFirst({
     where: {
@@ -16068,6 +16102,7 @@ var createStudent = async (payload) => {
       passwordHash: true
     }
   });
+  if (!user) throw AppError_default.notFound("User not found");
   const newStudent = await prisma.$transaction(async (tx) => {
     const studentId = await generateStudentId(tx, discipline, admissionSession);
     const newStudent2 = await tx.student.create({
@@ -16114,21 +16149,13 @@ var createStudent = async (payload) => {
       }
     });
   });
-  const userInnitialPassword = user?.passwordHash;
-  const html = userCredentialsEmailTemplate(
+  const emailSent = await sendCredentialsEmail(
+    "Student",
     newStudent.studentId,
-    user?.name,
-    user?.email,
-    user?.phone,
-    userInnitialPassword
+    user,
+    initialPassword
   );
-  await transpoter.sendMail({
-    from: config_default.email_sender,
-    to: user.email,
-    subject: "Welcome to Khulna University - Your Student Account Details",
-    html
-  });
-  return newStudent;
+  return { ...newStudent, emailSent };
 };
 var getAllStudent = async (query, userId) => {
   const {
@@ -19554,6 +19581,7 @@ var dateSchema = z9.union([z9.string(), z9.date()]).refine((value) => {
 }, "Invalid date");
 var createTeacherValidationSchema = z9.object({
   userId: z9.string("Invalid user ID"),
+  initialPassword: z9.string().max(255).optional(),
   fatherName: z9.string().trim().min(2, "Father name must be at least 2 characters").max(100),
   motherName: z9.string().trim().min(2, "Mother name must be at least 2 characters").max(100),
   district: z9.string().trim().min(2, "District is required").max(100),
@@ -19636,7 +19664,8 @@ var createTeacher = async (payload) => {
     designation,
     schoolId,
     joiningDate,
-    officeLocation
+    officeLocation,
+    initialPassword
   } = payload;
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -19644,7 +19673,11 @@ var createTeacher = async (payload) => {
       id: true,
       uid: true,
       role: true,
-      status: true
+      status: true,
+      email: true,
+      name: true,
+      phone: true,
+      passwordHash: true
     }
   });
   if (!user) {
@@ -19739,7 +19772,13 @@ var createTeacher = async (payload) => {
       }
     });
   });
-  return result;
+  const emailSent = await sendCredentialsEmail(
+    "Teacher",
+    result.employeeOId,
+    user,
+    initialPassword
+  );
+  return { ...result, emailSent };
 };
 var getAllTeacher = async (query, disciplineId) => {
   const { searchTerm, name, designation, school, discipline, status } = query;
@@ -24508,7 +24547,8 @@ var createStaff = async (payload) => {
     upazilla,
     disciplineId,
     address,
-    dateOfBirth
+    dateOfBirth,
+    initialPassword
   } = payload;
   if (!userId?.trim()) {
     throw AppError_default.badRequest("User ID is required");
@@ -24563,7 +24603,11 @@ var createStaff = async (payload) => {
     select: {
       id: true,
       role: true,
-      uid: true
+      uid: true,
+      email: true,
+      name: true,
+      phone: true,
+      passwordHash: true
     }
   });
   if (!user) {
@@ -24645,7 +24689,13 @@ var createStaff = async (payload) => {
     });
     return staff;
   });
-  return createdStaff;
+  const emailSent = await sendCredentialsEmail(
+    "Staff",
+    createdStaff.employeeNumber,
+    user,
+    initialPassword
+  );
+  return { ...createdStaff, emailSent };
 };
 var superAdminServices = {
   createStaff
@@ -24675,6 +24725,7 @@ var staffSchema = z14.object({
   disciplineId: z14.string().trim().min(1, "Discipline ID is required"),
   jobTitle: z14.string().trim().min(1, "Job title is required").max(120, "Job title is too long"),
   userId: z14.string().trim().min(1, "User ID is required"),
+  initialPassword: z14.string().max(255).optional(),
   fatherName: z14.string().trim().min(2, "Father name must be at least 2 characters").max(100),
   motherName: z14.string().trim().min(2, "Mother name must be at least 2 characters").max(100),
   district: z14.string().trim().min(2, "District is required").max(100),
