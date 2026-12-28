@@ -8,12 +8,13 @@ export interface IDiscipline {
   schoolName: string;
 }
 
-export interface IUpdateDiscipline {
-  name?: string;
-  code?: string;
+export interface ICreateDiscipline {
+  name: string;
+  code: string;
   description?: string | null;
   email?: string | null;
   phone?: string | null;
-  schoolId?: string;
-  schoolName?: string;
+  schoolId: string;
 }
+
+export type IUpdateDiscipline = Partial<Omit<ICreateDiscipline, "schoolId">>;

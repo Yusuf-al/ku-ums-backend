@@ -16,8 +16,7 @@ const createDisciplineValidationSchema = z.object({
   description: z.string().trim().nullable().optional(),
 
   email: z
-    .string("Invalid email address")
-    .trim()
+    .email("Invalid email address")
     .max(255, "Email cannot exceed 255 characters")
     .nullable()
     .optional(),
@@ -32,6 +31,14 @@ const createDisciplineValidationSchema = z.object({
   schoolId: z.string("Invalid school ID"),
 });
 
+// Not the school: its teachers and staff are stored under the same school
+const updateDisciplineValidationSchema = z
+  .strictObject(
+    createDisciplineValidationSchema.omit({ schoolId: true }).partial().shape,
+  )
+  .refine((payload) => Object.keys(payload).length > 0, "Nothing to update");
+
 export const DisciplineValidation = {
   createDisciplineValidationSchema,
+  updateDisciplineValidationSchema,
 };

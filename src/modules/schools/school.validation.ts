@@ -16,8 +16,7 @@ const createSchoolValidationSchema = z.object({
   description: z.string().trim().nullable().optional(),
 
   email: z
-    .string("Invalid email address")
-    .trim()
+    .email("Invalid email address")
     .max(255, "Email cannot exceed 255 characters")
     .nullable()
     .optional(),
@@ -30,6 +29,11 @@ const createSchoolValidationSchema = z.object({
     .optional(),
 });
 
+const updateSchoolValidationSchema = z
+  .strictObject(createSchoolValidationSchema.partial().shape)
+  .refine((payload) => Object.keys(payload).length > 0, "Nothing to update");
+
 export const schoolValidators = {
   createSchoolValidationSchema,
+  updateSchoolValidationSchema,
 };

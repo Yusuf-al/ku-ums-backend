@@ -9,7 +9,7 @@ const schoolRoutes = Router();
 
 schoolRoutes.post(
   "/create-school",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(schoolValidators.createSchoolValidationSchema),
   schoolController.createSchoolIntoDB,
 );
@@ -17,8 +17,15 @@ schoolRoutes.post(
 schoolRoutes.get("/all", schoolController.getAllSchoolFromDB);
 schoolRoutes.post(
   "/create-schools",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   schoolController.createManySchoolIntoDB,
+);
+
+schoolRoutes.patch(
+  "/update/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(schoolValidators.updateSchoolValidationSchema),
+  schoolController.updateSchoolIntoDB,
 );
 
 export default schoolRoutes;

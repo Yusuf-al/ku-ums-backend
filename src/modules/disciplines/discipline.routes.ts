@@ -9,7 +9,7 @@ const disciplineRoutes = Router();
 
 disciplineRoutes.post(
   "/create-discipline",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(DisciplineValidation.createDisciplineValidationSchema),
   disciplineController.createDisciplineIntoDB,
 );
@@ -17,8 +17,15 @@ disciplineRoutes.post(
 disciplineRoutes.get("/all", disciplineController.getAllDisciplineFromDB);
 disciplineRoutes.post(
   "/create-disciplines",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   disciplineController.createManyDisciplineIntoDB,
+);
+
+disciplineRoutes.patch(
+  "/update/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(DisciplineValidation.updateDisciplineValidationSchema),
+  disciplineController.updateDisciplineIntoDB,
 );
 
 export default disciplineRoutes;

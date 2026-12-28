@@ -3,28 +3,42 @@ import { SchoolWhereInput } from "../../../generated/prisma/models";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { capitalize } from "../../utils/capitalize";
-import { IDiscipline } from "./discipline.interface";
+import {
+  ICreateDiscipline,
+  IDiscipline,
+  IUpdateDiscipline,
+} from "./discipline.interface";
 
-const createDiscipline = async (payload: IDiscipline) => {
-  const { name, email, phone, code, description, schoolName } = payload;
-
-  // Validate school name
-  if (!schoolName?.trim()) {
-    throw AppError.badRequest("Please select a school first");
-  }
-
-  // Find school
-  const existingSchool = await prisma.school.findFirst({
+/** Within a school, a discipline's name and code are each used once */
+const assertDisciplineIsUnique = async (
+  { name, code, schoolId }: { name: string; code: string; schoolId: string },
+  exceptId?: string,
+) => {
+  const existingDiscipline = await prisma.discipline.findFirst({
     where: {
-      name: {
-        equals: capitalize(schoolName.trim()),
-        mode: "insensitive",
-      },
+      schoolId,
+      ...(exceptId && { id: { not: exceptId } }),
+      OR: [
+        { name: { equals: name, mode: "insensitive" } },
+        { code: { equals: code, mode: "insensitive" } },
+      ],
     },
-    select: {
-      id: true,
-      name: true,
-    },
+    select: { id: true },
+  });
+
+  if (existingDiscipline) {
+    throw AppError.conflict(
+      "A discipline with this name or code already exists in this school",
+    );
+  }
+};
+
+const createDiscipline = async (payload: ICreateDiscipline) => {
+  const { name, email, phone, code, description, schoolId } = payload;
+
+  const existingSchool = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { id: true },
   });
 
   if (!existingSchool) {
@@ -34,21 +48,8 @@ const createDiscipline = async (payload: IDiscipline) => {
   // Normalize discipline name
   const disciplineName = capitalize(name.trim());
 
-  // Check for duplicate discipline code or name within the school
-  const existingDiscipline = await prisma.discipline.findFirst({
-    where: {
-      schoolId: existingSchool.id,
-      OR: [{ code }, { name: disciplineName }],
-    },
-  });
+  await assertDisciplineIsUnique({ name: disciplineName, code, schoolId });
 
-  if (existingDiscipline) {
-    throw AppError.conflict(
-      "A discipline with this name or code already exists in this school",
-    );
-  }
-
-  // Create discipline using the verified school's ID
   const createdDiscipline = await prisma.discipline.create({
     data: {
       name: disciplineName,
@@ -56,11 +57,46 @@ const createDiscipline = async (payload: IDiscipline) => {
       email: email ?? null,
       phone: phone ?? null,
       description: description ?? null,
-      schoolId: existingSchool.id,
+      schoolId,
     },
   });
 
   return createdDiscipline;
+};
+
+const updateDiscipline = async (id: string, payload: IUpdateDiscipline) => {
+  const discipline = await prisma.discipline.findUnique({
+    where: { id },
+    include: {
+      _count: { select: { students: true, teachers: true, staffs: true } },
+    },
+  });
+
+  if (!discipline) {
+    throw AppError.notFound("Discipline not found");
+  }
+
+  const { students, teachers, staffs } = discipline._count;
+  const code = payload.code ?? discipline.code;
+
+  // Student and employee IDs contain the code, so it is fixed once they exist
+  if (code !== discipline.code && students + teachers + staffs > 0) {
+    throw AppError.conflict(
+      "The code is part of student and employee IDs, so it can't change once the discipline has members",
+    );
+  }
+
+  const name = payload.name ? capitalize(payload.name) : discipline.name;
+
+  await assertDisciplineIsUnique(
+    { name, code, schoolId: discipline.schoolId },
+    id,
+  );
+
+  return prisma.discipline.update({
+    where: { id },
+    data: { ...payload, name },
+  });
 };
 
 // const createManyDisciplines = async (payload: IDiscipline[]) => {
@@ -282,4 +318,5 @@ export const disciplineServices = {
   createDiscipline,
   getAllDiscipline,
   createManyDisciplines,
+  updateDiscipline,
 };

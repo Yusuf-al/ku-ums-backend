@@ -3,12 +3,16 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
 import { disciplineServices } from "./discipline.service";
-import { IDiscipline } from "./discipline.interface";
+import {
+  ICreateDiscipline,
+  IDiscipline,
+  IUpdateDiscipline,
+} from "./discipline.interface";
 
 const createDisciplineIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await disciplineServices.createDiscipline(
-      req.body as IDiscipline,
+      req.body as ICreateDiscipline,
     );
 
     sendResponse(res, {
@@ -48,8 +52,25 @@ const createManyDisciplineIntoDB = catchAsync(
   },
 );
 
+const updateDisciplineIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await disciplineServices.updateDiscipline(
+      req.params.id as string,
+      req.body as IUpdateDiscipline,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Discipline updated successfully",
+      data: result,
+    });
+  },
+);
+
 export const disciplineController = {
   createDisciplineIntoDB,
   getAllDisciplineFromDB,
   createManyDisciplineIntoDB,
+  updateDisciplineIntoDB,
 };

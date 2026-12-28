@@ -15116,11 +15116,13 @@ var createSchoolValidationSchema = z3.object({
   name: z3.string().trim().min(2, "School name must be at least 2 characters").max(150, "School name cannot exceed 150 characters"),
   code: z3.string().trim().min(2, "School code must be at least 2 characters").max(30, "School code cannot exceed 30 characters"),
   description: z3.string().trim().nullable().optional(),
-  email: z3.string("Invalid email address").trim().max(255, "Email cannot exceed 255 characters").nullable().optional(),
+  email: z3.email("Invalid email address").max(255, "Email cannot exceed 255 characters").nullable().optional(),
   phone: z3.string().trim().max(30, "Phone cannot exceed 30 characters").nullable().optional()
 });
+var updateSchoolValidationSchema = z3.strictObject(createSchoolValidationSchema.partial().shape).refine((payload) => Object.keys(payload).length > 0, "Nothing to update");
 var schoolValidators = {
-  createSchoolValidationSchema
+  createSchoolValidationSchema,
+  updateSchoolValidationSchema
 };
 
 // src/modules/schools/school..controller.ts
@@ -15133,17 +15135,25 @@ function capitalize(str) {
 }
 
 // src/modules/schools/school.service.ts
+var assertSchoolIsUnique = async ({ name, code }, exceptId) => {
+  const existingSchool = await prisma.school.findFirst({
+    where: {
+      ...exceptId && { id: { not: exceptId } },
+      OR: [
+        { name: { equals: name, mode: "insensitive" } },
+        { code: { equals: code, mode: "insensitive" } }
+      ]
+    },
+    select: { id: true }
+  });
+  if (existingSchool) {
+    throw AppError_default.conflict("A school with this name or code already exists");
+  }
+};
 var createSchool = async (payload) => {
   const { name, email, phone, code, description } = payload;
   const capitalizeName = capitalize(name.trim().toString());
-  const isSchoolExist = await prisma.school.findUnique({
-    where: {
-      code,
-      name: capitalizeName
-    }
-  });
-  if (isSchoolExist)
-    throw AppError_default.conflict("School with this name and code already exist");
+  await assertSchoolIsUnique({ name: capitalizeName, code });
   const createdSchool = await prisma.school.create({
     data: {
       name: capitalizeName,
@@ -15154,6 +15164,15 @@ var createSchool = async (payload) => {
     }
   });
   return createdSchool;
+};
+var updateSchool = async (id2, payload) => {
+  const school = await prisma.school.findUnique({ where: { id: id2 } });
+  if (!school) {
+    throw AppError_default.notFound("School not found");
+  }
+  const name = payload.name ? capitalize(payload.name) : school.name;
+  await assertSchoolIsUnique({ name, code: payload.code ?? school.code }, id2);
+  return prisma.school.update({ where: { id: id2 }, data: { ...payload, name } });
 };
 var getAllSchool = async () => {
   const schools = await prisma.school.findMany();
@@ -15203,7 +15222,8 @@ var createManySchools = async (payload) => {
 var schoolServices = {
   createSchool,
   getAllSchool,
-  createManySchools
+  createManySchools,
+  updateSchool
 };
 
 // src/modules/schools/school..controller.ts
@@ -15242,25 +15262,46 @@ var createManySchoolIntoDB = catchAsync(
     });
   }
 );
+var updateSchoolIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await schoolServices.updateSchool(
+      req.params.id,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus5.OK,
+      message: "School updated successfully",
+      data: result
+    });
+  }
+);
 var schoolController = {
   createSchoolIntoDB,
   getAllSchoolFromDB,
-  createManySchoolIntoDB
+  createManySchoolIntoDB,
+  updateSchoolIntoDB
 };
 
 // src/modules/schools/school.routes.ts
 var schoolRoutes = Router2();
 schoolRoutes.post(
   "/create-school",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(schoolValidators.createSchoolValidationSchema),
   schoolController.createSchoolIntoDB
 );
 schoolRoutes.get("/all", schoolController.getAllSchoolFromDB);
 schoolRoutes.post(
   "/create-schools",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   schoolController.createManySchoolIntoDB
+);
+schoolRoutes.patch(
+  "/update/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(schoolValidators.updateSchoolValidationSchema),
+  schoolController.updateSchoolIntoDB
 );
 var school_routes_default = schoolRoutes;
 
@@ -15273,50 +15314,51 @@ var createDisciplineValidationSchema = z4.object({
   name: z4.string().trim().min(2, "Discipline name must be at least 2 characters").max(150, "Discipline name cannot exceed 150 characters"),
   code: z4.string().trim().min(2, "Discipline code must be at least 2 characters").max(30, "Discipline code cannot exceed 30 characters"),
   description: z4.string().trim().nullable().optional(),
-  email: z4.string("Invalid email address").trim().max(255, "Email cannot exceed 255 characters").nullable().optional(),
+  email: z4.email("Invalid email address").max(255, "Email cannot exceed 255 characters").nullable().optional(),
   phone: z4.string().trim().max(30, "Phone cannot exceed 30 characters").nullable().optional(),
   schoolId: z4.string("Invalid school ID")
 });
+var updateDisciplineValidationSchema = z4.strictObject(
+  createDisciplineValidationSchema.omit({ schoolId: true }).partial().shape
+).refine((payload) => Object.keys(payload).length > 0, "Nothing to update");
 var DisciplineValidation = {
-  createDisciplineValidationSchema
+  createDisciplineValidationSchema,
+  updateDisciplineValidationSchema
 };
 
 // src/modules/disciplines/discipline.controller.ts
 import httpStatus6 from "http-status";
 
 // src/modules/disciplines/discipline.service.ts
-var createDiscipline = async (payload) => {
-  const { name, email, phone, code, description, schoolName } = payload;
-  if (!schoolName?.trim()) {
-    throw AppError_default.badRequest("Please select a school first");
-  }
-  const existingSchool = await prisma.school.findFirst({
-    where: {
-      name: {
-        equals: capitalize(schoolName.trim()),
-        mode: "insensitive"
-      }
-    },
-    select: {
-      id: true,
-      name: true
-    }
-  });
-  if (!existingSchool) {
-    throw AppError_default.badRequest("Please select a valid school");
-  }
-  const disciplineName = capitalize(name.trim());
+var assertDisciplineIsUnique = async ({ name, code, schoolId }, exceptId) => {
   const existingDiscipline = await prisma.discipline.findFirst({
     where: {
-      schoolId: existingSchool.id,
-      OR: [{ code }, { name: disciplineName }]
-    }
+      schoolId,
+      ...exceptId && { id: { not: exceptId } },
+      OR: [
+        { name: { equals: name, mode: "insensitive" } },
+        { code: { equals: code, mode: "insensitive" } }
+      ]
+    },
+    select: { id: true }
   });
   if (existingDiscipline) {
     throw AppError_default.conflict(
       "A discipline with this name or code already exists in this school"
     );
   }
+};
+var createDiscipline = async (payload) => {
+  const { name, email, phone, code, description, schoolId } = payload;
+  const existingSchool = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { id: true }
+  });
+  if (!existingSchool) {
+    throw AppError_default.badRequest("Please select a valid school");
+  }
+  const disciplineName = capitalize(name.trim());
+  await assertDisciplineIsUnique({ name: disciplineName, code, schoolId });
   const createdDiscipline = await prisma.discipline.create({
     data: {
       name: disciplineName,
@@ -15324,10 +15366,37 @@ var createDiscipline = async (payload) => {
       email: email ?? null,
       phone: phone ?? null,
       description: description ?? null,
-      schoolId: existingSchool.id
+      schoolId
     }
   });
   return createdDiscipline;
+};
+var updateDiscipline = async (id2, payload) => {
+  const discipline = await prisma.discipline.findUnique({
+    where: { id: id2 },
+    include: {
+      _count: { select: { students: true, teachers: true, staffs: true } }
+    }
+  });
+  if (!discipline) {
+    throw AppError_default.notFound("Discipline not found");
+  }
+  const { students, teachers, staffs } = discipline._count;
+  const code = payload.code ?? discipline.code;
+  if (code !== discipline.code && students + teachers + staffs > 0) {
+    throw AppError_default.conflict(
+      "The code is part of student and employee IDs, so it can't change once the discipline has members"
+    );
+  }
+  const name = payload.name ? capitalize(payload.name) : discipline.name;
+  await assertDisciplineIsUnique(
+    { name, code, schoolId: discipline.schoolId },
+    id2
+  );
+  return prisma.discipline.update({
+    where: { id: id2 },
+    data: { ...payload, name }
+  });
 };
 var createManyDisciplines = async (payload) => {
   if (!Array.isArray(payload) || payload.length === 0) {
@@ -15436,7 +15505,8 @@ var getAllDiscipline = async () => {
 var disciplineServices = {
   createDiscipline,
   getAllDiscipline,
-  createManyDisciplines
+  createManyDisciplines,
+  updateDiscipline
 };
 
 // src/modules/disciplines/discipline.controller.ts
@@ -15477,25 +15547,46 @@ var createManyDisciplineIntoDB = catchAsync(
     });
   }
 );
+var updateDisciplineIntoDB = catchAsync(
+  async (req, res, next) => {
+    const result = await disciplineServices.updateDiscipline(
+      req.params.id,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus6.OK,
+      message: "Discipline updated successfully",
+      data: result
+    });
+  }
+);
 var disciplineController = {
   createDisciplineIntoDB,
   getAllDisciplineFromDB,
-  createManyDisciplineIntoDB
+  createManyDisciplineIntoDB,
+  updateDisciplineIntoDB
 };
 
 // src/modules/disciplines/discipline.routes.ts
 var disciplineRoutes = Router3();
 disciplineRoutes.post(
   "/create-discipline",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   validateRequest(DisciplineValidation.createDisciplineValidationSchema),
   disciplineController.createDisciplineIntoDB
 );
 disciplineRoutes.get("/all", disciplineController.getAllDisciplineFromDB);
 disciplineRoutes.post(
   "/create-disciplines",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.SUPER_ADMIN]),
   disciplineController.createManyDisciplineIntoDB
+);
+disciplineRoutes.patch(
+  "/update/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(DisciplineValidation.updateDisciplineValidationSchema),
+  disciplineController.updateDisciplineIntoDB
 );
 var discipline_routes_default = disciplineRoutes;
 

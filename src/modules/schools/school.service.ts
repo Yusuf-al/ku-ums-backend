@@ -1,23 +1,36 @@
 import config from "../../config";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import { ISchool } from "./school.interface";
+import { ISchool, IUpdateSchool } from "./school.interface";
 import { capitalize } from "../../utils/capitalize";
+
+/** A school's name and code are each used once in the university */
+const assertSchoolIsUnique = async (
+  { name, code }: Pick<ISchool, "name" | "code">,
+  exceptId?: string,
+) => {
+  const existingSchool = await prisma.school.findFirst({
+    where: {
+      ...(exceptId && { id: { not: exceptId } }),
+      OR: [
+        { name: { equals: name, mode: "insensitive" } },
+        { code: { equals: code, mode: "insensitive" } },
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (existingSchool) {
+    throw AppError.conflict("A school with this name or code already exists");
+  }
+};
 
 const createSchool = async (payload: ISchool) => {
   const { name, email, phone, code, description } = payload;
 
   const capitalizeName = capitalize(name.trim().toString());
 
-  const isSchoolExist = await prisma.school.findUnique({
-    where: {
-      code,
-      name: capitalizeName,
-    },
-  });
-
-  if (isSchoolExist)
-    throw AppError.conflict("School with this name and code already exist");
+  await assertSchoolIsUnique({ name: capitalizeName, code });
 
   const createdSchool = await prisma.school.create({
     data: {
@@ -30,6 +43,20 @@ const createSchool = async (payload: ISchool) => {
   });
 
   return createdSchool;
+};
+
+const updateSchool = async (id: string, payload: IUpdateSchool) => {
+  const school = await prisma.school.findUnique({ where: { id } });
+
+  if (!school) {
+    throw AppError.notFound("School not found");
+  }
+
+  const name = payload.name ? capitalize(payload.name) : school.name;
+
+  await assertSchoolIsUnique({ name, code: payload.code ?? school.code }, id);
+
+  return prisma.school.update({ where: { id }, data: { ...payload, name } });
 };
 
 const getAllSchool = async () => {
@@ -98,4 +125,5 @@ export const schoolServices = {
   createSchool,
   getAllSchool,
   createManySchools,
+  updateSchool,
 };

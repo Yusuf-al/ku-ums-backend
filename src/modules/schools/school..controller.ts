@@ -3,7 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
 import { schoolServices } from "./school.service";
-import { ISchool } from "./school.interface";
+import { ISchool, IUpdateSchool } from "./school.interface";
 
 const createSchoolIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -46,8 +46,25 @@ const createManySchoolIntoDB = catchAsync(
   },
 );
 
+const updateSchoolIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.updateSchool(
+      req.params.id as string,
+      req.body as IUpdateSchool,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "School updated successfully",
+      data: result,
+    });
+  },
+);
+
 export const schoolController = {
   createSchoolIntoDB,
   getAllSchoolFromDB,
   createManySchoolIntoDB,
+  updateSchoolIntoDB,
 };
