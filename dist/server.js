@@ -18091,7 +18091,7 @@ var loginUser = catchAsync(
   }
 );
 var refreshToken = catchAsync(async (req, res) => {
-  const refreshToken2 = req.cookies.refreshToken;
+  const refreshToken2 = req.cookies.refreshToken ?? req.body?.refreshToken;
   const { newAccessToken } = await authService.tokenRefresh(refreshToken2);
   res.cookie("accessToken", newAccessToken, {
     ...authCookieOptions(),
@@ -29711,7 +29711,8 @@ var ACCESS_TOKEN_COOKIE = "accessToken";
 var socketAuth = async (socket, next) => {
   try {
     const cookies = parseCookie(socket.handshake.headers.cookie ?? "");
-    const accessToken = cookies[ACCESS_TOKEN_COOKIE];
+    const handshakeToken = typeof socket.handshake.auth?.token === "string" ? socket.handshake.auth.token : void 0;
+    const accessToken = cookies[ACCESS_TOKEN_COOKIE] ?? handshakeToken;
     if (!accessToken) {
       return next(new Error("Authentication required"));
     }

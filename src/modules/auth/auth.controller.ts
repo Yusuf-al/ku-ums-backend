@@ -38,7 +38,8 @@ const loginUser = catchAsync(
 );
 
 const refreshToken = catchAsync(async (req: Request, res: Response) => {
-  const refreshToken = req.cookies.refreshToken;
+  // Browsers send the cookie; the mobile app sends { refreshToken } in the body.
+  const refreshToken = req.cookies.refreshToken ?? req.body?.refreshToken;
 
   const { newAccessToken } = await authService.tokenRefresh(refreshToken);
   res.cookie("accessToken", newAccessToken, {

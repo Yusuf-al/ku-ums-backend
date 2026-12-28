@@ -50,8 +50,14 @@ export const socketAuth = async (
   next: (err?: Error) => void,
 ) => {
   try {
+    // Browsers send the httpOnly cookie. The mobile app sends the same access
+    // token in the handshake: io(url, { auth: { token } }).
     const cookies = parseCookie(socket.handshake.headers.cookie ?? "");
-    const accessToken = cookies[ACCESS_TOKEN_COOKIE];
+    const handshakeToken =
+      typeof socket.handshake.auth?.token === "string"
+        ? socket.handshake.auth.token
+        : undefined;
+    const accessToken = cookies[ACCESS_TOKEN_COOKIE] ?? handshakeToken;
 
     if (!accessToken) {
       return next(new Error("Authentication required"));
