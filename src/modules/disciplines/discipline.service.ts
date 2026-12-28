@@ -4,6 +4,11 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { capitalize } from "../../utils/capitalize";
 import {
+  getEligibleLeader,
+  leaderSelect,
+  toLeader,
+} from "../../utils/leadership";
+import {
   ICreateDiscipline,
   IDiscipline,
   IUpdateDiscipline,
@@ -295,8 +300,79 @@ const createManyDisciplines = async (payload: IDiscipline[]) => {
   };
 };
 
+/** The public profile page */
+const getDisciplineProfile = async (id: string) => {
+  const discipline = await prisma.discipline.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      description: true,
+      email: true,
+      phone: true,
+      overview: true,
+      school: { select: { id: true, name: true, location: true } },
+      head: leaderSelect,
+    },
+  });
+
+  if (!discipline) {
+    throw AppError.notFound("Discipline not found");
+  }
+
+  return { ...discipline, head: toLeader(discipline.head) };
+};
+
+/** Appoints the first head or replaces the current one */
+const assignHead = async (id: string, teacherId: string) => {
+  await prisma.$transaction(async (tx) => {
+    const discipline = await tx.discipline.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!discipline) {
+      throw AppError.notFound("Discipline not found");
+    }
+
+    const teacher = await getEligibleLeader(tx, teacherId);
+    const current = teacher.disciplineAsHead;
+
+    if (current) {
+      throw AppError.conflict(
+        current.id === id
+          ? `${teacher.name} is already the head of this discipline`
+          : `${teacher.name} is the head of ${current.name}. Remove or replace them there first`,
+      );
+    }
+
+    await tx.discipline.update({
+      where: { id },
+      data: { headId: teacher.id },
+    });
+  });
+
+  return getDisciplineProfile(id);
+};
+
+const removeHead = async (id: string) => {
+  const { count } = await prisma.discipline.updateMany({
+    where: { id, headId: { not: null } },
+    data: { headId: null },
+  });
+
+  if (!count) {
+    throw AppError.notFound("This discipline has no head");
+  }
+
+  return getDisciplineProfile(id);
+};
+
 const getAllDiscipline = async () => {
-  const disciplines = await prisma.discipline.findMany({
+  const rows = await prisma.discipline.findMany({
+    // Long, and only the profile page shows it
+    omit: { overview: true },
     include: {
       school: {
         select: {
@@ -304,8 +380,10 @@ const getAllDiscipline = async () => {
           name: true,
         },
       },
+      head: leaderSelect,
     },
   });
+  const disciplines = rows.map((row) => ({ ...row, head: toLeader(row.head) }));
 
   if (disciplines.length === 0) {
     return "No disciplines data present right now";
@@ -319,4 +397,7 @@ export const disciplineServices = {
   getAllDiscipline,
   createManyDisciplines,
   updateDiscipline,
+  getDisciplineProfile,
+  assignHead,
+  removeHead,
 };

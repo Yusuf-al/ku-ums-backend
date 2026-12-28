@@ -33,6 +33,8 @@ export interface ITeacherJwtpayload {
   discipline?: string;
   disciplineId?: string;
   school?: string;
+  deanOfSchoolId?: string;
+  headOfDisciplineId?: string;
   role: UserRole;
   accessList?: AccessList[];
 }

@@ -9,6 +9,7 @@ import { transpoter } from "./lib/nodemailer";
 import { seedDatabase } from "./utils/seedData";
 import { seedCourses } from "./utils/seedCourse";
 import { seedAcademicBuildings } from "./utils/seedClass";
+import { seedHandbook } from "./utils/seedHandbook";
 
 const PORT = config.port;
 
@@ -20,6 +21,7 @@ async function main() {
     await seedDatabase();
     await seedCourses();
     await seedAcademicBuildings();
+    await seedHandbook();
 
     await redisClient.connect();
     console.log("Redis connected");

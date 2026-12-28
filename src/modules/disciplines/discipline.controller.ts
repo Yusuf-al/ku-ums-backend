@@ -68,9 +68,56 @@ const updateDisciplineIntoDB = catchAsync(
   },
 );
 
+const getDisciplineProfileFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await disciplineServices.getDisciplineProfile(
+      req.params.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Discipline profile retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const assignHeadIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await disciplineServices.assignHead(
+      req.params.id as string,
+      req.body.teacherId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Discipline head appointed successfully",
+      data: result,
+    });
+  },
+);
+
+const removeHeadFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await disciplineServices.removeHead(req.params.id as string);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Discipline head removed successfully",
+      data: result,
+    });
+  },
+);
+
 export const disciplineController = {
   createDisciplineIntoDB,
   getAllDisciplineFromDB,
   createManyDisciplineIntoDB,
   updateDisciplineIntoDB,
+  getDisciplineProfileFromDB,
+  assignHeadIntoDB,
+  removeHeadFromDB,
 };

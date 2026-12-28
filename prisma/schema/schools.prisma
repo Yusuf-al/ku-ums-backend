@@ -5,6 +5,7 @@ model School {
   description String?            @db.Text
   email       String?            @db.VarChar(255)
   phone       String?            @db.VarChar(30)
+  location    String?            @db.VarChar(255)
   status      OrganizationStatus @default(ACTIVE)
 
   deanId String? @unique

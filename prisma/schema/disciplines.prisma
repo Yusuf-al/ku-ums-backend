@@ -5,6 +5,7 @@ model Discipline {
   description String?            @db.Text
   email       String?            @db.VarChar(255)
   phone       String?            @db.VarChar(30)
+  overview    Json? // IDisciplineOverview: vision, mission, programs, ...
   status      OrganizationStatus @default(ACTIVE)
 
   schoolId String

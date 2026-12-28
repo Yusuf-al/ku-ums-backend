@@ -28,4 +28,19 @@ disciplineRoutes.patch(
   disciplineController.updateDisciplineIntoDB,
 );
 
+disciplineRoutes.patch(
+  "/assign-head/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(DisciplineValidation.assignHeadValidationSchema),
+  disciplineController.assignHeadIntoDB,
+);
+disciplineRoutes.delete(
+  "/remove-head/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  disciplineController.removeHeadFromDB,
+);
+
+// Public profile page. Keep it below the other GET routes.
+disciplineRoutes.get("/:id", disciplineController.getDisciplineProfileFromDB);
+
 export default disciplineRoutes;

@@ -28,4 +28,19 @@ schoolRoutes.patch(
   schoolController.updateSchoolIntoDB,
 );
 
+schoolRoutes.patch(
+  "/assign-dean/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  validateRequest(schoolValidators.assignDeanValidationSchema),
+  schoolController.assignDeanIntoDB,
+);
+schoolRoutes.delete(
+  "/remove-dean/:id",
+  auth([UserRole.SUPER_ADMIN]),
+  schoolController.removeDeanFromDB,
+);
+
+// Public profile page. Keep it below the other GET routes.
+schoolRoutes.get("/:id", schoolController.getSchoolProfileFromDB);
+
 export default schoolRoutes;

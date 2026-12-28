@@ -4,6 +4,7 @@ export interface ISchool {
   description?: string | null;
   email?: string | null;
   phone?: string | null;
+  location?: string | null;
 }
 
 export interface IUpdateSchool {
@@ -12,4 +13,5 @@ export interface IUpdateSchool {
   description?: string | null;
   email?: string | null;
   phone?: string | null;
+  location?: string | null;
 }

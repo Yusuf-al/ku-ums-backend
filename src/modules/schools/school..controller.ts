@@ -62,9 +62,56 @@ const updateSchoolIntoDB = catchAsync(
   },
 );
 
+const getSchoolProfileFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.getSchoolProfile(
+      req.params.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "School profile retrieved successfully",
+      data: result,
+    });
+  },
+);
+
+const assignDeanIntoDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.assignDean(
+      req.params.id as string,
+      req.body.teacherId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "School dean appointed successfully",
+      data: result,
+    });
+  },
+);
+
+const removeDeanFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await schoolServices.removeDean(req.params.id as string);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "School dean removed successfully",
+      data: result,
+    });
+  },
+);
+
 export const schoolController = {
   createSchoolIntoDB,
   getAllSchoolFromDB,
   createManySchoolIntoDB,
   updateSchoolIntoDB,
+  getSchoolProfileFromDB,
+  assignDeanIntoDB,
+  removeDeanFromDB,
 };

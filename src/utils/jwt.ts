@@ -80,6 +80,9 @@ export const userInclude = {
       school: { select: { name: true } },
     },
   },
+  // For the permissions of deans and heads: read them from req.user
+  schoolAsDean: { select: { id: true } },
+  disciplineAsHead: { select: { id: true } },
   staffProfile: {
     select: {
       id: true,
@@ -141,6 +144,8 @@ export const getPayload = (user: any) => {
       discipline: user.teacher.discipline.name,
       disciplineId: user.teacher.discipline.id,
       school: user.teacher.school.name,
+      deanOfSchoolId: user.schoolAsDean?.id as string | undefined,
+      headOfDisciplineId: user.disciplineAsHead?.id as string | undefined,
       accessList: user.accessList,
     };
   }

@@ -38,7 +38,15 @@ const updateDisciplineValidationSchema = z
   )
   .refine((payload) => Object.keys(payload).length > 0, "Nothing to update");
 
+const assignHeadValidationSchema = z.strictObject({
+  teacherId: z
+    .string("Please select a teacher")
+    .trim()
+    .min(1, "Please select a teacher"),
+});
+
 export const DisciplineValidation = {
   createDisciplineValidationSchema,
   updateDisciplineValidationSchema,
+  assignHeadValidationSchema,
 };
