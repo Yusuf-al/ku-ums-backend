@@ -1,6 +1,5 @@
 import { z } from "zod";
 import AppError from "../../errors/AppError";
-import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 import { canMemberSendMessage } from "./courseChat.interface";
 import {
@@ -20,7 +19,7 @@ type TransactionClient = Prisma.TransactionClient;
 
 const createCourseChatGroup = async (
   offeredCourseId: string,
-  scope: DisciplineScope,
+  teacherId: string,
 ) => {
   return prisma.$transaction(async (tx) => {
     const offeredCourse = await tx.offeredCourse.findUnique({
@@ -48,7 +47,9 @@ const createCourseChatGroup = async (
     if (!offeredCourse) {
       throw AppError.notFound("Offered course not found");
     }
-    assertInScope(scope, offeredCourse.disciplineId, "chat groups");
+    if (!offeredCourse.instructors.some((i) => i.teacherId === teacherId)) {
+      throw AppError.forbidden("You are not assigned to this offered course");
+    }
 
     const group = await tx.chatGroup.upsert({
       where: { offeredCourseId },

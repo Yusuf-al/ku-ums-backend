@@ -23271,7 +23271,7 @@ var canMemberSendMessage = ({
 };
 
 // src/modules/courseChat/courseChat.service.ts
-var createCourseChatGroup = async (offeredCourseId, scope) => {
+var createCourseChatGroup = async (offeredCourseId, teacherId) => {
   return prisma.$transaction(async (tx) => {
     const offeredCourse = await tx.offeredCourse.findUnique({
       where: { id: offeredCourseId },
@@ -23297,7 +23297,9 @@ var createCourseChatGroup = async (offeredCourseId, scope) => {
     if (!offeredCourse) {
       throw AppError_default.notFound("Offered course not found");
     }
-    assertInScope(scope, offeredCourse.disciplineId, "chat groups");
+    if (!offeredCourse.instructors.some((i2) => i2.teacherId === teacherId)) {
+      throw AppError_default.forbidden("You are not assigned to this offered course");
+    }
     const group = await tx.chatGroup.upsert({
       where: { offeredCourseId },
       update: {},
@@ -23916,6 +23918,9 @@ var downloadChatFile = async (req, res, next) => {
 
 // src/modules/courseChat/courseChat.validation.ts
 import { z as z13 } from "zod";
+var createChatGroupSchema = z13.object({
+  offeredCourseId: z13.uuid("A valid offered course id is required")
+});
 var sendMessageSchema = z13.object({
   content: z13.string().trim().max(1e4).optional(),
   type: z13.enum(["TEXT", "IMAGE", "FILE"]).default("TEXT"),
@@ -24066,7 +24071,7 @@ var createChatGroupIntoDB = catchAsync(
   async (req, res, next) => {
     const result = await chatServices.createCourseChatGroup(
       req.body.offeredCourseId,
-      scopeOf(req.user)
+      req.user.tid
     );
     sendResponse(res, {
       success: true,
@@ -24277,7 +24282,8 @@ var chatRoutes = Router13();
 var chatAccess = auth([UserRole.TEACHER, UserRole.STUDENT]);
 chatRoutes.post(
   "/create-chat-group",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.TEACHER]),
+  validateRequest(createChatGroupSchema),
   chatController.createChatGroupIntoDB
 );
 chatRoutes.get(
@@ -33006,12 +33012,106 @@ var seedHandbook = async () => {
   );
 };
 
+// src/utils/seedTerm.ts
+var TIMELINE = {
+  minDaysBeforeStart: 10,
+  registrationEnd: 13,
+  // open from today until the end of the second week
+  examStart: 16 * 7,
+  examDays: 10,
+  termEnd: 19 * 7 + 4
+};
+var HOLIDAYS = {
+  "02-21": "International Mother Language Day",
+  "03-26": "Independence Day",
+  "04-14": "Bengali New Year",
+  "05-01": "May Day",
+  "12-16": "Victory Day",
+  "12-25": "Christmas Day"
+};
+var addDays = (date, days) => {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result;
+};
+var buildCalendar = (startDate, endDate) => {
+  const days = [];
+  const examStart = addDays(startDate, TIMELINE.examStart);
+  let examDays = 0;
+  for (let date = startDate; date <= endDate; date = addDays(date, 1)) {
+    const holiday = HOLIDAYS[toDateString(date).slice(5)];
+    if (holiday) {
+      days.push({
+        date,
+        type: AcademicCalendarDayType.HOLIDAY,
+        title: holiday
+      });
+    } else if (date >= examStart && examDays < TIMELINE.examDays && !EXAM_WEEKEND_DAYS.includes(date.getUTCDay())) {
+      examDays++;
+      days.push({
+        date,
+        type: AcademicCalendarDayType.EXAM_DAY,
+        title: "Term final examination"
+      });
+    }
+  }
+  return days;
+};
+async function seedTerm(db = prisma) {
+  if (await db.academicTerm.count() > 0) {
+    console.log("\u{1F4C5} Term seed skipped: a term already exists.");
+    return;
+  }
+  const today = toDateColumn(todayString());
+  let startDate = addDays(today, TIMELINE.minDaysBeforeStart);
+  while (startDate.getUTCDay() !== 0) startDate = addDays(startDate, 1);
+  const endDate = addDays(startDate, TIMELINE.termEnd);
+  const registrationEnd = addDays(startDate, TIMELINE.registrationEnd);
+  const calendar = buildCalendar(startDate, endDate);
+  const year = startDate.getUTCFullYear();
+  const firstYear = startDate.getUTCMonth() >= 6 ? year : year - 1;
+  await db.academicTerm.create({
+    data: {
+      name: "1st Term",
+      termNo: "1",
+      year: String(year),
+      academicSession: `${firstYear}-${firstYear + 1}`,
+      startDate,
+      endDate,
+      registrationStart: today,
+      registrationEnd,
+      status: "REGISTRATION_OPEN",
+      isCurrent: true
+    }
+  });
+  await db.academicCalendarDay.createMany({
+    data: calendar,
+    skipDuplicates: true
+  });
+  const exams = calendar.filter((d3) => d3.type === "EXAM_DAY");
+  console.log(
+    `\u2705 Term seed complete: 1st Term ${firstYear}-${firstYear + 1}, open for registration.`
+  );
+  console.table({
+    Registration: {
+      from: toDateString(today),
+      to: toDateString(registrationEnd)
+    },
+    Term: { from: toDateString(startDate), to: toDateString(endDate) },
+    "Exam days": {
+      from: toDateString(exams[0].date),
+      to: toDateString(exams.at(-1).date)
+    }
+  });
+}
+
 // src/utils/seedAll.ts
 var seedAll = async () => {
   await seedDatabase();
   await seedCourses();
   await seedAcademicBuildings();
   await seedHandbook();
+  await seedTerm();
 };
 
 // src/server.ts

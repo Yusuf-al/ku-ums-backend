@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { auth } from "../../middleware/auth";
+import { validateRequest } from "../../middleware/validateRequest";
 import { UserRole } from "../../../generated/prisma/client";
 import { chatController } from "./courseChat.controller";
+import { createChatGroupSchema } from "./courseChat.validation";
 import {
   assertCanUpload,
   downloadChatFile,
@@ -16,10 +18,11 @@ const chatAccess = auth([UserRole.TEACHER, UserRole.STUDENT]);
 // Chat Group Routes
 // ============================================
 
-// Create chat group
+// Create chat group (only a teacher assigned to the offered course)
 chatRoutes.post(
   "/create-chat-group",
-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  auth([UserRole.TEACHER]),
+  validateRequest(createChatGroupSchema),
   chatController.createChatGroupIntoDB,
 );
 

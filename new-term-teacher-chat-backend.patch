@@ -1,0 +1,339 @@
+diff --git a/src/modules/courseChat/courseChat.controller.ts b/src/modules/courseChat/courseChat.controller.ts
+index 8c1604c..19af470 100644
+--- a/src/modules/courseChat/courseChat.controller.ts
++++ b/src/modules/courseChat/courseChat.controller.ts
+@@ -7,7 +7,6 @@ import {
+   ChatMessagePolicy,
+   CourseStatus,
+ } from "../../../generated/prisma/client";
+-import { scopeOf } from "../../utils/disciplineScope";
+ import { chatServices } from "./courseChat.service";
+ import { uploadChatFile } from "./courseChat.upload";
+ import {
+@@ -25,7 +24,7 @@ const createChatGroupIntoDB = catchAsync(
+   async (req: Request, res: Response, next: NextFunction) => {
+     const result = await chatServices.createCourseChatGroup(
+       req.body.offeredCourseId as string,
+-      scopeOf(req.user),
++      req.user.tid as string,
+     );
+ 
+     sendResponse(res, {
+diff --git a/src/modules/courseChat/courseChat.routes.ts b/src/modules/courseChat/courseChat.routes.ts
+index 7350db1..65fc582 100644
+--- a/src/modules/courseChat/courseChat.routes.ts
++++ b/src/modules/courseChat/courseChat.routes.ts
+@@ -1,7 +1,9 @@
+ import { Router } from "express";
+ import { auth } from "../../middleware/auth";
++import { validateRequest } from "../../middleware/validateRequest";
+ import { UserRole } from "../../../generated/prisma/client";
+ import { chatController } from "./courseChat.controller";
++import { createChatGroupSchema } from "./courseChat.validation";
+ import {
+   assertCanUpload,
+   downloadChatFile,
+@@ -16,10 +18,11 @@ const chatAccess = auth([UserRole.TEACHER, UserRole.STUDENT]);
+ // Chat Group Routes
+ // ============================================
+ 
+-// Create chat group
++// Create chat group (only a teacher assigned to the offered course)
+ chatRoutes.post(
+   "/create-chat-group",
+-  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
++  auth([UserRole.TEACHER]),
++  validateRequest(createChatGroupSchema),
+   chatController.createChatGroupIntoDB,
+ );
+ 
+diff --git a/src/modules/courseChat/courseChat.service.ts b/src/modules/courseChat/courseChat.service.ts
+index 8ba5a3f..1fe868f 100644
+--- a/src/modules/courseChat/courseChat.service.ts
++++ b/src/modules/courseChat/courseChat.service.ts
+@@ -1,6 +1,5 @@
+ import { z } from "zod";
+ import AppError from "../../errors/AppError";
+-import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
+ import { prisma } from "../../lib/prisma";
+ import { canMemberSendMessage } from "./courseChat.interface";
+ import {
+@@ -20,7 +19,7 @@ type TransactionClient = Prisma.TransactionClient;
+ 
+ const createCourseChatGroup = async (
+   offeredCourseId: string,
+-  scope: DisciplineScope,
++  teacherId: string,
+ ) => {
+   return prisma.$transaction(async (tx) => {
+     const offeredCourse = await tx.offeredCourse.findUnique({
+@@ -48,7 +47,9 @@ const createCourseChatGroup = async (
+     if (!offeredCourse) {
+       throw AppError.notFound("Offered course not found");
+     }
+-    assertInScope(scope, offeredCourse.disciplineId, "chat groups");
++    if (!offeredCourse.instructors.some((i) => i.teacherId === teacherId)) {
++      throw AppError.forbidden("You are not assigned to this offered course");
++    }
+ 
+     const group = await tx.chatGroup.upsert({
+       where: { offeredCourseId },
+diff --git a/src/modules/courseChat/courseChat.validation.ts b/src/modules/courseChat/courseChat.validation.ts
+index dbbfb66..e9bc070 100644
+--- a/src/modules/courseChat/courseChat.validation.ts
++++ b/src/modules/courseChat/courseChat.validation.ts
+@@ -6,6 +6,10 @@ import {
+   getExtension,
+ } from "./chat.upload.rules";
+ 
++export const createChatGroupSchema = z.object({
++  offeredCourseId: z.uuid("A valid offered course id is required"),
++});
++
+ export const sendMessageSchema = z
+   .object({
+     content: z.string().trim().max(10000).optional(),
+diff --git a/src/resetTerm.ts b/src/resetTerm.ts
+new file mode 100644
+index 0000000..dadaa47
+--- /dev/null
++++ b/src/resetTerm.ts
+@@ -0,0 +1,94 @@
++import { Prisma } from "../generated/prisma/client";
++import config from "./config";
++import { prisma } from "./lib/prisma";
++import { seedTerm } from "./utils/seedTerm";
++
++/**
++ * Keeps the core tables, empties every other one and creates a new term.
++ *   npx tsx src/resetTerm.ts                          only shows what would go
++ *   npx tsx src/resetTerm.ts --confirm=<host>/<name>  does it
++ * All in one transaction: if anything fails, nothing has changed.
++ */
++const KEEP = [
++  "users",
++  "schools",
++  "disciplines",
++  "academic_buildings",
++  "classrooms",
++  "courses",
++  "students",
++  "teachers",
++  "staff_profiles",
++];
++
++const countRows = async (db: Prisma.TransactionClient, tables: string[]) => {
++  const counts = await db.$queryRawUnsafe<{ name: string; rows: number }[]>(
++    tables
++      .map((t) => `SELECT '${t}' AS name, count(*)::int AS rows FROM "${t}"`)
++      .join(" UNION ALL "),
++  );
++  return Object.fromEntries(counts.map((c) => [c.name, c.rows]));
++};
++
++const main = async () => {
++  const { host, pathname } = new URL(`${config.db_url}`);
++  const target = `${host}${pathname}`;
++  const confirmed = process.argv.includes(`--confirm=${target}`);
++
++  const tables = (
++    await prisma.$queryRaw<{ name: string }[]>`
++      SELECT tablename AS name FROM pg_tables
++      WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
++      ORDER BY tablename`
++  ).map((row) => row.name);
++
++  const missing = KEEP.filter((table) => !tables.includes(table));
++  if (missing.length) {
++    throw new Error(`Table(s) not found: ${missing.join(", ")}`);
++  }
++  const clear = tables.filter((table) => !KEEP.includes(table));
++
++  const before = await countRows(prisma, tables);
++  console.log(`Database: ${target}`);
++  console.table(
++    tables
++      .filter((table) => before[table])
++      .map((table) => ({
++        table,
++        rows: before[table],
++        action: KEEP.includes(table) ? "keep" : "DELETE",
++      })),
++  );
++
++  if (!confirmed) {
++    console.log(
++      `Nothing was changed. Deleted rows cannot be restored, so make a backup first.\nTo clear the tables marked DELETE and create the new term:\n\n  npx tsx src/resetTerm.ts --confirm=${target}\n`,
++    );
++    return;
++  }
++
++  await prisma.$transaction(
++    async (tx) => {
++      // No CASCADE: Postgres refuses if a table that is kept depends on these
++      await tx.$executeRawUnsafe(
++        `TRUNCATE TABLE ${clear.map((t) => `"${t}"`).join(", ")}`,
++      );
++      // Nothing is offered any more, so every course can be offered again
++      await tx.course.updateMany({
++        where: { isOffered: true },
++        data: { isOffered: false },
++      });
++      await seedTerm(tx);
++    },
++    { maxWait: 15_000, timeout: 120_000 },
++  );
++
++  console.log("Done. The tables marked keep still have all their rows.");
++};
++
++main()
++  .catch((error) => {
++    console.error("Failed, nothing was changed:", error);
++    process.exitCode = 1;
++  })
++  .finally(() => prisma.$disconnect());
+diff --git a/src/utils/seedAll.ts b/src/utils/seedAll.ts
+index 9aa1300..cdcc3d1 100644
+--- a/src/utils/seedAll.ts
++++ b/src/utils/seedAll.ts
+@@ -2,6 +2,7 @@ import { seedAcademicBuildings } from "./seedClass";
+ import { seedCourses } from "./seedCourse";
+ import { seedDatabase } from "./seedData";
+ import { seedHandbook } from "./seedHandbook";
++import { seedTerm } from "./seedTerm";
+ 
+ /** Every seed skips what already exists, so running it again is safe */
+ export const seedAll = async () => {
+@@ -9,4 +10,5 @@ export const seedAll = async () => {
+   await seedCourses();
+   await seedAcademicBuildings();
+   await seedHandbook();
++  await seedTerm();
+ };
+diff --git a/src/utils/seedTerm.ts b/src/utils/seedTerm.ts
+new file mode 100644
+index 0000000..ed1fb03
+--- /dev/null
++++ b/src/utils/seedTerm.ts
+@@ -0,0 +1,120 @@
++import { AcademicCalendarDayType, Prisma } from "../../generated/prisma/client";
++import { prisma } from "../lib/prisma";
++import { EXAM_WEEKEND_DAYS } from "./examSchedule.constant";
++import { toDateColumn, toDateString, todayString } from "./examSchedule.utils";
++
++// Day 0 = first day of classes, always a Sunday
++const TIMELINE = {
++  minDaysBeforeStart: 10,
++  registrationEnd: 13, // open from today until the end of the second week
++  examStart: 16 * 7,
++  examDays: 10,
++  termEnd: 19 * 7 + 4,
++};
++
++// Holidays with a fixed date, as month-day. Eid and Puja dates change every
++// year: add them in the academic calendar.
++const HOLIDAYS: Record<string, string> = {
++  "02-21": "International Mother Language Day",
++  "03-26": "Independence Day",
++  "04-14": "Bengali New Year",
++  "05-01": "May Day",
++  "12-16": "Victory Day",
++  "12-25": "Christmas Day",
++};
++
++const addDays = (date: Date, days: number) => {
++  const result = new Date(date);
++  result.setUTCDate(result.getUTCDate() + days);
++  return result;
++};
++
++const buildCalendar = (startDate: Date, endDate: Date) => {
++  const days: Prisma.AcademicCalendarDayCreateManyInput[] = [];
++  const examStart = addDays(startDate, TIMELINE.examStart);
++  let examDays = 0;
++
++  for (let date = startDate; date <= endDate; date = addDays(date, 1)) {
++    const holiday = HOLIDAYS[toDateString(date).slice(5)];
++
++    if (holiday) {
++      days.push({
++        date,
++        type: AcademicCalendarDayType.HOLIDAY,
++        title: holiday,
++      });
++    } else if (
++      date >= examStart &&
++      examDays < TIMELINE.examDays &&
++      !EXAM_WEEKEND_DAYS.includes(date.getUTCDay())
++    ) {
++      examDays++;
++      days.push({
++        date,
++        type: AcademicCalendarDayType.EXAM_DAY,
++        title: "Term final examination",
++      });
++    }
++  }
++
++  return days;
++};
++
++/**
++ * The next academic term, open for registration from today, with its holidays and
++ * exam days. Courses, teachers, classes and registrations are left to the users.
++ */
++export async function seedTerm(db: Prisma.TransactionClient = prisma) {
++  // Seed only when there is no term at all
++  if ((await db.academicTerm.count()) > 0) {
++    console.log("📅 Term seed skipped: a term already exists.");
++    return;
++  }
++
++  const today = toDateColumn(todayString());
++  let startDate = addDays(today, TIMELINE.minDaysBeforeStart);
++  while (startDate.getUTCDay() !== 0) startDate = addDays(startDate, 1);
++
++  const endDate = addDays(startDate, TIMELINE.termEnd);
++  const registrationEnd = addDays(startDate, TIMELINE.registrationEnd);
++  const calendar = buildCalendar(startDate, endDate);
++
++  // A session runs from July to June
++  const year = startDate.getUTCFullYear();
++  const firstYear = startDate.getUTCMonth() >= 6 ? year : year - 1;
++
++  await db.academicTerm.create({
++    data: {
++      name: "1st Term",
++      termNo: "1",
++      year: String(year),
++      academicSession: `${firstYear}-${firstYear + 1}`,
++      startDate,
++      endDate,
++      registrationStart: today,
++      registrationEnd,
++      status: "REGISTRATION_OPEN",
++      isCurrent: true,
++    },
++  });
++  await db.academicCalendarDay.createMany({
++    data: calendar,
++    skipDuplicates: true,
++  });
++
++  const exams = calendar.filter((d) => d.type === "EXAM_DAY");
++  console.log(
++    `✅ Term seed complete: 1st Term ${firstYear}-${firstYear + 1}, open for registration.`,
++  );
++  console.table({
++    Registration: {
++      from: toDateString(today),
++      to: toDateString(registrationEnd),
++    },
++    Term: { from: toDateString(startDate), to: toDateString(endDate) },
++    "Exam days": {
++      from: toDateString(exams[0]!.date as Date),
++      to: toDateString(exams.at(-1)!.date as Date),
++    },
++  });
++}

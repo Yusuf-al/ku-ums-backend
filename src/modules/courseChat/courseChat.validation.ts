@@ -6,6 +6,10 @@ import {
   getExtension,
 } from "./chat.upload.rules";
 
+export const createChatGroupSchema = z.object({
+  offeredCourseId: z.uuid("A valid offered course id is required"),
+});
+
 export const sendMessageSchema = z
   .object({
     content: z.string().trim().max(10000).optional(),

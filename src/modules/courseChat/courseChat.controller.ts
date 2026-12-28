@@ -7,7 +7,6 @@ import {
   ChatMessagePolicy,
   CourseStatus,
 } from "../../../generated/prisma/client";
-import { scopeOf } from "../../utils/disciplineScope";
 import { chatServices } from "./courseChat.service";
 import { uploadChatFile } from "./courseChat.upload";
 import {
@@ -25,7 +24,7 @@ const createChatGroupIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await chatServices.createCourseChatGroup(
       req.body.offeredCourseId as string,
-      scopeOf(req.user),
+      req.user.tid as string,
     );
 
     sendResponse(res, {
