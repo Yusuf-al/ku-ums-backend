@@ -6,33 +6,33 @@ import config from "./config";
 import { prisma } from "./lib/prisma";
 import { redisClient } from "./lib/redis";
 import { transpoter } from "./lib/nodemailer";
-import { seedDatabase } from "./utils/seedData";
-import { seedCourses } from "./utils/seedCourse";
-import { seedAcademicBuildings } from "./utils/seedClass";
-import { seedHandbook } from "./utils/seedHandbook";
+import { seedAll } from "./utils/seedAll";
 import { runStep } from "./utils/startup";
 
 const PORT = config.port;
 
-async function main() {
-  // $connect() alone says nothing: the pg adapter connects on the first query
-  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
-  await runStep("seedData", seedDatabase);
-  await runStep("seedCourses", seedCourses);
-  await runStep("seedBuildings", seedAcademicBuildings);
-  await runStep("seedHandbook", seedHandbook);
+const httpServer = http.createServer(app);
 
-  // Only OTP codes and emails need these two, so nobody waits for them
+initializeSocket(httpServer);
+
+// First of all: Vercel stops a server that does not listen within 5 seconds
+httpServer.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+async function connectServices() {
+  // Only OTP codes and emails need these two
   void runStep("redis", () => redisClient.connect());
   void runStep("mail", () => transpoter.verify());
 
-  const httpServer = http.createServer(app);
+  // $connect() alone says nothing: the pg adapter connects on the first query
+  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
 
-  initializeSocket(httpServer);
+  // Vercel pauses the server between requests, also halfway through a seed.
+  // For the live database, run "npm run seed" on your own computer.
+  if (process.env.VERCEL) return;
 
-  httpServer.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  await runStep("seed", seedAll);
 }
 
-main();
+void connectServices();

@@ -29717,8 +29717,8 @@ var registerCourseChatEvents = (io2, socket) => {
 
 // src/socket/index.ts
 var io;
-var initializeSocket = (httpServer) => {
-  io = new Server(httpServer, {
+var initializeSocket = (httpServer2) => {
+  io = new Server(httpServer2, {
     cors: {
       origin: process.env.CLIENT_URL?.split(",").map((url) => url.trim()),
       credentials: true
@@ -29740,267 +29740,112 @@ var initializeSocket = (httpServer) => {
   return io;
 };
 
-// src/utils/seedData.ts
-var PASSWORD_HASH = "$2b$10$CsFmWkxGldJf07pmlLlcp.ndnStliUMlMv9.LjL2yMY0vaHdggAc6";
-var SCHOOL_IDS = [
-  "77930976-d69b-4551-a711-9f027c25867b",
-  // school for the FIRST three disciplines
-  "be84b2e8-1de9-4f79-b55a-5e8e73088278"
-  // school for the LAST two disciplines
-];
-var DISCIPLINE_IDS = [
-  "639ed06a-c937-40f4-a85b-08322c1f32a6",
-  "7fe795ff-bf4c-43dc-9c10-1ef846f7c21e",
-  "e8332b9e-9226-45bd-95ab-aa21d8397897",
-  "09f8b679-b4d9-42d1-b010-95dee5c05380",
-  "491f76b8-8973-4ae8-ae75-f893ddf4b925"
-];
-var DISCIPLINE_CODES = ["05", "08", "06", "04", "02"];
-var DISCIPLINES = DISCIPLINE_IDS.map((id2, i2) => ({
-  id: id2,
-  code: DISCIPLINE_CODES[i2],
-  schoolId: i2 < 3 ? SCHOOL_IDS[0] : SCHOOL_IDS[1]
-}));
-var TEACHERS_PER_DISCIPLINE = 3;
-var STAFF_PER_DISCIPLINE = 2;
-var ADMISSION_SESSIONS = [
-  { label: "2025-2026", yy: "26", admissionDate: "2025-08-01", count: 3 },
-  { label: "2026-2027", yy: "27", admissionDate: "2026-08-01", count: 2 }
-];
-var TEACHER_JOINING_YEARS = [2019, 2021, 2023];
-var STAFF_JOINING_YEARS = [2020, 2022];
-var COMMON_USER_FIELDS = {
-  passwordHash: PASSWORD_HASH,
-  status: "ACTIVE",
-  isEmailVerified: true,
-  isPhoneVerified: true,
-  isFirstPasswordChanged: true
-};
-var d2 = (s2) => /* @__PURE__ */ new Date(`${s2}T00:00:00.000Z`);
-var pad = (n, len = 3) => String(n).padStart(len, "0");
-var pick = (arr, i2) => {
-  if (arr.length === 0) throw new Error("pick: array is empty");
-  return arr[i2 % arr.length];
-};
-var MALE_NAMES = [
-  "Rahim Uddin",
-  "Karim Hossain",
-  "Sabbir Ahmed",
-  "Arif Hasan",
-  "Imran Khan",
-  "Tanvir Rahman",
-  "Mahmudul Haque",
-  "Rakib Hasan",
-  "Shahriar Alam",
-  "Nayeem Islam",
-  "Faisal Ahmed",
-  "Hasibul Karim",
-  "Mehedi Hasan",
-  "Rubel Mia",
-  "Sohel Rana"
-];
-var FEMALE_NAMES = [
-  "Nusrat Jahan",
-  "Tania Akter",
-  "Mim Sultana",
-  "Sadia Islam",
-  "Lamia Rahman",
-  "Farzana Yasmin",
-  "Rumana Akter",
-  "Jannatul Ferdous",
-  "Shirin Akter",
-  "Maliha Khan",
-  "Tasnim Ara",
-  "Sumaiya Haque",
-  "Ritu Parvin",
-  "Mousumi Das",
-  "Nazma Begum"
-];
+// src/utils/seedClass.ts
+var FLOOR_OPTIONS = [4, 5, 6];
+var ROOMS_PER_FLOOR_MIN = 15;
+var ROOMS_PER_FLOOR_MAX = 20;
+var CAPACITY_MIN = 40;
+var CAPACITY_MAX = 50;
 var LOCATIONS = [
-  { district: "Khulna", upazilla: "Dumuria" },
-  { district: "Khulna", upazilla: "Batiaghata" },
-  { district: "Jashore", upazilla: "Sadar" },
-  { district: "Satkhira", upazilla: "Kalaroa" },
-  { district: "Bagerhat", upazilla: "Fakirhat" },
-  { district: "Narail", upazilla: "Lohagara" },
-  { district: "Magura", upazilla: "Sreepur" },
-  { district: "Jhenaidah", upazilla: "Kaliganj" }
+  "Near Main Gate, Main Campus",
+  "North Side of Central Field, Main Campus",
+  "Beside the Central Library, Main Campus",
+  "Near Administrative Building, Main Campus",
+  "East Wing, Academic Zone",
+  "West Wing, Academic Zone",
+  "Opposite the Central Mosque, Main Campus",
+  "South Side, Near Student Hall Area"
 ];
-var DESIGNATIONS = [
-  "PROFESSOR",
-  "ASSOCIATE_PROFESSOR",
-  "ASSISTANT_PROFESSOR",
-  "LECTURER"
+var BUILDINGS = [
+  {
+    no: 1,
+    code: "1",
+    name: "Academic Building-1",
+    description: "Houses disciplines such as Architecture and Management & Business Administration"
+  },
+  {
+    no: 2,
+    code: "2",
+    name: "Academic Building-2",
+    description: "Houses Life Science School disciplines (such as Biotechnology and Genetic Engineering) and laboratories"
+  },
+  {
+    no: 3,
+    code: "3",
+    name: "Academic Building-3",
+    description: "Houses disciplines including Economics, Statistics, Sociology, Development Studies, Physics, and Business Administration"
+  },
+  {
+    no: 4,
+    code: "4",
+    name: "Academic Building-4",
+    description: "Newer academic building on the campus"
+  }
 ];
-var STAFF_TITLES = [
-  "Office Assistant",
-  "Accountant",
-  "Lab Technician",
-  "Librarian",
-  "Clerk"
-];
-var personName = (i2) => i2 % 2 === 0 ? pick(MALE_NAMES, i2 / 2) : pick(FEMALE_NAMES, (i2 - 1) / 2);
-var dob = (base, i2) => {
-  const month = pad(i2 % 12 + 1, 2);
-  const day = pad(i2 % 27 + 1, 2);
-  return d2(`${base + i2 % 4}-${month}-${day}`);
+var randomInt = (min2, max2) => Math.floor(Math.random() * (max2 - min2 + 1)) + min2;
+var randomPick = (arr) => {
+  if (arr.length === 0) {
+    throw new Error("randomPick: array is empty");
+  }
+  return arr[randomInt(0, arr.length - 1)];
 };
-async function seedDatabase() {
-  const [users, students, teachers, staff] = await Promise.all([
-    prisma.user.count(),
-    prisma.student.count(),
-    prisma.teacher.count(),
-    prisma.staffProfile.count()
+var floorLabel = (floorNo) => floorNo === 0 ? "Ground Floor" : `Floor ${floorNo}`;
+var buildRoomNo = (buildingNo, floorNo, seq) => `${buildingNo}${floorNo + 1}${String(seq).padStart(3, "0")}`;
+async function seedAcademicBuildings() {
+  const [buildingCount, classroomCount] = await Promise.all([
+    prisma.academicBuilding.count(),
+    prisma.classroom.count()
   ]);
-  if (users > 0 || students > 0 || teachers > 0 || staff > 0) {
-    console.log("\u{1F331} Seed skipped: database already contains data.");
+  if (buildingCount > 0 || classroomCount > 0) {
+    console.log("\u{1F3EB} Building seed skipped: data already exists.");
     return;
   }
-  const found = await prisma.discipline.findMany({
-    where: { id: { in: DISCIPLINE_IDS } },
-    select: { id: true, schoolId: true }
-  });
-  const schoolByDiscipline = new Map(found.map((x2) => [x2.id, x2.schoolId]));
-  const invalid = DISCIPLINES.filter(
-    (disc) => schoolByDiscipline.get(disc.id) !== disc.schoolId
-  );
-  if (invalid.length > 0) {
-    console.warn(
-      `\u26A0\uFE0F Seed skipped: discipline/school mismatch or missing for: ${invalid.map((x2) => `${x2.code} (${x2.id})`).join(", ")}`
-    );
-    return;
-  }
-  console.log("\u{1F331} Seeding initial data...");
-  let studentCount = 0;
-  let teacherCount = 0;
-  let staffCount = 0;
+  console.log("\u{1F3EB} Seeding academic buildings and classrooms...");
+  let totalRooms = 0;
   await prisma.$transaction(
     async (tx) => {
-      await tx.user.create({
-        data: {
-          ...COMMON_USER_FIELDS,
-          uid: "SUPERADMIN001",
-          name: "Super Admin",
-          email: "superadmin@example.com",
-          phone: "01700000000",
-          role: UserRole.SUPER_ADMIN
-        }
-      });
-      for (const discipline of DISCIPLINES) {
-        const { id: disciplineId, code, schoolId } = discipline;
-        for (const session of ADMISSION_SESSIONS) {
-          for (let serial = 1; serial <= session.count; serial++) {
-            studentCount++;
-            const n = studentCount;
-            const name = personName(n);
-            const loc = pick(LOCATIONS, n);
-            const studentId = `${session.yy}${code}${pad(serial, 2)}`;
-            await tx.user.create({
-              data: {
-                ...COMMON_USER_FIELDS,
-                uid: studentId,
-                name,
-                email: `student${n}@example.com`,
-                phone: `0171${pad(n, 7)}`,
-                role: UserRole.STUDENT,
-                student: {
-                  create: {
-                    studentId,
-                    disciplineId,
-                    fatherName: `Father of ${name}`,
-                    motherName: `Mother of ${name}`,
-                    district: loc.district,
-                    upazilla: loc.upazilla,
-                    address: `${loc.upazilla}, ${loc.district}`,
-                    admissionSession: session.label,
-                    dateOfBirth: dob(2002, n),
-                    admissionDate: d2(session.admissionDate),
-                    status: "ACTIVE"
-                  }
-                }
-              }
+      for (const b2 of BUILDINGS) {
+        const floors = randomPick(FLOOR_OPTIONS);
+        const building = await tx.academicBuilding.create({
+          data: {
+            name: b2.name,
+            code: b2.code,
+            floors,
+            location: randomPick(LOCATIONS),
+            description: b2.description
+          }
+        });
+        const classrooms = [];
+        for (let floorNo = 0; floorNo < floors; floorNo++) {
+          const roomsOnFloor = randomInt(
+            ROOMS_PER_FLOOR_MIN,
+            ROOMS_PER_FLOOR_MAX
+          );
+          for (let seq = 1; seq <= roomsOnFloor; seq++) {
+            const roomNo = buildRoomNo(b2.no, floorNo, seq);
+            classrooms.push({
+              roomNo,
+              title: `Room ${roomNo}`,
+              description: `${floorLabel(floorNo)}, ${b2.name}`,
+              roomType: RoomType.CLASSROOM,
+              floorNo,
+              capacity: randomInt(CAPACITY_MIN, CAPACITY_MAX),
+              status: RoomStatus.AVAILABLE,
+              academicBuildingId: building.id
             });
           }
         }
-        let employeeSerial = 0;
-        for (let k2 = 0; k2 < TEACHERS_PER_DISCIPLINE; k2++) {
-          teacherCount++;
-          employeeSerial++;
-          const n = teacherCount;
-          const name = `Dr. ${personName(n + 7)}`;
-          const loc = pick(LOCATIONS, n + 2);
-          const joiningYear = pick(TEACHER_JOINING_YEARS, k2);
-          const employeeOId = `${String(joiningYear).slice(-2)}${code}${pad(employeeSerial, 2)}`;
-          await tx.user.create({
-            data: {
-              ...COMMON_USER_FIELDS,
-              uid: employeeOId,
-              name,
-              email: `teacher${n}@example.com`,
-              phone: `0172${pad(n, 7)}`,
-              role: UserRole.TEACHER,
-              teacher: {
-                create: {
-                  employeeOId,
-                  fatherName: `Father of ${name}`,
-                  motherName: `Mother of ${name}`,
-                  district: loc.district,
-                  upazilla: loc.upazilla,
-                  address: `${loc.upazilla}, ${loc.district}`,
-                  designation: pick(DESIGNATIONS, k2),
-                  dateOfBirth: dob(1980, n),
-                  joiningDate: d2(`${joiningYear}-01-15`),
-                  employmentStatus: "ACTIVE",
-                  officeLocation: `Room ${100 + n}`,
-                  schoolId,
-                  disciplineId
-                }
-              }
-            }
-          });
-        }
-        for (let k2 = 0; k2 < STAFF_PER_DISCIPLINE; k2++) {
-          staffCount++;
-          employeeSerial++;
-          const n = staffCount;
-          const name = personName(n + 3);
-          const loc = pick(LOCATIONS, n + 4);
-          const joiningYear = pick(STAFF_JOINING_YEARS, k2);
-          const employeeNumber = `${String(joiningYear).slice(-2)}${code}${pad(employeeSerial, 2)}`;
-          await tx.user.create({
-            data: {
-              ...COMMON_USER_FIELDS,
-              uid: employeeNumber,
-              name,
-              email: `staff${n}@example.com`,
-              phone: `0173${pad(n, 7)}`,
-              role: UserRole.STAFF,
-              staffProfile: {
-                create: {
-                  employeeNumber,
-                  jobTitle: pick(STAFF_TITLES, n),
-                  fatherName: `Father of ${name}`,
-                  motherName: `Mother of ${name}`,
-                  district: loc.district,
-                  upazilla: loc.upazilla,
-                  address: `${loc.upazilla}, ${loc.district}`,
-                  dateOfBirth: dob(1985, n),
-                  joiningDate: d2(`${joiningYear}-03-01`),
-                  employmentStatus: "ACTIVE",
-                  schoolId,
-                  disciplineId
-                }
-              }
-            }
-          });
-        }
+        await tx.classroom.createMany({ data: classrooms });
+        totalRooms += classrooms.length;
+        console.log(
+          `   \u2022 ${b2.name}: ${floors} floors, ${classrooms.length} rooms`
+        );
       }
     },
     { timeout: 6e4 }
-    // many sequential inserts; default 5s is too short
   );
   console.log(
-    `\u2705 Seed complete: 1 super admin, ${studentCount} students, ${teacherCount} teachers, ${staffCount} staff.`
+    `\u2705 Building seed complete: ${BUILDINGS.length} buildings, ${totalRooms} classrooms.`
   );
 }
 
@@ -30318,112 +30163,267 @@ async function seedCourses() {
   console.log(`\u2705 Course seed complete: ${result.count} courses created.`);
 }
 
-// src/utils/seedClass.ts
-var FLOOR_OPTIONS = [4, 5, 6];
-var ROOMS_PER_FLOOR_MIN = 15;
-var ROOMS_PER_FLOOR_MAX = 20;
-var CAPACITY_MIN = 40;
-var CAPACITY_MAX = 50;
-var LOCATIONS2 = [
-  "Near Main Gate, Main Campus",
-  "North Side of Central Field, Main Campus",
-  "Beside the Central Library, Main Campus",
-  "Near Administrative Building, Main Campus",
-  "East Wing, Academic Zone",
-  "West Wing, Academic Zone",
-  "Opposite the Central Mosque, Main Campus",
-  "South Side, Near Student Hall Area"
+// src/utils/seedData.ts
+var PASSWORD_HASH = "$2b$10$CsFmWkxGldJf07pmlLlcp.ndnStliUMlMv9.LjL2yMY0vaHdggAc6";
+var SCHOOL_IDS = [
+  "77930976-d69b-4551-a711-9f027c25867b",
+  // school for the FIRST three disciplines
+  "be84b2e8-1de9-4f79-b55a-5e8e73088278"
+  // school for the LAST two disciplines
 ];
-var BUILDINGS = [
-  {
-    no: 1,
-    code: "1",
-    name: "Academic Building-1",
-    description: "Houses disciplines such as Architecture and Management & Business Administration"
-  },
-  {
-    no: 2,
-    code: "2",
-    name: "Academic Building-2",
-    description: "Houses Life Science School disciplines (such as Biotechnology and Genetic Engineering) and laboratories"
-  },
-  {
-    no: 3,
-    code: "3",
-    name: "Academic Building-3",
-    description: "Houses disciplines including Economics, Statistics, Sociology, Development Studies, Physics, and Business Administration"
-  },
-  {
-    no: 4,
-    code: "4",
-    name: "Academic Building-4",
-    description: "Newer academic building on the campus"
-  }
+var DISCIPLINE_IDS = [
+  "639ed06a-c937-40f4-a85b-08322c1f32a6",
+  "7fe795ff-bf4c-43dc-9c10-1ef846f7c21e",
+  "e8332b9e-9226-45bd-95ab-aa21d8397897",
+  "09f8b679-b4d9-42d1-b010-95dee5c05380",
+  "491f76b8-8973-4ae8-ae75-f893ddf4b925"
 ];
-var randomInt = (min2, max2) => Math.floor(Math.random() * (max2 - min2 + 1)) + min2;
-var randomPick = (arr) => {
-  if (arr.length === 0) {
-    throw new Error("randomPick: array is empty");
-  }
-  return arr[randomInt(0, arr.length - 1)];
+var DISCIPLINE_CODES = ["05", "08", "06", "04", "02"];
+var DISCIPLINES = DISCIPLINE_IDS.map((id2, i2) => ({
+  id: id2,
+  code: DISCIPLINE_CODES[i2],
+  schoolId: i2 < 3 ? SCHOOL_IDS[0] : SCHOOL_IDS[1]
+}));
+var TEACHERS_PER_DISCIPLINE = 3;
+var STAFF_PER_DISCIPLINE = 2;
+var ADMISSION_SESSIONS = [
+  { label: "2025-2026", yy: "26", admissionDate: "2025-08-01", count: 3 },
+  { label: "2026-2027", yy: "27", admissionDate: "2026-08-01", count: 2 }
+];
+var TEACHER_JOINING_YEARS = [2019, 2021, 2023];
+var STAFF_JOINING_YEARS = [2020, 2022];
+var COMMON_USER_FIELDS = {
+  passwordHash: PASSWORD_HASH,
+  status: "ACTIVE",
+  isEmailVerified: true,
+  isPhoneVerified: true,
+  isFirstPasswordChanged: true
 };
-var floorLabel = (floorNo) => floorNo === 0 ? "Ground Floor" : `Floor ${floorNo}`;
-var buildRoomNo = (buildingNo, floorNo, seq) => `${buildingNo}${floorNo + 1}${String(seq).padStart(3, "0")}`;
-async function seedAcademicBuildings() {
-  const [buildingCount, classroomCount] = await Promise.all([
-    prisma.academicBuilding.count(),
-    prisma.classroom.count()
+var d2 = (s2) => /* @__PURE__ */ new Date(`${s2}T00:00:00.000Z`);
+var pad = (n, len = 3) => String(n).padStart(len, "0");
+var pick = (arr, i2) => {
+  if (arr.length === 0) throw new Error("pick: array is empty");
+  return arr[i2 % arr.length];
+};
+var MALE_NAMES = [
+  "Rahim Uddin",
+  "Karim Hossain",
+  "Sabbir Ahmed",
+  "Arif Hasan",
+  "Imran Khan",
+  "Tanvir Rahman",
+  "Mahmudul Haque",
+  "Rakib Hasan",
+  "Shahriar Alam",
+  "Nayeem Islam",
+  "Faisal Ahmed",
+  "Hasibul Karim",
+  "Mehedi Hasan",
+  "Rubel Mia",
+  "Sohel Rana"
+];
+var FEMALE_NAMES = [
+  "Nusrat Jahan",
+  "Tania Akter",
+  "Mim Sultana",
+  "Sadia Islam",
+  "Lamia Rahman",
+  "Farzana Yasmin",
+  "Rumana Akter",
+  "Jannatul Ferdous",
+  "Shirin Akter",
+  "Maliha Khan",
+  "Tasnim Ara",
+  "Sumaiya Haque",
+  "Ritu Parvin",
+  "Mousumi Das",
+  "Nazma Begum"
+];
+var LOCATIONS2 = [
+  { district: "Khulna", upazilla: "Dumuria" },
+  { district: "Khulna", upazilla: "Batiaghata" },
+  { district: "Jashore", upazilla: "Sadar" },
+  { district: "Satkhira", upazilla: "Kalaroa" },
+  { district: "Bagerhat", upazilla: "Fakirhat" },
+  { district: "Narail", upazilla: "Lohagara" },
+  { district: "Magura", upazilla: "Sreepur" },
+  { district: "Jhenaidah", upazilla: "Kaliganj" }
+];
+var DESIGNATIONS = [
+  "PROFESSOR",
+  "ASSOCIATE_PROFESSOR",
+  "ASSISTANT_PROFESSOR",
+  "LECTURER"
+];
+var STAFF_TITLES = [
+  "Office Assistant",
+  "Accountant",
+  "Lab Technician",
+  "Librarian",
+  "Clerk"
+];
+var personName = (i2) => i2 % 2 === 0 ? pick(MALE_NAMES, i2 / 2) : pick(FEMALE_NAMES, (i2 - 1) / 2);
+var dob = (base, i2) => {
+  const month = pad(i2 % 12 + 1, 2);
+  const day = pad(i2 % 27 + 1, 2);
+  return d2(`${base + i2 % 4}-${month}-${day}`);
+};
+async function seedDatabase() {
+  const [users, students, teachers, staff] = await Promise.all([
+    prisma.user.count(),
+    prisma.student.count(),
+    prisma.teacher.count(),
+    prisma.staffProfile.count()
   ]);
-  if (buildingCount > 0 || classroomCount > 0) {
-    console.log("\u{1F3EB} Building seed skipped: data already exists.");
+  if (users > 0 || students > 0 || teachers > 0 || staff > 0) {
+    console.log("\u{1F331} Seed skipped: database already contains data.");
     return;
   }
-  console.log("\u{1F3EB} Seeding academic buildings and classrooms...");
-  let totalRooms = 0;
+  const found = await prisma.discipline.findMany({
+    where: { id: { in: DISCIPLINE_IDS } },
+    select: { id: true, schoolId: true }
+  });
+  const schoolByDiscipline = new Map(found.map((x2) => [x2.id, x2.schoolId]));
+  const invalid = DISCIPLINES.filter(
+    (disc) => schoolByDiscipline.get(disc.id) !== disc.schoolId
+  );
+  if (invalid.length > 0) {
+    console.warn(
+      `\u26A0\uFE0F Seed skipped: discipline/school mismatch or missing for: ${invalid.map((x2) => `${x2.code} (${x2.id})`).join(", ")}`
+    );
+    return;
+  }
+  console.log("\u{1F331} Seeding initial data...");
+  let studentCount = 0;
+  let teacherCount = 0;
+  let staffCount = 0;
   await prisma.$transaction(
     async (tx) => {
-      for (const b2 of BUILDINGS) {
-        const floors = randomPick(FLOOR_OPTIONS);
-        const building = await tx.academicBuilding.create({
-          data: {
-            name: b2.name,
-            code: b2.code,
-            floors,
-            location: randomPick(LOCATIONS2),
-            description: b2.description
-          }
-        });
-        const classrooms = [];
-        for (let floorNo = 0; floorNo < floors; floorNo++) {
-          const roomsOnFloor = randomInt(
-            ROOMS_PER_FLOOR_MIN,
-            ROOMS_PER_FLOOR_MAX
-          );
-          for (let seq = 1; seq <= roomsOnFloor; seq++) {
-            const roomNo = buildRoomNo(b2.no, floorNo, seq);
-            classrooms.push({
-              roomNo,
-              title: `Room ${roomNo}`,
-              description: `${floorLabel(floorNo)}, ${b2.name}`,
-              roomType: RoomType.CLASSROOM,
-              floorNo,
-              capacity: randomInt(CAPACITY_MIN, CAPACITY_MAX),
-              status: RoomStatus.AVAILABLE,
-              academicBuildingId: building.id
+      await tx.user.create({
+        data: {
+          ...COMMON_USER_FIELDS,
+          uid: "SUPERADMIN001",
+          name: "Super Admin",
+          email: "superadmin@example.com",
+          phone: "01700000000",
+          role: UserRole.SUPER_ADMIN
+        }
+      });
+      for (const discipline of DISCIPLINES) {
+        const { id: disciplineId, code, schoolId } = discipline;
+        for (const session of ADMISSION_SESSIONS) {
+          for (let serial = 1; serial <= session.count; serial++) {
+            studentCount++;
+            const n = studentCount;
+            const name = personName(n);
+            const loc = pick(LOCATIONS2, n);
+            const studentId = `${session.yy}${code}${pad(serial, 2)}`;
+            await tx.user.create({
+              data: {
+                ...COMMON_USER_FIELDS,
+                uid: studentId,
+                name,
+                email: `student${n}@example.com`,
+                phone: `0171${pad(n, 7)}`,
+                role: UserRole.STUDENT,
+                student: {
+                  create: {
+                    studentId,
+                    disciplineId,
+                    fatherName: `Father of ${name}`,
+                    motherName: `Mother of ${name}`,
+                    district: loc.district,
+                    upazilla: loc.upazilla,
+                    address: `${loc.upazilla}, ${loc.district}`,
+                    admissionSession: session.label,
+                    dateOfBirth: dob(2002, n),
+                    admissionDate: d2(session.admissionDate),
+                    status: "ACTIVE"
+                  }
+                }
+              }
             });
           }
         }
-        await tx.classroom.createMany({ data: classrooms });
-        totalRooms += classrooms.length;
-        console.log(
-          `   \u2022 ${b2.name}: ${floors} floors, ${classrooms.length} rooms`
-        );
+        let employeeSerial = 0;
+        for (let k2 = 0; k2 < TEACHERS_PER_DISCIPLINE; k2++) {
+          teacherCount++;
+          employeeSerial++;
+          const n = teacherCount;
+          const name = `Dr. ${personName(n + 7)}`;
+          const loc = pick(LOCATIONS2, n + 2);
+          const joiningYear = pick(TEACHER_JOINING_YEARS, k2);
+          const employeeOId = `${String(joiningYear).slice(-2)}${code}${pad(employeeSerial, 2)}`;
+          await tx.user.create({
+            data: {
+              ...COMMON_USER_FIELDS,
+              uid: employeeOId,
+              name,
+              email: `teacher${n}@example.com`,
+              phone: `0172${pad(n, 7)}`,
+              role: UserRole.TEACHER,
+              teacher: {
+                create: {
+                  employeeOId,
+                  fatherName: `Father of ${name}`,
+                  motherName: `Mother of ${name}`,
+                  district: loc.district,
+                  upazilla: loc.upazilla,
+                  address: `${loc.upazilla}, ${loc.district}`,
+                  designation: pick(DESIGNATIONS, k2),
+                  dateOfBirth: dob(1980, n),
+                  joiningDate: d2(`${joiningYear}-01-15`),
+                  employmentStatus: "ACTIVE",
+                  officeLocation: `Room ${100 + n}`,
+                  schoolId,
+                  disciplineId
+                }
+              }
+            }
+          });
+        }
+        for (let k2 = 0; k2 < STAFF_PER_DISCIPLINE; k2++) {
+          staffCount++;
+          employeeSerial++;
+          const n = staffCount;
+          const name = personName(n + 3);
+          const loc = pick(LOCATIONS2, n + 4);
+          const joiningYear = pick(STAFF_JOINING_YEARS, k2);
+          const employeeNumber = `${String(joiningYear).slice(-2)}${code}${pad(employeeSerial, 2)}`;
+          await tx.user.create({
+            data: {
+              ...COMMON_USER_FIELDS,
+              uid: employeeNumber,
+              name,
+              email: `staff${n}@example.com`,
+              phone: `0173${pad(n, 7)}`,
+              role: UserRole.STAFF,
+              staffProfile: {
+                create: {
+                  employeeNumber,
+                  jobTitle: pick(STAFF_TITLES, n),
+                  fatherName: `Father of ${name}`,
+                  motherName: `Mother of ${name}`,
+                  district: loc.district,
+                  upazilla: loc.upazilla,
+                  address: `${loc.upazilla}, ${loc.district}`,
+                  dateOfBirth: dob(1985, n),
+                  joiningDate: d2(`${joiningYear}-03-01`),
+                  employmentStatus: "ACTIVE",
+                  schoolId,
+                  disciplineId
+                }
+              }
+            }
+          });
+        }
       }
     },
     { timeout: 6e4 }
+    // many sequential inserts; default 5s is too short
   );
   console.log(
-    `\u2705 Building seed complete: ${BUILDINGS.length} buildings, ${totalRooms} classrooms.`
+    `\u2705 Seed complete: 1 super admin, ${studentCount} students, ${teacherCount} teachers, ${staffCount} staff.`
   );
 }
 
@@ -33006,23 +33006,29 @@ var seedHandbook = async () => {
   );
 };
 
+// src/utils/seedAll.ts
+var seedAll = async () => {
+  await seedDatabase();
+  await seedCourses();
+  await seedAcademicBuildings();
+  await seedHandbook();
+};
+
 // src/server.ts
 var PORT = config_default.port;
-async function main() {
-  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
-  await runStep("seedData", seedDatabase);
-  await runStep("seedCourses", seedCourses);
-  await runStep("seedBuildings", seedAcademicBuildings);
-  await runStep("seedHandbook", seedHandbook);
+var httpServer = http.createServer(app_default);
+initializeSocket(httpServer);
+httpServer.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+async function connectServices() {
   void runStep("redis", () => redisClient.connect());
   void runStep("mail", () => transpoter.verify());
-  const httpServer = http.createServer(app_default);
-  initializeSocket(httpServer);
-  httpServer.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
+  if (process.env.VERCEL) return;
+  await runStep("seed", seedAll);
 }
-main();
+void connectServices();
 /*! Bundled license information:
 
 @prisma/client-runtime-utils/dist/index.js:
