@@ -10,42 +10,29 @@ import { seedDatabase } from "./utils/seedData";
 import { seedCourses } from "./utils/seedCourse";
 import { seedAcademicBuildings } from "./utils/seedClass";
 import { seedHandbook } from "./utils/seedHandbook";
+import { runStep } from "./utils/startup";
 
 const PORT = config.port;
 
 async function main() {
-  try {
-    await prisma.$connect();
-    console.log("Database connected");
+  // $connect() alone says nothing: the pg adapter connects on the first query
+  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
+  await runStep("seedData", seedDatabase);
+  await runStep("seedCourses", seedCourses);
+  await runStep("seedBuildings", seedAcademicBuildings);
+  await runStep("seedHandbook", seedHandbook);
 
-    await seedDatabase();
-    await seedCourses();
-    await seedAcademicBuildings();
-    // Extra content only: a failure must never keep the API offline
-    await seedHandbook().catch((error) =>
-      console.error("Handbook seed failed:", error),
-    );
+  // Only OTP codes and emails need these two, so nobody waits for them
+  void runStep("redis", () => redisClient.connect());
+  void runStep("mail", () => transpoter.verify());
 
-    await redisClient.connect();
-    console.log("Redis connected");
+  const httpServer = http.createServer(app);
 
-    await transpoter.verify();
-    console.log("Nodemailer connected");
+  initializeSocket(httpServer);
 
-    const httpServer = http.createServer(app);
-
-    initializeSocket(httpServer);
-
-    httpServer.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error(error);
-
-    await prisma.$disconnect();
-
-    process.exit(1);
-  }
+  httpServer.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
 main();

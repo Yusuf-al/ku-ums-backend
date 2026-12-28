@@ -1,3 +1,4 @@
+import { startupStatus } from "./utils/startup";
 import express, { Application, Request, Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -47,6 +48,11 @@ app.get("/", async (req: Request, res: Response) => {
   res.json({
     message: "Application is running",
   });
+});
+
+// Shows which service failed when the server started
+app.get("/health", (req: Request, res: Response) => {
+  res.json({ startup: startupStatus });
 });
 
 app.use("/api/v1/attendance", AttendanceRoutes);

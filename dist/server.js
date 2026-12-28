@@ -8911,6 +8911,20 @@ var init_query_compiler_fast_bg_postgresql_wasm_base64 = __esm({
 import "dotenv/config";
 import http from "http";
 
+// src/utils/startup.ts
+var startupStatus = {};
+var runStep = async (name, step) => {
+  startupStatus[name] = "pending";
+  try {
+    await step();
+    startupStatus[name] = "ok";
+    console.log(`Startup: ${name} ok`);
+  } catch (error) {
+    startupStatus[name] = "failed";
+    console.error(`Startup: ${name} FAILED`, error);
+  }
+};
+
 // src/app.ts
 import express from "express";
 import cors from "cors";
@@ -11330,6 +11344,7 @@ var redisClient = createClient({
     port: Number(config_default.redis_port)
   }
 });
+redisClient.on("error", (error) => console.error("Redis error:", error));
 
 // src/modules/users/user.service.ts
 import crypto2 from "crypto";
@@ -29451,6 +29466,9 @@ app.get("/", async (req, res) => {
     message: "Application is running"
   });
 });
+app.get("/health", (req, res) => {
+  res.json({ startup: startupStatus });
+});
 app.use("/api/v1/attendance", attendence_routes_default);
 app.use("/api/v1/auth", auth_routes_default);
 app.use("/api/v1/user", user_routes_default);
@@ -32991,29 +33009,18 @@ var seedHandbook = async () => {
 // src/server.ts
 var PORT = config_default.port;
 async function main() {
-  try {
-    await prisma.$connect();
-    console.log("Database connected");
-    await seedDatabase();
-    await seedCourses();
-    await seedAcademicBuildings();
-    await seedHandbook().catch(
-      (error) => console.error("Handbook seed failed:", error)
-    );
-    await redisClient.connect();
-    console.log("Redis connected");
-    await transpoter.verify();
-    console.log("Nodemailer connected");
-    const httpServer = http.createServer(app_default);
-    initializeSocket(httpServer);
-    httpServer.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error(error);
-    await prisma.$disconnect();
-    process.exit(1);
-  }
+  await runStep("database", () => prisma.$queryRaw`SELECT 1`);
+  await runStep("seedData", seedDatabase);
+  await runStep("seedCourses", seedCourses);
+  await runStep("seedBuildings", seedAcademicBuildings);
+  await runStep("seedHandbook", seedHandbook);
+  void runStep("redis", () => redisClient.connect());
+  void runStep("mail", () => transpoter.verify());
+  const httpServer = http.createServer(app_default);
+  initializeSocket(httpServer);
+  httpServer.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 main();
 /*! Bundled license information:

@@ -9,3 +9,6 @@ export const redisClient = createClient({
     port: Number(config.redis_port),
   },
 });
+
+// Without a listener, one lost connection stops the whole server
+redisClient.on("error", (error) => console.error("Redis error:", error));
