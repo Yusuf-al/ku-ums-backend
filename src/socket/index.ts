@@ -3,6 +3,7 @@ import type { Server as HttpServer } from "http";
 import { socketAuth } from "./socket.auth";
 import { setSocketServer } from "./socket.emitter";
 import { registerCourseChatEvents } from "../modules/courseChat/courseChat.socket";
+import { registerBusEvents } from "../modules/bus/bus.socket";
 
 let io: Server;
 
@@ -30,6 +31,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
     }
 
     registerCourseChatEvents(io, socket);
+    registerBusEvents(io, socket);
 
     socket.on("disconnect", (reason) => {
       console.log("Socket disconnected:", reason);

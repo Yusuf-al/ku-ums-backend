@@ -1,0 +1,52 @@
+// A university bus, with its own login for the driver / bus staff. Standalone on purpose:
+// bus staff are NOT users (no row in "users"), they sign in with busId + passkey on one approved phone.
+model Bus {
+  id                 String @id @default(uuid())
+  // Human identifier, e.g. "BUS-01". Stored upper-case
+  busId              String @unique @db.VarChar(30)
+  registrationNumber String @unique @db.VarChar(40)
+  route              String @db.VarChar(300)
+
+  // bcrypt hash of the simple passkey. Never returned by any endpoint
+  passkey String
+
+  driverOneName  String  @db.VarChar(100)
+  driverOnePhone String  @db.VarChar(20)
+  driverTwoName  String? @db.VarChar(100)
+  driverTwoPhone String? @db.VarChar(20)
+  staffOneName   String  @db.VarChar(100)
+  staffOnePhone  String  @db.VarChar(20)
+  staffTwoName   String? @db.VarChar(100)
+  staffTwoPhone  String? @db.VarChar(20)
+
+  // 1 bus = 1 authorized phone. Null until a SUPER_ADMIN approves a request, unique afterwards
+  deviceUniqueId     String?          @unique @db.VarChar(128)
+  deviceStatus       BusDeviceStatus  @default(UNBOUND)
+  deviceApprovedAt   DateTime?        @db.Timestamptz(3)
+  // The phone that asked for access and waits for the SUPER_ADMIN
+  pendingDeviceId    String?          @db.VarChar(128)
+  pendingDeviceName  String?          @db.VarChar(100)
+  pendingRequestedAt DateTime?        @db.Timestamptz(3)
+
+  // Latest position only. The history is not stored
+  lastLatitude     Float?
+  lastLongitude    Float?
+  lastSpeed        Float? // metres per second
+  lastHeading      Float? // degrees
+  lastUpdatedAt    DateTime? @db.Timestamptz(3)
+  isTrackingActive Boolean   @default(false)
+
+  isActive Boolean @default(true)
+
+  // A simple passkey must not be guessable by trying them all
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime? @db.Timestamptz(3)
+  lastLoginAt         DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isActive, isTrackingActive])
+  @@index([deviceStatus])
+  @@map("buses")
+}

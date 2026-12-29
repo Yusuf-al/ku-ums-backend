@@ -320,3 +320,10 @@ enum NotificationType {
   REGISTRATION_REJECTED
   STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
 }
+
+enum BusDeviceStatus {
+  UNBOUND // no phone yet
+  PENDING_APPROVAL // a phone asked, the SUPER_ADMIN has not decided
+  APPROVED // deviceUniqueId may sign in and share the location
+  REVOKED // the phone was blocked. Nobody can sign in until it is reset
+}

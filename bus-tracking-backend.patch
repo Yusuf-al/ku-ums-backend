@@ -1,0 +1,1355 @@
+diff --git a/prisma/migrations/20261229180000_buses/migration.sql b/prisma/migrations/20261229180000_buses/migration.sql
+new file mode 100644
+index 0000000..8d067c6
+--- /dev/null
++++ b/prisma/migrations/20261229180000_buses/migration.sql
+@@ -0,0 +1,54 @@
++-- CreateEnum
++CREATE TYPE "BusDeviceStatus" AS ENUM ('UNBOUND', 'PENDING_APPROVAL', 'APPROVED', 'REVOKED');
++
++-- CreateTable
++CREATE TABLE "buses" (
++    "id" TEXT NOT NULL,
++    "busId" VARCHAR(30) NOT NULL,
++    "registrationNumber" VARCHAR(40) NOT NULL,
++    "route" VARCHAR(300) NOT NULL,
++    "passkey" TEXT NOT NULL,
++    "driverOneName" VARCHAR(100) NOT NULL,
++    "driverOnePhone" VARCHAR(20) NOT NULL,
++    "driverTwoName" VARCHAR(100),
++    "driverTwoPhone" VARCHAR(20),
++    "staffOneName" VARCHAR(100) NOT NULL,
++    "staffOnePhone" VARCHAR(20) NOT NULL,
++    "staffTwoName" VARCHAR(100),
++    "staffTwoPhone" VARCHAR(20),
++    "deviceUniqueId" VARCHAR(128),
++    "deviceStatus" "BusDeviceStatus" NOT NULL DEFAULT 'UNBOUND',
++    "deviceApprovedAt" TIMESTAMPTZ(3),
++    "pendingDeviceId" VARCHAR(128),
++    "pendingDeviceName" VARCHAR(100),
++    "pendingRequestedAt" TIMESTAMPTZ(3),
++    "lastLatitude" DOUBLE PRECISION,
++    "lastLongitude" DOUBLE PRECISION,
++    "lastSpeed" DOUBLE PRECISION,
++    "lastHeading" DOUBLE PRECISION,
++    "lastUpdatedAt" TIMESTAMPTZ(3),
++    "isTrackingActive" BOOLEAN NOT NULL DEFAULT false,
++    "isActive" BOOLEAN NOT NULL DEFAULT true,
++    "failedLoginAttempts" INTEGER NOT NULL DEFAULT 0,
++    "lockedUntil" TIMESTAMPTZ(3),
++    "lastLoginAt" TIMESTAMPTZ(3),
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
++
++    CONSTRAINT "buses_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateIndex
++CREATE UNIQUE INDEX "buses_busId_key" ON "buses"("busId");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "buses_registrationNumber_key" ON "buses"("registrationNumber");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "buses_deviceUniqueId_key" ON "buses"("deviceUniqueId");
++
++-- CreateIndex
++CREATE INDEX "buses_isActive_isTrackingActive_idx" ON "buses"("isActive", "isTrackingActive");
++
++-- CreateIndex
++CREATE INDEX "buses_deviceStatus_idx" ON "buses"("deviceStatus");
+diff --git a/prisma/schema/bus.prisma b/prisma/schema/bus.prisma
+new file mode 100644
+index 0000000..2e376c6
+--- /dev/null
++++ b/prisma/schema/bus.prisma
+@@ -0,0 +1,52 @@
++// A university bus, with its own login for the driver / bus staff. Standalone on purpose:
++// bus staff are NOT users (no row in "users"), they sign in with busId + passkey on one approved phone.
++model Bus {
++  id                 String @id @default(uuid())
++  // Human identifier, e.g. "BUS-01". Stored upper-case
++  busId              String @unique @db.VarChar(30)
++  registrationNumber String @unique @db.VarChar(40)
++  route              String @db.VarChar(300)
++
++  // bcrypt hash of the simple passkey. Never returned by any endpoint
++  passkey String
++
++  driverOneName  String  @db.VarChar(100)
++  driverOnePhone String  @db.VarChar(20)
++  driverTwoName  String? @db.VarChar(100)
++  driverTwoPhone String? @db.VarChar(20)
++  staffOneName   String  @db.VarChar(100)
++  staffOnePhone  String  @db.VarChar(20)
++  staffTwoName   String? @db.VarChar(100)
++  staffTwoPhone  String? @db.VarChar(20)
++
++  // 1 bus = 1 authorized phone. Null until a SUPER_ADMIN approves a request, unique afterwards
++  deviceUniqueId     String?          @unique @db.VarChar(128)
++  deviceStatus       BusDeviceStatus  @default(UNBOUND)
++  deviceApprovedAt   DateTime?        @db.Timestamptz(3)
++  // The phone that asked for access and waits for the SUPER_ADMIN
++  pendingDeviceId    String?          @db.VarChar(128)
++  pendingDeviceName  String?          @db.VarChar(100)
++  pendingRequestedAt DateTime?        @db.Timestamptz(3)
++
++  // Latest position only. The history is not stored
++  lastLatitude     Float?
++  lastLongitude    Float?
++  lastSpeed        Float? // metres per second
++  lastHeading      Float? // degrees
++  lastUpdatedAt    DateTime? @db.Timestamptz(3)
++  isTrackingActive Boolean   @default(false)
++
++  isActive Boolean @default(true)
++
++  // A simple passkey must not be guessable by trying them all
++  failedLoginAttempts Int       @default(0)
++  lockedUntil         DateTime? @db.Timestamptz(3)
++  lastLoginAt         DateTime? @db.Timestamptz(3)
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++  updatedAt DateTime @updatedAt @db.Timestamptz(3)
++
++  @@index([isActive, isTrackingActive])
++  @@index([deviceStatus])
++  @@map("buses")
++}
+diff --git a/prisma/schema/enums.prisma b/prisma/schema/enums.prisma
+index 560af8d..cfdf428 100644
+--- a/prisma/schema/enums.prisma
++++ b/prisma/schema/enums.prisma
+@@ -320,3 +320,10 @@ enum NotificationType {
+   REGISTRATION_REJECTED
+   STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
+ }
++
++enum BusDeviceStatus {
++  UNBOUND // no phone yet
++  PENDING_APPROVAL // a phone asked, the SUPER_ADMIN has not decided
++  APPROVED // deviceUniqueId may sign in and share the location
++  REVOKED // the phone was blocked. Nobody can sign in until it is reset
++}
+diff --git a/src/app.ts b/src/app.ts
+index 15a7108..d8f915e 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -28,6 +28,7 @@ import profileRoutes from "./modules/profile/profile.routes";
+ import announcementRoutes from "./modules/announcement/announcement.routes";
+ import notificationRoutes from "./modules/notification/notification.routes";
+ import studentReportRoutes from "./modules/studentReport/studentReport.routes";
++import busRoutes from "./modules/bus/bus.routes";
+ 
+ const app: Application = express();
+ 
+@@ -82,6 +83,7 @@ app.use("/api/v1/profile", profileRoutes);
+ app.use("/api/v1/announcement", announcementRoutes);
+ app.use("/api/v1/notification", notificationRoutes);
+ app.use("/api/v1/student-report", studentReportRoutes);
++app.use("/api/v1/bus", busRoutes);
+ 
+ app.use((req: Request, res: Response) => {
+   sendResponse(res, {
+diff --git a/src/middleware/index.d.ts b/src/middleware/index.d.ts
+index b1aa3a9..c722609 100644
+--- a/src/middleware/index.d.ts
++++ b/src/middleware/index.d.ts
+@@ -1,4 +1,5 @@
+ import { UserRole } from "../../generated/prisma/client";
++import { IAuthenticatedBus } from "../modules/bus/bus.interface";
+ import {
+   IStaffJwtpayload,
+   ISuperAdminJwtpayload,
+@@ -8,6 +9,8 @@ import {
+ declare global {
+   namespace Express {
+     interface Request {
++      /** Bus staff, set by busAuth(). Not a user */
++      bus?: IAuthenticatedBus;
+       user?:
+         | IStudentJwtpayload
+         | IStaffJwtpayload
+diff --git a/src/modules/bus/bus.auth.ts b/src/modules/bus/bus.auth.ts
+new file mode 100644
+index 0000000..388ef99
+--- /dev/null
++++ b/src/modules/bus/bus.auth.ts
+@@ -0,0 +1,61 @@
++import { NextFunction, Request, Response } from "express";
++import { BusDeviceStatus } from "../../../generated/prisma/client";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import { catchAsync } from "../../utils/catchAsync";
++import { verifyBusToken } from "./bus.token";
++
++/**
++ * Bus staff only (a bus token, not a user token). On every request the bus is read from the
++ * database and the phone is compared with the one the SUPER_ADMIN approved, so deactivating a bus,
++ * revoking or resetting its phone stops it immediately, even with a valid token.
++ * A phone that waits for approval has no token at all, so there is no half-signed-in state here.
++ */
++export const busAuth = () =>
++  catchAsync(async (req: Request, res: Response, next: NextFunction) => {
++    const header = req.headers.authorization;
++    const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
++    if (!token) throw AppError.unauthorized("Bus staff sign-in is required");
++
++    const claims = verifyBusToken(token);
++    if (!claims) throw AppError.unauthorized("Invalid or expired bus token");
++
++    const bus = await prisma.bus.findUnique({
++      where: { id: claims.sub },
++      select: {
++        id: true,
++        busId: true,
++        registrationNumber: true,
++        route: true,
++        isActive: true,
++        deviceStatus: true,
++        deviceUniqueId: true,
++      },
++    });
++    if (!bus) throw AppError.unauthorized("This bus no longer exists");
++    if (!bus.isActive) throw AppError.forbidden("This bus is deactivated");
++
++    // The phone is sent with every request, and has to be the approved one
++    const sentDevice = req.headers["x-device-id"];
++    const device = Array.isArray(sentDevice) ? sentDevice[0] : sentDevice;
++    const approved =
++      bus.deviceStatus === BusDeviceStatus.APPROVED &&
++      !!bus.deviceUniqueId &&
++      bus.deviceUniqueId === claims.dev &&
++      device === bus.deviceUniqueId;
++
++    if (!approved) {
++      throw AppError.forbidden(
++        "This phone is not approved for this bus. Contact the transport office",
++      );
++    }
++
++    req.bus = {
++      id: bus.id,
++      busId: bus.busId,
++      registrationNumber: bus.registrationNumber,
++      route: bus.route,
++      deviceUniqueId: bus.deviceUniqueId,
++    };
++    next();
++  });
+diff --git a/src/modules/bus/bus.controller.ts b/src/modules/bus/bus.controller.ts
+new file mode 100644
+index 0000000..428de8d
+--- /dev/null
++++ b/src/modules/bus/bus.controller.ts
+@@ -0,0 +1,218 @@
++import { NextFunction, Request, Response } from "express";
++import httpStatus from "http-status";
++import { catchAsync } from "../../utils/catchAsync";
++import { sendResponse } from "../../utils/sendResponse";
++import { IBusQuery } from "./bus.interface";
++import { busServices } from "./bus.service";
++
++const idOf = (req: Request) => String(req.params.id);
++
++// ---------- SUPER_ADMIN ----------
++
++const createBusIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.createBus(req.body);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.CREATED,
++      message: "Bus created successfully",
++      data: result,
++    });
++  },
++);
++
++const getBusesFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const { data, meta, pendingCount } = await busServices.getBuses(
++      req.query as IBusQuery,
++    );
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Buses retrieved successfully",
++      // meta sits inside data, like the other lists the web portal reads
++      data: { data, meta, pendingCount },
++    });
++  },
++);
++
++const getBusByIdFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.getBusById(idOf(req));
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Bus retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const updateBusIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.updateBus(idOf(req), req.body);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Bus updated successfully",
++      data: result,
++    });
++  },
++);
++
++const setBusActiveIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.setActive(idOf(req), req.body.isActive);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: req.body.isActive ? "Bus activated" : "Bus deactivated",
++      data: result,
++    });
++  },
++);
++
++const approveDeviceIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.approveDevice(idOf(req));
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Device approved",
++      data: result,
++    });
++  },
++);
++
++const revokeDeviceIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.revokeDevice(idOf(req));
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Device revoked",
++      data: result,
++    });
++  },
++);
++
++const resetDeviceIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.resetDevice(idOf(req));
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Device binding reset",
++      data: result,
++    });
++  },
++);
++
++// ---------- bus staff ----------
++
++const loginBus = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.login(req.body);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message:
++        result.status === "APPROVED"
++          ? "Signed in"
++          : "Waiting for the transport office to approve this phone",
++      data: result,
++    });
++  },
++);
++
++const getMeFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.getMe(req.bus!.id);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Bus retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const startTrackingIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.startTracking(req.bus!.id);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Location sharing started",
++      data: result,
++    });
++  },
++);
++
++const stopTrackingIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.stopTracking(req.bus!.id);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Location sharing stopped",
++      data: result,
++    });
++  },
++);
++
++const updateLocationIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.updateLocation(req.bus!.id, req.body);
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Location received",
++      data: result,
++    });
++  },
++);
++
++// ---------- students and teachers ----------
++
++const getTrackableBusesFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.getTrackableBuses();
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Buses retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getTrackableBusFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await busServices.getTrackableBus(idOf(req));
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Bus retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++export const busController = {
++  createBusIntoDB,
++  getBusesFromDB,
++  getBusByIdFromDB,
++  updateBusIntoDB,
++  setBusActiveIntoDB,
++  approveDeviceIntoDB,
++  revokeDeviceIntoDB,
++  resetDeviceIntoDB,
++  loginBus,
++  getMeFromDB,
++  startTrackingIntoDB,
++  stopTrackingIntoDB,
++  updateLocationIntoDB,
++  getTrackableBusesFromDB,
++  getTrackableBusFromDB,
++};
+diff --git a/src/modules/bus/bus.interface.ts b/src/modules/bus/bus.interface.ts
+new file mode 100644
+index 0000000..94eb35d
+--- /dev/null
++++ b/src/modules/bus/bus.interface.ts
+@@ -0,0 +1,39 @@
++import { Bus } from "../../../generated/prisma/client";
++
++export interface IBusQuery {
++  page?: number;
++  limit?: number;
++  searchTerm?: string;
++  deviceStatus?: string;
++  isActive?: string;
++  /** "true": only the buses that wait for a device decision */
++  pending?: string;
++}
++
++/** What the bus staff app sends to log in. `deviceUniqueId` identifies the phone */
++export interface IBusLogin {
++  identifier: string;
++  passkey: string;
++  deviceUniqueId: string;
++  deviceName?: string;
++}
++
++export interface ILocationUpdate {
++  latitude: number;
++  longitude: number;
++  speed?: number;
++  heading?: number;
++}
++
++/** The claims of a bus token: not a user token, it is signed with another secret */
++export interface IBusTokenPayload {
++  sub: string;
++  typ: "bus";
++  dev: string;
++}
++
++/** req.bus, set by busAuth() from the database, never from the token alone */
++export type IAuthenticatedBus = Pick<
++  Bus,
++  "id" | "busId" | "registrationNumber" | "route" | "deviceUniqueId"
++>;
+diff --git a/src/modules/bus/bus.live.ts b/src/modules/bus/bus.live.ts
+new file mode 100644
+index 0000000..7acd063
+--- /dev/null
++++ b/src/modules/bus/bus.live.ts
+@@ -0,0 +1,34 @@
++import { Bus } from "../../../generated/prisma/client";
++import { emitToRooms } from "../../socket/socket.emitter";
++
++/** One room per bus, and one for the people who watch the whole fleet */
++export const BUS_ROOM = (id: string) => `bus:${id}`;
++export const ALL_BUSES_ROOM = "buses:all";
++
++type LiveFields = Pick<
++  Bus,
++  | "id"
++  | "busId"
++  | "isTrackingActive"
++  | "lastLatitude"
++  | "lastLongitude"
++  | "lastSpeed"
++  | "lastHeading"
++  | "lastUpdatedAt"
++>;
++
++/** What a viewer needs to move the marker. Nothing about the bus staff or the phone */
++export const toLivePayload = (bus: LiveFields) => ({
++  id: bus.id,
++  busId: bus.busId,
++  isTrackingActive: bus.isTrackingActive,
++  latitude: bus.lastLatitude,
++  longitude: bus.lastLongitude,
++  speed: bus.lastSpeed,
++  heading: bus.lastHeading,
++  updatedAt: bus.lastUpdatedAt,
++});
++
++/** Sharing was started or stopped, or the position changed. Only after the write has committed */
++export const announceBusLive = (bus: LiveFields, event: "bus:location" | "bus:status") =>
++  emitToRooms([BUS_ROOM(bus.id), ALL_BUSES_ROOM], event, toLivePayload(bus));
+diff --git a/src/modules/bus/bus.routes.ts b/src/modules/bus/bus.routes.ts
+new file mode 100644
+index 0000000..2449416
+--- /dev/null
++++ b/src/modules/bus/bus.routes.ts
+@@ -0,0 +1,83 @@
++import { Router } from "express";
++import { UserRole } from "../../../generated/prisma/client";
++import { auth } from "../../middleware/auth";
++import { validateRequest } from "../../middleware/validateRequest";
++import { busAuth } from "./bus.auth";
++import { busController } from "./bus.controller";
++import { busValidations } from "./bus.validation";
++
++const busRoutes = Router();
++
++// ---------- bus staff: their own sign-in, not a user ----------
++// Keep these above "/:id"
++
++busRoutes.post(
++  "/auth/login",
++  validateRequest(busValidations.busLoginValidationSchema),
++  busController.loginBus,
++);
++
++// The app asks when it opens, so a revoked or reset phone finds out at once
++busRoutes.get("/auth/me", busAuth(), busController.getMeFromDB);
++
++busRoutes.post("/tracking/start", busAuth(), busController.startTrackingIntoDB);
++busRoutes.post("/tracking/stop", busAuth(), busController.stopTrackingIntoDB);
++busRoutes.post(
++  "/location",
++  busAuth(),
++  validateRequest(busValidations.locationValidationSchema),
++  busController.updateLocationIntoDB,
++);
++
++// ---------- students and teachers: see where the buses are ----------
++
++busRoutes.get(
++  "/live",
++  auth([UserRole.STUDENT, UserRole.TEACHER]),
++  busController.getTrackableBusesFromDB,
++);
++busRoutes.get(
++  "/live/:id",
++  auth([UserRole.STUDENT, UserRole.TEACHER]),
++  busController.getTrackableBusFromDB,
++);
++
++// ---------- SUPER_ADMIN: manage the buses and their phones ----------
++
++busRoutes.post(
++  "/",
++  auth([UserRole.SUPER_ADMIN]),
++  validateRequest(busValidations.createBusValidationSchema),
++  busController.createBusIntoDB,
++);
++busRoutes.get("/", auth([UserRole.SUPER_ADMIN]), busController.getBusesFromDB);
++busRoutes.get("/:id", auth([UserRole.SUPER_ADMIN]), busController.getBusByIdFromDB);
++busRoutes.patch(
++  "/:id",
++  auth([UserRole.SUPER_ADMIN]),
++  validateRequest(busValidations.updateBusValidationSchema),
++  busController.updateBusIntoDB,
++);
++busRoutes.patch(
++  "/:id/active",
++  auth([UserRole.SUPER_ADMIN]),
++  validateRequest(busValidations.setActiveValidationSchema),
++  busController.setBusActiveIntoDB,
++);
++busRoutes.post(
++  "/:id/device/approve",
++  auth([UserRole.SUPER_ADMIN]),
++  busController.approveDeviceIntoDB,
++);
++busRoutes.post(
++  "/:id/device/revoke",
++  auth([UserRole.SUPER_ADMIN]),
++  busController.revokeDeviceIntoDB,
++);
++busRoutes.post(
++  "/:id/device/reset",
++  auth([UserRole.SUPER_ADMIN]),
++  busController.resetDeviceIntoDB,
++);
++
++export default busRoutes;
+diff --git a/src/modules/bus/bus.service.ts b/src/modules/bus/bus.service.ts
+new file mode 100644
+index 0000000..d600f1d
+--- /dev/null
++++ b/src/modules/bus/bus.service.ts
+@@ -0,0 +1,451 @@
++import bcrypt from "bcryptjs";
++import httpStatus from "http-status";
++import {
++  Bus,
++  BusDeviceStatus,
++  Prisma,
++} from "../../../generated/prisma/client";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import config from "../../config";
++import {
++  buildPaginationMeta,
++  calculatePagination,
++} from "../../utils/paginationHelper";
++import { announceBusLive } from "./bus.live";
++import {
++  IBusLogin,
++  IBusQuery,
++  ILocationUpdate,
++} from "./bus.interface";
++import { signBusToken } from "./bus.token";
++
++const MAX_FAILED_LOGINS = 5;
++const LOCK_MINUTES = 15;
++/** A phone that sends every second is not asked to wait for the database every second */
++const MIN_LOCATION_GAP_MS = 1000;
++/** A bus that has not reported for this long is shown as offline */
++export const LIVE_WINDOW_MS = 2 * 60 * 1000;
++
++/** Compared when the bus does not exist, so that "no such bus" takes as long as "wrong passkey" */
++const DUMMY_HASH = "$2b$10$acE3ZbHTkdmoWAlqIuokTO.R.SuykvII8tZeymXbA2fm1.6qt8Tiu";
++
++const hashPasskey = (passkey: string) =>
++  bcrypt.hash(passkey, Number(config.bcrypt_salt_round));
++
++const normalizeRegistration = (value: string) => value.trim().replace(/\s+/g, " ");
++
++// ---------- what leaves the server ----------
++
++/** For the SUPER_ADMIN. Never the passkey hash or the failed-attempt counters */
++const toAdminBus = ({
++  passkey: _passkey,
++  failedLoginAttempts,
++  lockedUntil,
++  ...bus
++}: Bus) => ({
++  ...bus,
++  isLocked: !!lockedUntil && lockedUntil > new Date(),
++  lockedUntil,
++  failedLoginAttempts,
++});
++
++/** For students and teachers: where the bus is, nothing about its people or phone */
++const toPublicBus = (bus: Bus) => ({
++  id: bus.id,
++  busId: bus.busId,
++  registrationNumber: bus.registrationNumber,
++  route: bus.route,
++  isTrackingActive: bus.isTrackingActive,
++  latitude: bus.lastLatitude,
++  longitude: bus.lastLongitude,
++  speed: bus.lastSpeed,
++  heading: bus.lastHeading,
++  updatedAt: bus.lastUpdatedAt,
++});
++
++const uniqueViolation = (error: unknown) => {
++  if (
++    error instanceof Prisma.PrismaClientKnownRequestError &&
++    error.code === "P2002"
++  ) {
++    const target = String((error.meta as { target?: unknown })?.target ?? "");
++    return target.includes("registrationNumber")
++      ? AppError.conflict("A bus with this registration number already exists")
++      : AppError.conflict("A bus with this Bus ID already exists");
++  }
++  return error;
++};
++
++const findBus = async (id: string) => {
++  const bus = await prisma.bus.findUnique({ where: { id } });
++  if (!bus) throw AppError.notFound("Bus not found");
++  return bus;
++};
++
++// ---------- SUPER_ADMIN ----------
++
++const createBus = async (
++  payload: Omit<Prisma.BusCreateInput, "passkey"> & { passkey: string },
++) => {
++  const passkey = await hashPasskey(payload.passkey);
++  try {
++    const bus = await prisma.bus.create({ data: { ...payload, passkey } });
++    return toAdminBus(bus);
++  } catch (error) {
++    throw uniqueViolation(error);
++  }
++};
++
++const getBuses = async (query: IBusQuery) => {
++  const { page, limit, skip } = calculatePagination(query);
++  const search = query.searchTerm?.trim();
++
++  const where: Prisma.BusWhereInput = {
++    ...(query.pending === "true" && {
++      deviceStatus: BusDeviceStatus.PENDING_APPROVAL,
++    }),
++    ...(query.deviceStatus &&
++      query.deviceStatus in BusDeviceStatus && {
++        deviceStatus: query.deviceStatus as BusDeviceStatus,
++      }),
++    ...(query.isActive === "true" && { isActive: true }),
++    ...(query.isActive === "false" && { isActive: false }),
++    ...(search && {
++      OR: [
++        { busId: { contains: search, mode: "insensitive" } },
++        { registrationNumber: { contains: search, mode: "insensitive" } },
++        { route: { contains: search, mode: "insensitive" } },
++        { driverOneName: { contains: search, mode: "insensitive" } },
++      ],
++    }),
++  };
++
++  const [data, total, pendingCount] = await Promise.all([
++    prisma.bus.findMany({
++      where,
++      // Waiting requests first, then by Bus ID
++      orderBy: [{ pendingRequestedAt: { sort: "asc", nulls: "last" } }, { busId: "asc" }],
++      skip,
++      take: limit,
++    }),
++    prisma.bus.count({ where }),
++    prisma.bus.count({ where: { deviceStatus: BusDeviceStatus.PENDING_APPROVAL } }),
++  ]);
++
++  return {
++    data: data.map(toAdminBus),
++    pendingCount,
++    meta: buildPaginationMeta(total, { page, limit }),
++  };
++};
++
++const getBusById = async (id: string) => toAdminBus(await findBus(id));
++
++const updateBus = async (
++  id: string,
++  { passkey, ...payload }: Omit<Prisma.BusUpdateInput, "passkey"> & { passkey?: string },
++) => {
++  await findBus(id);
++  try {
++    const bus = await prisma.bus.update({
++      where: { id },
++      data: {
++        ...payload,
++        // A new passkey also ends a lock, so the driver can try again
++        ...(passkey && {
++          passkey: await hashPasskey(passkey),
++          failedLoginAttempts: 0,
++          lockedUntil: null,
++        }),
++      },
++    });
++    return toAdminBus(bus);
++  } catch (error) {
++    throw uniqueViolation(error);
++  }
++};
++
++/** Deactivating also stops the sharing: nobody should see a bus that is out of service move */
++const setActive = async (id: string, isActive: boolean) => {
++  await findBus(id);
++  const bus = await prisma.bus.update({
++    where: { id },
++    data: isActive ? { isActive } : { isActive, isTrackingActive: false },
++  });
++  if (!isActive) announceBusLive(bus, "bus:status");
++  return toAdminBus(bus);
++};
++
++const approveDevice = async (id: string) => {
++  const bus = await findBus(id);
++  if (bus.deviceStatus !== BusDeviceStatus.PENDING_APPROVAL || !bus.pendingDeviceId) {
++    throw AppError.conflict("There is no device request to approve for this bus");
++  }
++  try {
++    const approved = await prisma.bus.update({
++      where: { id },
++      data: {
++        deviceUniqueId: bus.pendingDeviceId,
++        deviceStatus: BusDeviceStatus.APPROVED,
++        deviceApprovedAt: new Date(),
++        pendingDeviceId: null,
++        pendingDeviceName: null,
++        pendingRequestedAt: null,
++      },
++    });
++    return toAdminBus(approved);
++  } catch (error) {
++    // The same phone is already the approved phone of another bus
++    if (
++      error instanceof Prisma.PrismaClientKnownRequestError &&
++      error.code === "P2002"
++    ) {
++      throw AppError.conflict(
++        "This phone is already approved for another bus. Reset that bus first",
++      );
++    }
++    throw error;
++  }
++};
++
++/** Blocks the approved phone. It stays on record, and nobody can sign in until a reset */
++const revokeDevice = async (id: string) => {
++  const bus = await findBus(id);
++  if (bus.deviceStatus !== BusDeviceStatus.APPROVED) {
++    throw AppError.conflict("Only an approved device can be revoked");
++  }
++  const revoked = await prisma.bus.update({
++    where: { id },
++    data: { deviceStatus: BusDeviceStatus.REVOKED, isTrackingActive: false },
++  });
++  announceBusLive(revoked, "bus:status");
++  return toAdminBus(revoked);
++};
++
++/**
++ * Clears the binding (a phone was lost or replaced, or a request is to be dropped). The next
++ * login from any phone becomes a new request.
++ */
++const resetDevice = async (id: string) => {
++  await findBus(id);
++  const bus = await prisma.bus.update({
++    where: { id },
++    data: {
++      deviceUniqueId: null,
++      deviceStatus: BusDeviceStatus.UNBOUND,
++      deviceApprovedAt: null,
++      pendingDeviceId: null,
++      pendingDeviceName: null,
++      pendingRequestedAt: null,
++      isTrackingActive: false,
++      failedLoginAttempts: 0,
++      lockedUntil: null,
++    },
++  });
++  announceBusLive(bus, "bus:status");
++  return toAdminBus(bus);
++};
++
++// ---------- bus staff ----------
++
++const BAD_LOGIN = "Invalid Bus ID or passkey";
++
++const login = async ({ identifier, passkey, deviceUniqueId, deviceName }: IBusLogin) => {
++  const bus = await prisma.bus.findFirst({
++    where: {
++      OR: [
++        { busId: { equals: identifier.trim(), mode: "insensitive" } },
++        {
++          registrationNumber: {
++            equals: normalizeRegistration(identifier),
++            mode: "insensitive",
++          },
++        },
++      ],
++    },
++  });
++
++  // The same answer for "no such bus" and "wrong passkey"
++  if (!bus) {
++    await bcrypt.compare(passkey, DUMMY_HASH); // same time as a real check
++    throw AppError.unauthorized(BAD_LOGIN);
++  }
++
++  if (bus.lockedUntil && bus.lockedUntil > new Date()) {
++    throw new AppError(
++      httpStatus.TOO_MANY_REQUESTS,
++      "Too many wrong passkeys. Try again in a few minutes",
++    );
++  }
++
++  if (!(await bcrypt.compare(passkey, bus.passkey))) {
++    const attempts = bus.failedLoginAttempts + 1;
++    await prisma.bus.update({
++      where: { id: bus.id },
++      data:
++        attempts >= MAX_FAILED_LOGINS
++          ? {
++              failedLoginAttempts: 0,
++              lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000),
++            }
++          : { failedLoginAttempts: attempts },
++    });
++    throw AppError.unauthorized(BAD_LOGIN);
++  }
++
++  if (!bus.isActive) {
++    throw AppError.forbidden("This bus is deactivated. Contact the transport office");
++  }
++
++  const summary = {
++    id: bus.id,
++    busId: bus.busId,
++    registrationNumber: bus.registrationNumber,
++    route: bus.route,
++    isTrackingActive: bus.isTrackingActive,
++  };
++  const signedIn = { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date() };
++
++  switch (bus.deviceStatus) {
++    case BusDeviceStatus.APPROVED: {
++      if (bus.deviceUniqueId !== deviceUniqueId) {
++        throw AppError.forbidden(
++          "This bus is bound to another phone. Ask the transport office to reset it",
++        );
++      }
++      await prisma.bus.update({ where: { id: bus.id }, data: signedIn });
++      return {
++        status: BusDeviceStatus.APPROVED,
++        token: signBusToken(bus.id, deviceUniqueId),
++        bus: summary,
++      };
++    }
++
++    case BusDeviceStatus.REVOKED:
++      throw AppError.forbidden(
++        "This phone was blocked. Ask the transport office to reset the bus",
++      );
++
++    case BusDeviceStatus.PENDING_APPROVAL: {
++      if (bus.pendingDeviceId !== deviceUniqueId) {
++        throw AppError.forbidden(
++          "Another phone is already waiting for approval for this bus",
++        );
++      }
++      await prisma.bus.update({ where: { id: bus.id }, data: signedIn });
++      // A token without a bound phone is useless for sharing, but it lets the app ask again
++      return { status: BusDeviceStatus.PENDING_APPROVAL, token: null, bus: summary };
++    }
++
++    default: {
++      // UNBOUND: the first phone asks for approval. It cannot share anything yet
++      const claimed = await prisma.bus.updateMany({
++        where: { id: bus.id, deviceStatus: BusDeviceStatus.UNBOUND },
++        data: {
++          ...signedIn,
++          deviceStatus: BusDeviceStatus.PENDING_APPROVAL,
++          pendingDeviceId: deviceUniqueId,
++          pendingDeviceName: deviceName ?? null,
++          pendingRequestedAt: new Date(),
++        },
++      });
++      if (!claimed.count) {
++        throw AppError.conflict("Another phone has just asked for approval. Try again");
++      }
++      return { status: BusDeviceStatus.PENDING_APPROVAL, token: null, bus: summary };
++    }
++  }
++};
++
++const startTracking = async (id: string) => {
++  const bus = await prisma.bus.update({
++    where: { id },
++    data: { isTrackingActive: true },
++  });
++  announceBusLive(bus, "bus:status");
++  return { isTrackingActive: true };
++};
++
++const stopTracking = async (id: string) => {
++  const bus = await prisma.bus.update({
++    where: { id },
++    data: { isTrackingActive: false },
++  });
++  announceBusLive(bus, "bus:status");
++  return { isTrackingActive: false };
++};
++
++const updateLocation = async (id: string, { latitude, longitude, speed, heading }: ILocationUpdate) => {
++  const current = await findBus(id);
++  if (!current.isTrackingActive) {
++    throw AppError.conflict("Start sharing the location first");
++  }
++  if (
++    current.lastUpdatedAt &&
++    Date.now() - current.lastUpdatedAt.getTime() < MIN_LOCATION_GAP_MS
++  ) {
++    return { accepted: false };
++  }
++
++  const bus = await prisma.bus.update({
++    where: { id },
++    data: {
++      lastLatitude: latitude,
++      lastLongitude: longitude,
++      lastSpeed: speed ?? null,
++      lastHeading: heading ?? null,
++      lastUpdatedAt: new Date(),
++    },
++  });
++  announceBusLive(bus, "bus:location");
++  return { accepted: true };
++};
++
++/** The bus app asks for it to show the state (sharing or not, waiting for approval) */
++const getMe = async (id: string) => {
++  const bus = await findBus(id);
++  return {
++    id: bus.id,
++    busId: bus.busId,
++    registrationNumber: bus.registrationNumber,
++    route: bus.route,
++    deviceStatus: bus.deviceStatus,
++    isTrackingActive: bus.isTrackingActive,
++    lastUpdatedAt: bus.lastUpdatedAt,
++  };
++};
++
++// ---------- students and teachers (read only) ----------
++
++const getTrackableBuses = async () => {
++  const buses = await prisma.bus.findMany({
++    where: { isActive: true },
++    orderBy: { busId: "asc" },
++  });
++  return { serverTime: new Date(), liveWindowMs: LIVE_WINDOW_MS, data: buses.map(toPublicBus) };
++};
++
++const getTrackableBus = async (id: string) => {
++  const bus = await prisma.bus.findFirst({ where: { id, isActive: true } });
++  if (!bus) throw AppError.notFound("Bus not found");
++  return { serverTime: new Date(), liveWindowMs: LIVE_WINDOW_MS, bus: toPublicBus(bus) };
++};
++
++export const busServices = {
++  createBus,
++  getBuses,
++  getBusById,
++  updateBus,
++  setActive,
++  approveDevice,
++  revokeDevice,
++  resetDevice,
++  login,
++  startTracking,
++  stopTracking,
++  updateLocation,
++  getMe,
++  getTrackableBuses,
++  getTrackableBus,
++};
+diff --git a/src/modules/bus/bus.socket.ts b/src/modules/bus/bus.socket.ts
+new file mode 100644
+index 0000000..2b79c74
+--- /dev/null
++++ b/src/modules/bus/bus.socket.ts
+@@ -0,0 +1,41 @@
++import type { Server, Socket } from "socket.io";
++import { UserRole } from "../../../generated/prisma/client";
++import { prisma } from "../../lib/prisma";
++import { ALL_BUSES_ROOM, BUS_ROOM } from "./bus.live";
++
++type Ack = (response: { success: boolean; message?: string }) => void;
++
++const reply = (ack: unknown, response: { success: boolean; message?: string }) => {
++  if (typeof ack === "function") (ack as Ack)(response);
++};
++
++/**
++ * Students and teachers (the mobile app) subscribe to the position of one bus, or of all of them.
++ * The positions themselves are posted over REST by the bus phone (bus.routes.ts) and pushed here
++ * after the database write, so a host that cannot keep sockets open still works (the app polls).
++ */
++export const registerBusEvents = (_io: Server, socket: Socket) => {
++  const role = socket.data.user?.role;
++  const mayWatch = role === UserRole.STUDENT || role === UserRole.TEACHER;
++
++  socket.on("bus:subscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
++    if (!mayWatch) return reply(ack, { success: false, message: "Not allowed" });
++
++    const id = typeof payload?.id === "string" ? payload.id : "";
++    if (!id) {
++      await socket.join(ALL_BUSES_ROOM);
++      return reply(ack, { success: true });
++    }
++
++    const bus = await prisma.bus.findFirst({ where: { id, isActive: true }, select: { id: true } });
++    if (!bus) return reply(ack, { success: false, message: "Bus not found" });
++    await socket.join(BUS_ROOM(bus.id));
++    reply(ack, { success: true });
++  });
++
++  socket.on("bus:unsubscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
++    const id = typeof payload?.id === "string" ? payload.id : "";
++    await socket.leave(id ? BUS_ROOM(id) : ALL_BUSES_ROOM);
++    reply(ack, { success: true });
++  });
++};
+diff --git a/src/modules/bus/bus.token.ts b/src/modules/bus/bus.token.ts
+new file mode 100644
+index 0000000..de8797d
+--- /dev/null
++++ b/src/modules/bus/bus.token.ts
+@@ -0,0 +1,33 @@
++import jwt from "jsonwebtoken";
++import config from "../../config";
++import { IBusTokenPayload } from "./bus.interface";
++
++// A bus token must never be accepted as a user token, or the other way round: it is signed with
++// its own secret, derived from the access secret so that no new environment variable is needed.
++// (Set JWT_BUS_SECRET to use a separate one.)
++const secret = () =>
++  process.env.JWT_BUS_SECRET || `${config.jwt_access_secret}:bus-staff`;
++
++export const BUS_TOKEN_EXPIRES_IN = "7d";
++
++export const signBusToken = (busId: string, deviceUniqueId: string) =>
++  jwt.sign({ sub: busId, typ: "bus", dev: deviceUniqueId }, secret(), {
++    expiresIn: BUS_TOKEN_EXPIRES_IN,
++  });
++
++export const verifyBusToken = (token: string): IBusTokenPayload | null => {
++  try {
++    const payload = jwt.verify(token, secret());
++    if (
++      typeof payload === "object" &&
++      payload.typ === "bus" &&
++      typeof payload.sub === "string" &&
++      typeof payload.dev === "string"
++    ) {
++      return payload as unknown as IBusTokenPayload;
++    }
++    return null;
++  } catch {
++    return null;
++  }
++};
+diff --git a/src/modules/bus/bus.validation.ts b/src/modules/bus/bus.validation.ts
+new file mode 100644
+index 0000000..7af60e5
+--- /dev/null
++++ b/src/modules/bus/bus.validation.ts
+@@ -0,0 +1,135 @@
++import { z } from "zod";
++import { BusDeviceStatus } from "../../../generated/prisma/client";
++
++const text = (label: string, min: number, max: number) =>
++  z
++    .string(`${label} is required`)
++    .trim()
++    .min(min, `${label} must be at least ${min} characters`)
++    .max(max, `${label} cannot exceed ${max} characters`);
++
++const phone = (label: string) =>
++  z
++    .string(`${label} is required`)
++    .trim()
++    .regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`);
++
++/** Optional second person: both the name and the phone, or neither */
++const optionalText = (label: string, max: number) =>
++  z
++    .string(`${label} must be text`)
++    .trim()
++    .max(max, `${label} cannot exceed ${max} characters`)
++    .nullish()
++    .transform((value) => value || null);
++
++const optionalPhone = (label: string) =>
++  z
++    .string(`${label} must be text`)
++    .trim()
++    .regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`)
++    .nullish()
++    .or(z.literal("").transform(() => null))
++    .transform((value) => value || null);
++
++const busId = z
++  .string("Bus ID is required")
++  .trim()
++  .regex(
++    /^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$/,
++    "Bus ID can have letters, digits, - and _ (2 to 30 characters), e.g. BUS-01",
++  )
++  .transform((value) => value.toUpperCase());
++
++const passkey = z
++  .string("Passkey is required")
++  .min(4, "Passkey must be at least 4 characters")
++  .max(32, "Passkey cannot exceed 32 characters")
++  .refine((value) => value.trim() === value, "Passkey cannot start or end with a space");
++
++const busShape = {
++  busId,
++  registrationNumber: text("Registration number", 3, 40),
++  route: text("Route", 3, 300),
++  driverOneName: text("Driver name", 2, 100),
++  driverOnePhone: phone("Driver phone"),
++  driverTwoName: optionalText("Second driver name", 100),
++  driverTwoPhone: optionalPhone("Second driver phone"),
++  staffOneName: text("Staff name", 2, 100),
++  staffOnePhone: phone("Staff phone"),
++  staffTwoName: optionalText("Second staff name", 100),
++  staffTwoPhone: optionalPhone("Second staff phone"),
++};
++
++type Pair = {
++  driverTwoName?: string | null;
++  driverTwoPhone?: string | null;
++  staffTwoName?: string | null;
++  staffTwoPhone?: string | null;
++};
++
++/** A second driver / staff member needs a name and a phone */
++const pairsComplete = (data: Pair) =>
++  !!data.driverTwoName === !!data.driverTwoPhone &&
++  !!data.staffTwoName === !!data.staffTwoPhone;
++
++const PAIR_MESSAGE =
++  "Enter both the name and the phone of the second driver / staff member, or neither";
++
++const createBusValidationSchema = z
++  .object({ ...busShape, passkey })
++  .refine(pairsComplete, { message: PAIR_MESSAGE });
++
++const updateBusValidationSchema = z
++  .object({
++    ...busShape,
++    // Empty = keep the current passkey
++    passkey: z
++      .union([passkey, z.literal("")])
++      .optional()
++      .transform((value) => value || undefined),
++  })
++  .refine(pairsComplete, { message: PAIR_MESSAGE });
++
++const setActiveValidationSchema = z.object({
++  isActive: z.boolean("Choose active or inactive"),
++});
++
++const deviceId = z
++  .string("Device ID is required")
++  .trim()
++  .min(8, "Device ID is too short")
++  .max(128, "Device ID is too long")
++  .regex(/^[A-Za-z0-9._:-]+$/, "Device ID has invalid characters");
++
++const busLoginValidationSchema = z.object({
++  identifier: text("Bus ID or registration number", 2, 40),
++  passkey: z.string("Passkey is required").min(1, "Passkey is required").max(64),
++  deviceUniqueId: deviceId,
++  deviceName: z
++    .string()
++    .trim()
++    .max(100)
++    .optional()
++    .transform((value) => value || undefined),
++});
++
++const finite = (label: string, min: number, max: number) =>
++  z.number(`${label} must be a number`).min(min, `${label} is out of range`).max(max, `${label} is out of range`);
++
++const locationValidationSchema = z.object({
++  latitude: finite("Latitude", -90, 90),
++  longitude: finite("Longitude", -180, 180),
++  speed: finite("Speed", 0, 100).nullish().transform((v) => v ?? undefined),
++  heading: finite("Heading", 0, 360).nullish().transform((v) => v ?? undefined),
++});
++
++export const busDeviceStatuses = Object.values(BusDeviceStatus);
++
++export const busValidations = {
++  createBusValidationSchema,
++  updateBusValidationSchema,
++  setActiveValidationSchema,
++  busLoginValidationSchema,
++  locationValidationSchema,
++};
+diff --git a/src/socket/index.ts b/src/socket/index.ts
+index a1a870e..cb0d6d0 100644
+--- a/src/socket/index.ts
++++ b/src/socket/index.ts
+@@ -3,6 +3,7 @@ import type { Server as HttpServer } from "http";
+ import { socketAuth } from "./socket.auth";
+ import { setSocketServer } from "./socket.emitter";
+ import { registerCourseChatEvents } from "../modules/courseChat/courseChat.socket";
++import { registerBusEvents } from "../modules/bus/bus.socket";
+ 
+ let io: Server;
+ 
+@@ -30,6 +31,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
+     }
+ 
+     registerCourseChatEvents(io, socket);
++    registerBusEvents(io, socket);
+ 
+     socket.on("disconnect", (reason) => {
+       console.log("Socket disconnected:", reason);
+diff --git a/src/socket/socket.emitter.ts b/src/socket/socket.emitter.ts
+index a2a04d9..01b5147 100644
+--- a/src/socket/socket.emitter.ts
++++ b/src/socket/socket.emitter.ts
+@@ -11,3 +11,9 @@ export const emitToUsers = (userIds: string[], event: string) => {
+   if (!io || !userIds.length) return;
+   io.to(userIds.map((id) => `user:${id}`)).emit(event);
+ };
++
++/** To named rooms, with a payload, e.g. the viewers of one bus. */
++export const emitToRooms = (rooms: string[], event: string, payload: unknown) => {
++  if (!io || !rooms.length) return;
++  io.to(rooms).emit(event, payload);
++};
