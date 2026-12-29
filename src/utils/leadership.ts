@@ -5,6 +5,7 @@ import {
   UserStatus,
 } from "../../generated/prisma/client";
 import AppError from "../errors/AppError";
+import { prisma } from "../lib/prisma";
 
 /** A dean or head as everyone may see them: no email, no phone number */
 export interface ILeader {
@@ -67,6 +68,13 @@ export const toLeader = (user: LeaderRow | null): ILeader | null => {
     discipline: teacher.discipline.name,
   };
 };
+
+/** The discipline this user is the head of; null = none */
+export const getHeadedDiscipline = (userId: string) =>
+  prisma.discipline.findFirst({
+    where: { head: { id: userId, ...activeLeaderWhere } },
+    select: { id: true, name: true },
+  });
 
 /**
  * The one place that decides who can become a dean or a head: any working

@@ -7,17 +7,19 @@ import { studentReportValidation } from "./studentReport.validation";
 
 const studentReportRoutes = Router();
 
-// STAFF only: the current term of their own discipline, never one from the request
+// The current term of the user's own discipline, never one from the request.
+// TEACHER: only discipline heads, which the controller checks
+const reportRoles = [UserRole.STAFF, UserRole.TEACHER];
 
 studentReportRoutes.get(
   "/",
-  auth([UserRole.STAFF]),
+  auth(reportRoles),
   studentReportController.getStudentReport,
 );
 
 studentReportRoutes.post(
   "/students/:studentId/notify",
-  auth([UserRole.STAFF]),
+  auth(reportRoles),
   validateRequest(studentReportValidation.notifyStudentSchema),
   studentReportController.notifyStudent,
 );

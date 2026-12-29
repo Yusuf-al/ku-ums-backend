@@ -25019,6 +25019,78 @@ var emitToRooms = (rooms, event, payload) => {
   io.to(rooms).emit(event, payload);
 };
 
+// src/utils/leadership.ts
+var leaderSelect = {
+  select: {
+    name: true,
+    profileImage: true,
+    status: true,
+    teacher: {
+      select: {
+        id: true,
+        designation: true,
+        employmentStatus: true,
+        officeLocation: true,
+        discipline: { select: { name: true } }
+      }
+    }
+  }
+};
+var activeLeaderWhere = {
+  status: UserStatus.ACTIVE,
+  teacher: {
+    employmentStatus: {
+      notIn: [EmploymentStatus.RESIGNED, EmploymentStatus.TERMINATED]
+    }
+  }
+};
+var toLeader = (user) => {
+  const teacher = user?.teacher;
+  if (!teacher || user.status !== UserStatus.ACTIVE || teacher.employmentStatus === EmploymentStatus.RESIGNED || teacher.employmentStatus === EmploymentStatus.TERMINATED) {
+    return null;
+  }
+  return {
+    teacherId: teacher.id,
+    name: user.name,
+    profileImage: user.profileImage,
+    designation: teacher.designation,
+    officeLocation: teacher.officeLocation,
+    discipline: teacher.discipline.name
+  };
+};
+var getHeadedDiscipline = (userId) => prisma.discipline.findFirst({
+  where: { head: { id: userId, ...activeLeaderWhere } },
+  select: { id: true, name: true }
+});
+var getEligibleLeader = async (tx, teacherId) => {
+  const teacher = await tx.teacher.findUnique({
+    where: { id: teacherId },
+    select: {
+      employmentStatus: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          role: true,
+          status: true,
+          schoolAsDean: { select: { id: true, name: true } },
+          disciplineAsHead: { select: { id: true, name: true } }
+        }
+      }
+    }
+  });
+  if (!teacher) {
+    throw AppError_default.notFound("Teacher not found");
+  }
+  const { user, employmentStatus } = teacher;
+  if (user.role !== UserRole.TEACHER || user.status !== UserStatus.ACTIVE || employmentStatus !== EmploymentStatus.ACTIVE) {
+    throw AppError_default.badRequest(
+      `${user.name} can't be appointed: only active teachers are eligible`
+    );
+  }
+  return user;
+};
+
 // src/utils/password.ts
 import bcrypt from "bcryptjs";
 var hashPassword = (password) => bcrypt.hash(password, Number(config_default.bcrypt_salt_round));
@@ -25985,7 +26057,11 @@ var getUserData = async (userId) => {
     }
   });
   if (!userData) throw AppError_default.notFound("Student not found");
-  return userData;
+  return {
+    ...userData,
+    // The teacher portal shows the attendance report to discipline heads
+    headOfDiscipline: userData.teacher ? await getHeadedDiscipline(userId) : null
+  };
 };
 var verifyUserEmail = async (payload) => {
   const otp = payload.otp;
@@ -28757,74 +28833,6 @@ function capitalize(str) {
   if (!str) return str;
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
-
-// src/utils/leadership.ts
-var leaderSelect = {
-  select: {
-    name: true,
-    profileImage: true,
-    status: true,
-    teacher: {
-      select: {
-        id: true,
-        designation: true,
-        employmentStatus: true,
-        officeLocation: true,
-        discipline: { select: { name: true } }
-      }
-    }
-  }
-};
-var activeLeaderWhere = {
-  status: UserStatus.ACTIVE,
-  teacher: {
-    employmentStatus: {
-      notIn: [EmploymentStatus.RESIGNED, EmploymentStatus.TERMINATED]
-    }
-  }
-};
-var toLeader = (user) => {
-  const teacher = user?.teacher;
-  if (!teacher || user.status !== UserStatus.ACTIVE || teacher.employmentStatus === EmploymentStatus.RESIGNED || teacher.employmentStatus === EmploymentStatus.TERMINATED) {
-    return null;
-  }
-  return {
-    teacherId: teacher.id,
-    name: user.name,
-    profileImage: user.profileImage,
-    designation: teacher.designation,
-    officeLocation: teacher.officeLocation,
-    discipline: teacher.discipline.name
-  };
-};
-var getEligibleLeader = async (tx, teacherId) => {
-  const teacher = await tx.teacher.findUnique({
-    where: { id: teacherId },
-    select: {
-      employmentStatus: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          role: true,
-          status: true,
-          schoolAsDean: { select: { id: true, name: true } },
-          disciplineAsHead: { select: { id: true, name: true } }
-        }
-      }
-    }
-  });
-  if (!teacher) {
-    throw AppError_default.notFound("Teacher not found");
-  }
-  const { user, employmentStatus } = teacher;
-  if (user.role !== UserRole.TEACHER || user.status !== UserStatus.ACTIVE || employmentStatus !== EmploymentStatus.ACTIVE) {
-    throw AppError_default.badRequest(
-      `${user.name} can't be appointed: only active teachers are eligible`
-    );
-  }
-  return user;
-};
 
 // src/modules/schools/school.service.ts
 var assertSchoolIsUnique = async ({ name, code }, exceptId) => {
@@ -45480,10 +45488,20 @@ var notifyStudent = async (disciplineId, studentId, payload) => {
 var studentReportService = { getStudentReport, notifyStudent };
 
 // src/modules/studentReport/studentReport.controller.ts
+var reportDisciplineOf = async (user) => {
+  if (user.role !== UserRole.TEACHER) return requireDiscipline(user);
+  const discipline = await getHeadedDiscipline(user.id);
+  if (!discipline) {
+    throw AppError_default.forbidden(
+      "Only the head of a discipline can open the attendance report"
+    );
+  }
+  return discipline.id;
+};
 var getStudentReport2 = catchAsync(
   async (req, res, next) => {
     const result = await studentReportService.getStudentReport(
-      requireDiscipline(req.user),
+      await reportDisciplineOf(req.user),
       textQuery(req)
     );
     sendResponse(res, {
@@ -45497,7 +45515,7 @@ var getStudentReport2 = catchAsync(
 var notifyStudent2 = catchAsync(
   async (req, res, next) => {
     const result = await studentReportService.notifyStudent(
-      requireDiscipline(req.user),
+      await reportDisciplineOf(req.user),
       req.params.studentId,
       req.body
     );
@@ -45524,14 +45542,15 @@ var studentReportValidation = { notifyStudentSchema };
 
 // src/modules/studentReport/studentReport.routes.ts
 var studentReportRoutes = Router24();
+var reportRoles = [UserRole.STAFF, UserRole.TEACHER];
 studentReportRoutes.get(
   "/",
-  auth([UserRole.STAFF]),
+  auth(reportRoles),
   studentReportController.getStudentReport
 );
 studentReportRoutes.post(
   "/students/:studentId/notify",
-  auth([UserRole.STAFF]),
+  auth(reportRoles),
   validateRequest(studentReportValidation.notifyStudentSchema),
   studentReportController.notifyStudent
 );

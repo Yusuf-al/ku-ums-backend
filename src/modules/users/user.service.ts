@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { IUser, IVerifyEmail } from "./user.interface";
 import { makeAuthTokens, userInclude } from "../../utils/jwt";
 import { disconnectUser } from "../../socket/socket.emitter";
+import { getHeadedDiscipline } from "../../utils/leadership";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import { transpoter } from "../../lib/nodemailer";
 import { redisClient } from "../../lib/redis";
@@ -155,7 +156,13 @@ const getUserData = async (userId: string) => {
 
   if (!userData) throw AppError.notFound("Student not found");
 
-  return userData;
+  return {
+    ...userData,
+    // The teacher portal shows the attendance report to discipline heads
+    headOfDiscipline: userData.teacher
+      ? await getHeadedDiscipline(userId)
+      : null,
+  };
 };
 
 const verifyUserEmail = async (payload: IVerifyEmail) => {
