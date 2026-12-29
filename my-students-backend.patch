@@ -1,0 +1,188 @@
+diff --git a/src/middleware/profileAccess.ts b/src/middleware/profileAccess.ts
+index 247e8db..f0b0573 100644
+--- a/src/middleware/profileAccess.ts
++++ b/src/middleware/profileAccess.ts
+@@ -4,16 +4,21 @@ import { catchAsync } from "../utils/catchAsync";
+ import {
+   canViewProfile,
+   findProfileScope,
++  isTaughtBy,
+   ProfileKind,
+ } from "../utils/profileAccess";
+ 
+ /** Discipline and ownership check for one profile. Use it after auth(). */
+ export const requireProfileAccess = (kind: ProfileKind, param = "id") =>
+   catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+-    const target = await findProfileScope(kind, req.params[param] as string);
++    const profileId = req.params[param] as string;
++    const target = await findProfileScope(kind, profileId);
+ 
+     if (!target) throw AppError.notFound("Profile not found");
+-    if (!canViewProfile(req.user, kind, target)) {
++    if (
++      !canViewProfile(req.user, kind, target) &&
++      !(kind === "student" && (await isTaughtBy(req.user, profileId)))
++    ) {
+       throw AppError.forbidden(
+         kind === "staff"
+           ? "You can only open your own staff profile"
+diff --git a/src/modules/teachers/teacher.service.ts b/src/modules/teachers/teacher.service.ts
+index 2c55aaf..6de2a11 100644
+--- a/src/modules/teachers/teacher.service.ts
++++ b/src/modules/teachers/teacher.service.ts
+@@ -1,6 +1,7 @@
+ import {
+   AssessmentType,
+   AssignmentStatus,
++  AttendanceStatus,
+   DesignationType,
+   EmploymentStatus,
+   Prisma,
+@@ -10,6 +11,7 @@ import AppError from "../../errors/AppError";
+ import { prisma } from "../../lib/prisma";
+ import { ITeacherStudentQuery } from "./teacher.interface";
+ 
++import { calcAttendance } from "../result/result.service";
+ import { resolveSection } from "../../utils/assessmentSection";
+ import {
+   announceNotifications,
+@@ -700,6 +702,55 @@ const getAssignCourseData = async (
+   return offeredCourse;
+ };
+ 
++interface ICourseAttendance {
++  totalClasses: number;
++  totalPresent: number;
++  percentage: number | null;
++}
++
++/** Key: `${studentId}:${offeredCourseId}`. Counts like the attendance mark does */
++const getAttendanceByCourse = async (
++  studentIds: string[],
++  offeredCourseIds: string[],
++) => {
++  const records = await prisma.studentAttendance.findMany({
++    where: {
++      studentId: { in: studentIds },
++      status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.ABSENT] },
++      classSession: {
++        classSchedule: { offeredCourseId: { in: offeredCourseIds } },
++      },
++    },
++    select: {
++      studentId: true,
++      status: true,
++      classSession: {
++        select: { classSchedule: { select: { offeredCourseId: true } } },
++      },
++    },
++  });
++
++  const counts = new Map<string, { attended: number; counted: number }>();
++  for (const { studentId, status, classSession } of records) {
++    const key = `${studentId}:${classSession.classSchedule.offeredCourseId}`;
++    const count = counts.get(key) ?? { attended: 0, counted: 0 };
++    count.counted++;
++    if (status === AttendanceStatus.PRESENT) count.attended++;
++    counts.set(key, count);
++  }
++
++  return new Map<string, ICourseAttendance>(
++    [...counts].map(([key, { attended, counted }]) => [
++      key,
++      {
++        totalClasses: counted,
++        totalPresent: attended,
++        percentage: calcAttendance(attended, counted).percentage,
++      },
++    ]),
++  );
++};
++
+ // Get all unique students enrolled in a teacher's assigned courses
+ 
+ const getTeacherAssignedStudents = async (
+@@ -832,8 +883,38 @@ const getTeacherAssignedStudents = async (
+   const total = allStudents.length;
+   const students = allStudents.slice(skip, skip + limit);
+ 
++  // Attendance and CGPA, only for the students of this page
++  const studentIds = students.map((student) => student.id);
++  const [attendance, profiles] = await Promise.all([
++    getAttendanceByCourse(
++      studentIds,
++      assignedCourses.map((course) => course.id),
++    ),
++    prisma.studentAcademicProfile.findMany({
++      where: { studentId: { in: studentIds } },
++      select: { studentId: true, cumulativeGpa: true },
++    }),
++  ]);
++  const cgpaOf = new Map(
++    profiles.map((p) => [p.studentId, p.cumulativeGpa.toNumber()]),
++  );
++
+   return {
+-    data: students,
++    data: students.map((student) => ({
++      ...student,
++      // null until the first result is published
++      cumulativeGpa: cgpaOf.get(student.id) ?? null,
++      courses: student.courses.map((course) => ({
++        ...course,
++        attendance: attendance.get(
++          `${student.id}:${course.offeredCourseId}`,
++        ) ?? {
++          totalClasses: 0,
++          totalPresent: 0,
++          percentage: null, // no class has been held yet
++        },
++      })),
++    })),
+     meta: buildPaginationMeta(total, { page, limit }),
+   };
+ };
+diff --git a/src/utils/profileAccess.ts b/src/utils/profileAccess.ts
+index 5c57ddf..16be857 100644
+--- a/src/utils/profileAccess.ts
++++ b/src/utils/profileAccess.ts
+@@ -9,6 +9,7 @@ export interface IProfileViewer {
+   id: string;
+   role: UserRole;
+   disciplineId?: string;
++  tid?: string; // Teacher id, for teachers
+ }
+ 
+ export interface IProfileScope {
+@@ -34,6 +35,7 @@ export const findProfileScope = (
+  *  - SUPER_ADMIN: everyone
+  *  - every user: themselves
+  *  - TEACHER / STAFF: students and teachers of their own discipline
++ *  - TEACHER: also the students of their courses, see isTaughtBy()
+  */
+ export const canViewProfile = (
+   viewer: IProfileViewer,
+@@ -47,6 +49,23 @@ export const canViewProfile = (
+   return !!viewer.disciplineId && viewer.disciplineId === target.disciplineId;
+ };
+ 
++/** A course can be offered to another discipline than the teacher's own */
++export const isTaughtBy = async (
++  viewer: IProfileViewer,
++  studentId: string,
++): Promise<boolean> => {
++  if (viewer.role !== UserRole.TEACHER || !viewer.tid) return false;
++
++  const registration = await prisma.studentTermRegistrationCourse.findFirst({
++    where: {
++      registration: { studentId },
++      offeredCourse: { instructors: { some: { teacherId: viewer.tid } } },
++    },
++    select: { id: true },
++  });
++  return !!registration;
++};
++
+ export const requireDiscipline = (user: { disciplineId?: string }): string => {
+   if (!user.disciplineId) {
+     throw AppError.forbidden("Your account is not assigned to any discipline");

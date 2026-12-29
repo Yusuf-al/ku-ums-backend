@@ -318,4 +318,5 @@ enum NotificationType {
   REGISTRATION_OPENED
   REGISTRATION_APPROVED
   REGISTRATION_REJECTED
+  STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
 }

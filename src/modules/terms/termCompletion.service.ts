@@ -1,4 +1,8 @@
-import { Prisma, TermStatus } from "../../../generated/prisma/client";
+import {
+  NotificationType,
+  Prisma,
+  TermStatus,
+} from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { snapshotTermResults } from "../../utils/resultSnapshot";
@@ -93,6 +97,7 @@ const getCompletionCheck = async (termId: string) => {
     chatFiles,
     registrations,
     resultReviews,
+    studentAlerts,
     publishedResults,
   ] = await Promise.all([
     getBlockers(prisma, term),
@@ -108,6 +113,9 @@ const getCompletionCheck = async (termId: string) => {
     }),
     prisma.studentTermRegistration.count({ where: { academicTerm: finished } }),
     prisma.disciplineTermResult.count({ where: { term: finished } }),
+    prisma.notification.count({
+      where: { type: NotificationType.STUDENT_ALERT },
+    }),
     prisma.studentCourseResult.count({
       where: { enrollment: { termId, resultPublishedAt: { not: null } } },
     }),
@@ -128,6 +136,7 @@ const getCompletionCheck = async (termId: string) => {
       chatFiles,
       registrations,
       resultReviews,
+      studentAlerts,
     },
     willKeep: { publishedResults },
   };
@@ -181,7 +190,8 @@ const deleteTermData = (termId: string) =>
         where: { ...ofTerm, isFinalized: false },
       });
 
-      // 3. Class schedules with their sessions and attendance
+      // 3. Class schedules with their sessions and attendance. The student report
+      // is calculated from these rows and the marks above, so it is gone with them
       await tx.studentAttendance.deleteMany({
         where: { classSession: { classSchedule: ofTerm } },
       });

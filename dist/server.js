@@ -925,12 +925,12 @@ ${log32.fields?.reason}`;
       y2.e = getBase10Exponent2(xd, e);
       return external2 ? finalise2(y2, pr, rm) : y2;
     };
-    P3.precision = P3.sd = function(z20) {
+    P3.precision = P3.sd = function(z21) {
       var k2, x2 = this;
-      if (z20 !== void 0 && z20 !== !!z20 && z20 !== 1 && z20 !== 0) throw Error(invalidArgument2 + z20);
+      if (z21 !== void 0 && z21 !== !!z21 && z21 !== 1 && z21 !== 0) throw Error(invalidArgument2 + z21);
       if (x2.d) {
         k2 = getPrecision2(x2.d);
-        if (z20 && x2.e + 1 > k2) k2 = x2.e + 1;
+        if (z21 && x2.e + 1 > k2) k2 = x2.e + 1;
       } else {
         k2 = NaN;
       }
@@ -3093,7 +3093,7 @@ var require_client = __commonJS({
     }
     var Ao = require_dist();
     var Jt = {};
-    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z20, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
+    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z21, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
     var Yr;
     var Ai;
     var Ci;
@@ -3108,7 +3108,7 @@ var require_client = __commonJS({
       };
     }
     var uu = v2(0, 0);
-    var z20 = v2(1, 22);
+    var z21 = v2(1, 22);
     var ot = v2(2, 22);
     var cu = v2(3, 23);
     var st = v2(4, 24);
@@ -3159,7 +3159,7 @@ var require_client = __commonJS({
         let { enabled: i2, namespace: o2, color: s2, log: a3 } = t;
         if (n.length !== 0 && ct.push([o2, ...n]), ct.length > Au && ct.shift(), pt.enabled(o2) || i2) {
           let l3 = n.map((c) => typeof c == "string" ? c : ku(c)), u2 = `+${Date.now() - Ni}ms`;
-          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z20(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
+          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z21(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
         }
       };
       return new Proxy(r2, { get: (n, i2) => t[i2], set: (n, i2, o2) => t[i2] = o2 });
@@ -3275,7 +3275,7 @@ var require_client = __commonJS({
     var _e2 = ((A2) => (A2.findUnique = "findUnique", A2.findUniqueOrThrow = "findUniqueOrThrow", A2.findFirst = "findFirst", A2.findFirstOrThrow = "findFirstOrThrow", A2.findMany = "findMany", A2.create = "create", A2.createMany = "createMany", A2.createManyAndReturn = "createManyAndReturn", A2.update = "update", A2.updateMany = "updateMany", A2.updateManyAndReturn = "updateManyAndReturn", A2.upsert = "upsert", A2.delete = "delete", A2.deleteMany = "deleteMany", A2.groupBy = "groupBy", A2.count = "count", A2.aggregate = "aggregate", A2.findRaw = "findRaw", A2.aggregateRaw = "aggregateRaw", A2))(_e2 || {});
     var Yi = B2(Bi());
     var Zi = B2(__require("fs"));
-    var Gi = { keyword: se2, entity: se2, value: (e) => z20(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z20(xe(e)), string: (e) => z20(at(e)), boolean: lt, number: se2, comment: ut };
+    var Gi = { keyword: se2, entity: se2, value: (e) => z21(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z21(xe(e)), string: (e) => z21(at(e)), boolean: lt, number: se2, comment: ut };
     var $u = (e) => e;
     var Zt = {};
     var Lu = 0;
@@ -3465,7 +3465,7 @@ var require_client = __commonJS({
 `);
       }
     };
-    var ju = { red: be2, gray: ut, dim: ot, bold: z20, underline: st, highlightSource: (e) => e.highlight() };
+    var ju = { red: be2, gray: ut, dim: ot, bold: z21, underline: st, highlightSource: (e) => e.highlight() };
     var Uu = { red: (e) => e, gray: (e) => e, dim: (e) => e, bold: (e) => e, underline: (e) => e, highlightSource: (e) => e };
     function Bu({ message: e, originalMethod: t, isPanic: r2, callArguments: n }) {
       return { functionName: `prisma.${t}()`, message: e, isPanic: r2 ?? false, callArguments: n };
@@ -3650,7 +3650,7 @@ var require_client = __commonJS({
     };
     var rr = (e) => e;
     var nr = { bold: rr, red: rr, green: rr, dim: rr, enabled: false };
-    var so = { bold: z20, red: be2, green: at, dim: ot, enabled: true };
+    var so = { bold: z21, red: be2, green: at, dim: ot, enabled: true };
     var Le = { write(e) {
       e.writeLine(",");
     } };
@@ -22994,6 +22994,7 @@ enum NotificationType {
   REGISTRATION_OPENED
   REGISTRATION_APPROVED
   REGISTRATION_REJECTED
+  STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
 }
 
 model ExamRoom {
@@ -24655,7 +24656,8 @@ var NotificationType = {
   EXAM_ROUTINE_CHANGED: "EXAM_ROUTINE_CHANGED",
   REGISTRATION_OPENED: "REGISTRATION_OPENED",
   REGISTRATION_APPROVED: "REGISTRATION_APPROVED",
-  REGISTRATION_REJECTED: "REGISTRATION_REJECTED"
+  REGISTRATION_REJECTED: "REGISTRATION_REJECTED",
+  STUDENT_ALERT: "STUDENT_ALERT"
 };
 
 // generated/prisma/client.ts
@@ -26845,12 +26847,12 @@ P2.plus = P2.add = function(y2) {
   y2.e = getBase10Exponent(xd, e);
   return external ? finalise(y2, pr, rm) : y2;
 };
-P2.precision = P2.sd = function(z20) {
+P2.precision = P2.sd = function(z21) {
   var k2, x2 = this;
-  if (z20 !== void 0 && z20 !== !!z20 && z20 !== 1 && z20 !== 0) throw Error(invalidArgument + z20);
+  if (z21 !== void 0 && z21 !== !!z21 && z21 !== 1 && z21 !== 0) throw Error(invalidArgument + z21);
   if (x2.d) {
     k2 = getPrecision(x2.d);
-    if (z20 && x2.e + 1 > k2) k2 = x2.e + 1;
+    if (z21 && x2.e + 1 > k2) k2 = x2.e + 1;
   } else {
     k2 = NaN;
   }
@@ -31996,6 +31998,20 @@ var notifyRegistrationDecided = async (tx, term, studentIds, status) => {
     [Type.REGISTRATION_APPROVED, Type.REGISTRATION_REJECTED]
   );
 };
+var ALERTS = {
+  ATTENDANCE: { title: "Improve your attendance", link: "/attendance" },
+  ASSESSMENT: {
+    title: "Improve your CT and assessment marks",
+    link: "/assessments"
+  },
+  OVERALL_STUDY: { title: "Improve your studies", link: "/my-courses" }
+};
+var notifyStudentAlert = async (tx, termId, studentId, { topic, message }) => notify(
+  tx,
+  await usersOfStudents(tx, [studentId]),
+  { type: Type.STUDENT_ALERT, ...ALERTS[topic], message, entityId: termId },
+  []
+);
 var removeTermNotifications = (tx) => tx.notification.deleteMany({
   where: {
     type: {
@@ -32008,7 +32024,8 @@ var removeTermNotifications = (tx) => tx.notification.deleteMany({
         Type.EXAM_ROUTINE_CHANGED,
         Type.REGISTRATION_OPENED,
         Type.REGISTRATION_APPROVED,
-        Type.REGISTRATION_REJECTED
+        Type.REGISTRATION_REJECTED,
+        Type.STUDENT_ALERT
       ]
     }
   }
@@ -32922,6 +32939,7 @@ var getCompletionCheck = async (termId) => {
     chatFiles,
     registrations,
     resultReviews,
+    studentAlerts,
     publishedResults
   ] = await Promise.all([
     getBlockers(prisma, term),
@@ -32937,6 +32955,9 @@ var getCompletionCheck = async (termId) => {
     }),
     prisma.studentTermRegistration.count({ where: { academicTerm: finished } }),
     prisma.disciplineTermResult.count({ where: { term: finished } }),
+    prisma.notification.count({
+      where: { type: NotificationType.STUDENT_ALERT }
+    }),
     prisma.studentCourseResult.count({
       where: { enrollment: { termId, resultPublishedAt: { not: null } } }
     })
@@ -32955,7 +32976,8 @@ var getCompletionCheck = async (termId) => {
       chatMessages,
       chatFiles,
       registrations,
-      resultReviews
+      resultReviews,
+      studentAlerts
     },
     willKeep: { publishedResults }
   };
@@ -41472,14 +41494,18 @@ import { Router as Router19 } from "express";
 
 // src/modules/resultReview/resultReview.controller.ts
 import httpStatus22 from "http-status";
+
+// src/utils/textQuery.ts
+var textQuery = (req) => Object.fromEntries(
+  Object.entries(req.query).filter(([, value]) => typeof value === "string")
+);
+
+// src/modules/resultReview/resultReview.controller.ts
 var reviewerOf = (req) => ({
   userId: req.user.id,
   role: req.user.role,
   disciplineId: req.user.disciplineId
 });
-var textQuery = (req) => Object.fromEntries(
-  Object.entries(req.query).filter(([, value]) => typeof value === "string")
-);
 var getOverview2 = catchAsync(
   async (req, res, next) => {
     const result = await resultReviewService.getOverview(
@@ -44973,6 +44999,392 @@ notificationRoutes.patch(
 );
 var notification_routes_default = notificationRoutes;
 
+// src/modules/studentReport/studentReport.routes.ts
+import { Router as Router24 } from "express";
+
+// src/modules/studentReport/studentReport.controller.ts
+import httpStatus27 from "http-status";
+
+// src/modules/studentReport/studentReport.rules.ts
+var ATTENDANCE_LIMITS = { low: 75, warning: 85 };
+var ASSESSMENT_LIMITS = { low: 40, warning: 60 };
+var average = (values) => values.length ? values.reduce((sum2, v2) => sum2 + v2, 0) / values.length : null;
+var round23 = (value) => value === null ? null : Math.round(value * 100) / 100;
+var attendanceLevel = (percentage) => {
+  if (percentage < ATTENDANCE_LIMITS.low) return "LOW";
+  return percentage <= ATTENDANCE_LIMITS.warning ? "WARNING" : "GOOD";
+};
+var assessmentLevel = (marks) => {
+  const percentage = marks / WEIGHTS.ASSESSMENT * 100;
+  if (percentage < ASSESSMENT_LIMITS.low) return "LOW";
+  return percentage < ASSESSMENT_LIMITS.warning ? "WARNING" : "GOOD";
+};
+var toAttendance = (attended, totalClasses, edited) => {
+  const { percentage, autoMarks } = calcAttendance(attended, totalClasses);
+  const hasClasses = totalClasses > 0;
+  return {
+    attended,
+    totalClasses,
+    percentage: hasClasses ? percentage : null,
+    marks: edited ?? (hasClasses ? autoMarks : null),
+    level: hasClasses ? attendanceLevel(percentage) : null
+  };
+};
+var toAssessment = (components, markByComponent, assessedSections) => {
+  const { items, sectionScores } = calcSectionalAssessment(
+    components,
+    markByComponent
+  );
+  const sections = sectionScores.map(
+    ({ section, componentId, scaledMarks }) => ({
+      section,
+      isAssessed: assessedSections.has(section),
+      marks: componentId ? scaledMarks : null
+    })
+  );
+  const marks = average(
+    sections.filter((s2) => s2.isAssessed).map((s2) => s2.marks ?? 0)
+  );
+  return {
+    sections,
+    marks: round23(marks),
+    level: marks === null ? null : assessmentLevel(marks),
+    items
+  };
+};
+var hasLevel = (courses, part, level) => courses.some((course) => course[part].level === level);
+var isLow = (student, part) => hasLevel(student.courses, part, "LOW");
+var getStatus = (courses) => {
+  const has = (level) => hasLevel(courses, "attendance", level) || hasLevel(courses, "assessment", level);
+  if (has("LOW")) return "AT_RISK";
+  if (has("WARNING")) return "WATCH";
+  return has("GOOD") ? "ON_TRACK" : "NO_DATA";
+};
+var summarize = (courses) => {
+  const sum2 = (key) => courses.reduce((total, course) => total + course.attendance[key], 0);
+  const marksOf = (part) => average(courses.flatMap((course) => course[part].marks ?? []));
+  const assessmentMarks = marksOf("assessment");
+  return {
+    courses,
+    attendance: {
+      ...toAttendance(sum2("attended"), sum2("totalClasses"), null),
+      marks: round23(marksOf("attendance"))
+    },
+    assessment: {
+      marks: round23(assessmentMarks),
+      level: assessmentMarks === null ? null : assessmentLevel(assessmentMarks)
+    },
+    status: getStatus(courses)
+  };
+};
+var TABS = {
+  ALL: () => true,
+  AT_RISK: (student) => student.status === "AT_RISK",
+  LOW_ATTENDANCE: (student) => isLow(student, "attendance"),
+  WEAK_ASSESSMENT: (student) => isLow(student, "assessment"),
+  WATCH: (student) => student.status === "WATCH",
+  ON_TRACK: (student) => student.status === "ON_TRACK",
+  NO_DATA: (student) => student.status === "NO_DATA"
+};
+var countByTab = (students) => Object.fromEntries(
+  Object.entries(TABS).map(([tab, matches]) => [
+    tab,
+    students.filter(matches).length
+  ])
+);
+var filterByTab = (students, tab) => tab && Object.hasOwn(TABS, tab) ? students.filter(TABS[tab]) : students;
+var URGENCY = { AT_RISK: 0, WATCH: 1, ON_TRACK: 2, NO_DATA: 3 };
+var countLow = ({ courses }) => courses.reduce(
+  (count, { attendance, assessment }) => count + Number(attendance.level === "LOW") + Number(assessment.level === "LOW"),
+  0
+);
+var byUrgency = (a3, b2) => URGENCY[a3.status] - URGENCY[b2.status] || countLow(b2) - countLow(a3) || a3.studentId.localeCompare(b2.studentId, void 0, { numeric: true });
+
+// src/modules/studentReport/studentReport.service.ts
+var DEFAULT_LIMIT2 = 20;
+var activeTerm = {
+  isCurrent: true,
+  completedAt: null,
+  status: { in: ACTIVE_TERM_STATUSES }
+};
+var registeredIn = (disciplineId, termId) => ({
+  academicTermId: termId,
+  status: { in: ACTIVE_REGISTRATION_STATUSES },
+  student: { disciplineId }
+});
+var keyOf = (studentId, offeredCourseId) => `${studentId}:${offeredCourseId}`;
+var countAttendance = async (termId, disciplineId) => {
+  const rows = await prisma.$queryRaw`
+    SELECT a."studentId", cs."offeredCourseId",
+      (COUNT(*) FILTER (WHERE a."status" = 'PRESENT'))::int AS "attended",
+      COUNT(*)::int AS "total"
+    FROM "student_attendances" a
+    JOIN "class_sessions" s ON s."id" = a."classSessionId"
+    JOIN "class_schedules" cs ON cs."id" = s."classScheduleId"
+    JOIN "offered_courses" o ON o."id" = cs."offeredCourseId"
+    JOIN "students" st ON st."id" = a."studentId"
+    WHERE o."termId" = ${termId}
+      AND st."disciplineId" = ${disciplineId}
+      AND a."status" IN ('PRESENT', 'ABSENT')
+    GROUP BY a."studentId", cs."offeredCourseId"`;
+  return new Map(
+    rows.map((row) => [keyOf(row.studentId, row.offeredCourseId), row])
+  );
+};
+var getLastAlerts = async (termId, userIds) => {
+  const alerts = await prisma.notification.groupBy({
+    by: ["userId"],
+    where: {
+      entityId: termId,
+      type: NotificationType.STUDENT_ALERT,
+      userId: { in: userIds }
+    },
+    _max: { createdAt: true }
+  });
+  return new Map(alerts.map((a3) => [a3.userId, a3._max.createdAt]));
+};
+var loadStudents = async (termId, disciplineId) => {
+  const registrations = await prisma.studentTermRegistration.findMany({
+    where: registeredIn(disciplineId, termId),
+    select: {
+      academicYear: true,
+      academicRegTerm: true,
+      student: {
+        select: {
+          id: true,
+          userId: true,
+          studentId: true,
+          admissionSession: true,
+          user: { select: { name: true } }
+        }
+      },
+      courses: {
+        select: {
+          offeredCourseId: true,
+          offeredCourse: {
+            select: { course: { select: { courseCode: true, title: true } } }
+          }
+        }
+      }
+    }
+  });
+  const offeredCourseIds = [
+    ...new Set(
+      registrations.flatMap((r2) => r2.courses.map((c) => c.offeredCourseId))
+    )
+  ];
+  const [attendance, components, results] = await Promise.all([
+    countAttendance(termId, disciplineId),
+    prisma.courseAssessmentComponent.findMany({
+      where: { offeredCourseId: { in: offeredCourseIds } },
+      select: {
+        id: true,
+        offeredCourseId: true,
+        name: true,
+        type: true,
+        section: true,
+        maxMarks: true,
+        displayOrder: true
+      }
+    }),
+    prisma.studentCourseResult.findMany({
+      where: { offeredCourseId: { in: offeredCourseIds } },
+      select: {
+        offeredCourseId: true,
+        attendanceMarksOverride: true,
+        enrollment: { select: { studentId: true } },
+        assessmentMarks: {
+          select: { assessmentComponentId: true, marksObtained: true }
+        }
+      }
+    })
+  ]);
+  const sectional = components.filter((c) => !isSectionExempt(c.type));
+  const componentsOf = /* @__PURE__ */ new Map();
+  for (const component of sectional) {
+    const ofCourse = componentsOf.get(component.offeredCourseId) ?? [];
+    componentsOf.set(component.offeredCourseId, [...ofCourse, component]);
+  }
+  const markedIds = new Set(
+    results.flatMap(
+      (r2) => r2.assessmentMarks.filter((m2) => m2.marksObtained !== null).map((m2) => m2.assessmentComponentId)
+    )
+  );
+  const resultOf = new Map(
+    results.map((r2) => [
+      keyOf(r2.enrollment.studentId, r2.offeredCourseId ?? ""),
+      r2
+    ])
+  );
+  return registrations.map(
+    ({ student, academicYear, academicRegTerm, courses }) => ({
+      id: student.id,
+      userId: student.userId,
+      studentId: student.studentId,
+      name: student.user.name,
+      academicYear,
+      academicTerm: academicRegTerm,
+      admissionSession: student.admissionSession,
+      courses: courses.map(({ offeredCourseId, offeredCourse }) => {
+        const key = keyOf(student.id, offeredCourseId);
+        const counted = attendance.get(key);
+        const result = resultOf.get(key);
+        const ofCourse = componentsOf.get(offeredCourseId) ?? [];
+        return {
+          offeredCourseId,
+          ...offeredCourse.course,
+          attendance: toAttendance(
+            counted?.attended ?? 0,
+            counted?.total ?? 0,
+            result?.attendanceMarksOverride?.toNumber() ?? null
+          ),
+          assessment: toAssessment(
+            ofCourse,
+            new Map(
+              result?.assessmentMarks.map((m2) => [
+                m2.assessmentComponentId,
+                m2.marksObtained
+              ])
+            ),
+            new Set(
+              ofCourse.filter((c) => markedIds.has(c.id)).map((c) => c.section).filter((s2) => s2 !== null)
+            )
+          )
+        };
+      }).sort((a3, b2) => a3.courseCode.localeCompare(b2.courseCode))
+    })
+  );
+};
+var getStudentReport = async (disciplineId, query) => {
+  const { page, limit, skip: skip2 } = calculatePagination({
+    ...query,
+    limit: query.limit ?? DEFAULT_LIMIT2
+  });
+  const term = await prisma.academicTerm.findFirst({
+    where: activeTerm,
+    select: { id: true, name: true, academicSession: true }
+  });
+  const all = term ? await loadStudents(term.id, disciplineId) : [];
+  const filterOptions = getFilterOptions(all);
+  const filtered = filterStudents(all, query, filterOptions).map(
+    ({ matchedCourseCodes, ...student }) => ({
+      ...student,
+      lastNotifiedAt: null,
+      ...summarize(
+        matchedCourseCodes.length ? student.courses.filter(
+          (course) => matchedCourseCodes.includes(course.courseCode)
+        ) : student.courses
+      )
+    })
+  );
+  const students = filterByTab(filtered, query.status).sort(byUrgency);
+  const onPage = students.slice(skip2, skip2 + limit);
+  const lastAlerts = term ? await getLastAlerts(
+    term.id,
+    onPage.map((student) => student.userId)
+  ) : /* @__PURE__ */ new Map();
+  return {
+    term,
+    statusCounts: countByTab(filtered),
+    filterOptions,
+    students: onPage.map(({ userId, ...student }) => ({
+      ...student,
+      lastNotifiedAt: lastAlerts.get(userId) ?? null
+    })),
+    meta: buildPaginationMeta(students.length, { page, limit })
+  };
+};
+var notifyStudent = async (disciplineId, studentId, payload) => {
+  const current = await prisma.academicTerm.findFirst({
+    where: activeTerm,
+    select: { id: true }
+  });
+  if (!current) throw AppError_default.conflict("There is no active academic term");
+  const userIds = await prisma.$transaction(async (tx) => {
+    const term = await lockTerm(tx, current.id, "SHARE");
+    if (!term.isCurrent || term.completedAt) {
+      throw AppError_default.conflict(`${term.name} is not active anymore`);
+    }
+    const registration = await tx.studentTermRegistration.findFirst({
+      where: { studentId, ...registeredIn(disciplineId, term.id) },
+      select: { id: true }
+    });
+    if (!registration) {
+      throw AppError_default.notFound(
+        "This student is not registered in your discipline in the current term"
+      );
+    }
+    const notified = await notifyStudentAlert(tx, term.id, studentId, payload);
+    if (!notified.length) {
+      throw AppError_default.conflict(
+        "This student's account is not active, so they cannot be notified"
+      );
+    }
+    return notified;
+  });
+  announceNotifications(userIds);
+  return { studentId };
+};
+var studentReportService = { getStudentReport, notifyStudent };
+
+// src/modules/studentReport/studentReport.controller.ts
+var getStudentReport2 = catchAsync(
+  async (req, res, next) => {
+    const result = await studentReportService.getStudentReport(
+      requireDiscipline(req.user),
+      textQuery(req)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus27.OK,
+      message: "Student report retrieved successfully",
+      data: result
+    });
+  }
+);
+var notifyStudent2 = catchAsync(
+  async (req, res, next) => {
+    const result = await studentReportService.notifyStudent(
+      requireDiscipline(req.user),
+      req.params.studentId,
+      req.body
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus27.CREATED,
+      message: "The student was notified",
+      data: result
+    });
+  }
+);
+var studentReportController = { getStudentReport: getStudentReport2, notifyStudent: notifyStudent2 };
+
+// src/modules/studentReport/studentReport.validation.ts
+import { z as z20 } from "zod";
+var notifyStudentSchema = z20.object({
+  topic: z20.enum(
+    ["ATTENDANCE", "ASSESSMENT", "OVERALL_STUDY"],
+    "Select what the student should improve"
+  ),
+  message: z20.string("Write a message to the student").trim().min(10, "The message must have at least 10 characters").max(500, "The message cannot exceed 500 characters")
+});
+var studentReportValidation = { notifyStudentSchema };
+
+// src/modules/studentReport/studentReport.routes.ts
+var studentReportRoutes = Router24();
+studentReportRoutes.get(
+  "/",
+  auth([UserRole.STAFF]),
+  studentReportController.getStudentReport
+);
+studentReportRoutes.post(
+  "/students/:studentId/notify",
+  auth([UserRole.STAFF]),
+  validateRequest(studentReportValidation.notifyStudentSchema),
+  studentReportController.notifyStudent
+);
+var studentReport_routes_default = studentReportRoutes;
+
 // src/app.ts
 var app = express();
 app.use(express.json());
@@ -45019,6 +45431,7 @@ app.use("/api/v1/exam", examSchedule_route_default);
 app.use("/api/v1/profile", profile_routes_default);
 app.use("/api/v1/announcement", announcement_routes_default);
 app.use("/api/v1/notification", notification_routes_default);
+app.use("/api/v1/student-report", studentReport_routes_default);
 app.use((req, res) => {
   sendResponse(res, {
     statusCode: 404,

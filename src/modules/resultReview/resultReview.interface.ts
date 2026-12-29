@@ -55,6 +55,14 @@ export interface IReviewStudent {
   matchedCourseCodes: string[]; // courses the search or course filter found
 }
 
+/** What a list needs for the filters; the student report uses them too */
+export interface IFilterableStudent extends Pick<
+  IReviewStudent,
+  "studentId" | "name" | "academicYear" | "academicTerm" | "admissionSession"
+> {
+  courses: Pick<IReviewCourse, "courseCode" | "title">[];
+}
+
 export interface IReviewQuery {
   searchTerm?: string; // student name or ID, course code or title
   academicYear?: string;

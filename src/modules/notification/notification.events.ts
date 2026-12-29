@@ -9,6 +9,10 @@ import {
 } from "../../../generated/prisma/client";
 import { emitToUsers } from "../../socket/socket.emitter";
 import { EXAM_TIME_ZONE } from "../../utils/examSchedule.constant";
+import {
+  INotifyStudent,
+  StudentAlertTopic,
+} from "../studentReport/studentReport.interface";
 import { INotificationContent } from "./notification.interface";
 import {
   announcementApprovers,
@@ -395,6 +399,31 @@ export const notifyRegistrationDecided = async (
   );
 };
 
+// ---------- Reminders from the discipline staff ----------
+
+const ALERTS: Record<StudentAlertTopic, { title: string; link: string }> = {
+  ATTENDANCE: { title: "Improve your attendance", link: "/attendance" },
+  ASSESSMENT: {
+    title: "Improve your CT and assessment marks",
+    link: "/assessments",
+  },
+  OVERALL_STUDY: { title: "Improve your studies", link: "/my-courses" },
+};
+
+/** Every reminder is kept: a second one can be about something else */
+export const notifyStudentAlert = async (
+  tx: Tx,
+  termId: string,
+  studentId: string,
+  { topic, message }: INotifyStudent,
+) =>
+  notify(
+    tx,
+    await usersOfStudents(tx, [studentId]),
+    { type: Type.STUDENT_ALERT, ...ALERTS[topic], message, entityId: termId },
+    [],
+  );
+
 /**
  * Completing a term deletes what these lead to. Only one term runs at a time, so
  * all of them belong to it or to an earlier one. Announcements and published
@@ -414,6 +443,7 @@ export const removeTermNotifications = (tx: Tx) =>
           Type.REGISTRATION_OPENED,
           Type.REGISTRATION_APPROVED,
           Type.REGISTRATION_REJECTED,
+          Type.STUDENT_ALERT,
         ],
       },
     },

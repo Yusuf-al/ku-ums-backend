@@ -1,0 +1,949 @@
+diff --git a/prisma/migrations/20261229150000_student_alert/migration.sql b/prisma/migrations/20261229150000_student_alert/migration.sql
+new file mode 100644
+index 0000000..68afe13
+--- /dev/null
++++ b/prisma/migrations/20261229150000_student_alert/migration.sql
+@@ -0,0 +1,2 @@
++-- AlterEnum
++ALTER TYPE "NotificationType" ADD VALUE 'STUDENT_ALERT';
+diff --git a/prisma/schema/enums.prisma b/prisma/schema/enums.prisma
+index 15e034d..560af8d 100644
+--- a/prisma/schema/enums.prisma
++++ b/prisma/schema/enums.prisma
+@@ -318,4 +318,5 @@ enum NotificationType {
+   REGISTRATION_OPENED
+   REGISTRATION_APPROVED
+   REGISTRATION_REJECTED
++  STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
+ }
+diff --git a/src/app.ts b/src/app.ts
+index 4b72090..15a7108 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -27,6 +27,7 @@ import examScheduleRoutes from "./modules/exam/examSchedule.route";
+ import profileRoutes from "./modules/profile/profile.routes";
+ import announcementRoutes from "./modules/announcement/announcement.routes";
+ import notificationRoutes from "./modules/notification/notification.routes";
++import studentReportRoutes from "./modules/studentReport/studentReport.routes";
+ 
+ const app: Application = express();
+ 
+@@ -80,6 +81,7 @@ app.use("/api/v1/exam", examScheduleRoutes);
+ app.use("/api/v1/profile", profileRoutes);
+ app.use("/api/v1/announcement", announcementRoutes);
+ app.use("/api/v1/notification", notificationRoutes);
++app.use("/api/v1/student-report", studentReportRoutes);
+ 
+ app.use((req: Request, res: Response) => {
+   sendResponse(res, {
+diff --git a/src/modules/notification/notification.events.ts b/src/modules/notification/notification.events.ts
+index 929bdb1..665cb23 100644
+--- a/src/modules/notification/notification.events.ts
++++ b/src/modules/notification/notification.events.ts
+@@ -9,6 +9,10 @@ import {
+ } from "../../../generated/prisma/client";
+ import { emitToUsers } from "../../socket/socket.emitter";
+ import { EXAM_TIME_ZONE } from "../../utils/examSchedule.constant";
++import {
++  INotifyStudent,
++  StudentAlertTopic,
++} from "../studentReport/studentReport.interface";
+ import { INotificationContent } from "./notification.interface";
+ import {
+   announcementApprovers,
+@@ -395,6 +399,31 @@ export const notifyRegistrationDecided = async (
+   );
+ };
+ 
++// ---------- Reminders from the discipline staff ----------
++
++const ALERTS: Record<StudentAlertTopic, { title: string; link: string }> = {
++  ATTENDANCE: { title: "Improve your attendance", link: "/attendance" },
++  ASSESSMENT: {
++    title: "Improve your CT and assessment marks",
++    link: "/assessments",
++  },
++  OVERALL_STUDY: { title: "Improve your studies", link: "/my-courses" },
++};
++
++/** Every reminder is kept: a second one can be about something else */
++export const notifyStudentAlert = async (
++  tx: Tx,
++  termId: string,
++  studentId: string,
++  { topic, message }: INotifyStudent,
++) =>
++  notify(
++    tx,
++    await usersOfStudents(tx, [studentId]),
++    { type: Type.STUDENT_ALERT, ...ALERTS[topic], message, entityId: termId },
++    [],
++  );
++
+ /**
+  * Completing a term deletes what these lead to. Only one term runs at a time, so
+  * all of them belong to it or to an earlier one. Announcements and published
+@@ -414,6 +443,7 @@ export const removeTermNotifications = (tx: Tx) =>
+           Type.REGISTRATION_OPENED,
+           Type.REGISTRATION_APPROVED,
+           Type.REGISTRATION_REJECTED,
++          Type.STUDENT_ALERT,
+         ],
+       },
+     },
+diff --git a/src/modules/resultReview/resultReview.controller.ts b/src/modules/resultReview/resultReview.controller.ts
+index 321bf7e..3c3d015 100644
+--- a/src/modules/resultReview/resultReview.controller.ts
++++ b/src/modules/resultReview/resultReview.controller.ts
+@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
+ import httpStatus from "http-status";
+ import { catchAsync } from "../../utils/catchAsync";
+ import { sendResponse } from "../../utils/sendResponse";
++import { textQuery } from "../../utils/textQuery";
+ import { IReviewer, IReviewQuery } from "./resultReview.interface";
+ import { resultReviewService } from "./resultReview.service";
+ 
+@@ -11,12 +12,6 @@ const reviewerOf = (req: Request): IReviewer => ({
+   disciplineId: req.user.disciplineId,
+ });
+ 
+-/** Repeated parameters arrive as arrays; only plain text is a filter */
+-const textQuery = (req: Request): Record<string, string | undefined> =>
+-  Object.fromEntries(
+-    Object.entries(req.query).filter(([, value]) => typeof value === "string"),
+-  ) as Record<string, string>;
+-
+ const getOverview = catchAsync(
+   async (req: Request, res: Response, next: NextFunction) => {
+     const result = await resultReviewService.getOverview(
+diff --git a/src/modules/resultReview/resultReview.filter.ts b/src/modules/resultReview/resultReview.filter.ts
+index b75345c..d9eef78 100644
+--- a/src/modules/resultReview/resultReview.filter.ts
++++ b/src/modules/resultReview/resultReview.filter.ts
+@@ -1,6 +1,7 @@
+ import { createHash } from "crypto";
+ import { ResultReviewStatus } from "../../../generated/prisma/client";
+ import {
++  IFilterableStudent,
+   IReviewFilterOptions,
+   IReviewQuery,
+   IReviewStatusCounts,
+@@ -50,7 +51,7 @@ export const getReviewToken = (students: IReviewStudent[]) =>
+ 
+ /** Only values that really occur, so no filter leads to an empty list by itself */
+ export const getFilterOptions = (
+-  students: IReviewStudent[],
++  students: IFilterableStudent[],
+ ): IReviewFilterOptions => {
+   const courses = new Map(
+     students.flatMap((s) => s.courses.map((c) => [c.courseCode, c.title])),
+@@ -71,11 +72,11 @@ export const getFilterOptions = (
+  * Everything except the review status, which is applied separately: the status
+  * tabs show how many students each of them has within the other filters.
+  */
+-export const filterStudents = (
+-  students: IReviewStudent[],
++export const filterStudents = <T extends IFilterableStudent>(
++  students: T[],
+   query: IReviewQuery,
+   options: IReviewFilterOptions,
+-): IReviewStudent[] => {
++): (T & Pick<IReviewStudent, "matchedCourseCodes">)[] => {
+   // A value left over from another term or discipline must not hide everyone
+   const known = (value: string | undefined, values: string[]) =>
+     value && values.includes(value) ? value : undefined;
+diff --git a/src/modules/resultReview/resultReview.interface.ts b/src/modules/resultReview/resultReview.interface.ts
+index d529686..94ad506 100644
+--- a/src/modules/resultReview/resultReview.interface.ts
++++ b/src/modules/resultReview/resultReview.interface.ts
+@@ -55,6 +55,14 @@ export interface IReviewStudent {
+   matchedCourseCodes: string[]; // courses the search or course filter found
+ }
+ 
++/** What a list needs for the filters; the student report uses them too */
++export interface IFilterableStudent extends Pick<
++  IReviewStudent,
++  "studentId" | "name" | "academicYear" | "academicTerm" | "admissionSession"
++> {
++  courses: Pick<IReviewCourse, "courseCode" | "title">[];
++}
++
+ export interface IReviewQuery {
+   searchTerm?: string; // student name or ID, course code or title
+   academicYear?: string;
+diff --git a/src/modules/studentReport/studentReport.controller.ts b/src/modules/studentReport/studentReport.controller.ts
+new file mode 100644
+index 0000000..3c815df
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.controller.ts
+@@ -0,0 +1,43 @@
++import { NextFunction, Request, Response } from "express";
++import httpStatus from "http-status";
++import { catchAsync } from "../../utils/catchAsync";
++import { requireDiscipline } from "../../utils/profileAccess";
++import { sendResponse } from "../../utils/sendResponse";
++import { textQuery } from "../../utils/textQuery";
++import { IStudentReportQuery } from "./studentReport.interface";
++import { studentReportService } from "./studentReport.service";
++
++const getStudentReport = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await studentReportService.getStudentReport(
++      requireDiscipline(req.user),
++      textQuery(req) as IStudentReportQuery,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Student report retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const notifyStudent = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await studentReportService.notifyStudent(
++      requireDiscipline(req.user),
++      req.params.studentId as string,
++      req.body,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.CREATED,
++      message: "The student was notified",
++      data: result,
++    });
++  },
++);
++
++export const studentReportController = { getStudentReport, notifyStudent };
+diff --git a/src/modules/studentReport/studentReport.interface.ts b/src/modules/studentReport/studentReport.interface.ts
+new file mode 100644
+index 0000000..af53f06
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.interface.ts
+@@ -0,0 +1,86 @@
++import { AssessmentSection } from "../../../generated/prisma/client";
++import { IAssessmentItem } from "../result/result.interface";
++import {
++  IReviewFilterOptions,
++  IReviewQuery,
++} from "../resultReview/resultReview.interface";
++
++/** The same three steps as the attendance colours in the frontend */
++export type ReportLevel = "LOW" | "WARNING" | "GOOD";
++
++/** NO_DATA: no class was held and no assessment was marked yet */
++export type StudentReportStatus = "AT_RISK" | "WATCH" | "ON_TRACK" | "NO_DATA";
++
++/** Everything is null until there is something to judge */
++export interface IReportAttendance {
++  attended: number;
++  totalClasses: number;
++  percentage: number | null;
++  marks: number | null; // out of 10; for a whole student the average per course
++  level: ReportLevel | null;
++}
++
++export interface IReportSection {
++  section: AssessmentSection;
++  isAssessed: boolean; // somebody in the course has a mark in it
++  marks: number | null; // the best one, out of 30; null = this student has none
++}
++
++export interface IReportAssessment {
++  sections: IReportSection[];
++  marks: number | null; // out of 30, over the sections assessed so far
++  level: ReportLevel | null;
++  items: IAssessmentItem[];
++}
++
++export interface IReportCourse {
++  offeredCourseId: string;
++  courseCode: string;
++  title: string;
++  attendance: IReportAttendance;
++  assessment: IReportAssessment;
++}
++
++export interface IReportStudent {
++  id: string;
++  studentId: string;
++  name: string;
++  academicYear: string | null;
++  academicTerm: string | null;
++  admissionSession: string | null;
++  courses: IReportCourse[];
++  attendance: IReportAttendance;
++  assessment: Pick<IReportAssessment, "marks" | "level">;
++  status: StudentReportStatus;
++  lastNotifiedAt: Date | null;
++}
++
++/** `status`: a StudentReportStatus, LOW_ATTENDANCE or WEAK_ASSESSMENT */
++export type IStudentReportQuery = IReviewQuery;
++
++export type IReportCounts = Record<
++  | "ALL"
++  | "AT_RISK"
++  | "LOW_ATTENDANCE"
++  | "WEAK_ASSESSMENT"
++  | "WATCH"
++  | "ON_TRACK"
++  | "NO_DATA",
++  number
++>;
++
++export interface IStudentReport {
++  /** null = no term is running, so there is nothing to report */
++  term: { id: string; name: string; academicSession: string } | null;
++  statusCounts: IReportCounts;
++  filterOptions: IReviewFilterOptions;
++  students: IReportStudent[];
++  meta: { page: number; limit: number; total: number; totalPages: number };
++}
++
++export type StudentAlertTopic = "ATTENDANCE" | "ASSESSMENT" | "OVERALL_STUDY";
++
++export interface INotifyStudent {
++  topic: StudentAlertTopic;
++  message: string;
++}
+diff --git a/src/modules/studentReport/studentReport.routes.ts b/src/modules/studentReport/studentReport.routes.ts
+new file mode 100644
+index 0000000..32f9852
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.routes.ts
+@@ -0,0 +1,25 @@
++import { Router } from "express";
++import { UserRole } from "../../../generated/prisma/client";
++import { auth } from "../../middleware/auth";
++import { validateRequest } from "../../middleware/validateRequest";
++import { studentReportController } from "./studentReport.controller";
++import { studentReportValidation } from "./studentReport.validation";
++
++const studentReportRoutes = Router();
++
++// STAFF only: the current term of their own discipline, never one from the request
++
++studentReportRoutes.get(
++  "/",
++  auth([UserRole.STAFF]),
++  studentReportController.getStudentReport,
++);
++
++studentReportRoutes.post(
++  "/students/:studentId/notify",
++  auth([UserRole.STAFF]),
++  validateRequest(studentReportValidation.notifyStudentSchema),
++  studentReportController.notifyStudent,
++);
++
++export default studentReportRoutes;
+diff --git a/src/modules/studentReport/studentReport.rules.ts b/src/modules/studentReport/studentReport.rules.ts
+new file mode 100644
+index 0000000..ec8a361
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.rules.ts
+@@ -0,0 +1,180 @@
++import { AssessmentSection, Prisma } from "../../../generated/prisma/client";
++import { WEIGHTS } from "../../utils/resultCalculate";
++import {
++  calcAttendance,
++  calcSectionalAssessment,
++  SectionalComponent,
++} from "../result/result.service";
++import {
++  IReportAssessment,
++  IReportAttendance,
++  IReportCounts,
++  IReportCourse,
++  IReportStudent,
++  ReportLevel,
++} from "./studentReport.interface";
++
++// When a student needs attention. Change the limits here.
++
++/** Below 75% there is no attendance mark at all */
++const ATTENDANCE_LIMITS = { low: 75, warning: 85 };
++/** Percent of the 30 marks. 40% is the pass mark of a course */
++const ASSESSMENT_LIMITS = { low: 40, warning: 60 };
++
++const average = (values: number[]) =>
++  values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
++
++const round2 = (value: number | null) =>
++  value === null ? null : Math.round(value * 100) / 100;
++
++const attendanceLevel = (percentage: number): ReportLevel => {
++  if (percentage < ATTENDANCE_LIMITS.low) return "LOW";
++  return percentage <= ATTENDANCE_LIMITS.warning ? "WARNING" : "GOOD";
++};
++
++const assessmentLevel = (marks: number): ReportLevel => {
++  const percentage = (marks / WEIGHTS.ASSESSMENT) * 100;
++  if (percentage < ASSESSMENT_LIMITS.low) return "LOW";
++  return percentage < ASSESSMENT_LIMITS.warning ? "WARNING" : "GOOD";
++};
++
++/** `edited`: the mark a teacher entered by hand, which replaces the automatic one */
++export const toAttendance = (
++  attended: number,
++  totalClasses: number,
++  edited: number | null,
++): IReportAttendance => {
++  const { percentage, autoMarks } = calcAttendance(attended, totalClasses);
++  const hasClasses = totalClasses > 0;
++
++  return {
++    attended,
++    totalClasses,
++    percentage: hasClasses ? percentage : null,
++    marks: edited ?? (hasClasses ? autoMarks : null),
++    level: hasClasses ? attendanceLevel(percentage) : null,
++  };
++};
++
++/**
++ * The result counts a section without a mark as 0. During the term that would
++ * make every student look weak until Section 2 is held, so a section only counts
++ * here once somebody in the course has a mark in it. Whoever missed it gets 0.
++ */
++export const toAssessment = (
++  components: SectionalComponent[],
++  markByComponent: Map<string, Prisma.Decimal | null>,
++  assessedSections: Set<AssessmentSection>,
++): IReportAssessment => {
++  const { items, sectionScores } = calcSectionalAssessment(
++    components,
++    markByComponent,
++  );
++  const sections = sectionScores.map(
++    ({ section, componentId, scaledMarks }) => ({
++      section,
++      isAssessed: assessedSections.has(section),
++      marks: componentId ? scaledMarks : null,
++    }),
++  );
++  const marks = average(
++    sections.filter((s) => s.isAssessed).map((s) => s.marks ?? 0),
++  );
++
++  return {
++    sections,
++    marks: round2(marks),
++    level: marks === null ? null : assessmentLevel(marks),
++    items,
++  };
++};
++
++const hasLevel = (
++  courses: IReportCourse[],
++  part: "attendance" | "assessment",
++  level: ReportLevel,
++) => courses.some((course) => course[part].level === level);
++
++const isLow = (student: IReportStudent, part: "attendance" | "assessment") =>
++  hasLevel(student.courses, part, "LOW");
++
++/** One weak course is enough: an average would hide it */
++const getStatus = (courses: IReportCourse[]): IReportStudent["status"] => {
++  const has = (level: ReportLevel) =>
++    hasLevel(courses, "attendance", level) ||
++    hasLevel(courses, "assessment", level);
++
++  if (has("LOW")) return "AT_RISK";
++  if (has("WARNING")) return "WATCH";
++  return has("GOOD") ? "ON_TRACK" : "NO_DATA";
++};
++
++/** Everything about the student as a whole, from the courses that are shown */
++export const summarize = (
++  courses: IReportCourse[],
++): Pick<IReportStudent, "courses" | "attendance" | "assessment" | "status"> => {
++  const sum = (key: "attended" | "totalClasses") =>
++    courses.reduce((total, course) => total + course.attendance[key], 0);
++  const marksOf = (part: "attendance" | "assessment") =>
++    average(courses.flatMap((course) => course[part].marks ?? []));
++
++  const assessmentMarks = marksOf("assessment");
++
++  return {
++    courses,
++    attendance: {
++      ...toAttendance(sum("attended"), sum("totalClasses"), null),
++      marks: round2(marksOf("attendance")),
++    },
++    assessment: {
++      marks: round2(assessmentMarks),
++      level: assessmentMarks === null ? null : assessmentLevel(assessmentMarks),
++    },
++    status: getStatus(courses),
++  };
++};
++
++/** The tabs. LOW_ATTENDANCE and WEAK_ASSESSMENT together make up AT_RISK */
++const TABS: Record<keyof IReportCounts, (student: IReportStudent) => boolean> =
++  {
++    ALL: () => true,
++    AT_RISK: (student) => student.status === "AT_RISK",
++    LOW_ATTENDANCE: (student) => isLow(student, "attendance"),
++    WEAK_ASSESSMENT: (student) => isLow(student, "assessment"),
++    WATCH: (student) => student.status === "WATCH",
++    ON_TRACK: (student) => student.status === "ON_TRACK",
++    NO_DATA: (student) => student.status === "NO_DATA",
++  };
++
++export const countByTab = (students: IReportStudent[]) =>
++  Object.fromEntries(
++    Object.entries(TABS).map(([tab, matches]) => [
++      tab,
++      students.filter(matches).length,
++    ]),
++  ) as IReportCounts;
++
++export const filterByTab = <T extends IReportStudent>(
++  students: T[],
++  tab?: string,
++) =>
++  tab && Object.hasOwn(TABS, tab)
++    ? students.filter(TABS[tab as keyof IReportCounts])
++    : students;
++
++const URGENCY = { AT_RISK: 0, WATCH: 1, ON_TRACK: 2, NO_DATA: 3 };
++
++const countLow = ({ courses }: IReportStudent) =>
++  courses.reduce(
++    (count, { attendance, assessment }) =>
++      count +
++      Number(attendance.level === "LOW") +
++      Number(assessment.level === "LOW"),
++    0,
++  );
++
++/** Whoever needs help most comes first */
++export const byUrgency = (a: IReportStudent, b: IReportStudent) =>
++  URGENCY[a.status] - URGENCY[b.status] ||
++  countLow(b) - countLow(a) ||
++  a.studentId.localeCompare(b.studentId, undefined, { numeric: true });
+diff --git a/src/modules/studentReport/studentReport.service.ts b/src/modules/studentReport/studentReport.service.ts
+new file mode 100644
+index 0000000..fda270a
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.service.ts
+@@ -0,0 +1,328 @@
++import {
++  AssessmentSection,
++  NotificationType,
++  Prisma,
++} from "../../../generated/prisma/client";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import { isSectionExempt } from "../../utils/assessmentSection";
++import {
++  buildPaginationMeta,
++  calculatePagination,
++} from "../../utils/paginationHelper";
++import {
++  ACTIVE_REGISTRATION_STATUSES,
++  ACTIVE_TERM_STATUSES,
++  lockTerm,
++} from "../../utils/termLifecycle";
++import {
++  announceNotifications,
++  notifyStudentAlert,
++} from "../notification/notification.events";
++import {
++  filterStudents,
++  getFilterOptions,
++} from "../resultReview/resultReview.filter";
++import {
++  INotifyStudent,
++  IReportCourse,
++  IReportStudent,
++  IStudentReport,
++  IStudentReportQuery,
++} from "./studentReport.interface";
++import {
++  byUrgency,
++  countByTab,
++  filterByTab,
++  summarize,
++  toAssessment,
++  toAttendance,
++} from "./studentReport.rules";
++
++const DEFAULT_LIMIT = 20;
++
++/** Completing a term makes it no longer current, which also empties the report */
++const activeTerm = {
++  isCurrent: true,
++  completedAt: null,
++  status: { in: ACTIVE_TERM_STATUSES },
++} satisfies Prisma.AcademicTermWhereInput;
++
++/** The registered students of one discipline in one term */
++const registeredIn = (disciplineId: string, termId: string) =>
++  ({
++    academicTermId: termId,
++    status: { in: ACTIVE_REGISTRATION_STATUSES },
++    student: { disciplineId },
++  }) satisfies Prisma.StudentTermRegistrationWhereInput;
++
++/** Key of one student in one course */
++const keyOf = (studentId: string, offeredCourseId: string) =>
++  `${studentId}:${offeredCourseId}`;
++
++/** Counted by the database: a term has tens of thousands of attendance rows */
++const countAttendance = async (termId: string, disciplineId: string) => {
++  const rows = await prisma.$queryRaw<
++    {
++      studentId: string;
++      offeredCourseId: string;
++      attended: number;
++      total: number;
++    }[]
++  >`
++    SELECT a."studentId", cs."offeredCourseId",
++      (COUNT(*) FILTER (WHERE a."status" = 'PRESENT'))::int AS "attended",
++      COUNT(*)::int AS "total"
++    FROM "student_attendances" a
++    JOIN "class_sessions" s ON s."id" = a."classSessionId"
++    JOIN "class_schedules" cs ON cs."id" = s."classScheduleId"
++    JOIN "offered_courses" o ON o."id" = cs."offeredCourseId"
++    JOIN "students" st ON st."id" = a."studentId"
++    WHERE o."termId" = ${termId}
++      AND st."disciplineId" = ${disciplineId}
++      AND a."status" IN ('PRESENT', 'ABSENT')
++    GROUP BY a."studentId", cs."offeredCourseId"`;
++
++  return new Map(
++    rows.map((row) => [keyOf(row.studentId, row.offeredCourseId), row]),
++  );
++};
++
++/** When staff last sent each student a reminder in this term, by user id */
++const getLastAlerts = async (termId: string, userIds: string[]) => {
++  const alerts = await prisma.notification.groupBy({
++    by: ["userId"],
++    where: {
++      entityId: termId,
++      type: NotificationType.STUDENT_ALERT,
++      userId: { in: userIds },
++    },
++    _max: { createdAt: true },
++  });
++  return new Map(alerts.map((a) => [a.userId, a._max.createdAt]));
++};
++
++const loadStudents = async (termId: string, disciplineId: string) => {
++  const registrations = await prisma.studentTermRegistration.findMany({
++    where: registeredIn(disciplineId, termId),
++    select: {
++      academicYear: true,
++      academicRegTerm: true,
++      student: {
++        select: {
++          id: true,
++          userId: true,
++          studentId: true,
++          admissionSession: true,
++          user: { select: { name: true } },
++        },
++      },
++      courses: {
++        select: {
++          offeredCourseId: true,
++          offeredCourse: {
++            select: { course: { select: { courseCode: true, title: true } } },
++          },
++        },
++      },
++    },
++  });
++
++  const offeredCourseIds = [
++    ...new Set(
++      registrations.flatMap((r) => r.courses.map((c) => c.offeredCourseId)),
++    ),
++  ];
++
++  const [attendance, components, results] = await Promise.all([
++    countAttendance(termId, disciplineId),
++    prisma.courseAssessmentComponent.findMany({
++      where: { offeredCourseId: { in: offeredCourseIds } },
++      select: {
++        id: true,
++        offeredCourseId: true,
++        name: true,
++        type: true,
++        section: true,
++        maxMarks: true,
++        displayOrder: true,
++      },
++    }),
++    prisma.studentCourseResult.findMany({
++      where: { offeredCourseId: { in: offeredCourseIds } },
++      select: {
++        offeredCourseId: true,
++        attendanceMarksOverride: true,
++        enrollment: { select: { studentId: true } },
++        assessmentMarks: {
++          select: { assessmentComponentId: true, marksObtained: true },
++        },
++      },
++    }),
++  ]);
++
++  // Midterms, for example, are not part of the 30 marks
++  const sectional = components.filter((c) => !isSectionExempt(c.type));
++  const componentsOf = new Map<string, typeof sectional>();
++  for (const component of sectional) {
++    const ofCourse = componentsOf.get(component.offeredCourseId) ?? [];
++    componentsOf.set(component.offeredCourseId, [...ofCourse, component]);
++  }
++
++  const markedIds = new Set(
++    results.flatMap((r) =>
++      r.assessmentMarks
++        .filter((m) => m.marksObtained !== null)
++        .map((m) => m.assessmentComponentId),
++    ),
++  );
++  const resultOf = new Map(
++    results.map((r) => [
++      keyOf(r.enrollment.studentId, r.offeredCourseId ?? ""),
++      r,
++    ]),
++  );
++
++  return registrations.map(
++    ({ student, academicYear, academicRegTerm, courses }) => ({
++      id: student.id,
++      userId: student.userId,
++      studentId: student.studentId,
++      name: student.user.name,
++      academicYear,
++      academicTerm: academicRegTerm,
++      admissionSession: student.admissionSession,
++      courses: courses
++        .map(({ offeredCourseId, offeredCourse }): IReportCourse => {
++          const key = keyOf(student.id, offeredCourseId);
++          const counted = attendance.get(key);
++          const result = resultOf.get(key);
++          const ofCourse = componentsOf.get(offeredCourseId) ?? [];
++
++          return {
++            offeredCourseId,
++            ...offeredCourse.course,
++            attendance: toAttendance(
++              counted?.attended ?? 0,
++              counted?.total ?? 0,
++              result?.attendanceMarksOverride?.toNumber() ?? null,
++            ),
++            assessment: toAssessment(
++              ofCourse,
++              new Map(
++                result?.assessmentMarks.map((m) => [
++                  m.assessmentComponentId,
++                  m.marksObtained,
++                ]),
++              ),
++              new Set(
++                ofCourse
++                  .filter((c) => markedIds.has(c.id))
++                  .map((c) => c.section)
++                  .filter((s): s is AssessmentSection => s !== null),
++              ),
++            ),
++          };
++        })
++        .sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
++    }),
++  );
++};
++
++/** STAFF: how the students of the discipline are doing in the current term */
++const getStudentReport = async (
++  disciplineId: string,
++  query: IStudentReportQuery,
++): Promise<IStudentReport> => {
++  const { page, limit, skip } = calculatePagination({
++    ...query,
++    limit: query.limit ?? DEFAULT_LIMIT,
++  });
++  const term = await prisma.academicTerm.findFirst({
++    where: activeTerm,
++    select: { id: true, name: true, academicSession: true },
++  });
++
++  const all = term ? await loadStudents(term.id, disciplineId) : [];
++  const filterOptions = getFilterOptions(all);
++
++  // Searching or filtering for a course judges the students by that course only
++  const filtered = filterStudents(all, query, filterOptions).map(
++    ({ matchedCourseCodes, ...student }) => ({
++      ...student,
++      lastNotifiedAt: null,
++      ...summarize(
++        matchedCourseCodes.length
++          ? student.courses.filter((course) =>
++              matchedCourseCodes.includes(course.courseCode),
++            )
++          : student.courses,
++      ),
++    }),
++  );
++
++  const students = filterByTab(filtered, query.status).sort(byUrgency);
++  const onPage = students.slice(skip, skip + limit);
++  const lastAlerts = term
++    ? await getLastAlerts(
++        term.id,
++        onPage.map((student) => student.userId),
++      )
++    : new Map<string, Date | null>();
++
++  return {
++    term,
++    statusCounts: countByTab(filtered),
++    filterOptions,
++    students: onPage.map(({ userId, ...student }): IReportStudent => ({
++      ...student,
++      lastNotifiedAt: lastAlerts.get(userId) ?? null,
++    })),
++    meta: buildPaginationMeta(students.length, { page, limit }),
++  };
++};
++
++/** STAFF: ask one student of the discipline to improve */
++const notifyStudent = async (
++  disciplineId: string,
++  studentId: string,
++  payload: INotifyStudent,
++) => {
++  const current = await prisma.academicTerm.findFirst({
++    where: activeTerm,
++    select: { id: true },
++  });
++  if (!current) throw AppError.conflict("There is no active academic term");
++
++  const userIds = await prisma.$transaction(async (tx) => {
++    // Completing the term deletes these notifications, so it has to wait for us
++    const term = await lockTerm(tx, current.id, "SHARE");
++    if (!term.isCurrent || term.completedAt) {
++      throw AppError.conflict(`${term.name} is not active anymore`);
++    }
++
++    // The same answer for "does not exist" and "another discipline"
++    const registration = await tx.studentTermRegistration.findFirst({
++      where: { studentId, ...registeredIn(disciplineId, term.id) },
++      select: { id: true },
++    });
++    if (!registration) {
++      throw AppError.notFound(
++        "This student is not registered in your discipline in the current term",
++      );
++    }
++
++    const notified = await notifyStudentAlert(tx, term.id, studentId, payload);
++    if (!notified.length) {
++      throw AppError.conflict(
++        "This student's account is not active, so they cannot be notified",
++      );
++    }
++    return notified;
++  });
++
++  announceNotifications(userIds);
++  return { studentId };
++};
++
++export const studentReportService = { getStudentReport, notifyStudent };
+diff --git a/src/modules/studentReport/studentReport.validation.ts b/src/modules/studentReport/studentReport.validation.ts
+new file mode 100644
+index 0000000..7d8fbeb
+--- /dev/null
++++ b/src/modules/studentReport/studentReport.validation.ts
+@@ -0,0 +1,15 @@
++import { z } from "zod";
++
++const notifyStudentSchema = z.object({
++  topic: z.enum(
++    ["ATTENDANCE", "ASSESSMENT", "OVERALL_STUDY"],
++    "Select what the student should improve",
++  ),
++  message: z
++    .string("Write a message to the student")
++    .trim()
++    .min(10, "The message must have at least 10 characters")
++    .max(500, "The message cannot exceed 500 characters"),
++});
++
++export const studentReportValidation = { notifyStudentSchema };
+diff --git a/src/modules/terms/termCompletion.service.ts b/src/modules/terms/termCompletion.service.ts
+index 6566296..33fce79 100644
+--- a/src/modules/terms/termCompletion.service.ts
++++ b/src/modules/terms/termCompletion.service.ts
+@@ -1,4 +1,8 @@
+-import { Prisma, TermStatus } from "../../../generated/prisma/client";
++import {
++  NotificationType,
++  Prisma,
++  TermStatus,
++} from "../../../generated/prisma/client";
+ import AppError from "../../errors/AppError";
+ import { prisma } from "../../lib/prisma";
+ import { snapshotTermResults } from "../../utils/resultSnapshot";
+@@ -93,6 +97,7 @@ const getCompletionCheck = async (termId: string) => {
+     chatFiles,
+     registrations,
+     resultReviews,
++    studentAlerts,
+     publishedResults,
+   ] = await Promise.all([
+     getBlockers(prisma, term),
+@@ -108,6 +113,9 @@ const getCompletionCheck = async (termId: string) => {
+     }),
+     prisma.studentTermRegistration.count({ where: { academicTerm: finished } }),
+     prisma.disciplineTermResult.count({ where: { term: finished } }),
++    prisma.notification.count({
++      where: { type: NotificationType.STUDENT_ALERT },
++    }),
+     prisma.studentCourseResult.count({
+       where: { enrollment: { termId, resultPublishedAt: { not: null } } },
+     }),
+@@ -128,6 +136,7 @@ const getCompletionCheck = async (termId: string) => {
+       chatFiles,
+       registrations,
+       resultReviews,
++      studentAlerts,
+     },
+     willKeep: { publishedResults },
+   };
+@@ -181,7 +190,8 @@ const deleteTermData = (termId: string) =>
+         where: { ...ofTerm, isFinalized: false },
+       });
+ 
+-      // 3. Class schedules with their sessions and attendance
++      // 3. Class schedules with their sessions and attendance. The student report
++      // is calculated from these rows and the marks above, so it is gone with them
+       await tx.studentAttendance.deleteMany({
+         where: { classSession: { classSchedule: ofTerm } },
+       });
+diff --git a/src/utils/textQuery.ts b/src/utils/textQuery.ts
+new file mode 100644
+index 0000000..bfb6e55
+--- /dev/null
++++ b/src/utils/textQuery.ts
+@@ -0,0 +1,7 @@
++import { Request } from "express";
++
++/** Repeated parameters arrive as arrays; only plain text is a filter */
++export const textQuery = (req: Request): Record<string, string | undefined> =>
++  Object.fromEntries(
++    Object.entries(req.query).filter(([, value]) => typeof value === "string"),
++  ) as Record<string, string>;

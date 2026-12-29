@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { ResultReviewStatus } from "../../../generated/prisma/client";
 import {
+  IFilterableStudent,
   IReviewFilterOptions,
   IReviewQuery,
   IReviewStatusCounts,
@@ -50,7 +51,7 @@ export const getReviewToken = (students: IReviewStudent[]) =>
 
 /** Only values that really occur, so no filter leads to an empty list by itself */
 export const getFilterOptions = (
-  students: IReviewStudent[],
+  students: IFilterableStudent[],
 ): IReviewFilterOptions => {
   const courses = new Map(
     students.flatMap((s) => s.courses.map((c) => [c.courseCode, c.title])),
@@ -71,11 +72,11 @@ export const getFilterOptions = (
  * Everything except the review status, which is applied separately: the status
  * tabs show how many students each of them has within the other filters.
  */
-export const filterStudents = (
-  students: IReviewStudent[],
+export const filterStudents = <T extends IFilterableStudent>(
+  students: T[],
   query: IReviewQuery,
   options: IReviewFilterOptions,
-): IReviewStudent[] => {
+): (T & Pick<IReviewStudent, "matchedCourseCodes">)[] => {
   // A value left over from another term or discipline must not hide everyone
   const known = (value: string | undefined, values: string[]) =>
     value && values.includes(value) ? value : undefined;
