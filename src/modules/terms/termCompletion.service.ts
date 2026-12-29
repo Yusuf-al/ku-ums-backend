@@ -12,6 +12,7 @@ import {
   lockTerm,
   refreshOfferedFlags,
 } from "../../utils/termLifecycle";
+import { removeTermNotifications } from "../notification/notification.events";
 import { reviewableEnrollments } from "../resultReview/resultReview.rules";
 
 type Tx = Prisma.TransactionClient;
@@ -247,7 +248,10 @@ const deleteTermData = (termId: string) =>
         },
       });
 
-      // 8. The term itself
+      // 8. Notifications that lead to something deleted above
+      await removeTermNotifications(tx);
+
+      // 9. The term itself
       await tx.studentTermEnrollment.updateMany({
         where: { termId, resultPublishedAt: { not: null } },
         data: { status: "COMPLETED" },
@@ -263,7 +267,7 @@ const deleteTermData = (termId: string) =>
 
       const coursesReset = await refreshOfferedFlags(tx, courseIds);
 
-      // 9. Roll everything back if a published result was touched
+      // 10. Roll everything back if a published result was touched
       const after = await countPreserved(tx);
       if (
         after.incomplete > before.incomplete ||

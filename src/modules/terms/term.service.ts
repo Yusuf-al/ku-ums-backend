@@ -1,4 +1,5 @@
 import {
+  AcademicTerm,
   ExamScheduleStatus,
   OfferedCourseStatus,
   Prisma,
@@ -27,6 +28,14 @@ import {
   refreshOfferedFlags,
   TERM_TRANSITIONS,
 } from "../../utils/termLifecycle";
+import {
+  announceNotifications,
+  notifyRegistrationDecided,
+  notifyRegistrationOpened,
+} from "../notification/notification.events";
+
+/** Opening registration notifies every student */
+const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
 
 const STUDENT_VISIBLE_STATUSES: TermStatus[] = [
   TermStatus.REGISTRATION_OPEN,
@@ -96,7 +105,8 @@ const createAcademicTerm = async (payload: ICreateTerm) => {
   }
   assertTermDates({ ...data, status });
 
-  return prisma.$transaction(async (tx) => {
+  const notified: string[] = [];
+  const created = await prisma.$transaction(async (tx) => {
     await lockCurrentTerm(tx);
 
     const exists = await tx.academicTerm.findUnique({
@@ -121,16 +131,26 @@ const createAcademicTerm = async (payload: ICreateTerm) => {
       await claimCurrentTerm(tx);
     }
 
-    return tx.academicTerm.create({ data: { ...data, status, isCurrent } });
-  });
+    const term = await tx.academicTerm.create({
+      data: { ...data, status, isCurrent },
+    });
+    if (status === TermStatus.REGISTRATION_OPEN) {
+      notified.push(...(await notifyRegistrationOpened(tx, term)));
+    }
+    return term;
+  }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return created;
 };
 
 const updateAcademicTerm = async (
   payload: IUpdateTerm,
   termId: string,
   role: UserRole,
-) =>
-  prisma.$transaction(async (tx) => {
+) => {
+  const notified: string[] = [];
+  const updated = await prisma.$transaction(async (tx) => {
     await lockCurrentTerm(tx);
     const existing = await lockTerm(tx, termId, "UPDATE");
 
@@ -205,9 +225,16 @@ const updateAcademicTerm = async (
     if (isTransition && status === TermStatus.CANCELLED) {
       await releaseCancelledTerm(tx, termId);
     }
+    if (isTransition && status === TermStatus.REGISTRATION_OPEN) {
+      notified.push(...(await notifyRegistrationOpened(tx, term)));
+    }
 
     return term;
-  });
+  }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return updated;
+};
 
 /** A cancelled term keeps its data but stops holding courses, rooms and slots */
 const releaseCancelledTerm = async (
@@ -712,7 +739,8 @@ const updateTermRegistrationStatus = async (
     throw AppError.badRequest("Invalid registration status");
   }
 
-  return prisma.$transaction(
+  const notified: string[] = [];
+  const result = await prisma.$transaction(
     async (tx) => {
       const found = await tx.studentTermRegistration.findMany({
         where: { id: { in: uniqueIds } },
@@ -733,9 +761,11 @@ const updateTermRegistrationStatus = async (
       // Lock first, then judge what is stored now
       const enrollmentIds: string[] = [];
       const termIds = [...new Set(found.map((r) => r.academicTermId))].sort();
+      const terms: AcademicTerm[] = [];
       for (const termId of termIds) {
         const term = await lockTerm(tx, termId, "SHARE");
         assertTermAllows(term, "APPROVE_REGISTRATION");
+        terms.push(term);
 
         const enrollments = await tx.studentTermEnrollment.findMany({
           where: {
@@ -793,6 +823,17 @@ const updateTermRegistrationStatus = async (
         },
       });
 
+      // Only those that really changed: approving twice is no news
+      const changedIds = new Set(changing.map((r) => r.id));
+      for (const term of terms) {
+        const studentIds = found
+          .filter((r) => r.academicTermId === term.id && changedIds.has(r.id))
+          .map((r) => r.studentId);
+        notified.push(
+          ...(await notifyRegistrationDecided(tx, term, studentIds, status)),
+        );
+      }
+
       const foundIds = new Set(found.map((r) => r.id));
       return {
         status,
@@ -802,6 +843,9 @@ const updateTermRegistrationStatus = async (
     },
     { maxWait: 10_000, timeout: 30_000 },
   );
+
+  announceNotifications(notified);
+  return result;
 };
 
 export const termService = {

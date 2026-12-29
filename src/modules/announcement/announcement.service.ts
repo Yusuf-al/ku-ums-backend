@@ -15,6 +15,15 @@ import {
   calculatePagination,
 } from "../../utils/paginationHelper";
 import {
+  announceNotifications,
+  notifyAnnouncementDecided,
+  notifyAnnouncementPublished,
+  notifyApprovalNeeded,
+  removeAnnouncementNotifications,
+  settleApproval,
+  settleRejection,
+} from "../notification/notification.events";
+import {
   decidedBy,
   getActor,
   insiderOf,
@@ -55,6 +64,9 @@ const Decision = AnnouncementDecision;
 const Authority = AnnouncementAuthority;
 
 const MAX_IMAGES = 20;
+
+// The whole university may have to be notified
+const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
 
 // ---------- Responses ----------
 
@@ -305,6 +317,7 @@ const save = async (
     publishedAt: steps.length ? null : new Date(),
   };
 
+  const notified: string[] = [];
   const saved = await prisma.$transaction(async (tx) => {
     let announcement = { id: rejectedId ?? "", revision: 1 };
 
@@ -345,9 +358,19 @@ const save = async (
       })),
     });
 
-    return announcement;
-  });
+    const [firstStep] = steps;
+    const notice = { ...data, id: announcement.id, authorId: userId };
+    notified.push(
+      ...(rejectedId ? await settleRejection(tx, rejectedId) : []),
+      ...(firstStep
+        ? await notifyApprovalNeeded(tx, notice, firstStep)
+        : await notifyAnnouncementPublished(tx, notice, [userId])),
+    );
 
+    return announcement;
+  }, TX_OPTIONS);
+
+  announceNotifications(notified);
   return { id: saved.id, status: data.status };
 };
 
@@ -589,12 +612,21 @@ const decide = async (
     throw AppError.notFound("Announcement not found");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const notified: string[] = [];
+  const result = await prisma.$transaction(async (tx) => {
     await lockAnnouncement(tx, id);
 
     const announcement = await tx.announcement.findFirst({
       where: { AND: [{ id }, waitingFor(actor)] },
       select: {
+        id: true,
+        title: true,
+        excerpt: true,
+        scope: true,
+        admissionSession: true,
+        disciplineId: true,
+        schoolId: true,
+        authorId: true,
         revision: true,
         approvals: {
           where: { decision: { in: [Decision.PENDING, Decision.WAITING] } },
@@ -613,6 +645,8 @@ const decide = async (
         "The announcement was changed in the meantime. Read it again first",
       );
     }
+
+    notified.push(...(await settleApproval(tx, id)));
 
     const decision = {
       decidedById: userId,
@@ -633,6 +667,9 @@ const decide = async (
         where: { id },
         data: { status: Status.REJECTED },
       });
+      notified.push(
+        ...(await notifyAnnouncementDecided(tx, announcement, false, remarks)),
+      );
       return { id, status: Status.REJECTED };
     }
 
@@ -656,6 +693,7 @@ const decide = async (
         where: { id },
         data: { updatedAt: new Date() },
       });
+      notified.push(...(await notifyApprovalNeeded(tx, announcement, next)));
       return { id, status: Status.PENDING_APPROVAL };
     }
 
@@ -663,8 +701,18 @@ const decide = async (
       where: { id },
       data: { status: Status.PUBLISHED, publishedAt: new Date() },
     });
+    notified.push(
+      ...(await notifyAnnouncementDecided(tx, announcement, true)),
+      ...(await notifyAnnouncementPublished(tx, announcement, [
+        announcement.authorId,
+        userId,
+      ])),
+    );
     return { id, status: Status.PUBLISHED };
-  });
+  }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return result;
 };
 
 const approveAnnouncement = (
@@ -688,7 +736,8 @@ const withdrawAnnouncement = async (userId: string, id: string) => {
     throw AppError.notFound("Announcement not found");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const notified: string[] = [];
+  const result = await prisma.$transaction(async (tx) => {
     await lockAnnouncement(tx, id);
 
     const { count } = await tx.announcement.updateMany({
@@ -705,8 +754,12 @@ const withdrawAnnouncement = async (userId: string, id: string) => {
       },
       data: { decision: Decision.SKIPPED },
     });
+    notified.push(...(await removeAnnouncementNotifications(tx, id)));
     return { id, status: Status.WITHDRAWN };
-  });
+  }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return result;
 };
 
 export const announcementServices = {

@@ -29,6 +29,10 @@ import {
   lockTerm,
 } from "../../utils/termLifecycle";
 import {
+  announceNotifications,
+  notifyResultsFinalized,
+} from "../notification/notification.events";
+import {
   IAssessmentItem,
   IAttendanceBreakdown,
   IComputedCourseResult,
@@ -555,7 +559,8 @@ const generateCourseResults = async (
     finalExamMarks,
   } = input;
 
-  return prisma.$transaction(
+  const notified: string[] = [];
+  const summary = await prisma.$transaction(
     async (tx) => {
       // Approved results cannot be overwritten, and a completed term has no course
       if (!dryRun) {
@@ -688,6 +693,10 @@ const generateCourseResults = async (
         if (canFinalize) finalized++;
       }
 
+      if (finalized) {
+        notified.push(...(await notifyResultsFinalized(tx, offeredCourseId)));
+      }
+
       return {
         offeredCourseId,
         offeredCourse,
@@ -707,6 +716,9 @@ const generateCourseResults = async (
     },
     { timeout: 60_000, maxWait: 10_000 },
   );
+
+  announceNotifications(notified);
+  return summary;
 };
 
 // POST /:offeredCourseId/results/finalize  (teacher)

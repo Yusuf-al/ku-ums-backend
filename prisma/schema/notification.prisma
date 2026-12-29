@@ -1,0 +1,24 @@
+// One row per recipient. Rows are written by notification.events.ts only
+model Notification {
+  id      String           @id @default(uuid())
+  userId  String
+  type    NotificationType
+  title   String           @db.VarChar(200)
+  message String           @db.VarChar(500)
+
+  // The page inside the user's own portal, e.g. "/announcements?id=..."
+  link     String  @db.VarChar(255)
+  // What it is about: an announcement, a term, an assessment, ... (see the type)
+  entityId String?
+
+  isRead Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@index([userId, isRead])
+  @@index([entityId, type])
+  @@map("notifications")
+}

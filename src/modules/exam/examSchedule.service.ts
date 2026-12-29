@@ -40,6 +40,11 @@ import {
 } from "../../utils/examSchedule.rules";
 import { buildRoutine } from "../../utils/examSchedule.generator";
 import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
+import {
+  announceNotifications,
+  notifyExamSession,
+  notifyRoutinePublished,
+} from "../notification/notification.events";
 
 type Tx = Prisma.TransactionClient;
 
@@ -530,7 +535,7 @@ const generateExamRoutine = async (
 
 /** Registrations and the calendar may have changed since the draft was made. */
 const publishSessions = async (tx: Tx, ids: string[]) => {
-  const { calendar, sessions } = await loadContext(tx);
+  const { term, calendar, sessions } = await loadContext(tx);
   const rooms = await getExamRooms(tx);
 
   for (const id of ids) {
@@ -558,7 +563,13 @@ const publishSessions = async (tx: Tx, ids: string[]) => {
     data: { status: ExamScheduleStatus.PUBLISHED },
   });
 
-  return { publishedCount: count };
+  return {
+    term,
+    publishedCount: count,
+    courseIds: sessions
+      .filter((s) => ids.includes(s.id))
+      .flatMap((s) => s.courses.map((course) => course.id)),
+  };
 };
 
 const getDraftIds = async (tx: Tx, examType: ExamType) => {
@@ -582,9 +593,19 @@ const publishRoutine = async (role: UserRole, examType: ExamType) => {
   assertSuperAdmin(role);
 
   // All drafts publish together, or none do
-  return runExamTransaction(async (tx) =>
-    publishSessions(tx, await getDraftIds(tx, examType)),
-  );
+  const { publishedCount, notified } = await runExamTransaction(async (tx) => {
+    const { term, publishedCount, courseIds } = await publishSessions(
+      tx,
+      await getDraftIds(tx, examType),
+    );
+    return {
+      publishedCount,
+      notified: await notifyRoutinePublished(tx, term, courseIds),
+    };
+  });
+
+  announceNotifications(notified);
+  return { publishedCount };
 };
 
 const assertSessionStatus = async (
@@ -606,24 +627,36 @@ const assertSessionStatus = async (
 const publishExamSchedule = async (role: UserRole, id: string) => {
   assertSuperAdmin(role);
 
-  return runExamTransaction(async (tx) => {
+  const { session, notified } = await runExamTransaction(async (tx) => {
     await assertSessionStatus(tx, id, ExamScheduleStatus.DRAFT);
     await publishSessions(tx, [id]);
-    return findSessionDto(tx, id);
+    return {
+      session: await findSessionDto(tx, id),
+      notified: await notifyExamSession(tx, id, "PUBLISHED"),
+    };
   });
+
+  announceNotifications(notified);
+  return session;
 };
 
 const unpublishExamSchedule = async (role: UserRole, id: string) => {
   assertSuperAdmin(role);
 
-  return runExamTransaction(async (tx) => {
+  const { session, notified } = await runExamTransaction(async (tx) => {
     await assertSessionStatus(tx, id, ExamScheduleStatus.PUBLISHED);
     await tx.examSession.update({
       where: { id },
       data: { status: ExamScheduleStatus.DRAFT },
     });
-    return findSessionDto(tx, id);
+    return {
+      session: await findSessionDto(tx, id),
+      notified: await notifyExamSession(tx, id, "UNPUBLISHED"),
+    };
   });
+
+  announceNotifications(notified);
+  return session;
 };
 
 const deleteExamSchedule = async (role: UserRole, id: string) => {

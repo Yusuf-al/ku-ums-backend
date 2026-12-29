@@ -12,6 +12,10 @@ import {
 
 import { snapshotTermResults } from "../../utils/resultSnapshot";
 import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
+import {
+  announceNotifications,
+  notifyResultsPublished,
+} from "../notification/notification.events";
 import { reviewableEnrollments } from "../resultReview/resultReview.rules";
 import {
   getDisciplineProgress,
@@ -61,8 +65,9 @@ const totalsOf = (
  * the academic profiles. The term lock keeps teachers, staff and a second publish
  * out, and the review gate is checked again behind it.
  */
-const publishTermResults = async (termId: string, userId: string) =>
-  prisma.$transaction(
+const publishTermResults = async (termId: string, userId: string) => {
+  const notified: string[] = [];
+  const result = await prisma.$transaction(
     async (tx) => {
       const term = await lockTerm(tx, termId, "UPDATE");
       assertTermAllows(term, "RESULTS");
@@ -113,10 +118,16 @@ const publishTermResults = async (termId: string, userId: string) =>
         enrollments.map((e) => e.studentId),
       );
 
+      notified.push(...(await notifyResultsPublished(tx, term, publishedAt)));
+
       return { termId, publishedEnrollments: count, publishedAt };
     },
     { maxWait: 10_000, timeout: 120_000 },
   );
+
+  announceNotifications(notified);
+  return result;
+};
 
 /** Two bulk writes instead of several queries per student */
 const recomputeCumulative = async (tx: Tx, studentIds: string[]) => {

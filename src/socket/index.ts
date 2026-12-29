@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import type { Server as HttpServer } from "http";
 import { socketAuth } from "./socket.auth";
+import { setSocketServer } from "./socket.emitter";
 import { registerCourseChatEvents } from "../modules/courseChat/courseChat.socket";
 
 let io: Server;
@@ -13,6 +14,8 @@ export const initializeSocket = (httpServer: HttpServer) => {
     },
     transports: ["websocket", "polling"],
   });
+
+  setSocketServer(io);
 
   // Register authentication middleware
   io.use(socketAuth);

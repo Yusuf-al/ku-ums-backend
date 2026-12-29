@@ -6,6 +6,7 @@ import {
   deleteChatFiles,
   deleteChatGroups,
 } from "./modules/courseChat/courseChat.cleanup";
+import { removeTermNotifications } from "./modules/notification/notification.events";
 import { EXAM_WEEKEND_DAYS } from "./utils/examSchedule.constant";
 import {
   toDateColumn,
@@ -196,6 +197,7 @@ const apply = ({ align, term, examDays }: Plan) =>
         where: { isOffered: true },
         data: { isOffered: false },
       });
+      await removeTermNotifications(tx);
       await tx.academicTerm.deleteMany({ where: unfinished });
 
       for (const { id, data } of align) {

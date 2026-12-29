@@ -11,6 +11,10 @@ import { prisma } from "../../lib/prisma";
 import { ITeacherStudentQuery } from "./teacher.interface";
 
 import { resolveSection } from "../../utils/assessmentSection";
+import {
+  announceNotifications,
+  notifyAssessment,
+} from "../notification/notification.events";
 import { generateOfficialsId } from "../../utils/generateStaffId";
 import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
 import {
@@ -538,6 +542,7 @@ const createCourseAssessment = async (
   // 1. Sectional types need a section, exempt types must not have one
   const section = resolveSection(payload.type, payload.section);
 
+  const notified: string[] = [];
   const newCA = await prisma.$transaction(
     async (tx) => {
       // 2. Check offered course
@@ -569,7 +574,7 @@ const createCourseAssessment = async (
       }
 
       // 3. Create assessment component
-      return tx.courseAssessmentComponent.create({
+      const created = await tx.courseAssessmentComponent.create({
         data: {
           name: payload.name,
           offeredCourseId: offeredCourse.id,
@@ -582,12 +587,16 @@ const createCourseAssessment = async (
           status: payload.status ?? AssignmentStatus.PLANNED,
         },
       });
+
+      notified.push(...(await notifyAssessment(tx, created, "CREATED")));
+      return created;
     },
     {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     },
   );
 
+  announceNotifications(notified);
   return newCA;
 };
 

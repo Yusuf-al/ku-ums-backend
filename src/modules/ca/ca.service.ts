@@ -11,6 +11,11 @@ import {
   RESULT_PAGE_TYPE_MESSAGE,
 } from "../../utils/assessmentSection";
 import { lockEnrollments } from "../../utils/termLifecycle";
+import {
+  announceNotifications,
+  notifyAssessment,
+  removeAssessmentNotifications,
+} from "../notification/notification.events";
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = async (assessmentId: string) => {
@@ -133,9 +138,12 @@ const updateAssessmentData = async (
       id: true,
       createdById: true,
       offeredCourseId: true,
+      name: true,
       type: true,
       section: true,
       maxMarks: true,
+      isRequired: true,
+      status: true,
     },
   });
 
@@ -172,19 +180,39 @@ const updateAssessmentData = async (
     await assertNotFinalized(assessment.offeredCourseId);
   }
 
-  const updatedAssessment = await prisma.courseAssessmentComponent.update({
-    where: { id: assessmentId },
-    data: {
-      name: payload.name,
-      type: payload.type as AssessmentType,
-      maxMarks: payload.maxMarks,
-      section,
-      isRequired: payload.isRequired,
-      displayOrder: payload.displayOrder,
-      status: payload.status as AssignmentStatus,
-    },
-  });
+  const notified: string[] = [];
+  const updatedAssessment = await prisma.$transaction(
+    async (tx) => {
+      const updated = await tx.courseAssessmentComponent.update({
+        where: { id: assessmentId },
+        data: {
+          name: payload.name,
+          type: payload.type as AssessmentType,
+          maxMarks: payload.maxMarks,
+          section,
+          isRequired: payload.isRequired,
+          displayOrder: payload.displayOrder,
+          status: payload.status as AssignmentStatus,
+        },
+      });
 
+      // Saving without a change, or a new display order, is no news for students
+      const isChanged =
+        updated.name !== assessment.name ||
+        updated.type !== assessment.type ||
+        updated.section !== assessment.section ||
+        updated.isRequired !== assessment.isRequired ||
+        updated.status !== assessment.status ||
+        !updated.maxMarks.eq(assessment.maxMarks);
+      if (isChanged) {
+        notified.push(...(await notifyAssessment(tx, updated, "UPDATED")));
+      }
+      return updated;
+    },
+    { maxWait: 10_000, timeout: 20_000 },
+  );
+
+  announceNotifications(notified);
   return updatedAssessment;
 };
 
@@ -414,6 +442,8 @@ const deleteAssessment = async (assessmentId: string, userId: string) => {
         assessmentComponentId: assessmentId,
       },
     });
+
+    await removeAssessmentNotifications(tx, assessmentId);
 
     // Remove the assessment.
     await tx.courseAssessmentComponent.delete({

@@ -17,6 +17,10 @@ import {
   lockTerm,
 } from "../../utils/termLifecycle";
 import {
+  announceNotifications,
+  notifyResultsSubmitted,
+} from "../notification/notification.events";
+import {
   countByStatus,
   filterByStatus,
   filterStudents,
@@ -506,8 +510,9 @@ const markSubmitted = (
 
 const submitDiscipline = async (reviewer: IReviewer, termId: string) => {
   const disciplineId = staffDiscipline(reviewer);
+  const notified: string[] = [];
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await lockForSubmission(tx, termId, disciplineId);
 
     const enrollments = await tx.studentTermEnrollment.findMany({
@@ -526,8 +531,18 @@ const submitDiscipline = async (reviewer: IReviewer, termId: string) => {
       );
     }
 
-    return markSubmitted(tx, termId, disciplineId, reviewer.userId);
+    const submission = await markSubmitted(
+      tx,
+      termId,
+      disciplineId,
+      reviewer.userId,
+    );
+    notified.push(...(await notifyResultsSubmitted(tx, submission.id)));
+    return submission;
   }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return result;
 };
 
 /**
@@ -540,8 +555,9 @@ const approveAndSubmitDiscipline = async (
   reviewToken: string,
 ) => {
   const disciplineId = staffDiscipline(reviewer);
+  const notified: string[] = [];
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const term = await lockForSubmission(tx, termId, disciplineId);
     if (!term.isCurrent) {
       throw AppError.conflict(
@@ -604,8 +620,13 @@ const approveAndSubmitDiscipline = async (
       reviewer.userId,
     );
 
+    notified.push(...(await notifyResultsSubmitted(tx, submission.id)));
+
     return { submission, approved: count, total: students.length };
   }, TX_OPTIONS);
+
+  announceNotifications(notified);
+  return result;
 };
 
 /** SUPER_ADMIN recheck: hands a discipline back to its staff */
