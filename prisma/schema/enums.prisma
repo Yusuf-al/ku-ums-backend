@@ -265,3 +265,40 @@ enum AcademicCalendarDayType {
   EXAM_DAY
   BLOCKED
 }
+
+enum AnnouncementScope {
+  ADMISSION_SESSION
+  DISCIPLINE
+  SCHOOL
+  UNIVERSITY
+}
+
+// Only PUBLISHED is ever shown to recipients
+enum AnnouncementStatus {
+  PENDING_APPROVAL
+  PUBLISHED
+  REJECTED
+  WITHDRAWN
+}
+
+// In what capacity someone posts or approves. STAFF never approve
+enum AnnouncementAuthority {
+  STAFF
+  DISCIPLINE_HEAD
+  SCHOOL_DEAN
+  SUPER_ADMIN
+}
+
+// WAITING = an earlier step comes first; SKIPPED = never reached
+enum AnnouncementDecision {
+  WAITING
+  PENDING
+  APPROVED
+  REJECTED
+  SKIPPED
+}
+
+enum AnnouncementAttachmentKind {
+  DOCUMENT
+  IMAGE
+}

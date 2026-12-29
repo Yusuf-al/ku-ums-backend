@@ -33,6 +33,16 @@ export const leaderSelect = {
   },
 } satisfies Prisma.UserDefaultArgs;
 
+/** The same rule as toLeader() below, for a query. Keep the two in step. */
+export const activeLeaderWhere = {
+  status: UserStatus.ACTIVE,
+  teacher: {
+    employmentStatus: {
+      notIn: [EmploymentStatus.RESIGNED, EmploymentStatus.TERMINATED],
+    },
+  },
+} satisfies Prisma.UserWhereInput;
+
 type LeaderRow = Prisma.UserGetPayload<typeof leaderSelect>;
 
 /** Someone who left the university no longer holds the post: null = vacant */

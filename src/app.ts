@@ -25,6 +25,7 @@ import termResultRoutes from "./modules/termResult/termResult.routes";
 import resultReviewRoutes from "./modules/resultReview/resultReview.routes";
 import examScheduleRoutes from "./modules/exam/examSchedule.route";
 import profileRoutes from "./modules/profile/profile.routes";
+import announcementRoutes from "./modules/announcement/announcement.routes";
 
 const app: Application = express();
 
@@ -76,6 +77,7 @@ app.use("/api/v1/term-results", termResultRoutes);
 app.use("/api/v1/result-review", resultReviewRoutes);
 app.use("/api/v1/exam", examScheduleRoutes);
 app.use("/api/v1/profile", profileRoutes);
+app.use("/api/v1/announcement", announcementRoutes);
 
 app.use((req: Request, res: Response) => {
   sendResponse(res, {

@@ -15,6 +15,9 @@ model School {
   teachers    Teacher[]
   staffs      StaffProfile[]
 
+  announcements         Announcement[]
+  announcementApprovals AnnouncementApproval[]
+
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 

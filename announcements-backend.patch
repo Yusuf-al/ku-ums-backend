@@ -1,0 +1,2788 @@
+diff --git a/package-lock.json b/package-lock.json
+index 538a39a..1ad213f 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,13 @@
+ {
+-  "name": "prisma-press-backend",
++  "name": "ku-ums-backend",
+   "version": "0.0.1",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "prisma-press-backend",
++      "name": "ku-ums-backend",
+       "version": "0.0.1",
++      "hasInstallScript": true,
+       "license": "ISC",
+       "dependencies": {
+         "@prisma/adapter-pg": "^7.8.0",
+@@ -27,6 +28,7 @@
+         "nodemailer": "^10.2.0",
+         "pg": "^8.22.0",
+         "redis": "^6.3.0",
++        "sanitize-html": "^2.19.0",
+         "socket.io": "^4.8.4",
+         "zod": "^4.6.7"
+       },
+@@ -37,6 +39,7 @@
+         "@types/express": "^5.0.6",
+         "@types/jsonwebtoken": "^9.0.10",
+         "@types/node": "^26.0.1",
++        "@types/sanitize-html": "^2.16.2",
+         "prisma": "^7.8.0",
+         "tsup": "^8.5.1",
+         "tsx": "^4.22.4",
+@@ -1513,6 +1516,27 @@
+       "integrity": "sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==",
+       "license": "MIT"
+     },
++    "node_modules/@types/react": {
++      "version": "19.3.4",
++      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
++      "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
++      "dev": true,
++      "license": "MIT",
++      "peer": true,
++      "dependencies": {
++        "csstype": "^3.2.2"
++      }
++    },
++    "node_modules/@types/sanitize-html": {
++      "version": "2.16.2",
++      "resolved": "https://registry.npmjs.org/@types/sanitize-html/-/sanitize-html-2.16.2.tgz",
++      "integrity": "sha512-kuAbgDCFv418flrp3z4o/4ufLA/5ovmXRH0L419iZCPGO7w00znjeDI5Wy/KZWNIBpDQc7hucCK+J5almB6FyA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "htmlparser2": "^12.0"
++      }
++    },
+     "node_modules/@types/send": {
+       "version": "1.2.1",
+       "resolved": "https://registry.npmjs.org/@types/send/-/send-1.2.1.tgz",
+@@ -1982,6 +2006,20 @@
+         "node": ">= 8"
+       }
+     },
++    "node_modules/csstype": {
++      "version": "3.2.4",
++      "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
++      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
++      "dev": true,
++      "license": "MIT",
++      "peer": true
++    },
++    "node_modules/dayjs": {
++      "version": "1.11.23",
++      "resolved": "https://registry.npmjs.org/dayjs/-/dayjs-1.11.23.tgz",
++      "integrity": "sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==",
++      "license": "MIT"
++    },
+     "node_modules/debug": {
+       "version": "4.4.3",
+       "resolved": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+@@ -2042,6 +2080,85 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/dom-serializer": {
++      "version": "3.2.0",
++      "resolved": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz",
++      "integrity": "sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==",
++      "license": "MIT",
++      "dependencies": {
++        "domelementtype": "^3.0.0",
++        "domhandler": "^6.0.0",
++        "entities": "^9.0.0"
++      },
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/cheeriojs/dom-serializer?sponsor=1"
++      }
++    },
++    "node_modules/dom-serializer/node_modules/entities": {
++      "version": "9.0.0",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
++      "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
++    "node_modules/domelementtype": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz",
++      "integrity": "sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/fb55"
++        }
++      ],
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=20.19.0"
++      }
++    },
++    "node_modules/domhandler": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz",
++      "integrity": "sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==",
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "domelementtype": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/fb55/domhandler?sponsor=1"
++      }
++    },
++    "node_modules/domutils": {
++      "version": "4.1.2",
++      "resolved": "https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz",
++      "integrity": "sha512-oSgrKh9KaGyxAsJSThQksmgAExC1H+pns6jiR63KYshmOIO96L5mt77RwcjsVT9SyRH/AyjLOVqORK49HQ+XAg==",
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "dom-serializer": "^3.2.0",
++        "domelementtype": "^3.0.0",
++        "domhandler": "^6.0.0"
++      },
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/fb55/domutils?sponsor=1"
++      }
++    },
+     "node_modules/dotenv": {
+       "version": "17.4.2",
+       "resolved": "https://registry.npmjs.org/dotenv/-/dotenv-17.4.2.tgz",
+@@ -2194,6 +2311,18 @@
+         "node": ">= 0.6"
+       }
+     },
++    "node_modules/entities": {
++      "version": "8.1.0",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-8.1.0.tgz",
++      "integrity": "sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==",
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=20.19.0"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
+     "node_modules/env-paths": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/env-paths/-/env-paths-3.0.0.tgz",
+@@ -2285,6 +2414,18 @@
+       "integrity": "sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==",
+       "license": "MIT"
+     },
++    "node_modules/escape-string-regexp": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz",
++      "integrity": "sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/etag": {
+       "version": "1.8.1",
+       "resolved": "https://registry.npmjs.org/etag/-/etag-1.8.1.tgz",
+@@ -2663,6 +2804,28 @@
+         "node": ">=16.9.0"
+       }
+     },
++    "node_modules/htmlparser2": {
++      "version": "12.0.0",
++      "resolved": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-12.0.0.tgz",
++      "integrity": "sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==",
++      "funding": [
++        "https://github.com/fb55/htmlparser2?sponsor=1",
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/fb55"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "domelementtype": "^3.0.0",
++        "domhandler": "^6.0.0",
++        "domutils": "^4.0.2",
++        "entities": "^8.0.0"
++      },
++      "engines": {
++        "node": ">=20.19.0"
++      }
++    },
+     "node_modules/http-errors": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/http-errors/-/http-errors-2.0.1.tgz",
+@@ -2730,6 +2893,15 @@
+         "node": ">= 0.10"
+       }
+     },
++    "node_modules/is-plain-object": {
++      "version": "5.1.0",
++      "resolved": "https://registry.npmjs.org/is-plain-object/-/is-plain-object-5.1.0.tgz",
++      "integrity": "sha512-bUi/yjmtKYcRVUtWRGr0UA6xEFh2I6zWUwMrUXB3s7bmYCaZ8a+0ZsTRkrawh/mzlSD1Y0Ph8bp/U+TvBpWDNw==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/is-promise": {
+       "version": "4.0.0",
+       "resolved": "https://registry.npmjs.org/is-promise/-/is-promise-4.0.0.tgz",
+@@ -2820,6 +2992,15 @@
+         "safe-buffer": "^5.0.1"
+       }
+     },
++    "node_modules/launder": {
++      "version": "1.7.3",
++      "resolved": "https://registry.npmjs.org/launder/-/launder-1.7.3.tgz",
++      "integrity": "sha512-kE4KCI7mOKfeDxgKVX6UqQPvl23sh2cUNiLi6L/9pmUvYn7TzyjahFfzcVWKhasGk/qU93fXmUZCU0Bg3kYYWw==",
++      "license": "MIT",
++      "dependencies": {
++        "dayjs": "^1.11.23"
++      }
++    },
+     "node_modules/lilconfig": {
+       "version": "3.1.3",
+       "resolved": "https://registry.npmjs.org/lilconfig/-/lilconfig-3.1.3.tgz",
+@@ -3112,6 +3293,24 @@
+         "node": ">=8.0.0"
+       }
+     },
++    "node_modules/nanoid": {
++      "version": "3.3.20",
++      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
++      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/ai"
++        }
++      ],
++      "license": "MIT",
++      "bin": {
++        "nanoid": "bin/nanoid.cjs"
++      },
++      "engines": {
++        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
++      }
++    },
+     "node_modules/negotiator": {
+       "version": "1.0.0",
+       "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-1.0.0.tgz",
+@@ -3315,7 +3514,6 @@
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+       "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+-      "dev": true,
+       "license": "ISC"
+     },
+     "node_modules/picomatch": {
+@@ -3353,6 +3551,34 @@
+         "pathe": "^2.0.1"
+       }
+     },
++    "node_modules/postcss": {
++      "version": "8.5.35",
++      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
++      "integrity": "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==",
++      "funding": [
++        {
++          "type": "opencollective",
++          "url": "https://opencollective.com/postcss/"
++        },
++        {
++          "type": "tidelift",
++          "url": "https://tidelift.com/funding/github/npm/postcss"
++        },
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/ai"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "nanoid": "^3.3.20",
++        "picocolors": "^1.1.1",
++        "source-map-js": "^1.3.0"
++      },
++      "engines": {
++        "node": "^10 || ^12 || >=14"
++      }
++    },
+     "node_modules/postcss-load-config": {
+       "version": "6.0.1",
+       "resolved": "https://registry.npmjs.org/postcss-load-config/-/postcss-load-config-6.0.1.tgz",
+@@ -3587,6 +3813,31 @@
+         "destr": "^2.0.5"
+       }
+     },
++    "node_modules/react": {
++      "version": "19.3.1",
++      "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
++      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
++      "dev": true,
++      "license": "MIT",
++      "peer": true,
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/react-dom": {
++      "version": "19.3.1",
++      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
++      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
++      "dev": true,
++      "license": "MIT",
++      "peer": true,
++      "dependencies": {
++        "scheduler": "^0.28.0"
++      },
++      "peerDependencies": {
++        "react": "^19.3.1"
++      }
++    },
+     "node_modules/readdirp": {
+       "version": "4.1.2",
+       "resolved": "https://registry.npmjs.org/readdirp/-/readdirp-4.1.2.tgz",
+@@ -3744,6 +3995,30 @@
+       "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
+       "license": "MIT"
+     },
++    "node_modules/sanitize-html": {
++      "version": "2.19.0",
++      "resolved": "https://registry.npmjs.org/sanitize-html/-/sanitize-html-2.19.0.tgz",
++      "integrity": "sha512-CUjy2wAlFkmPZ3R3oXDHBlKi6wRjvxnA8eb/uoU3Z78t3q+9MQfTS9EjcFZZ/J6ezHcP2ckGsngneYzCcwuh3Q==",
++      "license": "MIT",
++      "dependencies": {
++        "escape-string-regexp": "^4.0.0",
++        "htmlparser2": "^12.0.0",
++        "is-plain-object": "^5.1.0",
++        "launder": "^1.7.3",
++        "postcss": "^8.5.27"
++      },
++      "engines": {
++        "node": ">=22.12.0"
++      }
++    },
++    "node_modules/scheduler": {
++      "version": "0.28.0",
++      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
++      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
++      "dev": true,
++      "license": "MIT",
++      "peer": true
++    },
+     "node_modules/semver": {
+       "version": "7.8.5",
+       "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+@@ -4014,6 +4289,15 @@
+         "node": ">= 12"
+       }
+     },
++    "node_modules/source-map-js": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
++      "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
++      "license": "BSD-3-Clause",
++      "engines": {
++        "node": ">=6.0.0"
++      }
++    },
+     "node_modules/split2": {
+       "version": "4.2.0",
+       "resolved": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
+diff --git a/package.json b/package.json
+index d11867c..48f293d 100644
+--- a/package.json
++++ b/package.json
+@@ -21,6 +21,7 @@
+     "@types/express": "^5.0.6",
+     "@types/jsonwebtoken": "^9.0.10",
+     "@types/node": "^26.0.1",
++    "@types/sanitize-html": "^2.16.2",
+     "prisma": "^7.8.0",
+     "tsup": "^8.5.1",
+     "tsx": "^4.22.4",
+@@ -45,6 +46,7 @@
+     "nodemailer": "^10.2.0",
+     "pg": "^8.22.0",
+     "redis": "^6.3.0",
++    "sanitize-html": "^2.19.0",
+     "socket.io": "^4.8.4",
+     "zod": "^4.6.7"
+   }
+diff --git a/prisma/migrations/20261229060000_announcements/migration.sql b/prisma/migrations/20261229060000_announcements/migration.sql
+new file mode 100644
+index 0000000..0a0493b
+--- /dev/null
++++ b/prisma/migrations/20261229060000_announcements/migration.sql
+@@ -0,0 +1,124 @@
++-- CreateEnum
++CREATE TYPE "AnnouncementScope" AS ENUM ('ADMISSION_SESSION', 'DISCIPLINE', 'SCHOOL', 'UNIVERSITY');
++
++-- CreateEnum
++CREATE TYPE "AnnouncementStatus" AS ENUM ('PENDING_APPROVAL', 'PUBLISHED', 'REJECTED', 'WITHDRAWN');
++
++-- CreateEnum
++CREATE TYPE "AnnouncementAuthority" AS ENUM ('STAFF', 'DISCIPLINE_HEAD', 'SCHOOL_DEAN', 'SUPER_ADMIN');
++
++-- CreateEnum
++CREATE TYPE "AnnouncementDecision" AS ENUM ('WAITING', 'PENDING', 'APPROVED', 'REJECTED', 'SKIPPED');
++
++-- CreateEnum
++CREATE TYPE "AnnouncementAttachmentKind" AS ENUM ('DOCUMENT', 'IMAGE');
++
++-- CreateTable
++CREATE TABLE "announcements" (
++    "id" TEXT NOT NULL,
++    "title" VARCHAR(200) NOT NULL,
++    "content" TEXT NOT NULL,
++    "excerpt" VARCHAR(300) NOT NULL,
++    "scope" "AnnouncementScope" NOT NULL,
++    "admissionSession" VARCHAR(40),
++    "disciplineId" TEXT,
++    "schoolId" TEXT,
++    "status" "AnnouncementStatus" NOT NULL,
++    "revision" INTEGER NOT NULL DEFAULT 1,
++    "postedAs" "AnnouncementAuthority" NOT NULL,
++    "authorId" TEXT NOT NULL,
++    "publishedAt" TIMESTAMPTZ(3),
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
++
++    CONSTRAINT "announcements_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateTable
++CREATE TABLE "announcement_approvals" (
++    "id" TEXT NOT NULL,
++    "announcementId" TEXT NOT NULL,
++    "revision" INTEGER NOT NULL,
++    "step" INTEGER NOT NULL,
++    "level" "AnnouncementAuthority" NOT NULL,
++    "disciplineId" TEXT,
++    "schoolId" TEXT,
++    "decision" "AnnouncementDecision" NOT NULL,
++    "decidedById" TEXT,
++    "decidedAt" TIMESTAMPTZ(3),
++    "remarks" VARCHAR(500),
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
++
++    CONSTRAINT "announcement_approvals_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateTable
++CREATE TABLE "announcement_attachments" (
++    "id" TEXT NOT NULL,
++    "announcementId" TEXT,
++    "uploadedById" TEXT NOT NULL,
++    "kind" "AnnouncementAttachmentKind" NOT NULL,
++    "fileUrl" VARCHAR(500) NOT NULL,
++    "filePublicId" VARCHAR(255) NOT NULL,
++    "fileName" VARCHAR(255) NOT NULL,
++    "fileMimeType" VARCHAR(120) NOT NULL,
++    "fileSize" INTEGER NOT NULL,
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++
++    CONSTRAINT "announcement_attachments_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateIndex
++CREATE INDEX "announcements_status_scope_publishedAt_idx" ON "announcements"("status", "scope", "publishedAt");
++
++-- CreateIndex
++CREATE INDEX "announcements_authorId_status_idx" ON "announcements"("authorId", "status");
++
++-- CreateIndex
++CREATE INDEX "announcements_disciplineId_status_idx" ON "announcements"("disciplineId", "status");
++
++-- CreateIndex
++CREATE INDEX "announcements_schoolId_status_idx" ON "announcements"("schoolId", "status");
++
++-- CreateIndex
++CREATE INDEX "announcement_approvals_decision_level_idx" ON "announcement_approvals"("decision", "level");
++
++-- CreateIndex
++CREATE INDEX "announcement_approvals_decidedById_decidedAt_idx" ON "announcement_approvals"("decidedById", "decidedAt");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "announcement_approvals_announcementId_revision_step_key" ON "announcement_approvals"("announcementId", "revision", "step");
++
++-- CreateIndex
++CREATE INDEX "announcement_attachments_announcementId_idx" ON "announcement_attachments"("announcementId");
++
++-- CreateIndex
++CREATE INDEX "announcement_attachments_uploadedById_announcementId_idx" ON "announcement_attachments"("uploadedById", "announcementId");
++
++-- AddForeignKey
++ALTER TABLE "announcements" ADD CONSTRAINT "announcements_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcements" ADD CONSTRAINT "announcements_disciplineId_fkey" FOREIGN KEY ("disciplineId") REFERENCES "disciplines"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcements" ADD CONSTRAINT "announcements_schoolId_fkey" FOREIGN KEY ("schoolId") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_approvals" ADD CONSTRAINT "announcement_approvals_announcementId_fkey" FOREIGN KEY ("announcementId") REFERENCES "announcements"("id") ON DELETE CASCADE ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_approvals" ADD CONSTRAINT "announcement_approvals_disciplineId_fkey" FOREIGN KEY ("disciplineId") REFERENCES "disciplines"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_approvals" ADD CONSTRAINT "announcement_approvals_schoolId_fkey" FOREIGN KEY ("schoolId") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_approvals" ADD CONSTRAINT "announcement_approvals_decidedById_fkey" FOREIGN KEY ("decidedById") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_attachments" ADD CONSTRAINT "announcement_attachments_announcementId_fkey" FOREIGN KEY ("announcementId") REFERENCES "announcements"("id") ON DELETE CASCADE ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "announcement_attachments" ADD CONSTRAINT "announcement_attachments_uploadedById_fkey" FOREIGN KEY ("uploadedById") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+diff --git a/prisma/schema/announcement.prisma b/prisma/schema/announcement.prisma
+new file mode 100644
+index 0000000..e9a78b5
+--- /dev/null
++++ b/prisma/schema/announcement.prisma
+@@ -0,0 +1,37 @@
++model Announcement {
++  id      String @id @default(uuid())
++  title   String @db.VarChar(200)
++  content String @db.Text // sanitized HTML, empty when only files are posted
++  excerpt String @db.VarChar(300) // plain text for lists
++
++  // The audience. Which of the three are set depends on the scope:
++  // ADMISSION_SESSION: session, plus discipline and school (both null = every
++  // discipline); DISCIPLINE: discipline and school; SCHOOL: school
++  scope            AnnouncementScope
++  admissionSession String?           @db.VarChar(40)
++  disciplineId     String?
++  schoolId         String?
++
++  status   AnnouncementStatus
++  revision Int                @default(1) // +1 on every resubmission
++  postedAs AnnouncementAuthority
++  authorId String
++
++  publishedAt DateTime? @db.Timestamptz(3)
++
++  author     User        @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++  discipline Discipline? @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++  school     School?     @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++
++  approvals   AnnouncementApproval[]
++  attachments AnnouncementAttachment[]
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++  updatedAt DateTime @updatedAt @db.Timestamptz(3)
++
++  @@index([status, scope, publishedAt])
++  @@index([authorId, status])
++  @@index([disciplineId, status])
++  @@index([schoolId, status])
++  @@map("announcements")
++}
+diff --git a/prisma/schema/announcementApproval.prisma b/prisma/schema/announcementApproval.prisma
+new file mode 100644
+index 0000000..4f198f0
+--- /dev/null
++++ b/prisma/schema/announcementApproval.prisma
+@@ -0,0 +1,32 @@
++// One step of an approval chain. Only one step at a time is PENDING; the ones
++// after it are WAITING
++model AnnouncementApproval {
++  id             String @id @default(uuid())
++  announcementId String
++  revision       Int
++  step           Int
++
++  // Who decides: the head of the discipline, the dean of the school, or the
++  // super admin. A HEAD step also has the school, for when the post is vacant
++  level        AnnouncementAuthority
++  disciplineId String?
++  schoolId     String?
++
++  decision    AnnouncementDecision
++  decidedById String?
++  decidedAt   DateTime?            @db.Timestamptz(3)
++  remarks     String?              @db.VarChar(500)
++
++  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
++  discipline   Discipline?  @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++  school       School?      @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++  decidedBy    User?        @relation("AnnouncementApprover", fields: [decidedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++  updatedAt DateTime @updatedAt @db.Timestamptz(3)
++
++  @@unique([announcementId, revision, step])
++  @@index([decision, level])
++  @@index([decidedById, decidedAt])
++  @@map("announcement_approvals")
++}
+diff --git a/prisma/schema/announcementAttachment.prisma b/prisma/schema/announcementAttachment.prisma
+new file mode 100644
+index 0000000..f64be6b
+--- /dev/null
++++ b/prisma/schema/announcementAttachment.prisma
+@@ -0,0 +1,22 @@
++// Uploaded before the announcement is saved: announcementId is null until then
++model AnnouncementAttachment {
++  id             String                     @id @default(uuid())
++  announcementId String?
++  uploadedById   String
++  kind           AnnouncementAttachmentKind
++
++  fileUrl      String @db.VarChar(500)
++  filePublicId String @db.VarChar(255)
++  fileName     String @db.VarChar(255)
++  fileMimeType String @db.VarChar(120)
++  fileSize     Int
++
++  announcement Announcement? @relation(fields: [announcementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
++  uploadedBy   User          @relation(fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++
++  @@index([announcementId])
++  @@index([uploadedById, announcementId])
++  @@map("announcement_attachments")
++}
+diff --git a/prisma/schema/disciplines.prisma b/prisma/schema/disciplines.prisma
+index f8e6f56..39b276f 100644
+--- a/prisma/schema/disciplines.prisma
++++ b/prisma/schema/disciplines.prisma
+@@ -21,6 +21,9 @@ model Discipline {
+   termResults    DisciplineTermResult[]
+   students       Student[]       @relation("DisciplineStudent")
+ 
++  announcements         Announcement[]
++  announcementApprovals AnnouncementApproval[]
++
+   createdAt DateTime @default(now()) @db.Timestamptz(3)
+   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ 
+diff --git a/prisma/schema/enums.prisma b/prisma/schema/enums.prisma
+index d99c1e4..5ae3aed 100644
+--- a/prisma/schema/enums.prisma
++++ b/prisma/schema/enums.prisma
+@@ -264,4 +264,41 @@ enum AcademicCalendarDayType {
+   NON_EXAM_DAY
+   EXAM_DAY
+   BLOCKED
+-}
+\ No newline at end of file
++}
++
++enum AnnouncementScope {
++  ADMISSION_SESSION
++  DISCIPLINE
++  SCHOOL
++  UNIVERSITY
++}
++
++// Only PUBLISHED is ever shown to recipients
++enum AnnouncementStatus {
++  PENDING_APPROVAL
++  PUBLISHED
++  REJECTED
++  WITHDRAWN
++}
++
++// In what capacity someone posts or approves. STAFF never approve
++enum AnnouncementAuthority {
++  STAFF
++  DISCIPLINE_HEAD
++  SCHOOL_DEAN
++  SUPER_ADMIN
++}
++
++// WAITING = an earlier step comes first; SKIPPED = never reached
++enum AnnouncementDecision {
++  WAITING
++  PENDING
++  APPROVED
++  REJECTED
++  SKIPPED
++}
++
++enum AnnouncementAttachmentKind {
++  DOCUMENT
++  IMAGE
++}
+diff --git a/prisma/schema/schools.prisma b/prisma/schema/schools.prisma
+index 3323dec..658923b 100644
+--- a/prisma/schema/schools.prisma
++++ b/prisma/schema/schools.prisma
+@@ -15,6 +15,9 @@ model School {
+   teachers    Teacher[]
+   staffs      StaffProfile[]
+ 
++  announcements         Announcement[]
++  announcementApprovals AnnouncementApproval[]
++
+   createdAt DateTime @default(now()) @db.Timestamptz(3)
+   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ 
+diff --git a/prisma/schema/user.prisma b/prisma/schema/user.prisma
+index cd4a221..161c744 100644
+--- a/prisma/schema/user.prisma
++++ b/prisma/schema/user.prisma
+@@ -28,6 +28,10 @@ model User {
+ 
+   disciplineAsHead Discipline? @relation("DisciplineHead")
+ 
++  announcements           Announcement[]           @relation("AnnouncementAuthor")
++  announcementDecisions   AnnouncementApproval[]   @relation("AnnouncementApprover")
++  announcementAttachments AnnouncementAttachment[]
++
+   createdAt DateTime @default(now()) @db.Timestamptz(3)
+   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ 
+diff --git a/src/app.ts b/src/app.ts
+index 5860d42..3212b77 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -25,6 +25,7 @@ import termResultRoutes from "./modules/termResult/termResult.routes";
+ import resultReviewRoutes from "./modules/resultReview/resultReview.routes";
+ import examScheduleRoutes from "./modules/exam/examSchedule.route";
+ import profileRoutes from "./modules/profile/profile.routes";
++import announcementRoutes from "./modules/announcement/announcement.routes";
+ 
+ const app: Application = express();
+ 
+@@ -76,6 +77,7 @@ app.use("/api/v1/term-results", termResultRoutes);
+ app.use("/api/v1/result-review", resultReviewRoutes);
+ app.use("/api/v1/exam", examScheduleRoutes);
+ app.use("/api/v1/profile", profileRoutes);
++app.use("/api/v1/announcement", announcementRoutes);
+ 
+ app.use((req: Request, res: Response) => {
+   sendResponse(res, {
+diff --git a/src/config/index.ts b/src/config/index.ts
+index a7bcdb1..5a59d27 100644
+--- a/src/config/index.ts
++++ b/src/config/index.ts
+@@ -25,4 +25,7 @@ export default {
+   cloudinary_cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
+   cloudinary_api_key: process.env.CLOUDINARY_API_KEY!,
+   cloudinary_api_secret: process.env.CLOUDINARY_API_SECRET!,
++  // "true": staff need the discipline head's approval for a session too
++  staff_session_announcement_needs_approval:
++    process.env.STAFF_SESSION_ANNOUNCEMENT_NEEDS_APPROVAL === "true",
+ };
+diff --git a/src/modules/announcement/announcement.access.ts b/src/modules/announcement/announcement.access.ts
+new file mode 100644
+index 0000000..2b05c73
+--- /dev/null
++++ b/src/modules/announcement/announcement.access.ts
+@@ -0,0 +1,167 @@
++import {
++  AnnouncementAuthority,
++  AnnouncementDecision,
++  AnnouncementScope,
++  AnnouncementStatus,
++  Prisma,
++  UserRole,
++} from "../../../generated/prisma/client";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import { activeLeaderWhere } from "../../utils/leadership";
++import { IAnnouncementActor } from "./announcement.interface";
++
++type Where = Prisma.AnnouncementWhereInput;
++
++const present = <T>(values: (T | null | undefined)[]) => [
++  ...new Set(values.filter((value) => value != null)),
++];
++
++/** Fresh from the database: a post may have been given to someone else today */
++export const getActor = async (userId: string): Promise<IAnnouncementActor> => {
++  const [user, leader] = await Promise.all([
++    prisma.user.findUnique({
++      where: { id: userId },
++      select: {
++        id: true,
++        role: true,
++        student: {
++          select: {
++            admissionSession: true,
++            disciplineId: true,
++            discipline: { select: { schoolId: true } },
++          },
++        },
++        teacher: { select: { disciplineId: true, schoolId: true } },
++        staffProfile: { select: { disciplineId: true, schoolId: true } },
++      },
++    }),
++    // Someone who left the university no longer holds the post
++    prisma.user.findFirst({
++      where: { id: userId, ...activeLeaderWhere },
++      select: {
++        schoolAsDean: { select: { id: true } },
++        disciplineAsHead: { select: { id: true, schoolId: true } },
++      },
++    }),
++  ]);
++  if (!user) throw AppError.notFound("User not found");
++
++  const { student, teacher, staffProfile } = user;
++  const head = leader?.disciplineAsHead;
++  const deanOf = leader?.schoolAsDean?.id ?? null;
++
++  return {
++    id: user.id,
++    isSuperAdmin: user.role === UserRole.SUPER_ADMIN,
++    admissionSession: student?.admissionSession ?? null,
++    disciplineIds: present([
++      student?.disciplineId,
++      teacher?.disciplineId,
++      staffProfile?.disciplineId,
++      head?.id,
++    ]),
++    schoolIds: present([
++      student?.discipline.schoolId,
++      teacher?.schoolId,
++      staffProfile?.schoolId,
++      head?.schoolId,
++      deanOf,
++    ]),
++    staffOf: staffProfile,
++    headOf: head ? { disciplineId: head.id, schoolId: head.schoolId } : null,
++    deanOf,
++  };
++};
++
++/**
++ * What a user sees in the feed. Every recipient query goes through here, so the
++ * status is checked in one place: nothing but PUBLISHED can come out of it.
++ */
++export const visibleTo = (actor: IAnnouncementActor): Where => {
++  const status = AnnouncementStatus.PUBLISHED;
++  // Belongs to no discipline, but looks after all of them
++  if (actor.isSuperAdmin) return { status };
++
++  const audience: Where[] = [
++    { scope: AnnouncementScope.UNIVERSITY },
++    {
++      scope: AnnouncementScope.SCHOOL,
++      schoolId: { in: actor.schoolIds },
++    },
++    {
++      scope: AnnouncementScope.DISCIPLINE,
++      disciplineId: { in: actor.disciplineIds },
++    },
++  ];
++  if (actor.admissionSession) {
++    audience.push({
++      scope: AnnouncementScope.ADMISSION_SESSION,
++      admissionSession: actor.admissionSession,
++      OR: [
++        { disciplineId: null },
++        { disciplineId: { in: actor.disciplineIds } },
++      ],
++    });
++  }
++  return { status, OR: audience };
++};
++
++/**
++ * What waits for this user's decision. If a post is vacant the next one up
++ * decides, otherwise the announcement would wait forever.
++ */
++export const waitingFor = (actor: IAnnouncementActor): Where => {
++  const { DISCIPLINE_HEAD, SCHOOL_DEAN, SUPER_ADMIN } = AnnouncementAuthority;
++  const noHead: Prisma.AnnouncementApprovalWhereInput = {
++    NOT: { discipline: { head: activeLeaderWhere } },
++  };
++  const noDean: Prisma.AnnouncementApprovalWhereInput = {
++    NOT: { school: { dean: activeLeaderWhere } },
++  };
++  const steps: Prisma.AnnouncementApprovalWhereInput[] = [];
++
++  if (actor.headOf) {
++    steps.push({
++      level: DISCIPLINE_HEAD,
++      disciplineId: actor.headOf.disciplineId,
++    });
++  }
++  if (actor.deanOf) {
++    steps.push(
++      { level: SCHOOL_DEAN, schoolId: actor.deanOf },
++      { level: DISCIPLINE_HEAD, schoolId: actor.deanOf, ...noHead },
++    );
++  }
++  if (actor.isSuperAdmin) {
++    steps.push(
++      { level: SUPER_ADMIN },
++      { level: SCHOOL_DEAN, ...noDean },
++      { level: DISCIPLINE_HEAD, AND: [noHead, noDean] },
++    );
++  }
++
++  return {
++    status: AnnouncementStatus.PENDING_APPROVAL,
++    authorId: { not: actor.id }, // nobody approves their own
++    approvals: {
++      // An empty OR matches nothing: right for everyone without a post
++      some: { decision: AnnouncementDecision.PENDING, OR: steps },
++    },
++  };
++};
++
++export const decidedBy = (actor: IAnnouncementActor): Where => ({
++  approvals: { some: { decidedById: actor.id } },
++});
++
++/** Author, approver or super admin: may see the status and the approval steps */
++export const insiderOf = (actor: IAnnouncementActor): Where =>
++  actor.isSuperAdmin
++    ? {}
++    : { OR: [{ authorId: actor.id }, waitingFor(actor), decidedBy(actor)] };
++
++/** Everything the user may open by its id, attachments included */
++export const openableBy = (actor: IAnnouncementActor): Where =>
++  // Prisma skips an empty filter in an OR, so "everything" has to stand alone
++  actor.isSuperAdmin ? {} : { OR: [visibleTo(actor), insiderOf(actor)] };
+diff --git a/src/modules/announcement/announcement.content.ts b/src/modules/announcement/announcement.content.ts
+new file mode 100644
+index 0000000..1dea6e7
+--- /dev/null
++++ b/src/modules/announcement/announcement.content.ts
+@@ -0,0 +1,83 @@
++import sanitizeHtml from "sanitize-html";
++
++const MAX_EXCERPT = 280;
++const COLOR = [
++  /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,
++  /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i,
++];
++
++/**
++ * The HTML is shown to other people as it is, so only what the editor can
++ * produce gets through: no scripts, event handlers, frames, classes or ids.
++ */
++const OPTIONS: sanitizeHtml.IOptions = {
++  allowedTags: [
++    ...["p", "br", "hr", "h2", "h3", "h4", "blockquote", "pre", "code"],
++    ...["strong", "b", "em", "i", "u", "s", "span", "a", "ul", "ol", "li"],
++    ...["table", "thead", "tbody", "tr", "th", "td", "img"],
++  ],
++  allowedAttributes: {
++    a: ["href", "target", "rel"],
++    img: ["src", "alt"],
++    ol: ["start"],
++    th: ["colspan", "rowspan"],
++    td: ["colspan", "rowspan"],
++    "*": ["style"],
++  },
++  allowedStyles: {
++    "*": {
++      color: COLOR,
++      "text-align": [/^(?:left|center|right|justify)$/],
++    },
++  },
++  allowedSchemes: ["http", "https", "mailto", "tel"],
++  allowedSchemesByTag: { img: ["https"] },
++  allowProtocolRelative: false,
++  nestingLimit: 50,
++};
++
++/** Text without any markup, for lists and for the search */
++const toPlainText = (html: string) =>
++  sanitizeHtml(html.replace(/</g, " <"), {
++    allowedTags: [],
++    allowedAttributes: {},
++  })
++    .replace(/&lt;/g, "<")
++    .replace(/&gt;/g, ">")
++    .replace(/&quot;/g, '"')
++    .replace(/&nbsp;|\u00a0/g, " ")
++    .replace(/&amp;/g, "&")
++    .replace(/\s+/g, " ")
++    .trim();
++
++export const cleanContent = (html: string) => {
++  const imageUrls = new Set<string>();
++
++  const content = sanitizeHtml(html, {
++    ...OPTIONS,
++    transformTags: {
++      a: sanitizeHtml.simpleTransform("a", {
++        target: "_blank",
++        rel: "noopener noreferrer nofollow",
++      }),
++      img: (tagName, attribs) => {
++        if (attribs.src) imageUrls.add(attribs.src);
++        return { tagName, attribs };
++      },
++    },
++    exclusiveFilter: ({ tag, attribs }) => tag === "img" && !attribs.src,
++  });
++
++  const text = toPlainText(content);
++  const letters = Array.from(text); // whole characters, also emoji
++
++  return {
++    // An empty editor still sends "<p></p>"
++    content: text || imageUrls.size ? content : "",
++    excerpt:
++      letters.length > MAX_EXCERPT
++        ? `${letters.slice(0, MAX_EXCERPT).join("").trimEnd()}…`
++        : text,
++    imageUrls: [...imageUrls],
++  };
++};
+diff --git a/src/modules/announcement/announcement.controller.ts b/src/modules/announcement/announcement.controller.ts
+new file mode 100644
+index 0000000..306fd96
+--- /dev/null
++++ b/src/modules/announcement/announcement.controller.ts
+@@ -0,0 +1,251 @@
++import { NextFunction, Request, Response } from "express";
++import httpStatus from "http-status";
++import { AnnouncementStatus } from "../../../generated/prisma/client";
++import { catchAsync } from "../../utils/catchAsync";
++import { sendResponse } from "../../utils/sendResponse";
++import { sendStoredFile } from "../courseChat/courseChat.upload";
++import { IAnnouncementQuery } from "./announcement.interface";
++import { announcementServices } from "./announcement.service";
++import { resourceTypeOf } from "./announcement.upload";
++import { announcementValidators } from "./announcement.validation";
++
++/** Use it after auth(), before a file is read from the request */
++const assertCanPost = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    await announcementServices.assertCanPost(req.user.id);
++    next();
++  },
++);
++
++const savedMessage = (status: AnnouncementStatus) =>
++  status === AnnouncementStatus.PUBLISHED
++    ? "Announcement published"
++    : "Announcement sent for approval";
++
++const createAnnouncementIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.createAnnouncement(
++      req.user.id,
++      req.body,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.CREATED,
++      message: savedMessage(result.status),
++      data: result,
++    });
++  },
++);
++
++const resubmitAnnouncementIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.resubmitAnnouncement(
++      req.user.id,
++      req.params.id as string,
++      req.body,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: savedMessage(result.status),
++      data: result,
++    });
++  },
++);
++
++const uploadAttachmentIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.uploadAttachment(
++      req.user.id,
++      req.file,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.CREATED,
++      message: "File uploaded successfully",
++      data: result,
++    });
++  },
++);
++
++const getOptionsFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getOptions(req.user.id);
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcement options retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getApprovalRouteFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getApprovalRoute(
++      req.user.id,
++      announcementValidators.targetValidationSchema.parse(req.query),
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Approval route retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getFeedFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getFeed(
++      req.user.id,
++      req.query as IAnnouncementQuery,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcements retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getMyAnnouncementsFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getMyAnnouncements(
++      req.user.id,
++      req.query as IAnnouncementQuery,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Your announcements retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getApprovalsFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getApprovals(
++      req.user.id,
++      req.query as IAnnouncementQuery,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcement approvals retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const getAnnouncementFromDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.getAnnouncement(
++      req.user.id,
++      req.params.id as string,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcement retrieved successfully",
++      data: result,
++    });
++  },
++);
++
++const approveAnnouncementIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.approveAnnouncement(
++      req.user.id,
++      req.params.id as string,
++      req.body,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message:
++        result.status === AnnouncementStatus.PUBLISHED
++          ? "Announcement approved and published"
++          : "Announcement approved and sent to the next approver",
++      data: result,
++    });
++  },
++);
++
++const rejectAnnouncementIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.rejectAnnouncement(
++      req.user.id,
++      req.params.id as string,
++      req.body,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcement rejected",
++      data: result,
++    });
++  },
++);
++
++const withdrawAnnouncementIntoDB = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await announcementServices.withdrawAnnouncement(
++      req.user.id,
++      req.params.id as string,
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message: "Announcement withdrawn",
++      data: result,
++    });
++  },
++);
++
++const downloadAttachment = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const file = await announcementServices.getAttachment(
++      req.user.id,
++      req.params.attachmentId as string,
++    );
++
++    await sendStoredFile(res, next, {
++      publicId: file.filePublicId,
++      resourceType: resourceTypeOf(file.kind),
++      name: file.fileName,
++      mimeType: file.fileMimeType,
++    });
++  },
++);
++
++export const announcementController = {
++  assertCanPost,
++  createAnnouncementIntoDB,
++  resubmitAnnouncementIntoDB,
++  uploadAttachmentIntoDB,
++  getOptionsFromDB,
++  getApprovalRouteFromDB,
++  getFeedFromDB,
++  getMyAnnouncementsFromDB,
++  getApprovalsFromDB,
++  getAnnouncementFromDB,
++  approveAnnouncementIntoDB,
++  rejectAnnouncementIntoDB,
++  withdrawAnnouncementIntoDB,
++  downloadAttachment,
++};
+diff --git a/src/modules/announcement/announcement.interface.ts b/src/modules/announcement/announcement.interface.ts
+new file mode 100644
+index 0000000..f9ab51e
+--- /dev/null
++++ b/src/modules/announcement/announcement.interface.ts
+@@ -0,0 +1,134 @@
++import {
++  AnnouncementAttachmentKind,
++  AnnouncementAuthority,
++  AnnouncementDecision,
++  AnnouncementScope,
++  AnnouncementStatus,
++} from "../../../generated/prisma/client";
++
++/** A discipline together with the school it is in */
++export interface IDisciplinePlace {
++  disciplineId: string;
++  schoolId: string;
++}
++
++/** Everything about the logged-in user that these rules depend on */
++export interface IAnnouncementActor {
++  id: string;
++  isSuperAdmin: boolean;
++  /** Students only */
++  admissionSession: string | null;
++  /** Where the user belongs, as a member or by holding the post */
++  disciplineIds: string[];
++  schoolIds: string[];
++  staffOf: IDisciplinePlace | null;
++  headOf: IDisciplinePlace | null;
++  /** School id */
++  deanOf: string | null;
++}
++
++export interface IAnnouncementTarget {
++  scope: AnnouncementScope;
++  admissionSession: string | null;
++  disciplineId: string | null;
++  schoolId: string | null;
++}
++
++export interface IApprovalStep {
++  level: AnnouncementAuthority;
++  disciplineId: string | null;
++  schoolId: string | null;
++}
++
++export interface ISubmission {
++  postedAs: AnnouncementAuthority;
++  /** Empty = published at once */
++  steps: IApprovalStep[];
++}
++
++export interface ITargetPayload {
++  scope: AnnouncementScope;
++  admissionSession?: string;
++  disciplineId?: string;
++  schoolId?: string;
++}
++
++export interface ISaveAnnouncement extends ITargetPayload {
++  title: string;
++  content: string;
++  /** Uploaded documents; images are found through the content */
++  attachmentIds: string[];
++}
++
++export interface IDecideAnnouncement {
++  /** The revision the approver has read */
++  revision: number;
++  remarks?: string;
++}
++
++export interface IAnnouncementQuery {
++  scope?: string;
++  searchTerm?: string;
++  status?: string;
++  page?: number;
++  limit?: number;
++}
++
++export interface IPlaceDTO {
++  id: string;
++  name: string;
++}
++
++export interface IAnnouncementListItem {
++  id: string;
++  title: string;
++  excerpt: string;
++  scope: AnnouncementScope;
++  admissionSession: string | null;
++  discipline: IPlaceDTO | null;
++  school: IPlaceDTO | null;
++  status: AnnouncementStatus;
++  author: {
++    name: string;
++    profileImage: string;
++    postedAs: AnnouncementAuthority;
++  };
++  attachmentCount: number;
++  publishedAt: Date | null;
++  createdAt: Date;
++}
++
++export interface IApprovalStepDTO {
++  level: AnnouncementAuthority;
++  /** The discipline or school of the post, null for the super admin */
++  place: string | null;
++  /** Who holds the post, null = vacant or the super admin */
++  approver: string | null;
++  /** Who decides because the post is vacant */
++  standIn: AnnouncementAuthority | null;
++}
++
++export interface IApprovalDecisionDTO extends IApprovalStepDTO {
++  id: string;
++  decision: AnnouncementDecision;
++  decidedBy: string | null;
++  decidedAt: Date | null;
++  remarks: string | null;
++}
++
++export interface IAttachmentDTO {
++  id: string;
++  kind: AnnouncementAttachmentKind;
++  fileName: string;
++  fileMimeType: string;
++  fileSize: number;
++}
++
++export interface IAnnouncementDetails extends IAnnouncementListItem {
++  content: string;
++  revision: number;
++  attachments: IAttachmentDTO[];
++  /** null for recipients: the approval is an internal matter */
++  approvals: IApprovalDecisionDTO[] | null;
++  can: { decide: boolean; edit: boolean; withdraw: boolean };
++}
+diff --git a/src/modules/announcement/announcement.routes.ts b/src/modules/announcement/announcement.routes.ts
+new file mode 100644
+index 0000000..8d85b0d
+--- /dev/null
++++ b/src/modules/announcement/announcement.routes.ts
+@@ -0,0 +1,105 @@
++import { Router } from "express";
++import { UserRole } from "../../../generated/prisma/client";
++import { auth } from "../../middleware/auth";
++import { validateRequest } from "../../middleware/validateRequest";
++import { announcementController } from "./announcement.controller";
++import { parseAnnouncementFile } from "./announcement.upload";
++import { announcementValidators } from "./announcement.validation";
++
++const announcementRoutes = Router();
++
++// TEACHER: only discipline heads and school deans, checked in the service
++const AUTHORS = [UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN];
++const APPROVERS = [UserRole.TEACHER, UserRole.SUPER_ADMIN];
++
++// Every role: published announcements for the user
++announcementRoutes.get("/feed", auth(), announcementController.getFeedFromDB);
++
++// ---------- Authors ----------
++
++// Every role: tells the page whether to offer the composer and the approvals
++announcementRoutes.get(
++  "/options",
++  auth(),
++  announcementController.getOptionsFromDB,
++);
++
++announcementRoutes.get(
++  "/approval-route",
++  auth(AUTHORS),
++  announcementController.getApprovalRouteFromDB,
++);
++
++announcementRoutes.get(
++  "/my",
++  auth(AUTHORS),
++  announcementController.getMyAnnouncementsFromDB,
++);
++
++announcementRoutes.post(
++  "/",
++  auth(AUTHORS),
++  validateRequest(announcementValidators.saveAnnouncementValidationSchema),
++  announcementController.createAnnouncementIntoDB,
++);
++
++announcementRoutes.post(
++  "/attachments",
++  auth(AUTHORS),
++  announcementController.assertCanPost,
++  parseAnnouncementFile,
++  announcementController.uploadAttachmentIntoDB,
++);
++
++// ---------- Approvers ----------
++
++announcementRoutes.get(
++  "/approvals",
++  auth(APPROVERS),
++  announcementController.getApprovalsFromDB,
++);
++
++announcementRoutes.patch(
++  "/:id/approve",
++  auth(APPROVERS),
++  validateRequest(announcementValidators.decideValidationSchema),
++  announcementController.approveAnnouncementIntoDB,
++);
++
++announcementRoutes.patch(
++  "/:id/reject",
++  auth(APPROVERS),
++  validateRequest(announcementValidators.decideValidationSchema),
++  announcementController.rejectAnnouncementIntoDB,
++);
++
++// ---------- One announcement ----------
++
++announcementRoutes.get(
++  "/attachments/:attachmentId/download",
++  auth(),
++  announcementController.downloadAttachment,
++);
++
++// The author edits a rejected announcement and submits it again
++announcementRoutes.patch(
++  "/:id",
++  auth(AUTHORS),
++  validateRequest(announcementValidators.saveAnnouncementValidationSchema),
++  announcementController.resubmitAnnouncementIntoDB,
++);
++
++announcementRoutes.patch(
++  "/:id/withdraw",
++  auth(AUTHORS),
++  announcementController.withdrawAnnouncementIntoDB,
++);
++
++// Keep it below the other GET routes
++announcementRoutes.get(
++  "/:id",
++  auth(),
++  announcementController.getAnnouncementFromDB,
++);
++
++export default announcementRoutes;
+diff --git a/src/modules/announcement/announcement.rules.ts b/src/modules/announcement/announcement.rules.ts
+new file mode 100644
+index 0000000..67eb174
+--- /dev/null
++++ b/src/modules/announcement/announcement.rules.ts
+@@ -0,0 +1,136 @@
++import {
++  AnnouncementAuthority,
++  AnnouncementScope,
++} from "../../../generated/prisma/client";
++import {
++  IAnnouncementActor,
++  IAnnouncementTarget,
++  IApprovalStep,
++  ISubmission,
++} from "./announcement.interface";
++
++// Who may post what, and who has to approve it. No database access here.
++
++const { STAFF, DISCIPLINE_HEAD, SCHOOL_DEAN, SUPER_ADMIN } =
++  AnnouncementAuthority;
++
++type Level = AnnouncementAuthority;
++
++/** Highest first */
++const AUTHORITIES: Level[] = [SUPER_ADMIN, SCHOOL_DEAN, DISCIPLINE_HEAD, STAFF];
++
++/** Who approves, in this order. An empty list means it is published at once. */
++const APPROVAL_CHAINS: Record<Level, Record<AnnouncementScope, Level[]>> = {
++  STAFF: {
++    ADMISSION_SESSION: [], // see staffSessionNeedsApproval
++    DISCIPLINE: [DISCIPLINE_HEAD],
++    SCHOOL: [SCHOOL_DEAN],
++    UNIVERSITY: [SUPER_ADMIN],
++  },
++  DISCIPLINE_HEAD: {
++    ADMISSION_SESSION: [],
++    DISCIPLINE: [],
++    SCHOOL: [SCHOOL_DEAN],
++    // A dean can't publish to the university alone, so neither can a head
++    // with only the dean's approval
++    UNIVERSITY: [SCHOOL_DEAN, SUPER_ADMIN],
++  },
++  SCHOOL_DEAN: {
++    ADMISSION_SESSION: [],
++    DISCIPLINE: [],
++    SCHOOL: [],
++    UNIVERSITY: [SUPER_ADMIN],
++  },
++  SUPER_ADMIN: {
++    ADMISSION_SESSION: [],
++    DISCIPLINE: [],
++    SCHOOL: [],
++    UNIVERSITY: [],
++  },
++};
++
++export const authoritiesOf = (actor: IAnnouncementActor): Level[] =>
++  AUTHORITIES.filter(
++    (level) =>
++      (level === SUPER_ADMIN && actor.isSuperAdmin) ||
++      (level === SCHOOL_DEAN && actor.deanOf) ||
++      (level === DISCIPLINE_HEAD && actor.headOf) ||
++      (level === STAFF && actor.staffOf),
++  );
++
++export const canPost = (actor: IAnnouncementActor) =>
++  authoritiesOf(actor).length > 0;
++
++export const canApprove = (actor: IAnnouncementActor) =>
++  authoritiesOf(actor).some((level) => level !== STAFF);
++
++/** Is this audience within what the authority is responsible for? */
++const covers = (
++  level: Level,
++  actor: IAnnouncementActor,
++  target: IAnnouncementTarget,
++) => {
++  if (level === SUPER_ADMIN) return true;
++  if (target.scope === AnnouncementScope.UNIVERSITY) return true;
++  // A session without a discipline is every discipline: super admin only
++  if (!target.schoolId) return false;
++
++  if (level === SCHOOL_DEAN) return target.schoolId === actor.deanOf;
++
++  const own = level === DISCIPLINE_HEAD ? actor.headOf : actor.staffOf;
++  return target.scope === AnnouncementScope.SCHOOL
++    ? target.schoolId === own?.schoolId
++    : target.disciplineId === own?.disciplineId;
++};
++
++/**
++ * In what capacity the user posts to this audience (the highest that fits, e.g.
++ * for a dean who is also a head) and who has to approve. null = not allowed.
++ */
++export const planSubmission = (
++  actor: IAnnouncementActor,
++  target: IAnnouncementTarget,
++  { staffSessionNeedsApproval = false } = {},
++): ISubmission | null => {
++  const postedAs = authoritiesOf(actor).find((level) =>
++    covers(level, actor, target),
++  );
++  if (!postedAs) return null;
++
++  const levels =
++    staffSessionNeedsApproval &&
++    postedAs === STAFF &&
++    target.scope === AnnouncementScope.ADMISSION_SESSION
++      ? [DISCIPLINE_HEAD]
++      : APPROVAL_CHAINS[postedAs][target.scope];
++
++  const steps = levels.map((level): IApprovalStep => {
++    if (level === SUPER_ADMIN) {
++      return { level, disciplineId: null, schoolId: null };
++    }
++    return {
++      level,
++      disciplineId: level === DISCIPLINE_HEAD ? target.disciplineId : null,
++      // To the whole university: the dean of the head's own school
++      schoolId: target.schoolId ?? actor.headOf?.schoolId ?? null,
++    };
++  });
++
++  return { postedAs, steps };
++};
++
++/** Has `decider` enough authority that `level` doesn't have to be asked too? */
++export const outranks = (decider: Level, level: Level) =>
++  AUTHORITIES.indexOf(decider) <= AUTHORITIES.indexOf(level);
++
++/** In what capacity the user decides a step they were allowed to decide */
++export const decidesAs = (
++  actor: IAnnouncementActor,
++  step: IApprovalStep,
++): Level => {
++  if (actor.isSuperAdmin) return SUPER_ADMIN;
++  return step.level === DISCIPLINE_HEAD &&
++    step.disciplineId === actor.headOf?.disciplineId
++    ? DISCIPLINE_HEAD
++    : SCHOOL_DEAN;
++};
+diff --git a/src/modules/announcement/announcement.service.ts b/src/modules/announcement/announcement.service.ts
+new file mode 100644
+index 0000000..9eef8d3
+--- /dev/null
++++ b/src/modules/announcement/announcement.service.ts
+@@ -0,0 +1,727 @@
++import {
++  AnnouncementAttachmentKind,
++  AnnouncementAuthority,
++  AnnouncementDecision,
++  AnnouncementScope,
++  AnnouncementStatus,
++  Prisma,
++} from "../../../generated/prisma/client";
++import config from "../../config";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import { leaderSelect, toLeader } from "../../utils/leadership";
++import {
++  buildPaginationMeta,
++  calculatePagination,
++} from "../../utils/paginationHelper";
++import {
++  decidedBy,
++  getActor,
++  insiderOf,
++  openableBy,
++  visibleTo,
++  waitingFor,
++} from "./announcement.access";
++import { cleanContent } from "./announcement.content";
++import {
++  IAnnouncementActor,
++  IAnnouncementDetails,
++  IAnnouncementListItem,
++  IAnnouncementQuery,
++  IAnnouncementTarget,
++  IApprovalStep,
++  IApprovalStepDTO,
++  IDecideAnnouncement,
++  ISaveAnnouncement,
++  ITargetPayload,
++} from "./announcement.interface";
++import {
++  canApprove,
++  canPost,
++  decidesAs,
++  outranks,
++  planSubmission,
++} from "./announcement.rules";
++import {
++  removeUnusedFiles,
++  storeAnnouncementFile,
++} from "./announcement.upload";
++
++type Tx = Prisma.TransactionClient;
++
++const Status = AnnouncementStatus;
++const Scope = AnnouncementScope;
++const Decision = AnnouncementDecision;
++const Authority = AnnouncementAuthority;
++
++const MAX_IMAGES = 20;
++
++// ---------- Responses ----------
++
++const placeSelect = { select: { id: true, name: true } } as const;
++
++const listSelect = {
++  id: true,
++  title: true,
++  excerpt: true,
++  scope: true,
++  admissionSession: true,
++  discipline: placeSelect,
++  school: placeSelect,
++  status: true,
++  postedAs: true,
++  author: { select: { name: true, profileImage: true } },
++  publishedAt: true,
++  createdAt: true,
++  _count: {
++    select: {
++      attachments: { where: { kind: AnnouncementAttachmentKind.DOCUMENT } },
++    },
++  },
++} satisfies Prisma.AnnouncementSelect;
++
++const toListItem = ({
++  _count,
++  postedAs,
++  author,
++  ...announcement
++}: Prisma.AnnouncementGetPayload<{
++  select: typeof listSelect;
++}>): IAnnouncementListItem => ({
++  ...announcement,
++  author: { ...author, postedAs },
++  attachmentCount: _count.attachments,
++});
++
++const list = async (
++  where: Prisma.AnnouncementWhereInput,
++  orderBy: Prisma.AnnouncementOrderByWithRelationInput,
++  query: IAnnouncementQuery,
++) => {
++  const { page, limit, skip } = calculatePagination(query);
++  const [rows, total] = await Promise.all([
++    prisma.announcement.findMany({
++      where,
++      orderBy: [orderBy, { id: "asc" }],
++      skip,
++      take: limit,
++      select: listSelect,
++    }),
++    prisma.announcement.count({ where }),
++  ]);
++
++  return {
++    data: rows.map(toListItem),
++    meta: buildPaginationMeta(total, { page, limit }),
++  };
++};
++
++/** Adds names to the steps: which post, who holds it, who decides if nobody does */
++const describeSteps = async (
++  steps: IApprovalStep[],
++): Promise<IApprovalStepDTO[]> => {
++  const ids = (key: "disciplineId" | "schoolId") =>
++    steps.map((step) => step[key]).filter((id) => id !== null);
++
++  const [disciplines, schools] = await Promise.all([
++    prisma.discipline.findMany({
++      where: { id: { in: ids("disciplineId") } },
++      select: { id: true, name: true, head: leaderSelect },
++    }),
++    prisma.school.findMany({
++      where: { id: { in: ids("schoolId") } },
++      select: { id: true, name: true, dean: leaderSelect },
++    }),
++  ]);
++
++  return steps.map(({ level, disciplineId, schoolId }) => {
++    const discipline = disciplines.find(({ id }) => id === disciplineId);
++    const school = schools.find(({ id }) => id === schoolId);
++    const dean = toLeader(school?.dean ?? null)?.name ?? null;
++
++    if (level === Authority.DISCIPLINE_HEAD) {
++      const head = toLeader(discipline?.head ?? null)?.name ?? null;
++      const next = dean ? Authority.SCHOOL_DEAN : Authority.SUPER_ADMIN;
++      return {
++        level,
++        place: discipline?.name ?? null,
++        approver: head,
++        standIn: head ? null : next,
++      };
++    }
++    if (level === Authority.SCHOOL_DEAN) {
++      return {
++        level,
++        place: school?.name ?? null,
++        approver: dean,
++        standIn: dean ? null : Authority.SUPER_ADMIN,
++      };
++    }
++    return { level, place: null, approver: null, standIn: null };
++  });
++};
++
++// ---------- Posting ----------
++
++/** Checks that the audience exists and fills in the school of a discipline */
++const resolveTarget = async (
++  payload: ITargetPayload,
++): Promise<IAnnouncementTarget> => {
++  const { scope, admissionSession, disciplineId, schoolId } = payload;
++  const target: IAnnouncementTarget = {
++    scope,
++    admissionSession: null,
++    disciplineId: null,
++    schoolId: null,
++  };
++
++  if (scope === Scope.UNIVERSITY) return target;
++
++  if (scope === Scope.SCHOOL) {
++    if (!schoolId) throw AppError.badRequest("Select a school");
++    if (!(await prisma.school.count({ where: { id: schoolId } }))) {
++      throw AppError.notFound("School not found");
++    }
++    return { ...target, schoolId };
++  }
++
++  if (disciplineId) {
++    const discipline = await prisma.discipline.findUnique({
++      where: { id: disciplineId },
++      select: { id: true, schoolId: true },
++    });
++    if (!discipline) throw AppError.notFound("Discipline not found");
++    target.disciplineId = discipline.id;
++    target.schoolId = discipline.schoolId;
++  }
++
++  if (scope === Scope.DISCIPLINE) {
++    if (!disciplineId) throw AppError.badRequest("Select a discipline");
++    return target;
++  }
++
++  if (!admissionSession) {
++    throw AppError.badRequest("Select an admission session");
++  }
++  const students = await prisma.student.count({
++    where: { admissionSession, ...(disciplineId && { disciplineId }) },
++  });
++  if (!students) {
++    throw AppError.badRequest("This admission session has no students");
++  }
++  return { ...target, admissionSession };
++};
++
++const plan = async (actor: IAnnouncementActor, payload: ITargetPayload) => {
++  const target = await resolveTarget(payload);
++  const submission = planSubmission(actor, target, {
++    staffSessionNeedsApproval: config.staff_session_announcement_needs_approval,
++  });
++  if (!submission) {
++    throw AppError.forbidden(
++      "You can only post announcements for your own discipline and school",
++    );
++  }
++  return { target, ...submission };
++};
++
++/** Before a file is accepted, and before anything else that is for authors */
++const assertCanPost = async (userId: string) => {
++  if (!canPost(await getActor(userId))) {
++    throw AppError.forbidden(
++      "You do not have permission to post announcements",
++    );
++  }
++};
++
++/** Links the files of this version and lets go of the ones that were removed */
++const saveAttachments = async (
++  tx: Tx,
++  announcementId: string,
++  authorId: string,
++  documentIds: string[],
++  imageUrls: string[],
++) => {
++  const { DOCUMENT, IMAGE } = AnnouncementAttachmentKind;
++
++  await tx.announcementAttachment.updateMany({
++    where: { announcementId },
++    data: { announcementId: null },
++  });
++
++  // Only the author's own uploads that are not in another announcement
++  const free = { uploadedById: authorId, announcementId: null };
++  const documents = await tx.announcementAttachment.updateMany({
++    where: { ...free, kind: DOCUMENT, id: { in: documentIds } },
++    data: { announcementId },
++  });
++  if (documents.count !== documentIds.length) {
++    throw AppError.badRequest(
++      "An attached file is no longer available. Remove it and add it again",
++    );
++  }
++
++  const images = await tx.announcementAttachment.updateMany({
++    where: { ...free, kind: IMAGE, fileUrl: { in: imageUrls } },
++    data: { announcementId },
++  });
++  if (images.count !== imageUrls.length) {
++    throw AppError.badRequest(
++      "An image could not be used. Add images with the Insert Images button",
++    );
++  }
++};
++
++const save = async (
++  userId: string,
++  payload: ISaveAnnouncement,
++  rejectedId?: string,
++) => {
++  const actor = await getActor(userId);
++  if (rejectedId) {
++    const own = await prisma.announcement.count({
++      where: { id: rejectedId, authorId: userId },
++    });
++    if (!own) throw AppError.notFound("Announcement not found");
++  }
++
++  const { target, postedAs, steps } = await plan(actor, payload);
++  const { content, excerpt, imageUrls } = cleanContent(payload.content);
++
++  if (!content && !payload.attachmentIds.length) {
++    throw AppError.badRequest("Write a text or attach a file");
++  }
++  if (imageUrls.length > MAX_IMAGES) {
++    throw AppError.badRequest(`At most ${MAX_IMAGES} images can be added`);
++  }
++
++  const data = {
++    ...target,
++    title: payload.title,
++    content,
++    excerpt,
++    postedAs,
++    status: steps.length ? Status.PENDING_APPROVAL : Status.PUBLISHED,
++    publishedAt: steps.length ? null : new Date(),
++  };
++
++  const saved = await prisma.$transaction(async (tx) => {
++    let announcement = { id: rejectedId ?? "", revision: 1 };
++
++    if (rejectedId) {
++      // The status is part of the update: a double click resubmits only once
++      const { count } = await tx.announcement.updateMany({
++        where: { id: rejectedId, authorId: userId, status: Status.REJECTED },
++        data: { ...data, revision: { increment: 1 } },
++      });
++      if (!count) {
++        throw AppError.conflict("Only a rejected announcement can be edited");
++      }
++      announcement = await tx.announcement.findUniqueOrThrow({
++        where: { id: rejectedId },
++        select: { id: true, revision: true },
++      });
++    } else {
++      announcement = await tx.announcement.create({
++        data: { ...data, authorId: userId },
++        select: { id: true, revision: true },
++      });
++    }
++
++    await saveAttachments(
++      tx,
++      announcement.id,
++      userId,
++      payload.attachmentIds,
++      imageUrls,
++    );
++    await tx.announcementApproval.createMany({
++      data: steps.map((step, index) => ({
++        ...step,
++        announcementId: announcement.id,
++        revision: announcement.revision,
++        step: index + 1,
++        decision: index ? Decision.WAITING : Decision.PENDING,
++      })),
++    });
++
++    return announcement;
++  });
++
++  return { id: saved.id, status: data.status };
++};
++
++const createAnnouncement = (userId: string, payload: ISaveAnnouncement) =>
++  save(userId, payload);
++
++const resubmitAnnouncement = (
++  userId: string,
++  id: string,
++  payload: ISaveAnnouncement,
++) => save(userId, payload, id);
++
++const uploadAttachment = async (userId: string, file?: Express.Multer.File) => {
++  await removeUnusedFiles(userId);
++  const { id, kind, fileUrl, fileName, fileMimeType, fileSize } =
++    await storeAnnouncementFile(userId, file);
++
++  return { id, kind, fileUrl, fileName, fileMimeType, fileSize };
++};
++
++/** What the composer offers to this user */
++const getOptions = async (userId: string) => {
++  const actor = await getActor(userId);
++  const permissions = {
++    canPost: canPost(actor),
++    canApprove: canApprove(actor),
++    /** A session of every discipline at once */
++    canPostToWholeSession: actor.isSuperAdmin,
++  };
++  if (!permissions.canPost) {
++    return { ...permissions, disciplines: [], schools: [] };
++  }
++
++  const { isSuperAdmin, staffOf, headOf, deanOf } = actor;
++  const own = [staffOf, headOf].filter((place) => place !== null);
++
++  const [disciplines, schools, sessions] = await Promise.all([
++    prisma.discipline.findMany({
++      where: isSuperAdmin
++        ? {}
++        : {
++            OR: [
++              { id: { in: own.map((place) => place.disciplineId) } },
++              ...(deanOf ? [{ schoolId: deanOf }] : []),
++            ],
++          },
++      select: { id: true, name: true },
++      orderBy: { name: "asc" },
++    }),
++    prisma.school.findMany({
++      where: isSuperAdmin
++        ? {}
++        : {
++            id: {
++              in: [
++                ...own.map((place) => place.schoolId),
++                ...(deanOf ? [deanOf] : []),
++              ],
++            },
++          },
++      select: { id: true, name: true },
++      orderBy: { name: "asc" },
++    }),
++    prisma.student.groupBy({
++      by: ["disciplineId", "admissionSession"],
++      where: { admissionSession: { not: null } },
++      orderBy: { admissionSession: "desc" },
++    }),
++  ]);
++
++  return {
++    ...permissions,
++    disciplines: disciplines.map((discipline) => ({
++      ...discipline,
++      admissionSessions: sessions
++        .filter((session) => session.disciplineId === discipline.id)
++        .map((session) => session.admissionSession as string),
++    })),
++    schools,
++  };
++};
++
++/** Who has to approve, shown before the announcement is saved */
++const getApprovalRoute = async (userId: string, payload: ITargetPayload) => {
++  const { postedAs, steps } = await plan(await getActor(userId), payload);
++  return { postedAs, steps: await describeSteps(steps) };
++};
++
++// ---------- Reading ----------
++
++const getFeed = async (userId: string, query: IAnnouncementQuery) => {
++  const actor = await getActor(userId);
++  const scope = Object.values(Scope).find((value) => value === query.scope);
++  const search = query.searchTerm?.trim();
++
++  return list(
++    {
++      AND: [
++        visibleTo(actor),
++        scope ? { scope } : {},
++        search
++          ? {
++              OR: [
++                { title: { contains: search, mode: "insensitive" } },
++                { excerpt: { contains: search, mode: "insensitive" } },
++              ],
++            }
++          : {},
++      ],
++    },
++    { publishedAt: "desc" },
++    query,
++  );
++};
++
++const getMyAnnouncements = (userId: string, query: IAnnouncementQuery) => {
++  const status = Object.values(Status).find((value) => value === query.status);
++
++  return list(
++    { authorId: userId, ...(status && { status }) },
++    { createdAt: "desc" },
++    query,
++  );
++};
++
++/** status=DECIDED: what the user approved or rejected before */
++const getApprovals = async (userId: string, query: IAnnouncementQuery) => {
++  const actor = await getActor(userId);
++
++  return query.status === "DECIDED"
++    ? list(decidedBy(actor), { updatedAt: "desc" }, query)
++    : list(waitingFor(actor), { updatedAt: "asc" }, query); // longest wait first
++};
++
++const getAnnouncement = async (
++  userId: string,
++  id: string,
++): Promise<IAnnouncementDetails> => {
++  const actor = await getActor(userId);
++  const [announcement, isInsider, isWaiting] = await Promise.all([
++    prisma.announcement.findFirst({
++      where: { AND: [{ id }, openableBy(actor)] },
++      select: {
++        ...listSelect,
++        content: true,
++        revision: true,
++        authorId: true,
++        attachments: {
++          where: { kind: AnnouncementAttachmentKind.DOCUMENT },
++          select: {
++            id: true,
++            kind: true,
++            fileName: true,
++            fileMimeType: true,
++            fileSize: true,
++          },
++          orderBy: { createdAt: "asc" },
++        },
++        approvals: {
++          include: { decidedBy: { select: { name: true } } },
++          orderBy: [{ revision: "asc" }, { step: "asc" }],
++        },
++      },
++    }),
++    prisma.announcement.count({ where: { AND: [{ id }, insiderOf(actor)] } }),
++    prisma.announcement.count({ where: { AND: [{ id }, waitingFor(actor)] } }),
++  ]);
++
++  // The same answer for "does not exist" and "not for you"
++  if (!announcement) throw AppError.notFound("Announcement not found");
++
++  const { content, revision, authorId, attachments, approvals, ...item } =
++    announcement;
++  const isAuthor = authorId === userId;
++  // Of earlier versions only the rejection still matters
++  const steps = approvals.filter(
++    (step) => step.revision === revision || step.decision === Decision.REJECTED,
++  );
++  const described = isInsider ? await describeSteps(steps) : [];
++
++  return {
++    ...toListItem(item),
++    content,
++    revision,
++    attachments,
++    approvals: isInsider
++      ? steps.map((step, index) => ({
++          ...(described[index] as IApprovalStepDTO),
++          id: step.id,
++          decision: step.decision,
++          decidedBy: step.decidedBy?.name ?? null,
++          decidedAt: step.decidedAt,
++          remarks: step.remarks,
++        }))
++      : null,
++    can: {
++      decide: isWaiting > 0,
++      edit: isAuthor && item.status === Status.REJECTED,
++      withdraw:
++        (isAuthor || actor.isSuperAdmin) && item.status !== Status.WITHDRAWN,
++    },
++  };
++};
++
++/** A file is as visible as its announcement; before saving, only to its owner */
++const getAttachment = async (userId: string, attachmentId: string) => {
++  const actor = await getActor(userId);
++  const attachment = await prisma.announcementAttachment.findFirst({
++    where: {
++      id: attachmentId,
++      OR: [
++        { announcementId: null, uploadedById: userId },
++        { announcement: openableBy(actor) },
++      ],
++    },
++  });
++  if (!attachment) throw AppError.notFound("File not found");
++  return attachment;
++};
++
++// ---------- Deciding ----------
++
++/** Decisions, resubmissions and withdrawals of one announcement run one by one */
++const lockAnnouncement = (tx: Tx, id: string) =>
++  tx.$queryRaw`SELECT "id" FROM "announcements" WHERE "id" = ${id} FOR UPDATE`;
++
++const decide = async (
++  userId: string,
++  id: string,
++  { revision, remarks }: IDecideAnnouncement,
++  isApproved: boolean,
++) => {
++  const actor = await getActor(userId);
++  if (
++    !(await prisma.announcement.count({
++      where: { AND: [{ id }, openableBy(actor)] },
++    }))
++  ) {
++    throw AppError.notFound("Announcement not found");
++  }
++
++  return prisma.$transaction(async (tx) => {
++    await lockAnnouncement(tx, id);
++
++    const announcement = await tx.announcement.findFirst({
++      where: { AND: [{ id }, waitingFor(actor)] },
++      select: {
++        revision: true,
++        approvals: {
++          where: { decision: { in: [Decision.PENDING, Decision.WAITING] } },
++          orderBy: { step: "asc" },
++        },
++      },
++    });
++    const [current, ...later] = announcement?.approvals ?? [];
++
++    if (!announcement || !current) {
++      throw AppError.conflict("This announcement is not waiting for you");
++    }
++    // Nobody may approve a text they have not seen
++    if (announcement.revision !== revision) {
++      throw AppError.conflict(
++        "The announcement was changed in the meantime. Read it again first",
++      );
++    }
++
++    const decision = {
++      decidedById: userId,
++      decidedAt: new Date(),
++      remarks: remarks || null,
++    };
++
++    if (!isApproved) {
++      await tx.announcementApproval.update({
++        where: { id: current.id },
++        data: { ...decision, decision: Decision.REJECTED },
++      });
++      await tx.announcementApproval.updateMany({
++        where: { id: { in: later.map((step) => step.id) } },
++        data: { decision: Decision.SKIPPED },
++      });
++      await tx.announcement.update({
++        where: { id },
++        data: { status: Status.REJECTED },
++      });
++      return { id, status: Status.REJECTED };
++    }
++
++    // A super admin who stands in for a dean is not asked a second time
++    const authority = decidesAs(actor, current);
++    const next = later.find((step) => !outranks(authority, step.level));
++    const covered = later.filter((step) => !next || step.step < next.step);
++
++    await tx.announcementApproval.updateMany({
++      where: { id: { in: [current, ...covered].map((step) => step.id) } },
++      data: { ...decision, decision: Decision.APPROVED },
++    });
++
++    if (next) {
++      await tx.announcementApproval.update({
++        where: { id: next.id },
++        data: { decision: Decision.PENDING },
++      });
++      // Also moves updatedAt, which orders the queue of the next approver
++      await tx.announcement.update({
++        where: { id },
++        data: { updatedAt: new Date() },
++      });
++      return { id, status: Status.PENDING_APPROVAL };
++    }
++
++    await tx.announcement.update({
++      where: { id },
++      data: { status: Status.PUBLISHED, publishedAt: new Date() },
++    });
++    return { id, status: Status.PUBLISHED };
++  });
++};
++
++const approveAnnouncement = (
++  userId: string,
++  id: string,
++  payload: IDecideAnnouncement,
++) => decide(userId, id, payload, true);
++
++const rejectAnnouncement = (
++  userId: string,
++  id: string,
++  payload: IDecideAnnouncement,
++) => decide(userId, id, payload, false);
++
++/** The author, or the super admin. It leaves every feed and stays on record. */
++const withdrawAnnouncement = async (userId: string, id: string) => {
++  const { isSuperAdmin } = await getActor(userId);
++  const where = { id, ...(!isSuperAdmin && { authorId: userId }) };
++
++  if (!(await prisma.announcement.count({ where }))) {
++    throw AppError.notFound("Announcement not found");
++  }
++
++  return prisma.$transaction(async (tx) => {
++    await lockAnnouncement(tx, id);
++
++    const { count } = await tx.announcement.updateMany({
++      where: { ...where, status: { not: Status.WITHDRAWN } },
++      data: { status: Status.WITHDRAWN },
++    });
++    if (!count) {
++      throw AppError.conflict("This announcement was already withdrawn");
++    }
++    await tx.announcementApproval.updateMany({
++      where: {
++        announcementId: id,
++        decision: { in: [Decision.PENDING, Decision.WAITING] },
++      },
++      data: { decision: Decision.SKIPPED },
++    });
++    return { id, status: Status.WITHDRAWN };
++  });
++};
++
++export const announcementServices = {
++  assertCanPost,
++  createAnnouncement,
++  resubmitAnnouncement,
++  uploadAttachment,
++  getOptions,
++  getApprovalRoute,
++  getFeed,
++  getMyAnnouncements,
++  getApprovals,
++  getAnnouncement,
++  getAttachment,
++  approveAnnouncement,
++  rejectAnnouncement,
++  withdrawAnnouncement,
++};
+diff --git a/src/modules/announcement/announcement.upload.ts b/src/modules/announcement/announcement.upload.ts
+new file mode 100644
+index 0000000..0903466
+--- /dev/null
++++ b/src/modules/announcement/announcement.upload.ts
+@@ -0,0 +1,152 @@
++import multer, { MulterError } from "multer";
++import { randomUUID } from "crypto";
++import { NextFunction, Request, Response } from "express";
++import { AnnouncementAttachmentKind } from "../../../generated/prisma/client";
++import AppError from "../../errors/AppError";
++import { cloudinary } from "../../lib/cloudinary";
++import { prisma } from "../../lib/prisma";
++import {
++  CHAT_FILE_RULES,
++  ChatFileRule,
++  getExtension,
++  sanitizeFileName,
++} from "../courseChat/chat.upload.rules";
++import { uploadBuffer } from "../courseChat/courseChat.upload";
++
++// Keep in sync with frontend/lib/announcement.upload.ts.
++// Vercel refuses requests and responses above 4.5 MB, so this stays below it.
++const MAX_FILE_SIZE = 4 * 1024 * 1024;
++const TOO_LARGE = "File is too large. Maximum size is 4 MB";
++
++const { pdf, doc, docx, png, jpg, jpeg, webp } = CHAT_FILE_RULES as Record<
++  string,
++  ChatFileRule
++>;
++
++const FILE_RULES: Record<string, ChatFileRule | undefined> = {
++  pdf,
++  doc,
++  // Every Office file is a zip; only a Word file has a "word" folder in it
++  docx: docx && {
++    ...docx,
++    magic: (b) => docx.magic(b) && b.includes("word/"),
++  },
++  png,
++  jpg,
++  jpeg,
++  webp,
++};
++
++const parser = multer({
++  storage: multer.memoryStorage(),
++  limits: { fileSize: MAX_FILE_SIZE, files: 1, fields: 2 },
++  fileFilter: (_req, file, cb) => {
++    // Busboy hands us latin1; restore UTF-8 names (e.g. Bangla).
++    file.originalname = Buffer.from(file.originalname, "latin1").toString(
++      "utf8",
++    );
++    const rule = FILE_RULES[getExtension(file.originalname)];
++    if (!rule) {
++      return cb(
++        AppError.badRequest(
++          "Only PDF, DOC, DOCX, PNG, JPG and WebP files are allowed",
++        ),
++      );
++    }
++    if (!rule.mimes.includes(file.mimetype.toLowerCase())) {
++      return cb(
++        AppError.badRequest("File content type does not match its extension"),
++      );
++    }
++    cb(null, true);
++  },
++}).single("file");
++
++/** Use it after auth() and the permission check */
++export const parseAnnouncementFile = (
++  req: Request,
++  res: Response,
++  next: NextFunction,
++) => {
++  parser(req, res, (err: unknown) => {
++    if (err instanceof MulterError && err.code === "LIMIT_FILE_SIZE") {
++      return next(AppError.badRequest(TOO_LARGE));
++    }
++    next(err);
++  });
++};
++
++/** Checks the content of the file, not only its name, and stores it */
++export const storeAnnouncementFile = async (
++  uploadedById: string,
++  file?: Express.Multer.File,
++) => {
++  if (!file) throw AppError.badRequest("No file uploaded (field name: file)");
++
++  const fileName = sanitizeFileName(file.originalname);
++  const extension = getExtension(fileName);
++  const rule = FILE_RULES[extension];
++  if (!rule?.magic(file.buffer)) {
++    throw AppError.badRequest("File content does not match its type");
++  }
++
++  const id = randomUUID();
++  const stored = await uploadBuffer(file.buffer, {
++    resource_type: rule.resourceType,
++    folder: "university/announcements",
++    // raw files keep their extension in the public_id
++    public_id: rule.resourceType === "raw" ? `${id}.${extension}` : id,
++    use_filename: false,
++    overwrite: false,
++  });
++
++  return prisma.announcementAttachment.create({
++    data: {
++      uploadedById,
++      kind:
++        rule.resourceType === "image"
++          ? AnnouncementAttachmentKind.IMAGE
++          : AnnouncementAttachmentKind.DOCUMENT,
++      fileUrl: stored.secure_url,
++      filePublicId: stored.public_id,
++      fileName,
++      fileMimeType: rule.mimes[0] as string,
++      fileSize: stored.bytes ?? file.size,
++    },
++  });
++};
++
++export const resourceTypeOf = (kind: AnnouncementAttachmentKind) =>
++  kind === AnnouncementAttachmentKind.IMAGE ? "image" : "raw";
++
++/**
++ * Deletes what the user uploaded more than a day ago without saving it in an
++ * announcement. Runs with their next upload; a failure must not stop that one.
++ */
++export const removeUnusedFiles = async (uploadedById: string) => {
++  try {
++    const unused = await prisma.announcementAttachment.findMany({
++      where: {
++        uploadedById,
++        announcementId: null,
++        createdAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
++      },
++      take: 10,
++    });
++
++    await Promise.all(
++      unused.map(async ({ id, kind, filePublicId }) => {
++        const { count } = await prisma.announcementAttachment.deleteMany({
++          where: { id, announcementId: null },
++        });
++        if (!count) return; // saved in an announcement just now
++
++        await cloudinary.uploader.destroy(filePublicId, {
++          resource_type: resourceTypeOf(kind),
++        });
++      }),
++    );
++  } catch (error) {
++    console.error("Unused announcement files were not removed:", error);
++  }
++};
+diff --git a/src/modules/announcement/announcement.validation.ts b/src/modules/announcement/announcement.validation.ts
+new file mode 100644
+index 0000000..05937b2
+--- /dev/null
++++ b/src/modules/announcement/announcement.validation.ts
+@@ -0,0 +1,45 @@
++import { z } from "zod";
++import { AnnouncementScope } from "../../../generated/prisma/client";
++
++const targetShape = {
++  scope: z.enum(AnnouncementScope, "Select who the announcement is for"),
++  admissionSession: z.string("Invalid admission session").trim().optional(),
++  disciplineId: z.string("Invalid discipline").trim().optional(),
++  schoolId: z.string("Invalid school").trim().optional(),
++};
++
++const targetValidationSchema = z.object(targetShape);
++
++const saveAnnouncementValidationSchema = z.object({
++  ...targetShape,
++  title: z
++    .string("Title is required")
++    .trim()
++    .min(3, "Title must be at least 3 characters")
++    .max(200, "Title cannot exceed 200 characters"),
++  // express.json() accepts 100 KB, and a Bangla letter takes 3 bytes
++  content: z
++    .string("Content must be text")
++    .max(30_000, "The text is too long. Attach it as a file instead")
++    .default(""),
++  attachmentIds: z
++    .array(z.string("Invalid file"))
++    .max(10, "At most 10 files can be attached")
++    .default([])
++    .transform((ids) => [...new Set(ids)]),
++});
++
++const decideValidationSchema = z.object({
++  revision: z.number("Open the announcement before you decide").int().min(1),
++  remarks: z
++    .string("Reason must be text")
++    .trim()
++    .max(500, "Reason cannot exceed 500 characters")
++    .optional(),
++});
++
++export const announcementValidators = {
++  targetValidationSchema,
++  saveAnnouncementValidationSchema,
++  decideValidationSchema,
++};
+diff --git a/src/modules/courseChat/courseChat.upload.ts b/src/modules/courseChat/courseChat.upload.ts
+index 82c26c3..1293f14 100644
+--- a/src/modules/courseChat/courseChat.upload.ts
++++ b/src/modules/courseChat/courseChat.upload.ts
+@@ -69,7 +69,7 @@ export const parseChatFile = (
+   });
+ };
+ 
+-const uploadBuffer = (
++export const uploadBuffer = (
+   buffer: Buffer,
+   options: Record<string, unknown>,
+ ): Promise<{ secure_url: string; public_id: string; bytes: number }> =>
+@@ -122,8 +122,50 @@ export const uploadChatFile = async (
+ };
+ 
+ /**
+- * Streams an attachment through the backend using signed Cloudinary API access.
++ * Streams a stored file through the backend using signed Cloudinary API access.
+  * Needed because Cloudinary blocks PUBLIC delivery of PDF/ZIP/Office files on untrusted accounts.
++ * Check BEFORE calling it that the requester may have the file.
++ */
++export const sendStoredFile = async (
++  res: Response,
++  next: NextFunction,
++  file: {
++    publicId: string;
++    resourceType: string;
++    name: string;
++    mimeType: string;
++  },
++) => {
++  const signedUrl = cloudinary.utils.private_download_url(file.publicId, "", {
++    resource_type: file.resourceType,
++    type: "upload",
++    attachment: true,
++    expires_at: Math.floor(Date.now() / 1000) + 300,
++  });
++
++  const upstream = await fetch(signedUrl);
++  if (!upstream.ok || !upstream.body) {
++    throw AppError.badRequest(
++      `Storage refused the download (${upstream.status})`,
++    );
++  }
++
++  res.setHeader("Content-Type", file.mimeType);
++  res.setHeader(
++    "Content-Disposition",
++    `attachment; filename="${file.name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
++  );
++  res.setHeader("X-Content-Type-Options", "nosniff");
++  res.setHeader("Cache-Control", "private, no-store");
++  const length = upstream.headers.get("content-length");
++  if (length) res.setHeader("Content-Length", length);
++
++  Readable.fromWeb(upstream.body as never)
++    .on("error", next)
++    .pipe(res);
++};
++
++/**
+  * Group membership is checked first, so only members of the chat can download.
+  */
+ export const downloadChatFile = async (
+@@ -152,42 +194,12 @@ export const downloadChatFile = async (
+     // Throws if the requester is not an active member of the group.
+     await chatServices.getMembership(message.chatGroupId, req.user.id);
+ 
+-    const resourceType = message.fileResourceType ?? "raw";
+-    const signedUrl = cloudinary.utils.private_download_url(
+-      message.filePublicId,
+-      "",
+-      {
+-        resource_type: resourceType,
+-        type: "upload",
+-        attachment: true,
+-        expires_at: Math.floor(Date.now() / 1000) + 300,
+-      },
+-    );
+-
+-    const upstream = await fetch(signedUrl);
+-    if (!upstream.ok || !upstream.body) {
+-      throw AppError.badRequest(
+-        `Storage refused the download (${upstream.status})`,
+-      );
+-    }
+-
+-    const name = message.fileName ?? "file";
+-    res.setHeader(
+-      "Content-Type",
+-      message.fileMimeType ?? "application/octet-stream",
+-    );
+-    res.setHeader(
+-      "Content-Disposition",
+-      `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+-    );
+-    res.setHeader("X-Content-Type-Options", "nosniff");
+-    res.setHeader("Cache-Control", "private, no-store");
+-    const length = upstream.headers.get("content-length");
+-    if (length) res.setHeader("Content-Length", length);
+-
+-    Readable.fromWeb(upstream.body as never)
+-      .on("error", next)
+-      .pipe(res);
++    await sendStoredFile(res, next, {
++      publicId: message.filePublicId,
++      resourceType: message.fileResourceType ?? "raw",
++      name: message.fileName ?? "file",
++      mimeType: message.fileMimeType ?? "application/octet-stream",
++    });
+   } catch (error) {
+     next(error);
+   }
+diff --git a/src/utils/leadership.ts b/src/utils/leadership.ts
+index a4d9904..fd3e5ed 100644
+--- a/src/utils/leadership.ts
++++ b/src/utils/leadership.ts
+@@ -33,6 +33,16 @@ export const leaderSelect = {
+   },
+ } satisfies Prisma.UserDefaultArgs;
+ 
++/** The same rule as toLeader() below, for a query. Keep the two in step. */
++export const activeLeaderWhere = {
++  status: UserStatus.ACTIVE,
++  teacher: {
++    employmentStatus: {
++      notIn: [EmploymentStatus.RESIGNED, EmploymentStatus.TERMINATED],
++    },
++  },
++} satisfies Prisma.UserWhereInput;
++
+ type LeaderRow = Prisma.UserGetPayload<typeof leaderSelect>;
+ 
+ /** Someone who left the university no longer holds the post: null = vacant */

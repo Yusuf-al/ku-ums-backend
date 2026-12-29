@@ -1,0 +1,37 @@
+model Announcement {
+  id      String @id @default(uuid())
+  title   String @db.VarChar(200)
+  content String @db.Text // sanitized HTML, empty when only files are posted
+  excerpt String @db.VarChar(300) // plain text for lists
+
+  // The audience. Which of the three are set depends on the scope:
+  // ADMISSION_SESSION: session, plus discipline and school (both null = every
+  // discipline); DISCIPLINE: discipline and school; SCHOOL: school
+  scope            AnnouncementScope
+  admissionSession String?           @db.VarChar(40)
+  disciplineId     String?
+  schoolId         String?
+
+  status   AnnouncementStatus
+  revision Int                @default(1) // +1 on every resubmission
+  postedAs AnnouncementAuthority
+  authorId String
+
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  author     User        @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  discipline Discipline? @relation(fields: [disciplineId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  school     School?     @relation(fields: [schoolId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  approvals   AnnouncementApproval[]
+  attachments AnnouncementAttachment[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status, scope, publishedAt])
+  @@index([authorId, status])
+  @@index([disciplineId, status])
+  @@index([schoolId, status])
+  @@map("announcements")
+}

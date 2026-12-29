@@ -28,6 +28,10 @@ model User {
 
   disciplineAsHead Discipline? @relation("DisciplineHead")
 
+  announcements           Announcement[]           @relation("AnnouncementAuthor")
+  announcementDecisions   AnnouncementApproval[]   @relation("AnnouncementApprover")
+  announcementAttachments AnnouncementAttachment[]
+
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 

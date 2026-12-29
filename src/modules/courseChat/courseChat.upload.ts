@@ -69,7 +69,7 @@ export const parseChatFile = (
   });
 };
 
-const uploadBuffer = (
+export const uploadBuffer = (
   buffer: Buffer,
   options: Record<string, unknown>,
 ): Promise<{ secure_url: string; public_id: string; bytes: number }> =>
@@ -122,8 +122,50 @@ export const uploadChatFile = async (
 };
 
 /**
- * Streams an attachment through the backend using signed Cloudinary API access.
+ * Streams a stored file through the backend using signed Cloudinary API access.
  * Needed because Cloudinary blocks PUBLIC delivery of PDF/ZIP/Office files on untrusted accounts.
+ * Check BEFORE calling it that the requester may have the file.
+ */
+export const sendStoredFile = async (
+  res: Response,
+  next: NextFunction,
+  file: {
+    publicId: string;
+    resourceType: string;
+    name: string;
+    mimeType: string;
+  },
+) => {
+  const signedUrl = cloudinary.utils.private_download_url(file.publicId, "", {
+    resource_type: file.resourceType,
+    type: "upload",
+    attachment: true,
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+  });
+
+  const upstream = await fetch(signedUrl);
+  if (!upstream.ok || !upstream.body) {
+    throw AppError.badRequest(
+      `Storage refused the download (${upstream.status})`,
+    );
+  }
+
+  res.setHeader("Content-Type", file.mimeType);
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${file.name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+  );
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "private, no-store");
+  const length = upstream.headers.get("content-length");
+  if (length) res.setHeader("Content-Length", length);
+
+  Readable.fromWeb(upstream.body as never)
+    .on("error", next)
+    .pipe(res);
+};
+
+/**
  * Group membership is checked first, so only members of the chat can download.
  */
 export const downloadChatFile = async (
@@ -152,42 +194,12 @@ export const downloadChatFile = async (
     // Throws if the requester is not an active member of the group.
     await chatServices.getMembership(message.chatGroupId, req.user.id);
 
-    const resourceType = message.fileResourceType ?? "raw";
-    const signedUrl = cloudinary.utils.private_download_url(
-      message.filePublicId,
-      "",
-      {
-        resource_type: resourceType,
-        type: "upload",
-        attachment: true,
-        expires_at: Math.floor(Date.now() / 1000) + 300,
-      },
-    );
-
-    const upstream = await fetch(signedUrl);
-    if (!upstream.ok || !upstream.body) {
-      throw AppError.badRequest(
-        `Storage refused the download (${upstream.status})`,
-      );
-    }
-
-    const name = message.fileName ?? "file";
-    res.setHeader(
-      "Content-Type",
-      message.fileMimeType ?? "application/octet-stream",
-    );
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(name)}`,
-    );
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Cache-Control", "private, no-store");
-    const length = upstream.headers.get("content-length");
-    if (length) res.setHeader("Content-Length", length);
-
-    Readable.fromWeb(upstream.body as never)
-      .on("error", next)
-      .pipe(res);
+    await sendStoredFile(res, next, {
+      publicId: message.filePublicId,
+      resourceType: message.fileResourceType ?? "raw",
+      name: message.fileName ?? "file",
+      mimeType: message.fileMimeType ?? "application/octet-stream",
+    });
   } catch (error) {
     next(error);
   }
