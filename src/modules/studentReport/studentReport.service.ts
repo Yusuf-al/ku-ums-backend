@@ -42,7 +42,7 @@ import {
 const DEFAULT_LIMIT = 20;
 
 /** Completing a term makes it no longer current, which also empties the report */
-const activeTerm = {
+export const activeTerm = {
   isCurrent: true,
   completedAt: null,
   status: { in: ACTIVE_TERM_STATUSES },

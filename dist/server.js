@@ -24569,6 +24569,11 @@ var CourseStatus = {
   INACTIVE: "INACTIVE",
   ARCHIVED: "ARCHIVED"
 };
+var OrganizationStatus = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  ARCHIVED: "ARCHIVED"
+};
 var OfferedCourseStatus = {
   PLANNED: "PLANNED",
   OPEN: "OPEN",
@@ -46297,6 +46302,268 @@ busRoutes.post(
 );
 var bus_routes_default = busRoutes;
 
+// src/modules/dashboard/dashboard.routes.ts
+import { Router as Router26 } from "express";
+
+// src/modules/dashboard/dashboard.controller.ts
+import httpStatus30 from "http-status";
+
+// src/modules/dashboard/dashboard.service.ts
+var GPA_TERMS = 8;
+var activeUser = { user: { is: { status: UserStatus.ACTIVE } } };
+var getActiveTerm = () => prisma.academicTerm.findFirst({
+  where: activeTerm,
+  select: {
+    id: true,
+    name: true,
+    academicSession: true,
+    resultsPublishedAt: true
+  }
+});
+var toTerm = (term) => term && {
+  id: term.id,
+  name: term.name,
+  academicSession: term.academicSession
+};
+var countOfferedCourses = (termId, disciplineId) => termId ? prisma.offeredCourse.count({
+  where: {
+    termId,
+    status: { not: "CANCELLED" },
+    ...disciplineId && { disciplineId }
+  }
+}) : 0;
+var countResultsToReview = async (term, staff) => {
+  if (!term || term.resultsPublishedAt) return 0;
+  const { summary } = await resultReviewService.getDisciplineReview(
+    staff,
+    term.id
+  );
+  return summary.READY;
+};
+var getStaffDashboard = async (userId, disciplineId) => {
+  const term = await getActiveTerm();
+  const ofDiscipline = { disciplineId, ...activeUser };
+  const [
+    discipline,
+    teachers,
+    students,
+    offeredCourses,
+    pendingRegistrations,
+    openChangeRequests,
+    resultsToReview,
+    report
+  ] = await Promise.all([
+    prisma.discipline.findUnique({
+      where: { id: disciplineId },
+      select: { name: true }
+    }),
+    prisma.teacher.count({ where: ofDiscipline }),
+    prisma.student.count({ where: ofDiscipline }),
+    countOfferedCourses(term?.id, disciplineId),
+    prisma.studentTermRegistration.count({
+      where: {
+        status: TermRegistrationStatus.PENDING,
+        student: { disciplineId }
+      }
+    }),
+    // Approved = the owner still waits for staff to make the change
+    prisma.profileChangeRequest.count({
+      where: {
+        status: {
+          in: [
+            ProfileChangeRequestStatus.PENDING,
+            ProfileChangeRequestStatus.APPROVED
+          ]
+        },
+        user: {
+          OR: [{ student: { disciplineId } }, { teacher: { disciplineId } }]
+        }
+      }
+    }),
+    countResultsToReview(term, { userId, role: UserRole.STAFF, disciplineId }),
+    // The same numbers as on the Attendance Reports page
+    studentReportService.getStudentReport(disciplineId, { limit: "1" })
+  ]);
+  if (!discipline) throw AppError_default.notFound("Discipline not found");
+  const { AT_RISK, WATCH, ON_TRACK, NO_DATA, LOW_ATTENDANCE } = report.statusCounts;
+  return {
+    discipline,
+    term: toTerm(term),
+    totals: { teachers, students, offeredCourses, pendingRegistrations },
+    attention: {
+      lowAttendance: LOW_ATTENDANCE,
+      openChangeRequests,
+      resultsToReview
+    },
+    studentStatus: { AT_RISK, WATCH, ON_TRACK, NO_DATA }
+  };
+};
+var getStudentsByDiscipline = async () => {
+  const disciplines = await prisma.discipline.findMany({
+    where: { status: OrganizationStatus.ACTIVE },
+    select: {
+      id: true,
+      name: true,
+      _count: { select: { students: { where: activeUser } } }
+    }
+  });
+  return disciplines.map(({ _count, ...discipline }) => ({
+    ...discipline,
+    students: _count.students
+  })).sort((a3, b2) => b2.students - a3.students || a3.name.localeCompare(b2.name));
+};
+var getRegistrations = async (termId) => {
+  const counts = { PENDING: 0, APPROVED: 0, REJECTED: 0 };
+  if (!termId) return counts;
+  const groups = await prisma.studentTermRegistration.groupBy({
+    by: ["status"],
+    where: { academicTermId: termId },
+    _count: { _all: true }
+  });
+  for (const { status, _count } of groups) {
+    if (status in counts) counts[status] = _count._all;
+  }
+  return counts;
+};
+var getAttendanceByDiscipline = async (termId) => {
+  if (!termId) return [];
+  return prisma.$queryRaw`
+    SELECT d."id", d."name",
+      ROUND(100.0 * COUNT(*) FILTER (WHERE a."status" = 'PRESENT') / COUNT(*), 1)::float8
+        AS "percentage"
+    FROM "student_attendances" a
+    JOIN "class_sessions" s ON s."id" = a."classSessionId"
+    JOIN "class_schedules" cs ON cs."id" = s."classScheduleId"
+    JOIN "offered_courses" o ON o."id" = cs."offeredCourseId"
+    JOIN "students" st ON st."id" = a."studentId"
+    JOIN "disciplines" d ON d."id" = st."disciplineId"
+    WHERE o."termId" = ${termId}
+      AND a."status" IN ('PRESENT', 'ABSENT')
+    GROUP BY d."id", d."name"
+    ORDER BY "percentage" DESC, d."name"`;
+};
+var getGpaByTerm = async () => {
+  const groups = await prisma.studentTermEnrollment.groupBy({
+    by: ["termId"],
+    where: { resultPublishedAt: { not: null }, termGpa: { not: null } },
+    _avg: { termGpa: true },
+    _count: { _all: true }
+  });
+  const terms = await prisma.academicTerm.findMany({
+    where: { id: { in: groups.map((group) => group.termId) } },
+    orderBy: { startDate: "desc" },
+    take: GPA_TERMS,
+    select: { id: true, name: true, academicSession: true }
+  });
+  const groupOf = new Map(groups.map((group) => [group.termId, group]));
+  return terms.reverse().map(({ id: id2, name, academicSession }) => {
+    const group = groupOf.get(id2);
+    return {
+      termId: id2,
+      name,
+      academicSession,
+      averageGpa: Number(group?._avg.termGpa?.toDecimalPlaces(2) ?? 0),
+      students: group?._count._all ?? 0
+    };
+  });
+};
+var getResultSubmissions = async (term) => {
+  if (!term || term.resultsPublishedAt) return { waiting: 0, total: 0 };
+  const disciplines = await getDisciplineProgress(prisma, term.id);
+  return {
+    waiting: disciplines.filter(
+      (d3) => d3.status !== DisciplineResultStatus.SUBMITTED
+    ).length,
+    total: disciplines.length
+  };
+};
+var getSuperAdminDashboard = async (userId) => {
+  const [term, actor] = await Promise.all([getActiveTerm(), getActor(userId)]);
+  const [
+    students,
+    teachers,
+    staff,
+    offeredCourses,
+    studentsByDiscipline,
+    registrations,
+    attendanceByDiscipline,
+    gpaByTerm,
+    announcements,
+    resultSubmissions,
+    busPhones
+  ] = await Promise.all([
+    prisma.student.count({ where: activeUser }),
+    prisma.teacher.count({ where: activeUser }),
+    prisma.staffProfile.count({ where: activeUser }),
+    countOfferedCourses(term?.id),
+    getStudentsByDiscipline(),
+    getRegistrations(term?.id),
+    getAttendanceByDiscipline(term?.id),
+    getGpaByTerm(),
+    // The same announcements as on the Approvals tab
+    prisma.announcement.count({ where: waitingFor(actor) }),
+    getResultSubmissions(term),
+    prisma.bus.count({
+      where: { deviceStatus: BusDeviceStatus.PENDING_APPROVAL }
+    })
+  ]);
+  return {
+    term: toTerm(term),
+    totals: { students, teachers, staff, offeredCourses },
+    studentsByDiscipline,
+    registrations,
+    attendanceByDiscipline,
+    gpaByTerm,
+    waiting: { announcements, resultSubmissions, busPhones }
+  };
+};
+var dashboardService = { getStaffDashboard, getSuperAdminDashboard };
+
+// src/modules/dashboard/dashboard.controller.ts
+var getStaffDashboard2 = catchAsync(
+  async (req, res, next) => {
+    const result = await dashboardService.getStaffDashboard(
+      req.user.id,
+      requireDiscipline(req.user)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus30.OK,
+      message: "Dashboard retrieved successfully",
+      data: result
+    });
+  }
+);
+var getSuperAdminDashboard2 = catchAsync(
+  async (req, res, next) => {
+    const result = await dashboardService.getSuperAdminDashboard(req.user.id);
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus30.OK,
+      message: "Dashboard retrieved successfully",
+      data: result
+    });
+  }
+);
+var dashboardController = {
+  getStaffDashboard: getStaffDashboard2,
+  getSuperAdminDashboard: getSuperAdminDashboard2
+};
+
+// src/modules/dashboard/dashboard.routes.ts
+var dashboardRoutes = Router26();
+dashboardRoutes.get(
+  "/staff",
+  auth([UserRole.STAFF]),
+  dashboardController.getStaffDashboard
+);
+dashboardRoutes.get(
+  "/super-admin",
+  auth([UserRole.SUPER_ADMIN]),
+  dashboardController.getSuperAdminDashboard
+);
+var dashboard_routes_default = dashboardRoutes;
+
 // src/app.ts
 var app = express();
 app.use(express.json());
@@ -46345,6 +46612,7 @@ app.use("/api/v1/announcement", announcement_routes_default);
 app.use("/api/v1/notification", notification_routes_default);
 app.use("/api/v1/student-report", studentReport_routes_default);
 app.use("/api/v1/bus", bus_routes_default);
+app.use("/api/v1/dashboard", dashboard_routes_default);
 app.use((req, res) => {
   sendResponse(res, {
     statusCode: 404,
