@@ -151,7 +151,15 @@ const getUserData = async (userId: string) => {
           },
         },
       },
-      teacher: true,
+      teacher: {
+        include: {
+          discipline: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
     },
     omit: {
       passwordHash: true,

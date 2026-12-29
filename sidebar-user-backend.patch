@@ -1,0 +1,21 @@
+diff --git a/src/modules/users/user.service.ts b/src/modules/users/user.service.ts
+index e15924b..fc3e98e 100644
+--- a/src/modules/users/user.service.ts
++++ b/src/modules/users/user.service.ts
+@@ -151,7 +151,15 @@ const getUserData = async (userId: string) => {
+           },
+         },
+       },
+-      teacher: true,
++      teacher: {
++        include: {
++          discipline: {
++            select: {
++              name: true,
++            },
++          },
++        },
++      },
+     },
+     omit: {
+       passwordHash: true,

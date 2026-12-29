@@ -25619,7 +25619,15 @@ var getUserData = async (userId) => {
           }
         }
       },
-      teacher: true
+      teacher: {
+        include: {
+          discipline: {
+            select: {
+              name: true
+            }
+          }
+        }
+      }
     },
     omit: {
       passwordHash: true,
