@@ -98,7 +98,7 @@ const changePassword = async (
     include: userInclude,
   });
 
-  disconnectUser(userId);
+  await disconnectUser(userId);
 
   return makeAuthTokens(updated);
 };

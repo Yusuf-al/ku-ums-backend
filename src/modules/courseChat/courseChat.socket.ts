@@ -1,4 +1,5 @@
-import { Socket, Server } from "socket.io";
+import type { Socket, Server } from "socket.io";
+import { emitToRooms, emitToUsers } from "../../socket/socket.emitter";
 import { chatServices } from "./courseChat.service";
 import { createMessageSchema } from "./courseChat.validation";
 import { markGroupRead, notifyUnread } from "./courseChat.unread";
@@ -17,7 +18,7 @@ const emitError = (socket: Socket, event: string, message: string) => {
   });
 };
 
-export const registerCourseChatEvents = (io: Server, socket: Socket) => {
+export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   const user = socket.data.user as SocketUser;
 
   // Join an authorized course chat room.
@@ -62,6 +63,7 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           type: payload?.type,
           replyToMessageId: payload?.replyToMessageId ?? null,
           attachment: payload?.attachment ?? null,
+          clientId: payload?.clientId,
         });
 
         if (!parsed.success) {
@@ -74,8 +76,12 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           parsed.data,
         );
 
-        io.to(`chat:${payload.groupId}`).emit("message:new", savedMessage);
-        void notifyUnread(io, payload.groupId, user.id);
+        void emitToRooms(
+          [`chat:${payload.groupId}`],
+          "message:new",
+          savedMessage,
+        );
+        void notifyUnread(payload.groupId, user.id);
 
         callback?.({
           success: true,
@@ -110,7 +116,8 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           { content: payload.content },
         );
 
-        io.to(`chat:${updatedMessage.chatGroupId}`).emit(
+        void emitToRooms(
+          [`chat:${updatedMessage.chatGroupId}`],
           "message:updated",
           updatedMessage,
         );
@@ -144,12 +151,13 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
           user.id,
         );
 
-        io.to(`chat:${deletedMessage.chatGroupId}`).emit(
+        void emitToRooms(
+          [`chat:${deletedMessage.chatGroupId}`],
           "message:deleted",
           deletedMessage,
         );
 
-        void notifyUnread(io, deletedMessage.chatGroupId);
+        void notifyUnread(deletedMessage.chatGroupId);
 
         callback?.({
           success: true,
@@ -182,13 +190,18 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
         );
 
         // Notify other members of the group.
-        socket.to(`chat:${payload.groupId}`).emit("message:read:updated", {
-          userId: user.id,
-          receipts,
-        });
+        void emitToRooms(
+          [`chat:${payload.groupId}`],
+          "message:read:updated",
+          {
+            userId: user.id,
+            receipts,
+          },
+          socket,
+        );
 
         // Keep this user's other tabs and devices in step
-        io.to(`user:${user.id}`).emit("chat:unread", {
+        void emitToUsers([user.id], "chat:unread", {
           groupId: payload.groupId,
         });
 
@@ -216,11 +229,16 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
         const receipts = await markGroupRead(payload.groupId, user.id);
 
         if (receipts.length) {
-          socket.to(`chat:${payload.groupId}`).emit("message:read:updated", {
-            userId: user.id,
-            receipts,
-          });
-          io.to(`user:${user.id}`).emit("chat:unread", {
+          void emitToRooms(
+            [`chat:${payload.groupId}`],
+            "message:read:updated",
+            {
+              userId: user.id,
+              receipts,
+            },
+            socket,
+          );
+          void emitToUsers([user.id], "chat:unread", {
             groupId: payload.groupId,
           });
         }
@@ -243,10 +261,15 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
 
-      socket.to(`chat:${payload.groupId}`).emit("typing:start", {
-        userId: user.id,
-        groupId: payload.groupId,
-      });
+      void emitToRooms(
+        [`chat:${payload.groupId}`],
+        "typing:start",
+        {
+          userId: user.id,
+          groupId: payload.groupId,
+        },
+        socket,
+      );
     } catch {
       emitError(socket, "typing:start", "You are not a member of this group");
     }
@@ -256,10 +279,15 @@ export const registerCourseChatEvents = (io: Server, socket: Socket) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
 
-      socket.to(`chat:${payload.groupId}`).emit("typing:stop", {
-        userId: user.id,
-        groupId: payload.groupId,
-      });
+      void emitToRooms(
+        [`chat:${payload.groupId}`],
+        "typing:stop",
+        {
+          userId: user.id,
+          groupId: payload.groupId,
+        },
+        socket,
+      );
     } catch {
       // Ignore unauthorized typing-stop events.
     }

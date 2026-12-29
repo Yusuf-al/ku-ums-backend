@@ -31,4 +31,4 @@ export const toLivePayload = (bus: LiveFields) => ({
 
 /** Sharing was started or stopped, or the position changed. Only after the write has committed */
 export const announceBusLive = (bus: LiveFields, event: "bus:location" | "bus:status") =>
-  emitToRooms([BUS_ROOM(bus.id), ALL_BUSES_ROOM], event, toLivePayload(bus));
+  void emitToRooms([BUS_ROOM(bus.id), ALL_BUSES_ROOM], event, toLivePayload(bus));

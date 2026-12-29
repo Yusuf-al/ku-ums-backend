@@ -18,7 +18,12 @@ import {
   updateMemberPermissionSchema,
   updateMessageSchema,
 } from "./courseChat.validation";
-import { getUnreadCounts, markGroupRead } from "./courseChat.unread";
+import {
+  getUnreadCounts,
+  markGroupRead,
+  notifyUnread,
+} from "./courseChat.unread";
+import { emitToRooms, emitToUsers } from "../../socket/socket.emitter";
 
 const createChatGroupIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -101,6 +106,12 @@ const createMessage = catchAsync(
       payload,
     );
 
+    // Sent over REST: the open rooms must hear about it too
+    await Promise.all([
+      emitToRooms([`chat:${groupId}`], "message:new", result),
+      notifyUnread(groupId as string, req.user.id),
+    ]);
+
     sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
@@ -120,6 +131,8 @@ const editMessage = catchAsync(
       req.user.id,
       payload,
     );
+
+    await emitToRooms([`chat:${result.chatGroupId}`], "message:updated", result);
 
     sendResponse(res, {
       success: true,
@@ -181,6 +194,16 @@ const markMessagesRead = catchAsync(
       payload.messageIds,
     );
 
+    if (result.length) {
+      await Promise.all([
+        emitToRooms([`chat:${groupId}`], "message:read:updated", {
+          userId: req.user.id,
+          receipts: result,
+        }),
+        emitToUsers([req.user.id], "chat:unread", { groupId }),
+      ]);
+    }
+
     sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
@@ -233,6 +256,16 @@ const markRoomRead = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { groupId } = req.params;
     const result = await markGroupRead(groupId as string, req.user.id);
+
+    if (result.length) {
+      await Promise.all([
+        emitToRooms([`chat:${groupId}`], "message:read:updated", {
+          userId: req.user.id,
+          receipts: result,
+        }),
+        emitToUsers([req.user.id], "chat:unread", { groupId }),
+      ]);
+    }
 
     sendResponse(res, {
       success: true,

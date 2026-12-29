@@ -8,6 +8,7 @@ import { redisClient } from "./lib/redis";
 import { transpoter } from "./lib/nodemailer";
 import { seedAll } from "./utils/seedAll";
 import { runStep } from "./utils/startup";
+import { connectSocketEvents } from "./socket/socket.emitter";
 
 const PORT = config.port;
 
@@ -21,8 +22,9 @@ httpServer.listen(PORT, () => {
 });
 
 async function connectServices() {
-  // Only OTP codes and emails need these two
+  // OTP codes and emails. Chat and bus events also travel through Redis
   void runStep("redis", () => redisClient.connect());
+  void runStep("socketEvents", connectSocketEvents);
   void runStep("mail", () => transpoter.verify());
 
   // $connect() alone says nothing: the pg adapter connects on the first query

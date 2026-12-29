@@ -412,8 +412,9 @@ const createMessage = async (
     }
   }
 
-  const message = await prisma.chatMessage.create({
+  const create = prisma.chatMessage.create({
     data: {
+      ...(payload.clientId ? { id: payload.clientId } : {}),
       chatGroupId: groupId,
       senderId: membership.id,
       content: payload.content ?? "",
@@ -437,7 +438,28 @@ const createMessage = async (
     include: messageInclude,
   });
 
-  return message;
+  try {
+    return await create;
+  } catch (error) {
+    const isRepeat =
+      payload.clientId &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002";
+    if (!isRepeat) throw error;
+
+    // The app did not get our answer and sent the message again
+    const saved = await prisma.chatMessage.findFirst({
+      where: {
+        id: payload.clientId,
+        chatGroupId: groupId,
+        senderId: membership.id,
+        deletedAt: null,
+      },
+      include: messageInclude,
+    });
+    if (!saved) throw AppError.badRequest("Message could not be sent");
+    return saved;
+  }
 };
 
 const getMessages = async (

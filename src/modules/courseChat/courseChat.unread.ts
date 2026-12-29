@@ -1,5 +1,5 @@
-import type { Server } from "socket.io";
 import { prisma } from "../../lib/prisma";
+import { emitToUsers } from "../../socket/socket.emitter";
 import { chatServices } from "./courseChat.service";
 
 // Unread = not deleted, not sent by me, and I have no read receipt for it.
@@ -57,7 +57,6 @@ export const markGroupRead = async (groupId: string, userId: string) => {
 
 // Tell members' open tabs to refetch their counts, wherever they are in the app
 export const notifyUnread = async (
-  io: Server,
   groupId: string,
   exceptUserId?: string,
 ) => {
@@ -73,9 +72,11 @@ export const notifyUnread = async (
 
     if (!members.length) return;
 
-    io.to(members.map((m) => `user:${m.userId}`)).emit("chat:unread", {
-      groupId,
-    });
+    await emitToUsers(
+      members.map((m) => m.userId),
+      "chat:unread",
+      { groupId },
+    );
   } catch (error) {
     // A badge refresh must never fail the send/delete that triggered it
     console.error("Unread notification failed:", error);

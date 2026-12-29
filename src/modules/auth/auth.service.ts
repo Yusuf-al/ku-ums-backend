@@ -95,7 +95,7 @@ const logoutOtherDevices = async (userId: string) => {
     include: userInclude,
   });
 
-  disconnectUser(userId);
+  await disconnectUser(userId);
 
   return makeAuthTokens(user);
 };
@@ -195,7 +195,7 @@ const resetPasswordService = async (payload: IResetPassword) => {
     },
   });
 
-  disconnectUser(isUserExist.id);
+  await disconnectUser(isUserExist.id);
 
   await redisClient.del(otpKey);
 

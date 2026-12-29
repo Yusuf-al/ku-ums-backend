@@ -49,6 +49,8 @@ export interface SendMessagePayload {
   type?: "TEXT" | "IMAGE" | "FILE";
   replyToMessageId?: string | null;
   attachment?: ChatAttachmentPayload | null;
+  /** Made by the app. Sending the same one twice saves the message once. */
+  clientId?: string;
 }
 
 export interface ReadMessagePayload {

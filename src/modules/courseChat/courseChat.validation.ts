@@ -79,6 +79,8 @@ export const createMessageSchema = z
     type: z.enum(["TEXT", "IMAGE", "FILE"]).default("TEXT"),
     replyToMessageId: z.string().optional().nullable(),
     attachment: attachmentSchema.optional().nullable(),
+    // Becomes the id of the message, so a repeated send cannot save it twice
+    clientId: z.uuid().optional(),
   })
   .superRefine((d, ctx) => {
     if (!d.attachment && !d.content) {

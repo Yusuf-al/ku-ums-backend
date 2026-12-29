@@ -25008,20 +25008,78 @@ var makeAuthTokens = (user) => ({
 });
 
 // src/socket/socket.emitter.ts
+import { randomUUID } from "crypto";
+
+// src/lib/redis.ts
+import { createClient } from "redis";
+var redisClient = createClient({
+  username: config_default.redis_user,
+  password: config_default.redis_password,
+  socket: {
+    host: config_default.redis_host,
+    port: Number(config_default.redis_port)
+  }
+});
+redisClient.on("error", (error) => console.error("Redis error:", error));
+
+// src/socket/socket.emitter.ts
+var CHANNEL = "ums:socket-events";
+var INSTANCE_ID = randomUUID();
 var io = null;
 var setSocketServer = (server) => {
   io = server;
 };
-var emitToUsers = (userIds, event) => {
-  if (!io || !userIds.length) return;
-  io.to(userIds.map((id2) => `user:${id2}`)).emit(event);
+var publish = async (event) => {
+  if (!redisClient.isReady) return;
+  try {
+    await redisClient.publish(
+      CHANNEL,
+      JSON.stringify({ ...event, from: INSTANCE_ID })
+    );
+  } catch (error) {
+    console.error("Socket event was not shared:", error);
+  }
 };
-var disconnectUser = (userId) => {
-  io?.in(`user:${userId}`).disconnectSockets(true);
+var receive = (raw5) => {
+  try {
+    const message = JSON.parse(raw5);
+    if (!io || message.from === INSTANCE_ID || !message.rooms.length) return;
+    if (message.kind === "disconnect") {
+      io.in(message.rooms).disconnectSockets(true);
+    } else if (message.payload === void 0) {
+      io.to(message.rooms).emit(message.event);
+    } else {
+      io.to(message.rooms).emit(message.event, message.payload);
+    }
+  } catch (error) {
+    console.error("Socket event could not be read:", error);
+  }
 };
-var emitToRooms = (rooms, event, payload) => {
+var connectSocketEvents = async () => {
+  const subscriber = redisClient.duplicate();
+  subscriber.on(
+    "error",
+    (error) => console.error("Redis subscriber error:", error)
+  );
+  await subscriber.connect();
+  await subscriber.subscribe(CHANNEL, receive);
+};
+var emitToRooms = async (rooms, event, payload, sender) => {
   if (!io || !rooms.length) return;
-  io.to(rooms).emit(event, payload);
+  const target = sender ? sender.to(rooms) : io.to(rooms);
+  if (payload === void 0) target.emit(event);
+  else target.emit(event, payload);
+  await publish({ kind: "emit", rooms, event, payload });
+};
+var emitToUsers = (userIds, event, payload) => emitToRooms(
+  userIds.map((id2) => `user:${id2}`),
+  event,
+  payload
+);
+var disconnectUser = (userId) => {
+  const rooms = [`user:${userId}`];
+  io?.in(rooms).disconnectSockets(true);
+  return publish({ kind: "disconnect", rooms });
 };
 
 // src/utils/leadership.ts
@@ -25114,18 +25172,6 @@ var transpoter = nodemailer.createTransport({
   greetingTimeout: 1e4,
   socketTimeout: 2e4
 });
-
-// src/lib/redis.ts
-import { createClient } from "redis";
-var redisClient = createClient({
-  username: config_default.redis_user,
-  password: config_default.redis_password,
-  socket: {
-    host: config_default.redis_host,
-    port: Number(config_default.redis_port)
-  }
-});
-redisClient.on("error", (error) => console.error("Redis error:", error));
 
 // src/modules/users/user.service.ts
 import crypto2 from "crypto";
@@ -26010,7 +26056,7 @@ var changePassword = async (userId, oldPass, newPass) => {
     },
     include: userInclude
   });
-  disconnectUser(userId);
+  await disconnectUser(userId);
   return makeAuthTokens(updated);
 };
 var getUserData = async (userId) => {
@@ -31549,7 +31595,7 @@ var logoutOtherDevices = async (userId) => {
     data: { tokenVersion: { increment: 1 } },
     include: userInclude
   });
-  disconnectUser(userId);
+  await disconnectUser(userId);
   return makeAuthTokens(user);
 };
 var forgotPasswordService = async (email) => {
@@ -31625,7 +31671,7 @@ var resetPasswordService = async (payload) => {
       tokenVersion: { increment: 1 }
     }
   });
-  disconnectUser(isUserExist.id);
+  await disconnectUser(isUserExist.id);
   await redisClient.del(otpKey);
   return {
     message: "Password has been changed successully"
@@ -38260,8 +38306,9 @@ var createMessage = async (groupId, userId, payload) => {
       );
     }
   }
-  const message = await prisma.chatMessage.create({
+  const create = prisma.chatMessage.create({
     data: {
+      ...payload.clientId ? { id: payload.clientId } : {},
       chatGroupId: groupId,
       senderId: membership.id,
       content: payload.content ?? "",
@@ -38278,7 +38325,23 @@ var createMessage = async (groupId, userId, payload) => {
     },
     include: messageInclude
   });
-  return message;
+  try {
+    return await create;
+  } catch (error) {
+    const isRepeat = payload.clientId && error instanceof prismaNamespace_exports.PrismaClientKnownRequestError && error.code === "P2002";
+    if (!isRepeat) throw error;
+    const saved = await prisma.chatMessage.findFirst({
+      where: {
+        id: payload.clientId,
+        chatGroupId: groupId,
+        senderId: membership.id,
+        deletedAt: null
+      },
+      include: messageInclude
+    });
+    if (!saved) throw AppError_default.badRequest("Message could not be sent");
+    return saved;
+  }
 };
 var getMessages = async (groupId, userId, limit, cursor) => {
   await getMembership(groupId, userId);
@@ -38529,7 +38592,7 @@ var chatServices = {
 
 // src/modules/courseChat/courseChat.upload.ts
 import multer2, { MulterError as MulterError2 } from "multer";
-import { randomUUID } from "crypto";
+import { randomUUID as randomUUID2 } from "crypto";
 import { Readable } from "stream";
 
 // src/modules/courseChat/chat.upload.rules.ts
@@ -38672,7 +38735,7 @@ var uploadChatFile = async (groupId, file) => {
   if (file.size > MAX_CHAT_FILE_SIZE) {
     throw AppError_default.badRequest("File is too large. Maximum size is 15 MB");
   }
-  const id2 = randomUUID();
+  const id2 = randomUUID2();
   const result = await uploadBuffer(file.buffer, {
     resource_type: rule.resourceType,
     folder: `university/chat/${groupId}`,
@@ -38802,7 +38865,9 @@ var createMessageSchema = z13.object({
   content: z13.string().trim().max(5e3).optional(),
   type: z13.enum(["TEXT", "IMAGE", "FILE"]).default("TEXT"),
   replyToMessageId: z13.string().optional().nullable(),
-  attachment: attachmentSchema.optional().nullable()
+  attachment: attachmentSchema.optional().nullable(),
+  // Becomes the id of the message, so a repeated send cannot save it twice
+  clientId: z13.uuid().optional()
 }).superRefine((d3, ctx) => {
   if (!d3.attachment && !d3.content) {
     ctx.addIssue({ code: "custom", path: ["content"], message: "Message content is required" });
@@ -38875,7 +38940,7 @@ var markGroupRead = async (groupId, userId) => {
     select: { messageId: true, memberId: true, seenAt: true }
   });
 };
-var notifyUnread = async (io3, groupId, exceptUserId) => {
+var notifyUnread = async (groupId, exceptUserId) => {
   try {
     const members = await prisma.chatGroupMember.findMany({
       where: {
@@ -38886,9 +38951,11 @@ var notifyUnread = async (io3, groupId, exceptUserId) => {
       select: { userId: true }
     });
     if (!members.length) return;
-    io3.to(members.map((m2) => `user:${m2.userId}`)).emit("chat:unread", {
-      groupId
-    });
+    await emitToUsers(
+      members.map((m2) => m2.userId),
+      "chat:unread",
+      { groupId }
+    );
   } catch (error) {
     console.error("Unread notification failed:", error);
   }
@@ -38965,6 +39032,10 @@ var createMessage2 = catchAsync(
       req.user.id,
       payload
     );
+    await Promise.all([
+      emitToRooms([`chat:${groupId}`], "message:new", result),
+      notifyUnread(groupId, req.user.id)
+    ]);
     sendResponse(res, {
       success: true,
       statusCode: httpStatus16.CREATED,
@@ -38982,6 +39053,7 @@ var editMessage2 = catchAsync(
       req.user.id,
       payload
     );
+    await emitToRooms([`chat:${result.chatGroupId}`], "message:updated", result);
     sendResponse(res, {
       success: true,
       statusCode: httpStatus16.CREATED,
@@ -39034,6 +39106,15 @@ var markMessagesRead2 = catchAsync(
       req.user.id,
       payload.messageIds
     );
+    if (result.length) {
+      await Promise.all([
+        emitToRooms([`chat:${groupId}`], "message:read:updated", {
+          userId: req.user.id,
+          receipts: result
+        }),
+        emitToUsers([req.user.id], "chat:unread", { groupId })
+      ]);
+    }
     sendResponse(res, {
       success: true,
       statusCode: httpStatus16.CREATED,
@@ -39081,6 +39162,15 @@ var markRoomRead = catchAsync(
   async (req, res, next) => {
     const { groupId } = req.params;
     const result = await markGroupRead(groupId, req.user.id);
+    if (result.length) {
+      await Promise.all([
+        emitToRooms([`chat:${groupId}`], "message:read:updated", {
+          userId: req.user.id,
+          receipts: result
+        }),
+        emitToUsers([req.user.id], "chat:unread", { groupId })
+      ]);
+    }
     sendResponse(res, {
       success: true,
       statusCode: httpStatus16.OK,
@@ -40548,7 +40638,7 @@ import { Router as Router18 } from "express";
 import httpStatus21 from "http-status";
 
 // src/modules/termResult/termResult.service.ts
-import { randomUUID as randomUUID2 } from "crypto";
+import { randomUUID as randomUUID3 } from "crypto";
 
 // src/utils/grading.ts
 var toNum = (v2) => v2 === null || v2 === void 0 ? 0 : Number(v2);
@@ -41229,7 +41319,7 @@ var recomputeCumulative = async (tx, studentIds) => {
   const profiles = [...running].map(([studentId, r2]) => {
     const cgpa = r2.attempted > 0 ? round22(r2.qp / r2.attempted) : 0;
     return {
-      id: randomUUID2(),
+      id: randomUUID3(),
       studentId,
       cgpa,
       attempted: r2.attempted,
@@ -41860,7 +41950,7 @@ import { Router as Router20 } from "express";
 import httpStatus23 from "http-status";
 
 // src/modules/exam/examSchedule.service.ts
-import { randomUUID as randomUUID4 } from "crypto";
+import { randomUUID as randomUUID5 } from "crypto";
 
 // src/utils/examSchedule.rules.ts
 var getCalendarError = (calendar, date) => {
@@ -41929,7 +42019,7 @@ var getRoomError = (room, courses, slot, sessions) => {
 };
 
 // src/utils/examSchedule.generator.ts
-import { randomUUID as randomUUID3 } from "crypto";
+import { randomUUID as randomUUID4 } from "crypto";
 var buildRoutine = ({
   courses,
   rooms,
@@ -41999,7 +42089,7 @@ var buildRoutine = ({
         else added.push({ sessionId: shared.id, course });
       } else {
         const session = {
-          id: randomUUID3(),
+          id: randomUUID4(),
           roomId: room.id,
           ...slot,
           isPublished: false,
@@ -42367,7 +42457,7 @@ var generateExamRoutine = async (role, payload) => {
       ),
       ...added
     ].map((item) => ({
-      id: randomUUID4(),
+      id: randomUUID5(),
       examSessionId: item.sessionId,
       offeredCourseId: item.course.id,
       examType: payload.examType
@@ -44057,7 +44147,7 @@ var decidesAs = (actor, step) => {
 
 // src/modules/announcement/announcement.upload.ts
 import multer3, { MulterError as MulterError3 } from "multer";
-import { randomUUID as randomUUID5 } from "crypto";
+import { randomUUID as randomUUID6 } from "crypto";
 var MAX_FILE_SIZE = 4 * 1024 * 1024;
 var TOO_LARGE = "File is too large. Maximum size is 4 MB";
 var { pdf, doc, docx, png, jpg, jpeg, webp } = CHAT_FILE_RULES;
@@ -44113,7 +44203,7 @@ var storeAnnouncementFile = async (uploadedById, file) => {
   if (!rule?.magic(file.buffer)) {
     throw AppError_default.badRequest("File content does not match its type");
   }
-  const id2 = randomUUID5();
+  const id2 = randomUUID6();
   const stored = await uploadBuffer(file.buffer, {
     resource_type: rule.resourceType,
     folder: "university/announcements",
@@ -45642,7 +45732,7 @@ var toLivePayload = (bus) => ({
   heading: bus.lastHeading,
   updatedAt: bus.lastUpdatedAt
 });
-var announceBusLive = (bus, event) => emitToRooms([BUS_ROOM(bus.id), ALL_BUSES_ROOM], event, toLivePayload(bus));
+var announceBusLive = (bus, event) => void emitToRooms([BUS_ROOM(bus.id), ALL_BUSES_ROOM], event, toLivePayload(bus));
 
 // src/modules/bus/bus.service.ts
 var MAX_FAILED_LOGINS = 5;
@@ -46667,7 +46757,7 @@ var emitError = (socket, event, message) => {
     message
   });
 };
-var registerCourseChatEvents = (io3, socket) => {
+var registerCourseChatEvents = (_io, socket) => {
   const user = socket.data.user;
   socket.on(
     "chat:join",
@@ -46698,7 +46788,8 @@ var registerCourseChatEvents = (io3, socket) => {
           content: payload?.content,
           type: payload?.type,
           replyToMessageId: payload?.replyToMessageId ?? null,
-          attachment: payload?.attachment ?? null
+          attachment: payload?.attachment ?? null,
+          clientId: payload?.clientId
         });
         if (!parsed.success) {
           throw new Error(parsed.error.issues[0]?.message ?? "Invalid message");
@@ -46708,8 +46799,12 @@ var registerCourseChatEvents = (io3, socket) => {
           user.id,
           parsed.data
         );
-        io3.to(`chat:${payload.groupId}`).emit("message:new", savedMessage2);
-        void notifyUnread(io3, payload.groupId, user.id);
+        void emitToRooms(
+          [`chat:${payload.groupId}`],
+          "message:new",
+          savedMessage2
+        );
+        void notifyUnread(payload.groupId, user.id);
         callback?.({
           success: true,
           data: savedMessage2
@@ -46731,7 +46826,8 @@ var registerCourseChatEvents = (io3, socket) => {
           user.id,
           { content: payload.content }
         );
-        io3.to(`chat:${updatedMessage.chatGroupId}`).emit(
+        void emitToRooms(
+          [`chat:${updatedMessage.chatGroupId}`],
           "message:updated",
           updatedMessage
         );
@@ -46755,11 +46851,12 @@ var registerCourseChatEvents = (io3, socket) => {
           payload.messageId,
           user.id
         );
-        io3.to(`chat:${deletedMessage.chatGroupId}`).emit(
+        void emitToRooms(
+          [`chat:${deletedMessage.chatGroupId}`],
           "message:deleted",
           deletedMessage
         );
-        void notifyUnread(io3, deletedMessage.chatGroupId);
+        void notifyUnread(deletedMessage.chatGroupId);
         callback?.({
           success: true,
           data: deletedMessage
@@ -46781,11 +46878,16 @@ var registerCourseChatEvents = (io3, socket) => {
           user.id,
           payload.messageIds
         );
-        socket.to(`chat:${payload.groupId}`).emit("message:read:updated", {
-          userId: user.id,
-          receipts
-        });
-        io3.to(`user:${user.id}`).emit("chat:unread", {
+        void emitToRooms(
+          [`chat:${payload.groupId}`],
+          "message:read:updated",
+          {
+            userId: user.id,
+            receipts
+          },
+          socket
+        );
+        void emitToUsers([user.id], "chat:unread", {
           groupId: payload.groupId
         });
         callback?.({
@@ -46806,11 +46908,16 @@ var registerCourseChatEvents = (io3, socket) => {
       try {
         const receipts = await markGroupRead(payload.groupId, user.id);
         if (receipts.length) {
-          socket.to(`chat:${payload.groupId}`).emit("message:read:updated", {
-            userId: user.id,
-            receipts
-          });
-          io3.to(`user:${user.id}`).emit("chat:unread", {
+          void emitToRooms(
+            [`chat:${payload.groupId}`],
+            "message:read:updated",
+            {
+              userId: user.id,
+              receipts
+            },
+            socket
+          );
+          void emitToUsers([user.id], "chat:unread", {
             groupId: payload.groupId
           });
         }
@@ -46826,10 +46933,15 @@ var registerCourseChatEvents = (io3, socket) => {
   socket.on("typing:start", async (payload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
-      socket.to(`chat:${payload.groupId}`).emit("typing:start", {
-        userId: user.id,
-        groupId: payload.groupId
-      });
+      void emitToRooms(
+        [`chat:${payload.groupId}`],
+        "typing:start",
+        {
+          userId: user.id,
+          groupId: payload.groupId
+        },
+        socket
+      );
     } catch {
       emitError(socket, "typing:start", "You are not a member of this group");
     }
@@ -46837,10 +46949,15 @@ var registerCourseChatEvents = (io3, socket) => {
   socket.on("typing:stop", async (payload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
-      socket.to(`chat:${payload.groupId}`).emit("typing:stop", {
-        userId: user.id,
-        groupId: payload.groupId
-      });
+      void emitToRooms(
+        [`chat:${payload.groupId}`],
+        "typing:stop",
+        {
+          userId: user.id,
+          groupId: payload.groupId
+        },
+        socket
+      );
     } catch {
     }
   });
@@ -50276,6 +50393,7 @@ httpServer.listen(PORT, () => {
 });
 async function connectServices() {
   void runStep("redis", () => redisClient.connect());
+  void runStep("socketEvents", connectSocketEvents);
   void runStep("mail", () => transpoter.verify());
   await runStep("database", () => prisma.$queryRaw`SELECT 1`);
   if (process.env.VERCEL) return;
