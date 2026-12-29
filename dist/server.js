@@ -30053,6 +30053,17 @@ var canViewProfile = (viewer, kind, target) => {
   if (kind === "staff" || viewer.role === UserRole.STUDENT) return false;
   return !!viewer.disciplineId && viewer.disciplineId === target.disciplineId;
 };
+var isTaughtBy = async (viewer, studentId) => {
+  if (viewer.role !== UserRole.TEACHER || !viewer.tid) return false;
+  const registration = await prisma.studentTermRegistrationCourse.findFirst({
+    where: {
+      registration: { studentId },
+      offeredCourse: { instructors: { some: { teacherId: viewer.tid } } }
+    },
+    select: { id: true }
+  });
+  return !!registration;
+};
 var requireDiscipline = (user) => {
   if (!user.disciplineId) {
     throw AppError_default.forbidden("Your account is not assigned to any discipline");
@@ -30062,9 +30073,10 @@ var requireDiscipline = (user) => {
 
 // src/middleware/profileAccess.ts
 var requireProfileAccess = (kind, param = "id") => catchAsync(async (req, res, next) => {
-  const target = await findProfileScope(kind, req.params[param]);
+  const profileId = req.params[param];
+  const target = await findProfileScope(kind, profileId);
   if (!target) throw AppError_default.notFound("Profile not found");
-  if (!canViewProfile(req.user, kind, target)) {
+  if (!canViewProfile(req.user, kind, target) && !(kind === "student" && await isTaughtBy(req.user, profileId))) {
     throw AppError_default.forbidden(
       kind === "staff" ? "You can only open your own staff profile" : "You can only open profiles of your own discipline"
     );
@@ -33426,6 +33438,611 @@ var createCourseAssessmentSchema = z9.object({
 // src/modules/teachers/teacher.controller.ts
 import httpStatus11 from "http-status";
 
+// src/utils/resultCalculate.ts
+var DEFAULT_ATTENDANCE_MARK_SCALE = [
+  { minPercentage: 90, marks: 10 },
+  { minPercentage: 85, marks: 8 },
+  { minPercentage: 80, marks: 7 },
+  { minPercentage: 75, marks: 5 },
+  { minPercentage: 0, marks: 0 }
+];
+var calculateAttendanceMarks = (percentage, scale = DEFAULT_ATTENDANCE_MARK_SCALE) => {
+  const sorted = [...scale].sort((a3, b2) => b2.minPercentage - a3.minPercentage);
+  return sorted.find((b2) => percentage >= b2.minPercentage)?.marks ?? 0;
+};
+var WEIGHTS = {
+  FINAL_EXAM: 60,
+  ATTENDANCE: 10,
+  ASSESSMENT: 30
+};
+var RESULT_FLAGS = {
+  MISSING_FINAL_EXAM: "MISSING_FINAL_EXAM",
+  MISSING_SECTION_MARK: "MISSING_SECTION_MARK",
+  UNASSIGNED_SECTION: "UNASSIGNED_SECTION",
+  ALREADY_FINALIZED: "ALREADY_FINALIZED"
+};
+var FINALIZE_BLOCKERS = [
+  RESULT_FLAGS.MISSING_FINAL_EXAM,
+  RESULT_FLAGS.UNASSIGNED_SECTION
+];
+var GRADE_SCALE = [
+  { min: 80, letter: "A+", point: 4 },
+  { min: 75, letter: "A", point: 3.75 },
+  { min: 70, letter: "A-", point: 3.5 },
+  { min: 65, letter: "B+", point: 3.25 },
+  { min: 60, letter: "B", point: 3 },
+  { min: 55, letter: "B-", point: 2.75 },
+  { min: 50, letter: "C+", point: 2.5 },
+  { min: 45, letter: "C", point: 2.25 },
+  { min: 40, letter: "D", point: 2 },
+  { min: 0, letter: "F", point: 0 }
+];
+var PASS_MIN_GRADE_POINT = 2;
+
+// src/modules/result/result.service.ts
+var D2 = (v2) => new prismaNamespace_exports.Decimal(v2);
+var round2 = (d3) => d3.toDecimalPlaces(2, prismaNamespace_exports.Decimal.ROUND_HALF_UP);
+var calcAttendance = (attended, counted) => {
+  if (counted === 0)
+    return { totalCounted: 0, attended: 0, percentage: 0, autoMarks: 0 };
+  const pct = D2(attended).mul(100).div(counted);
+  return {
+    totalCounted: counted,
+    attended,
+    percentage: round2(pct).toNumber(),
+    autoMarks: calculateAttendanceMarks(pct.toNumber())
+  };
+};
+var calcGrade = (total) => {
+  const g2 = GRADE_SCALE.find((s2) => total.gte(s2.min)) ?? GRADE_SCALE[GRADE_SCALE.length - 1];
+  return { letterGrade: g2.letter, gradePoint: g2.point };
+};
+var scaleMarks = (obtained, max2, outOf) => {
+  if (D2(max2).lte(0)) return D2(0);
+  const capped = prismaNamespace_exports.Decimal.min(prismaNamespace_exports.Decimal.max(D2(obtained), 0), max2);
+  return capped.mul(outOf).div(max2);
+};
+var calcSectionalAssessment = (components, markByComponent) => {
+  const scored = [...components].sort(
+    (a3, b2) => a3.displayOrder - b2.displayOrder || a3.name.localeCompare(b2.name)
+  ).map((component) => {
+    const raw5 = markByComponent.get(component.id) ?? null;
+    return {
+      component,
+      raw: raw5,
+      scaled: raw5 === null ? D2(0) : scaleMarks(raw5, component.maxMarks, WEIGHTS.ASSESSMENT)
+    };
+  });
+  const best = Object.values(AssessmentSection).map((section) => ({
+    section,
+    top: scored.filter((s2) => s2.component.section === section && s2.raw !== null).reduce((top, s2) => !top || s2.scaled.gt(top.scaled) ? s2 : top, null)
+  }));
+  const selectedIds = new Set(best.map((b2) => b2.top?.component.id));
+  const items = scored.map(({ component, raw: raw5, scaled }) => ({
+    componentId: component.id,
+    name: component.name,
+    type: component.type,
+    section: component.section,
+    obtained: raw5 === null ? null : D2(raw5).toNumber(),
+    maxMarks: D2(component.maxMarks).toNumber(),
+    scaledMarks: round2(scaled).toNumber(),
+    selected: selectedIds.has(component.id)
+  }));
+  const sectionScores = best.map(({ section, top }) => ({
+    section,
+    componentId: top?.component.id ?? null,
+    scaledMarks: round2(top?.scaled ?? D2(0)).toNumber()
+  }));
+  const marks = best.reduce((sum2, b2) => sum2.add(b2.top?.scaled ?? 0), D2(0)).div(best.length);
+  return { marks, items, sectionScores };
+};
+var assertTeacherAssigned = async (teacherId, offeredCourseId) => {
+  const offeredCourse = await prisma.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { id: true }
+  });
+  if (!offeredCourse) {
+    throw AppError_default.notFound("Offered course not found");
+  }
+  const assignment = await prisma.offeredCourseInstructor.findFirst({
+    where: { offeredCourseId, teacherId },
+    select: { id: true }
+  });
+  if (!assignment) {
+    throw AppError_default.forbidden("You are not assigned to this offered course");
+  }
+};
+var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides = [], finalExamInputs = [], isWrite = false) => {
+  const offered = await tx.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: {
+      id: true,
+      termId: true,
+      course: {
+        select: { id: true, credit: true, courseCode: true, title: true }
+      },
+      term: { select: { name: true } }
+    }
+  });
+  if (!offered) {
+    throw AppError_default.notFound("Offered course not found");
+  }
+  const credit = D2(offered.course.credit);
+  const regs = await tx.studentTermRegistrationCourse.findMany({
+    where: {
+      offeredCourseId,
+      registration: {
+        status: { in: ACTIVE_REGISTRATION_STATUSES },
+        ...studentIds && { studentId: { in: studentIds } }
+      }
+    },
+    select: {
+      registration: {
+        select: {
+          studentId: true,
+          student: {
+            select: {
+              id: true,
+              studentId: true,
+              user: { select: { name: true } }
+            }
+          }
+        }
+      }
+    }
+  });
+  const registeredIds = [...new Set(regs.map((r2) => r2.registration.studentId))];
+  if (!registeredIds.length) {
+    throw AppError_default.notFound("No registered students found for this course");
+  }
+  const studentInfo = new Map(
+    regs.map((r2) => [r2.registration.studentId, r2.registration.student])
+  );
+  const enrollments = await tx.studentTermEnrollment.findMany({
+    where: { termId: offered.termId, studentId: { in: registeredIds } },
+    select: { id: true, studentId: true }
+  });
+  if (isWrite) {
+    await lockEnrollments(
+      tx,
+      enrollments.map((e) => e.id)
+    );
+  }
+  const enrollmentByStudent = new Map(
+    enrollments.map((e) => [e.studentId, e.id])
+  );
+  const skippedNoEnrollment = registeredIds.filter(
+    (id2) => !enrollmentByStudent.has(id2)
+  );
+  const studentsToProcess = registeredIds.filter(
+    (id2) => enrollmentByStudent.has(id2)
+  );
+  const components = await tx.courseAssessmentComponent.findMany({
+    where: { offeredCourseId },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      section: true,
+      maxMarks: true,
+      displayOrder: true,
+      quiz: { select: { questions: { select: { marks: true } } } }
+    }
+  });
+  const sectionalComps = components.filter((c) => !isSectionExempt(c.type));
+  const unassigned = sectionalComps.filter((c) => !c.section);
+  const courseWarnings = [];
+  const unused = components.filter((c) => isResultPageType(c.type));
+  if (unused.length)
+    courseWarnings.push(
+      `Not used in the result: ${unused.map((c) => c.name).join(", ")}. Attendance and final exam marks are entered on this page, so these old assessments can be deleted`
+    );
+  if (unassigned.length)
+    courseWarnings.push(
+      `No section set for: ${unassigned.map((c) => c.name).join(", ")}. Set Section 1 or 2 before finalizing`
+    );
+  for (const section of Object.values(AssessmentSection)) {
+    if (!sectionalComps.some((c) => c.section === section))
+      courseWarnings.push(
+        `${SECTION_LABELS[section]} has no assessment and counts as 0 for every student`
+      );
+  }
+  if (components.some((c) => c.type === AssessmentType.MIDTERM))
+    courseWarnings.push("Midterm marks are not part of the result");
+  for (const c of sectionalComps) {
+    if (!c.quiz?.questions.length) continue;
+    const quizTotal = c.quiz.questions.reduce(
+      (sum2, q2) => sum2.add(D2(q2.marks)),
+      D2(0)
+    );
+    if (!quizTotal.eq(D2(c.maxMarks)))
+      courseWarnings.push(
+        `"${c.name}": quiz questions total ${quizTotal} but the assessment's max marks is ${c.maxMarks}, so scores are scaled against ${c.maxMarks}`
+      );
+  }
+  const existing = await tx.studentCourseResult.findMany({
+    where: {
+      offeredCourseId,
+      enrollment: { studentId: { in: studentsToProcess } }
+    },
+    select: {
+      id: true,
+      isFinalized: true,
+      totalMarks: true,
+      gradePoint: true,
+      letterGrade: true,
+      creditsEarned: true,
+      finalExamMarks: true,
+      autoAttendanceMarks: true,
+      attendanceMarksOverride: true,
+      attendanceOverriddenById: true,
+      attendanceOverriddenAt: true,
+      returnRemarks: true,
+      enrollment: {
+        select: {
+          studentId: true,
+          reviewStatus: true,
+          resultPublishedAt: true
+        }
+      },
+      assessmentMarks: {
+        select: { assessmentComponentId: true, marksObtained: true }
+      }
+    }
+  });
+  const existingByStudent = new Map(
+    existing.map((r2) => [r2.enrollment.studentId, r2])
+  );
+  const attGroups = await tx.studentAttendance.groupBy({
+    by: ["studentId", "status"],
+    where: {
+      studentId: { in: studentsToProcess },
+      // only PRESENT / ABSENT sessions count (same rule as the teacher attendance view)
+      status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.ABSENT] },
+      classSession: { classSchedule: { offeredCourseId } }
+    },
+    _count: { _all: true }
+  });
+  const attMap = /* @__PURE__ */ new Map();
+  for (const g2 of attGroups) {
+    const cur = attMap.get(g2.studentId) ?? { attended: 0, counted: 0 };
+    cur.counted += g2._count._all;
+    if (g2.status === AttendanceStatus.PRESENT) cur.attended += g2._count._all;
+    attMap.set(g2.studentId, cur);
+  }
+  const editByStudent = new Map(
+    attendanceOverrides.map((o2) => [o2.studentId, o2.marks])
+  );
+  const finalByStudent = new Map(
+    finalExamInputs.map((f2) => [f2.studentId, f2.marks])
+  );
+  const processedIds = new Set(studentsToProcess);
+  if ([...attendanceOverrides, ...finalExamInputs].some(
+    (o2) => !processedIds.has(o2.studentId)
+  )) {
+    throw AppError_default.badRequest(
+      "Marks were sent for a student who is not part of this result"
+    );
+  }
+  const editorIds = existing.flatMap((r2) => r2.attendanceOverriddenById ?? []);
+  const editors = await tx.teacher.findMany({
+    where: { id: { in: editorIds } },
+    select: { id: true, user: { select: { name: true } } }
+  });
+  const editorName = new Map(editors.map((t) => [t.id, t.user.name]));
+  const computed = studentsToProcess.map(
+    (studentId) => {
+      const warnings = [];
+      const prev = existingByStudent.get(studentId);
+      const markByComp = new Map(
+        (prev?.assessmentMarks ?? []).map(
+          (m2) => [
+            m2.assessmentComponentId,
+            m2.marksObtained
+          ]
+        )
+      );
+      const savedFinal = prev?.finalExamMarks == null ? null : Number(prev.finalExamMarks);
+      const typedFinal = finalByStudent.get(studentId);
+      const finalExamMarks = typedFinal === void 0 ? savedFinal : typedFinal;
+      if (finalExamMarks === null)
+        warnings.push(
+          "Final exam mark not entered",
+          RESULT_FLAGS.MISSING_FINAL_EXAM
+        );
+      const a3 = attMap.get(studentId) ?? { attended: 0, counted: 0 };
+      const auto = calcAttendance(a3.attended, a3.counted);
+      const savedOverride = prev?.attendanceMarksOverride == null ? null : Number(prev.attendanceMarksOverride);
+      const edit = editByStudent.get(studentId);
+      const overrideMarks = edit === void 0 ? savedOverride : edit;
+      const isSaved = overrideMarks !== null && overrideMarks === savedOverride;
+      const attendance = {
+        ...auto,
+        overrideMarks,
+        marks: overrideMarks ?? auto.autoMarks,
+        overriddenBy: isSaved ? editorName.get(prev?.attendanceOverriddenById ?? "") ?? null : null,
+        overriddenAt: isSaved ? prev?.attendanceOverriddenAt ?? null : null
+      };
+      if (a3.counted === 0 && overrideMarks === null)
+        warnings.push("No marked attendance sessions; attendance marks = 0");
+      const {
+        marks: assessmentMarks,
+        items: assessments,
+        sectionScores
+      } = calcSectionalAssessment(sectionalComps, markByComp);
+      for (const { section, componentId } of sectionScores) {
+        if (componentId) continue;
+        warnings.push(`No mark in ${SECTION_LABELS[section]}; it counts as 0`);
+      }
+      if (sectionScores.some((s2) => !s2.componentId))
+        warnings.push(RESULT_FLAGS.MISSING_SECTION_MARK);
+      if (unassigned.length) warnings.push(RESULT_FLAGS.UNASSIGNED_SECTION);
+      for (const c of sectionalComps) {
+        const raw5 = markByComp.get(c.id);
+        if (raw5 != null && c.section && D2(raw5).gt(D2(c.maxMarks)))
+          warnings.push(`${c.name} mark exceeds max marks; capped`);
+      }
+      const total = round2(
+        D2(finalExamMarks ?? 0).add(attendance.marks).add(assessmentMarks)
+      );
+      const { letterGrade, gradePoint } = calcGrade(total);
+      const creditsEarned = D2(gradePoint).gte(PASS_MIN_GRADE_POINT) ? credit : D2(0);
+      const info = studentInfo.get(studentId);
+      return {
+        studentId,
+        studentUID: info.studentId,
+        studentName: info.user.name,
+        enrollmentId: enrollmentByStudent.get(studentId),
+        offeredCourseId,
+        finalExamMarks,
+        attendance,
+        assessmentMarks: round2(assessmentMarks).toNumber(),
+        sectionScores,
+        assessments,
+        totalMarks: total.toNumber(),
+        letterGrade,
+        gradePoint,
+        creditsEarned: creditsEarned.toNumber(),
+        isFinalized: false,
+        returnRemarks: prev?.returnRemarks ?? null,
+        warnings
+      };
+    }
+  );
+  const offeredCourse = {
+    id: offered.id,
+    courseCode: offered.course.courseCode,
+    courseTitle: offered.course.title,
+    termName: offered.term.name,
+    credit: credit.toNumber()
+  };
+  computed.sort((a3, b2) => a3.studentUID.localeCompare(b2.studentUID));
+  return {
+    computed,
+    existingByStudent,
+    skippedNoEnrollment,
+    offeredCourse,
+    courseWarnings
+  };
+};
+var generateCourseResults = async (teacherId, offeredCourseId, input) => {
+  await assertTeacherAssigned(teacherId, offeredCourseId);
+  const {
+    dryRun = false,
+    finalize = false,
+    overwriteFinalized = false,
+    studentIds,
+    attendanceOverrides,
+    finalExamMarks
+  } = input;
+  const notified = [];
+  const summary = await prisma.$transaction(
+    async (tx) => {
+      if (!dryRun) {
+        const offered = await tx.offeredCourse.findUnique({
+          where: { id: offeredCourseId },
+          select: { termId: true }
+        });
+        if (!offered) throw AppError_default.notFound("Offered course not found");
+        const term = await lockTerm(tx, offered.termId, "SHARE");
+        if (finalize) assertTermAllows(term, "RESULTS");
+      }
+      const {
+        computed,
+        existingByStudent,
+        skippedNoEnrollment,
+        offeredCourse,
+        courseWarnings
+      } = await loadAndCompute(
+        tx,
+        offeredCourseId,
+        studentIds,
+        attendanceOverrides,
+        finalExamMarks,
+        !dryRun
+      );
+      const isLocked = (studentId) => {
+        const prev = existingByStudent.get(studentId);
+        if (!prev?.isFinalized) return false;
+        return !overwriteFinalized || prev.enrollment.reviewStatus === ResultReviewStatus.APPROVED || !!prev.enrollment.resultPublishedAt;
+      };
+      if ([...attendanceOverrides ?? [], ...finalExamMarks ?? []].some(
+        (o2) => isLocked(o2.studentId)
+      )) {
+        throw AppError_default.badRequest("Result is finalized and cannot be changed");
+      }
+      const skippedFinalized = [];
+      let persisted = 0;
+      let finalized = 0;
+      const now = /* @__PURE__ */ new Date();
+      for (const r2 of computed) {
+        const prev = existingByStudent.get(r2.studentId);
+        if (prev && isLocked(r2.studentId)) {
+          skippedFinalized.push(r2.studentId);
+          r2.isFinalized = true;
+          r2.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
+          if (prev.autoAttendanceMarks !== null) {
+            r2.attendance.autoMarks = Number(prev.autoAttendanceMarks);
+            r2.attendance.marks = r2.attendance.overrideMarks ?? r2.attendance.autoMarks;
+          }
+          const recordedTotal = Number(prev.totalMarks ?? 0);
+          if (recordedTotal !== r2.totalMarks)
+            r2.warnings.unshift(
+              `Finalized at ${recordedTotal}; current marks and rules give ${r2.totalMarks}`
+            );
+          r2.totalMarks = recordedTotal;
+          r2.gradePoint = Number(prev.gradePoint ?? 0);
+          r2.letterGrade = prev.letterGrade ?? r2.letterGrade;
+          r2.creditsEarned = Number(prev.creditsEarned ?? 0);
+          continue;
+        }
+        const canFinalize = finalize && !r2.warnings.some((w2) => FINALIZE_BLOCKERS.includes(w2));
+        if (finalize && !canFinalize)
+          r2.warnings.push(
+            r2.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM) ? "Not finalized: final exam mark missing" : "Not finalized: some assessments have no section"
+          );
+        r2.isFinalized = canFinalize;
+        if (dryRun) continue;
+        const { autoMarks, overrideMarks } = r2.attendance;
+        const savedOverride = prev?.attendanceMarksOverride ?? null;
+        const overrideChanged = overrideMarks === null ? savedOverride !== null : savedOverride === null || !savedOverride.eq(overrideMarks);
+        const data = {
+          finalExamMarks: r2.finalExamMarks,
+          autoAttendanceMarks: autoMarks,
+          ...overrideChanged && {
+            attendanceMarksOverride: overrideMarks,
+            attendanceOverriddenById: overrideMarks === null ? null : teacherId,
+            attendanceOverriddenAt: overrideMarks === null ? null : now
+          },
+          totalMarks: r2.totalMarks,
+          gradePoint: r2.gradePoint,
+          letterGrade: r2.letterGrade,
+          creditsEarned: r2.creditsEarned,
+          isFinalized: canFinalize,
+          finalizedAt: canFinalize ? now : null,
+          ...canFinalize && { returnRemarks: null }
+        };
+        await tx.studentCourseResult.upsert({
+          where: {
+            enrollmentId_offeredCourseId: {
+              enrollmentId: r2.enrollmentId,
+              offeredCourseId
+            }
+          },
+          create: { enrollmentId: r2.enrollmentId, offeredCourseId, ...data },
+          update: data
+        });
+        persisted++;
+        if (canFinalize) finalized++;
+      }
+      if (finalized) {
+        notified.push(...await notifyResultsFinalized(tx, offeredCourseId));
+      }
+      return {
+        offeredCourseId,
+        offeredCourse,
+        grading: {
+          scale: GRADE_SCALE,
+          passMinGradePoint: PASS_MIN_GRADE_POINT
+        },
+        dryRun,
+        processed: computed.length,
+        persisted,
+        finalized,
+        skippedFinalized,
+        skippedNoEnrollment,
+        courseWarnings,
+        results: computed
+      };
+    },
+    { timeout: 6e4, maxWait: 1e4 }
+  );
+  announceNotifications(notified);
+  return summary;
+};
+var finalizeCourseResults = async (teacherId, offeredCourseId, input) => {
+  const { finalized } = await generateCourseResults(
+    teacherId,
+    offeredCourseId,
+    { studentIds: input.studentIds, finalize: true }
+  );
+  return { offeredCourseId, finalized };
+};
+var listCourseResults = async (teacherId, offeredCourseId, q2) => {
+  await assertTeacherAssigned(teacherId, offeredCourseId);
+  const where = {
+    offeredCourseId,
+    ...q2.isFinalized !== void 0 ? { isFinalized: q2.isFinalized } : {}
+  };
+  const [total, data] = await prisma.$transaction([
+    prisma.studentCourseResult.count({ where }),
+    prisma.studentCourseResult.findMany({
+      where,
+      include: {
+        enrollment: { select: { studentId: true } },
+        assessmentMarks: true
+      },
+      orderBy: { createdAt: "asc" },
+      skip: (q2.page - 1) * q2.limit,
+      take: q2.limit
+    })
+  ]);
+  return { meta: { page: q2.page, limit: q2.limit, total }, data };
+};
+var getStudentCourseResult = async (teacherId, offeredCourseId, studentId) => {
+  await assertTeacherAssigned(teacherId, offeredCourseId);
+  const result = await prisma.studentCourseResult.findFirst({
+    where: { offeredCourseId, enrollment: { studentId } },
+    include: { assessmentMarks: true }
+  });
+  if (!result) {
+    throw AppError_default.notFound("Result not found");
+  }
+  return result;
+};
+var myCourseResult = async (studentId, offeredCourseId) => {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { id: true }
+  });
+  if (!student) {
+    throw AppError_default.notFound("Student not found");
+  }
+  const result = await prisma.studentCourseResult.findFirst({
+    where: {
+      offeredCourseId,
+      isFinalized: true,
+      // students only see results the super admin has published
+      enrollment: { studentId: student.id, resultPublishedAt: { not: null } }
+    },
+    select: {
+      id: true,
+      totalMarks: true,
+      gradePoint: true,
+      letterGrade: true,
+      creditsEarned: true,
+      finalizedAt: true,
+      offeredCourse: {
+        select: {
+          id: true,
+          course: { select: { courseCode: true, title: true } }
+        }
+      }
+    }
+  });
+  if (!result) {
+    throw AppError_default.notFound("Result not published yet");
+  }
+  return result;
+};
+var CourseResultService = {
+  generateCourseResults,
+  finalizeCourseResults,
+  listCourseResults,
+  getStudentCourseResult,
+  myCourseResult
+};
+
 // src/utils/generateStaffId.ts
 async function generateOfficialsId(tx, joiningDate) {
   const date = new Date(joiningDate);
@@ -34023,6 +34640,42 @@ var getAssignCourseData = async (offerCourseId, teacherId) => {
   }
   return offeredCourse;
 };
+var getAttendanceByCourse = async (studentIds, offeredCourseIds) => {
+  const records = await prisma.studentAttendance.findMany({
+    where: {
+      studentId: { in: studentIds },
+      status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.ABSENT] },
+      classSession: {
+        classSchedule: { offeredCourseId: { in: offeredCourseIds } }
+      }
+    },
+    select: {
+      studentId: true,
+      status: true,
+      classSession: {
+        select: { classSchedule: { select: { offeredCourseId: true } } }
+      }
+    }
+  });
+  const counts = /* @__PURE__ */ new Map();
+  for (const { studentId, status, classSession } of records) {
+    const key = `${studentId}:${classSession.classSchedule.offeredCourseId}`;
+    const count = counts.get(key) ?? { attended: 0, counted: 0 };
+    count.counted++;
+    if (status === AttendanceStatus.PRESENT) count.attended++;
+    counts.set(key, count);
+  }
+  return new Map(
+    [...counts].map(([key, { attended, counted }]) => [
+      key,
+      {
+        totalClasses: counted,
+        totalPresent: attended,
+        percentage: calcAttendance(attended, counted).percentage
+      }
+    ])
+  );
+};
 var getTeacherAssignedStudents = async (teacherId, query) => {
   const { page, limit, skip: skip2 } = calculatePagination(query);
   const teacher = await prisma.teacher.findUnique({
@@ -34125,8 +34778,37 @@ var getTeacherAssignedStudents = async (teacherId, query) => {
   );
   const total = allStudents.length;
   const students = allStudents.slice(skip2, skip2 + limit);
+  const studentIds = students.map((student) => student.id);
+  const [attendance, profiles] = await Promise.all([
+    getAttendanceByCourse(
+      studentIds,
+      assignedCourses.map((course) => course.id)
+    ),
+    prisma.studentAcademicProfile.findMany({
+      where: { studentId: { in: studentIds } },
+      select: { studentId: true, cumulativeGpa: true }
+    })
+  ]);
+  const cgpaOf = new Map(
+    profiles.map((p2) => [p2.studentId, p2.cumulativeGpa.toNumber()])
+  );
   return {
-    data: students,
+    data: students.map((student) => ({
+      ...student,
+      // null until the first result is published
+      cumulativeGpa: cgpaOf.get(student.id) ?? null,
+      courses: student.courses.map((course) => ({
+        ...course,
+        attendance: attendance.get(
+          `${student.id}:${course.offeredCourseId}`
+        ) ?? {
+          totalClasses: 0,
+          totalPresent: 0,
+          percentage: null
+          // no class has been held yet
+        }
+      }))
+    })),
     meta: buildPaginationMeta(total, { page, limit })
   };
 };
@@ -36454,47 +37136,6 @@ var getToday = () => {
   }).format(now).toUpperCase();
   return { sessionDate: /* @__PURE__ */ new Date(`${ymd}T00:00:00.000Z`), day: weekday };
 };
-
-// src/utils/resultCalculate.ts
-var DEFAULT_ATTENDANCE_MARK_SCALE = [
-  { minPercentage: 90, marks: 10 },
-  { minPercentage: 85, marks: 8 },
-  { minPercentage: 80, marks: 7 },
-  { minPercentage: 75, marks: 5 },
-  { minPercentage: 0, marks: 0 }
-];
-var calculateAttendanceMarks = (percentage, scale = DEFAULT_ATTENDANCE_MARK_SCALE) => {
-  const sorted = [...scale].sort((a3, b2) => b2.minPercentage - a3.minPercentage);
-  return sorted.find((b2) => percentage >= b2.minPercentage)?.marks ?? 0;
-};
-var WEIGHTS = {
-  FINAL_EXAM: 60,
-  ATTENDANCE: 10,
-  ASSESSMENT: 30
-};
-var RESULT_FLAGS = {
-  MISSING_FINAL_EXAM: "MISSING_FINAL_EXAM",
-  MISSING_SECTION_MARK: "MISSING_SECTION_MARK",
-  UNASSIGNED_SECTION: "UNASSIGNED_SECTION",
-  ALREADY_FINALIZED: "ALREADY_FINALIZED"
-};
-var FINALIZE_BLOCKERS = [
-  RESULT_FLAGS.MISSING_FINAL_EXAM,
-  RESULT_FLAGS.UNASSIGNED_SECTION
-];
-var GRADE_SCALE = [
-  { min: 80, letter: "A+", point: 4 },
-  { min: 75, letter: "A", point: 3.75 },
-  { min: 70, letter: "A-", point: 3.5 },
-  { min: 65, letter: "B+", point: 3.25 },
-  { min: 60, letter: "B", point: 3 },
-  { min: 55, letter: "B-", point: 2.75 },
-  { min: 50, letter: "C+", point: 2.5 },
-  { min: 45, letter: "C", point: 2.25 },
-  { min: 40, letter: "D", point: 2 },
-  { min: 0, letter: "F", point: 0 }
-];
-var PASS_MIN_GRADE_POINT = 2;
 
 // src/modules/attendence/attendence.service.ts
 var ALREADY_MARKED_MESSAGE = "Attendance for this class has already been marked today";
@@ -39530,570 +40171,6 @@ import { Router as Router17 } from "express";
 
 // src/modules/result/result.controller.ts
 import httpStatus20 from "http-status";
-
-// src/modules/result/result.service.ts
-var D2 = (v2) => new prismaNamespace_exports.Decimal(v2);
-var round2 = (d3) => d3.toDecimalPlaces(2, prismaNamespace_exports.Decimal.ROUND_HALF_UP);
-var calcAttendance = (attended, counted) => {
-  if (counted === 0)
-    return { totalCounted: 0, attended: 0, percentage: 0, autoMarks: 0 };
-  const pct = D2(attended).mul(100).div(counted);
-  return {
-    totalCounted: counted,
-    attended,
-    percentage: round2(pct).toNumber(),
-    autoMarks: calculateAttendanceMarks(pct.toNumber())
-  };
-};
-var calcGrade = (total) => {
-  const g2 = GRADE_SCALE.find((s2) => total.gte(s2.min)) ?? GRADE_SCALE[GRADE_SCALE.length - 1];
-  return { letterGrade: g2.letter, gradePoint: g2.point };
-};
-var scaleMarks = (obtained, max2, outOf) => {
-  if (D2(max2).lte(0)) return D2(0);
-  const capped = prismaNamespace_exports.Decimal.min(prismaNamespace_exports.Decimal.max(D2(obtained), 0), max2);
-  return capped.mul(outOf).div(max2);
-};
-var calcSectionalAssessment = (components, markByComponent) => {
-  const scored = [...components].sort(
-    (a3, b2) => a3.displayOrder - b2.displayOrder || a3.name.localeCompare(b2.name)
-  ).map((component) => {
-    const raw5 = markByComponent.get(component.id) ?? null;
-    return {
-      component,
-      raw: raw5,
-      scaled: raw5 === null ? D2(0) : scaleMarks(raw5, component.maxMarks, WEIGHTS.ASSESSMENT)
-    };
-  });
-  const best = Object.values(AssessmentSection).map((section) => ({
-    section,
-    top: scored.filter((s2) => s2.component.section === section && s2.raw !== null).reduce((top, s2) => !top || s2.scaled.gt(top.scaled) ? s2 : top, null)
-  }));
-  const selectedIds = new Set(best.map((b2) => b2.top?.component.id));
-  const items = scored.map(({ component, raw: raw5, scaled }) => ({
-    componentId: component.id,
-    name: component.name,
-    type: component.type,
-    section: component.section,
-    obtained: raw5 === null ? null : D2(raw5).toNumber(),
-    maxMarks: D2(component.maxMarks).toNumber(),
-    scaledMarks: round2(scaled).toNumber(),
-    selected: selectedIds.has(component.id)
-  }));
-  const sectionScores = best.map(({ section, top }) => ({
-    section,
-    componentId: top?.component.id ?? null,
-    scaledMarks: round2(top?.scaled ?? D2(0)).toNumber()
-  }));
-  const marks = best.reduce((sum2, b2) => sum2.add(b2.top?.scaled ?? 0), D2(0)).div(best.length);
-  return { marks, items, sectionScores };
-};
-var assertTeacherAssigned = async (teacherId, offeredCourseId) => {
-  const offeredCourse = await prisma.offeredCourse.findUnique({
-    where: { id: offeredCourseId },
-    select: { id: true }
-  });
-  if (!offeredCourse) {
-    throw AppError_default.notFound("Offered course not found");
-  }
-  const assignment = await prisma.offeredCourseInstructor.findFirst({
-    where: { offeredCourseId, teacherId },
-    select: { id: true }
-  });
-  if (!assignment) {
-    throw AppError_default.forbidden("You are not assigned to this offered course");
-  }
-};
-var loadAndCompute = async (tx, offeredCourseId, studentIds, attendanceOverrides = [], finalExamInputs = [], isWrite = false) => {
-  const offered = await tx.offeredCourse.findUnique({
-    where: { id: offeredCourseId },
-    select: {
-      id: true,
-      termId: true,
-      course: {
-        select: { id: true, credit: true, courseCode: true, title: true }
-      },
-      term: { select: { name: true } }
-    }
-  });
-  if (!offered) {
-    throw AppError_default.notFound("Offered course not found");
-  }
-  const credit = D2(offered.course.credit);
-  const regs = await tx.studentTermRegistrationCourse.findMany({
-    where: {
-      offeredCourseId,
-      registration: {
-        status: { in: ACTIVE_REGISTRATION_STATUSES },
-        ...studentIds && { studentId: { in: studentIds } }
-      }
-    },
-    select: {
-      registration: {
-        select: {
-          studentId: true,
-          student: {
-            select: {
-              id: true,
-              studentId: true,
-              user: { select: { name: true } }
-            }
-          }
-        }
-      }
-    }
-  });
-  const registeredIds = [...new Set(regs.map((r2) => r2.registration.studentId))];
-  if (!registeredIds.length) {
-    throw AppError_default.notFound("No registered students found for this course");
-  }
-  const studentInfo = new Map(
-    regs.map((r2) => [r2.registration.studentId, r2.registration.student])
-  );
-  const enrollments = await tx.studentTermEnrollment.findMany({
-    where: { termId: offered.termId, studentId: { in: registeredIds } },
-    select: { id: true, studentId: true }
-  });
-  if (isWrite) {
-    await lockEnrollments(
-      tx,
-      enrollments.map((e) => e.id)
-    );
-  }
-  const enrollmentByStudent = new Map(
-    enrollments.map((e) => [e.studentId, e.id])
-  );
-  const skippedNoEnrollment = registeredIds.filter(
-    (id2) => !enrollmentByStudent.has(id2)
-  );
-  const studentsToProcess = registeredIds.filter(
-    (id2) => enrollmentByStudent.has(id2)
-  );
-  const components = await tx.courseAssessmentComponent.findMany({
-    where: { offeredCourseId },
-    select: {
-      id: true,
-      name: true,
-      type: true,
-      section: true,
-      maxMarks: true,
-      displayOrder: true,
-      quiz: { select: { questions: { select: { marks: true } } } }
-    }
-  });
-  const sectionalComps = components.filter((c) => !isSectionExempt(c.type));
-  const unassigned = sectionalComps.filter((c) => !c.section);
-  const courseWarnings = [];
-  const unused = components.filter((c) => isResultPageType(c.type));
-  if (unused.length)
-    courseWarnings.push(
-      `Not used in the result: ${unused.map((c) => c.name).join(", ")}. Attendance and final exam marks are entered on this page, so these old assessments can be deleted`
-    );
-  if (unassigned.length)
-    courseWarnings.push(
-      `No section set for: ${unassigned.map((c) => c.name).join(", ")}. Set Section 1 or 2 before finalizing`
-    );
-  for (const section of Object.values(AssessmentSection)) {
-    if (!sectionalComps.some((c) => c.section === section))
-      courseWarnings.push(
-        `${SECTION_LABELS[section]} has no assessment and counts as 0 for every student`
-      );
-  }
-  if (components.some((c) => c.type === AssessmentType.MIDTERM))
-    courseWarnings.push("Midterm marks are not part of the result");
-  for (const c of sectionalComps) {
-    if (!c.quiz?.questions.length) continue;
-    const quizTotal = c.quiz.questions.reduce(
-      (sum2, q2) => sum2.add(D2(q2.marks)),
-      D2(0)
-    );
-    if (!quizTotal.eq(D2(c.maxMarks)))
-      courseWarnings.push(
-        `"${c.name}": quiz questions total ${quizTotal} but the assessment's max marks is ${c.maxMarks}, so scores are scaled against ${c.maxMarks}`
-      );
-  }
-  const existing = await tx.studentCourseResult.findMany({
-    where: {
-      offeredCourseId,
-      enrollment: { studentId: { in: studentsToProcess } }
-    },
-    select: {
-      id: true,
-      isFinalized: true,
-      totalMarks: true,
-      gradePoint: true,
-      letterGrade: true,
-      creditsEarned: true,
-      finalExamMarks: true,
-      autoAttendanceMarks: true,
-      attendanceMarksOverride: true,
-      attendanceOverriddenById: true,
-      attendanceOverriddenAt: true,
-      returnRemarks: true,
-      enrollment: {
-        select: {
-          studentId: true,
-          reviewStatus: true,
-          resultPublishedAt: true
-        }
-      },
-      assessmentMarks: {
-        select: { assessmentComponentId: true, marksObtained: true }
-      }
-    }
-  });
-  const existingByStudent = new Map(
-    existing.map((r2) => [r2.enrollment.studentId, r2])
-  );
-  const attGroups = await tx.studentAttendance.groupBy({
-    by: ["studentId", "status"],
-    where: {
-      studentId: { in: studentsToProcess },
-      // only PRESENT / ABSENT sessions count (same rule as the teacher attendance view)
-      status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.ABSENT] },
-      classSession: { classSchedule: { offeredCourseId } }
-    },
-    _count: { _all: true }
-  });
-  const attMap = /* @__PURE__ */ new Map();
-  for (const g2 of attGroups) {
-    const cur = attMap.get(g2.studentId) ?? { attended: 0, counted: 0 };
-    cur.counted += g2._count._all;
-    if (g2.status === AttendanceStatus.PRESENT) cur.attended += g2._count._all;
-    attMap.set(g2.studentId, cur);
-  }
-  const editByStudent = new Map(
-    attendanceOverrides.map((o2) => [o2.studentId, o2.marks])
-  );
-  const finalByStudent = new Map(
-    finalExamInputs.map((f2) => [f2.studentId, f2.marks])
-  );
-  const processedIds = new Set(studentsToProcess);
-  if ([...attendanceOverrides, ...finalExamInputs].some(
-    (o2) => !processedIds.has(o2.studentId)
-  )) {
-    throw AppError_default.badRequest(
-      "Marks were sent for a student who is not part of this result"
-    );
-  }
-  const editorIds = existing.flatMap((r2) => r2.attendanceOverriddenById ?? []);
-  const editors = await tx.teacher.findMany({
-    where: { id: { in: editorIds } },
-    select: { id: true, user: { select: { name: true } } }
-  });
-  const editorName = new Map(editors.map((t) => [t.id, t.user.name]));
-  const computed = studentsToProcess.map(
-    (studentId) => {
-      const warnings = [];
-      const prev = existingByStudent.get(studentId);
-      const markByComp = new Map(
-        (prev?.assessmentMarks ?? []).map(
-          (m2) => [
-            m2.assessmentComponentId,
-            m2.marksObtained
-          ]
-        )
-      );
-      const savedFinal = prev?.finalExamMarks == null ? null : Number(prev.finalExamMarks);
-      const typedFinal = finalByStudent.get(studentId);
-      const finalExamMarks = typedFinal === void 0 ? savedFinal : typedFinal;
-      if (finalExamMarks === null)
-        warnings.push(
-          "Final exam mark not entered",
-          RESULT_FLAGS.MISSING_FINAL_EXAM
-        );
-      const a3 = attMap.get(studentId) ?? { attended: 0, counted: 0 };
-      const auto = calcAttendance(a3.attended, a3.counted);
-      const savedOverride = prev?.attendanceMarksOverride == null ? null : Number(prev.attendanceMarksOverride);
-      const edit = editByStudent.get(studentId);
-      const overrideMarks = edit === void 0 ? savedOverride : edit;
-      const isSaved = overrideMarks !== null && overrideMarks === savedOverride;
-      const attendance = {
-        ...auto,
-        overrideMarks,
-        marks: overrideMarks ?? auto.autoMarks,
-        overriddenBy: isSaved ? editorName.get(prev?.attendanceOverriddenById ?? "") ?? null : null,
-        overriddenAt: isSaved ? prev?.attendanceOverriddenAt ?? null : null
-      };
-      if (a3.counted === 0 && overrideMarks === null)
-        warnings.push("No marked attendance sessions; attendance marks = 0");
-      const {
-        marks: assessmentMarks,
-        items: assessments,
-        sectionScores
-      } = calcSectionalAssessment(sectionalComps, markByComp);
-      for (const { section, componentId } of sectionScores) {
-        if (componentId) continue;
-        warnings.push(`No mark in ${SECTION_LABELS[section]}; it counts as 0`);
-      }
-      if (sectionScores.some((s2) => !s2.componentId))
-        warnings.push(RESULT_FLAGS.MISSING_SECTION_MARK);
-      if (unassigned.length) warnings.push(RESULT_FLAGS.UNASSIGNED_SECTION);
-      for (const c of sectionalComps) {
-        const raw5 = markByComp.get(c.id);
-        if (raw5 != null && c.section && D2(raw5).gt(D2(c.maxMarks)))
-          warnings.push(`${c.name} mark exceeds max marks; capped`);
-      }
-      const total = round2(
-        D2(finalExamMarks ?? 0).add(attendance.marks).add(assessmentMarks)
-      );
-      const { letterGrade, gradePoint } = calcGrade(total);
-      const creditsEarned = D2(gradePoint).gte(PASS_MIN_GRADE_POINT) ? credit : D2(0);
-      const info = studentInfo.get(studentId);
-      return {
-        studentId,
-        studentUID: info.studentId,
-        studentName: info.user.name,
-        enrollmentId: enrollmentByStudent.get(studentId),
-        offeredCourseId,
-        finalExamMarks,
-        attendance,
-        assessmentMarks: round2(assessmentMarks).toNumber(),
-        sectionScores,
-        assessments,
-        totalMarks: total.toNumber(),
-        letterGrade,
-        gradePoint,
-        creditsEarned: creditsEarned.toNumber(),
-        isFinalized: false,
-        returnRemarks: prev?.returnRemarks ?? null,
-        warnings
-      };
-    }
-  );
-  const offeredCourse = {
-    id: offered.id,
-    courseCode: offered.course.courseCode,
-    courseTitle: offered.course.title,
-    termName: offered.term.name,
-    credit: credit.toNumber()
-  };
-  computed.sort((a3, b2) => a3.studentUID.localeCompare(b2.studentUID));
-  return {
-    computed,
-    existingByStudent,
-    skippedNoEnrollment,
-    offeredCourse,
-    courseWarnings
-  };
-};
-var generateCourseResults = async (teacherId, offeredCourseId, input) => {
-  await assertTeacherAssigned(teacherId, offeredCourseId);
-  const {
-    dryRun = false,
-    finalize = false,
-    overwriteFinalized = false,
-    studentIds,
-    attendanceOverrides,
-    finalExamMarks
-  } = input;
-  const notified = [];
-  const summary = await prisma.$transaction(
-    async (tx) => {
-      if (!dryRun) {
-        const offered = await tx.offeredCourse.findUnique({
-          where: { id: offeredCourseId },
-          select: { termId: true }
-        });
-        if (!offered) throw AppError_default.notFound("Offered course not found");
-        const term = await lockTerm(tx, offered.termId, "SHARE");
-        if (finalize) assertTermAllows(term, "RESULTS");
-      }
-      const {
-        computed,
-        existingByStudent,
-        skippedNoEnrollment,
-        offeredCourse,
-        courseWarnings
-      } = await loadAndCompute(
-        tx,
-        offeredCourseId,
-        studentIds,
-        attendanceOverrides,
-        finalExamMarks,
-        !dryRun
-      );
-      const isLocked = (studentId) => {
-        const prev = existingByStudent.get(studentId);
-        if (!prev?.isFinalized) return false;
-        return !overwriteFinalized || prev.enrollment.reviewStatus === ResultReviewStatus.APPROVED || !!prev.enrollment.resultPublishedAt;
-      };
-      if ([...attendanceOverrides ?? [], ...finalExamMarks ?? []].some(
-        (o2) => isLocked(o2.studentId)
-      )) {
-        throw AppError_default.badRequest("Result is finalized and cannot be changed");
-      }
-      const skippedFinalized = [];
-      let persisted = 0;
-      let finalized = 0;
-      const now = /* @__PURE__ */ new Date();
-      for (const r2 of computed) {
-        const prev = existingByStudent.get(r2.studentId);
-        if (prev && isLocked(r2.studentId)) {
-          skippedFinalized.push(r2.studentId);
-          r2.isFinalized = true;
-          r2.warnings.push(RESULT_FLAGS.ALREADY_FINALIZED);
-          if (prev.autoAttendanceMarks !== null) {
-            r2.attendance.autoMarks = Number(prev.autoAttendanceMarks);
-            r2.attendance.marks = r2.attendance.overrideMarks ?? r2.attendance.autoMarks;
-          }
-          const recordedTotal = Number(prev.totalMarks ?? 0);
-          if (recordedTotal !== r2.totalMarks)
-            r2.warnings.unshift(
-              `Finalized at ${recordedTotal}; current marks and rules give ${r2.totalMarks}`
-            );
-          r2.totalMarks = recordedTotal;
-          r2.gradePoint = Number(prev.gradePoint ?? 0);
-          r2.letterGrade = prev.letterGrade ?? r2.letterGrade;
-          r2.creditsEarned = Number(prev.creditsEarned ?? 0);
-          continue;
-        }
-        const canFinalize = finalize && !r2.warnings.some((w2) => FINALIZE_BLOCKERS.includes(w2));
-        if (finalize && !canFinalize)
-          r2.warnings.push(
-            r2.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM) ? "Not finalized: final exam mark missing" : "Not finalized: some assessments have no section"
-          );
-        r2.isFinalized = canFinalize;
-        if (dryRun) continue;
-        const { autoMarks, overrideMarks } = r2.attendance;
-        const savedOverride = prev?.attendanceMarksOverride ?? null;
-        const overrideChanged = overrideMarks === null ? savedOverride !== null : savedOverride === null || !savedOverride.eq(overrideMarks);
-        const data = {
-          finalExamMarks: r2.finalExamMarks,
-          autoAttendanceMarks: autoMarks,
-          ...overrideChanged && {
-            attendanceMarksOverride: overrideMarks,
-            attendanceOverriddenById: overrideMarks === null ? null : teacherId,
-            attendanceOverriddenAt: overrideMarks === null ? null : now
-          },
-          totalMarks: r2.totalMarks,
-          gradePoint: r2.gradePoint,
-          letterGrade: r2.letterGrade,
-          creditsEarned: r2.creditsEarned,
-          isFinalized: canFinalize,
-          finalizedAt: canFinalize ? now : null,
-          ...canFinalize && { returnRemarks: null }
-        };
-        await tx.studentCourseResult.upsert({
-          where: {
-            enrollmentId_offeredCourseId: {
-              enrollmentId: r2.enrollmentId,
-              offeredCourseId
-            }
-          },
-          create: { enrollmentId: r2.enrollmentId, offeredCourseId, ...data },
-          update: data
-        });
-        persisted++;
-        if (canFinalize) finalized++;
-      }
-      if (finalized) {
-        notified.push(...await notifyResultsFinalized(tx, offeredCourseId));
-      }
-      return {
-        offeredCourseId,
-        offeredCourse,
-        grading: {
-          scale: GRADE_SCALE,
-          passMinGradePoint: PASS_MIN_GRADE_POINT
-        },
-        dryRun,
-        processed: computed.length,
-        persisted,
-        finalized,
-        skippedFinalized,
-        skippedNoEnrollment,
-        courseWarnings,
-        results: computed
-      };
-    },
-    { timeout: 6e4, maxWait: 1e4 }
-  );
-  announceNotifications(notified);
-  return summary;
-};
-var finalizeCourseResults = async (teacherId, offeredCourseId, input) => {
-  const { finalized } = await generateCourseResults(
-    teacherId,
-    offeredCourseId,
-    { studentIds: input.studentIds, finalize: true }
-  );
-  return { offeredCourseId, finalized };
-};
-var listCourseResults = async (teacherId, offeredCourseId, q2) => {
-  await assertTeacherAssigned(teacherId, offeredCourseId);
-  const where = {
-    offeredCourseId,
-    ...q2.isFinalized !== void 0 ? { isFinalized: q2.isFinalized } : {}
-  };
-  const [total, data] = await prisma.$transaction([
-    prisma.studentCourseResult.count({ where }),
-    prisma.studentCourseResult.findMany({
-      where,
-      include: {
-        enrollment: { select: { studentId: true } },
-        assessmentMarks: true
-      },
-      orderBy: { createdAt: "asc" },
-      skip: (q2.page - 1) * q2.limit,
-      take: q2.limit
-    })
-  ]);
-  return { meta: { page: q2.page, limit: q2.limit, total }, data };
-};
-var getStudentCourseResult = async (teacherId, offeredCourseId, studentId) => {
-  await assertTeacherAssigned(teacherId, offeredCourseId);
-  const result = await prisma.studentCourseResult.findFirst({
-    where: { offeredCourseId, enrollment: { studentId } },
-    include: { assessmentMarks: true }
-  });
-  if (!result) {
-    throw AppError_default.notFound("Result not found");
-  }
-  return result;
-};
-var myCourseResult = async (studentId, offeredCourseId) => {
-  const student = await prisma.student.findUnique({
-    where: { id: studentId },
-    select: { id: true }
-  });
-  if (!student) {
-    throw AppError_default.notFound("Student not found");
-  }
-  const result = await prisma.studentCourseResult.findFirst({
-    where: {
-      offeredCourseId,
-      isFinalized: true,
-      // students only see results the super admin has published
-      enrollment: { studentId: student.id, resultPublishedAt: { not: null } }
-    },
-    select: {
-      id: true,
-      totalMarks: true,
-      gradePoint: true,
-      letterGrade: true,
-      creditsEarned: true,
-      finalizedAt: true,
-      offeredCourse: {
-        select: {
-          id: true,
-          course: { select: { courseCode: true, title: true } }
-        }
-      }
-    }
-  });
-  if (!result) {
-    throw AppError_default.notFound("Result not published yet");
-  }
-  return result;
-};
-var CourseResultService = {
-  generateCourseResults,
-  finalizeCourseResults,
-  listCourseResults,
-  getStudentCourseResult,
-  myCourseResult
-};
 
 // src/modules/result/result.validation.ts
 import { z as z15 } from "zod";

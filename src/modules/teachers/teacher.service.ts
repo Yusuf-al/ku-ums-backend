@@ -1,6 +1,7 @@
 import {
   AssessmentType,
   AssignmentStatus,
+  AttendanceStatus,
   DesignationType,
   EmploymentStatus,
   Prisma,
@@ -10,6 +11,7 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { ITeacherStudentQuery } from "./teacher.interface";
 
+import { calcAttendance } from "../result/result.service";
 import { resolveSection } from "../../utils/assessmentSection";
 import {
   announceNotifications,
@@ -700,6 +702,55 @@ const getAssignCourseData = async (
   return offeredCourse;
 };
 
+interface ICourseAttendance {
+  totalClasses: number;
+  totalPresent: number;
+  percentage: number | null;
+}
+
+/** Key: `${studentId}:${offeredCourseId}`. Counts like the attendance mark does */
+const getAttendanceByCourse = async (
+  studentIds: string[],
+  offeredCourseIds: string[],
+) => {
+  const records = await prisma.studentAttendance.findMany({
+    where: {
+      studentId: { in: studentIds },
+      status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.ABSENT] },
+      classSession: {
+        classSchedule: { offeredCourseId: { in: offeredCourseIds } },
+      },
+    },
+    select: {
+      studentId: true,
+      status: true,
+      classSession: {
+        select: { classSchedule: { select: { offeredCourseId: true } } },
+      },
+    },
+  });
+
+  const counts = new Map<string, { attended: number; counted: number }>();
+  for (const { studentId, status, classSession } of records) {
+    const key = `${studentId}:${classSession.classSchedule.offeredCourseId}`;
+    const count = counts.get(key) ?? { attended: 0, counted: 0 };
+    count.counted++;
+    if (status === AttendanceStatus.PRESENT) count.attended++;
+    counts.set(key, count);
+  }
+
+  return new Map<string, ICourseAttendance>(
+    [...counts].map(([key, { attended, counted }]) => [
+      key,
+      {
+        totalClasses: counted,
+        totalPresent: attended,
+        percentage: calcAttendance(attended, counted).percentage,
+      },
+    ]),
+  );
+};
+
 // Get all unique students enrolled in a teacher's assigned courses
 
 const getTeacherAssignedStudents = async (
@@ -832,8 +883,38 @@ const getTeacherAssignedStudents = async (
   const total = allStudents.length;
   const students = allStudents.slice(skip, skip + limit);
 
+  // Attendance and CGPA, only for the students of this page
+  const studentIds = students.map((student) => student.id);
+  const [attendance, profiles] = await Promise.all([
+    getAttendanceByCourse(
+      studentIds,
+      assignedCourses.map((course) => course.id),
+    ),
+    prisma.studentAcademicProfile.findMany({
+      where: { studentId: { in: studentIds } },
+      select: { studentId: true, cumulativeGpa: true },
+    }),
+  ]);
+  const cgpaOf = new Map(
+    profiles.map((p) => [p.studentId, p.cumulativeGpa.toNumber()]),
+  );
+
   return {
-    data: students,
+    data: students.map((student) => ({
+      ...student,
+      // null until the first result is published
+      cumulativeGpa: cgpaOf.get(student.id) ?? null,
+      courses: student.courses.map((course) => ({
+        ...course,
+        attendance: attendance.get(
+          `${student.id}:${course.offeredCourseId}`,
+        ) ?? {
+          totalClasses: 0,
+          totalPresent: 0,
+          percentage: null, // no class has been held yet
+        },
+      })),
+    })),
     meta: buildPaginationMeta(total, { page, limit }),
   };
 };

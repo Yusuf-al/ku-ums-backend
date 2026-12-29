@@ -9,6 +9,7 @@ export interface IProfileViewer {
   id: string;
   role: UserRole;
   disciplineId?: string;
+  tid?: string; // Teacher id, for teachers
 }
 
 export interface IProfileScope {
@@ -34,6 +35,7 @@ export const findProfileScope = (
  *  - SUPER_ADMIN: everyone
  *  - every user: themselves
  *  - TEACHER / STAFF: students and teachers of their own discipline
+ *  - TEACHER: also the students of their courses, see isTaughtBy()
  */
 export const canViewProfile = (
   viewer: IProfileViewer,
@@ -45,6 +47,23 @@ export const canViewProfile = (
   if (kind === "staff" || viewer.role === UserRole.STUDENT) return false;
 
   return !!viewer.disciplineId && viewer.disciplineId === target.disciplineId;
+};
+
+/** A course can be offered to another discipline than the teacher's own */
+export const isTaughtBy = async (
+  viewer: IProfileViewer,
+  studentId: string,
+): Promise<boolean> => {
+  if (viewer.role !== UserRole.TEACHER || !viewer.tid) return false;
+
+  const registration = await prisma.studentTermRegistrationCourse.findFirst({
+    where: {
+      registration: { studentId },
+      offeredCourse: { instructors: { some: { teacherId: viewer.tid } } },
+    },
+    select: { id: true },
+  });
+  return !!registration;
 };
 
 export const requireDiscipline = (user: { disciplineId?: string }): string => {
