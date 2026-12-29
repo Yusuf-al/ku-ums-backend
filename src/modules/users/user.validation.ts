@@ -39,6 +39,30 @@ const createUserValidationSchema = z.object({
     .optional(),
 });
 
+/** The same rules as the form on the website */
+const changePasswordValidationSchema = z
+  .object({
+    oldPassword: z
+      .string("Current password is required")
+      .min(1, "Current password is required"),
+
+    newPassword: z
+      .string("New password is required")
+      .min(6, "Password must be at least 6 characters long")
+      .regex(/[a-z]/, "Password must contain at least 1 lowercase letter")
+      .regex(/[A-Z]/, "Password must contain at least 1 uppercase letter")
+      .regex(/[0-9]/, "Password must contain at least 1 number")
+      .regex(
+        /[^A-Za-z0-9]/,
+        "Password must contain at least 1 special character",
+      ),
+  })
+  .refine((data) => data.newPassword !== data.oldPassword, {
+    message: "New password must be different from the current password",
+    path: ["newPassword"],
+  });
+
 export const userValidators = {
+  changePasswordValidationSchema,
   createUserValidationSchema,
 };

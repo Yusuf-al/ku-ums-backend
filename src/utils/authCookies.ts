@@ -1,4 +1,4 @@
-import { CookieOptions } from "express";
+import { CookieOptions, Response } from "express";
 import config from "../config";
 
 /**
@@ -19,3 +19,18 @@ export const authCookieOptions = (): CookieOptions => {
 const DAY = 1000 * 60 * 60 * 24;
 export const ACCESS_COOKIE_AGE = DAY;
 export const REFRESH_COOKIE_AGE = 7 * DAY;
+
+export const setAuthCookies = (
+  res: Response,
+  tokens: { accessToken: string; refreshToken: string },
+) => {
+  res.cookie("accessToken", tokens.accessToken, {
+    ...authCookieOptions(),
+    maxAge: ACCESS_COOKIE_AGE,
+  });
+
+  res.cookie("refreshToken", tokens.refreshToken, {
+    ...authCookieOptions(),
+    maxAge: REFRESH_COOKIE_AGE,
+  });
+};

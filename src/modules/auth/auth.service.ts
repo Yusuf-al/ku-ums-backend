@@ -1,9 +1,16 @@
 import bcrypt from "bcryptjs";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
-import { JwtPayload, SignOptions } from "jsonwebtoken";
+import { JwtPayload } from "jsonwebtoken";
 import crypto from "crypto";
-import { getPayload, jwtUtils, makeToken, userInclude } from "../../utils/jwt";
+import {
+  isTokenCurrent,
+  jwtUtils,
+  makeAccessToken,
+  makeAuthTokens,
+  userInclude,
+} from "../../utils/jwt";
+import { disconnectUser } from "../../socket/socket.emitter";
 import { verifyPassword } from "../../utils/password";
 import AppError from "../../errors/AppError";
 
@@ -41,20 +48,7 @@ const loginUserService = async (payload: Ilogin) => {
     );
   }
 
-  const jwtPayload = getPayload(user);
-
-  return {
-    accessToken: makeToken(
-      jwtPayload,
-      config.jwt_access_secret,
-      config.jwt_access_expires_in,
-    ),
-    refreshToken: makeToken(
-      jwtPayload,
-      config.jwt_refresh_secret,
-      config.jwt_refresh_expires_in,
-    ),
-  };
+  return makeAuthTokens(user);
 };
 
 // ---------- refresh ----------
@@ -77,19 +71,33 @@ const tokenRefresh = async (token: string) => {
     throw AppError.unauthorized("User not found");
   }
 
+  if (!isTokenCurrent(result.token, user)) {
+    throw AppError.unauthorized("You were logged out. Please login again");
+  }
+
   if (user.status === UserStatus.SUSPENDED) {
     throw AppError.forbidden(
       "Your account has been SUSPENDED. Contact support.",
     );
   }
 
-  const newAccessToken = makeToken(
-    getPayload(user),
-    config.jwt_access_secret,
-    config.jwt_access_expires_in,
-  );
+  return { newAccessToken: makeAccessToken(user) };
+};
 
-  return { newAccessToken };
+/**
+ * Makes every token of this user invalid and returns new ones for the device
+ * that asked, so only that device stays logged in.
+ */
+const logoutOtherDevices = async (userId: string) => {
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+    include: userInclude,
+  });
+
+  disconnectUser(userId);
+
+  return makeAuthTokens(user);
 };
 
 const forgotPasswordService = async (email: string) => {
@@ -182,8 +190,12 @@ const resetPasswordService = async (payload: IResetPassword) => {
     },
     data: {
       passwordHash: hashedPassword,
+      // Whoever knew the old password is logged out
+      tokenVersion: { increment: 1 },
     },
   });
+
+  disconnectUser(isUserExist.id);
 
   await redisClient.del(otpKey);
 
@@ -233,6 +245,7 @@ const resendOTPservice = async (email: string) => {
 export const authService = {
   loginUserService,
   tokenRefresh,
+  logoutOtherDevices,
   forgotPasswordService,
   resetPasswordService,
   resendOTPservice,

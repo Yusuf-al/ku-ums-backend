@@ -14,6 +14,9 @@ model User {
   isPhoneVerified        Boolean    @default(false)
   isFirstPasswordChanged Boolean    @default(false)
 
+  /// Every login token carries this number. Raising it logs out all devices.
+  tokenVersion Int @default(0)
+
   student      Student?
   teacher      Teacher?
   staffProfile StaffProfile?

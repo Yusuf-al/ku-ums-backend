@@ -8,7 +8,7 @@ import { IResetPassword } from "./auth.interface";
 import {
   ACCESS_COOKIE_AGE,
   authCookieOptions,
-  REFRESH_COOKIE_AGE,
+  setAuthCookies,
 } from "../../utils/authCookies";
 
 const loginUser = catchAsync(
@@ -18,15 +18,7 @@ const loginUser = catchAsync(
     const { refreshToken, accessToken } =
       await authService.loginUserService(payload);
 
-    res.cookie("accessToken", accessToken, {
-      ...authCookieOptions(),
-      maxAge: ACCESS_COOKIE_AGE,
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-      ...authCookieOptions(),
-      maxAge: REFRESH_COOKIE_AGE,
-    });
+    setAuthCookies(res, { accessToken, refreshToken });
 
     sendResponse(res, {
       success: true,
@@ -52,6 +44,19 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     message: "New Access token created",
     data: newAccessToken,
+  });
+});
+
+const logoutOtherDevices = catchAsync(async (req: Request, res: Response) => {
+  const tokens = await authService.logoutOtherDevices(req.user!.id);
+  setAuthCookies(res, tokens);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Logged out of all other devices",
+    // For the mobile app, like login
+    data: tokens,
   });
 });
 
@@ -119,6 +124,7 @@ const resendOtp = catchAsync(async (req: Request, res: Response) => {
 export const authController = {
   loginUser,
   refreshToken,
+  logoutOtherDevices,
   forgetPassword,
   resetPassword,
   logoutUser,

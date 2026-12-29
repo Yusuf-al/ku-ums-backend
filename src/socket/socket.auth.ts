@@ -40,7 +40,8 @@
 import { Socket } from "socket.io";
 import { parseCookie } from "cookie"; // newest cookie package; use `parse` on 1.x or older
 import config from "../config";
-import { jwtUtils } from "../utils/jwt";
+import { prisma } from "../lib/prisma";
+import { isTokenCurrent, jwtUtils } from "../utils/jwt";
 
 // Must match the name used in res.cookie(...) when you log the user in.
 const ACCESS_TOKEN_COOKIE = "accessToken";
@@ -66,6 +67,15 @@ export const socketAuth = async (
     const result = jwtUtils.verifyToken(accessToken, config.jwt_access_secret);
 
     if (!result.success || !result.token) {
+      return next(new Error("Invalid or expired token"));
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: result.token.id },
+      select: { tokenVersion: true },
+    });
+
+    if (!user || !isTokenCurrent(result.token, user)) {
       return next(new Error("Invalid or expired token"));
     }
 

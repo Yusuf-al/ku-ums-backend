@@ -4,6 +4,7 @@ import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
 import { UserRole } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
+import { setAuthCookies } from "../../utils/authCookies";
 import { userServices } from "./user.service";
 import { IUser, IVerifyEmail } from "./user.interface";
 
@@ -42,19 +43,21 @@ const createUserIntoDB = catchAsync(
 
 const changeUserPassword = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const { oldPassword, newPassword, email } = req.body;
+    const { oldPassword, newPassword } = req.body;
 
-    const result = await userServices.changePassword(
+    const tokens = await userServices.changePassword(
+      req.user!.id,
       oldPassword as string,
       newPassword as string,
-      email as string,
     );
+    setAuthCookies(res, tokens);
 
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus.CREATED,
-      message: "User created successfully",
-      data: result,
+      statusCode: httpStatus.OK,
+      message: "Password changed successfully",
+      // For the mobile app, like login
+      data: tokens,
     });
   },
 );

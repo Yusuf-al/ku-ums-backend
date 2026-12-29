@@ -2,7 +2,8 @@ import config from "../../config";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { IUser, IVerifyEmail } from "./user.interface";
-import bcrypt from "bcryptjs";
+import { makeAuthTokens, userInclude } from "../../utils/jwt";
+import { disconnectUser } from "../../socket/socket.emitter";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import { transpoter } from "../../lib/nodemailer";
 import { redisClient } from "../../lib/redis";
@@ -69,24 +70,15 @@ const createUser = async (payload: IUser) => {
   return createdUser;
 };
 
+/** Also logs out every other device; the returned tokens keep this one logged in */
 const changePassword = async (
+  userId: string,
   oldPass: string,
   newPass: string,
-  email: string,
 ) => {
-  const user = await prisma.user.findUnique({
-    where: {
-      email,
-    },
-  });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
 
-  if (!user) {
-    throw AppError.forbidden(
-      "Please complete your profile before changing your password.",
-    );
-  }
-
-  if (!user.passwordHash) {
+  if (!user?.passwordHash) {
     throw AppError.forbidden("No password is configured for this account.");
   }
   if (!(await verifyPassword(oldPass, user.passwordHash))) {
@@ -95,26 +87,19 @@ const changePassword = async (
     );
   }
 
-  const newHashedPassword = await bcrypt.hash(
-    newPass,
-    Number(config.bcrypt_salt_round),
-  );
-
-  await prisma.user.update({
-    where: {
-      id: user.id,
-    },
+  const updated = await prisma.user.update({
+    where: { id: userId },
     data: {
-      passwordHash: newHashedPassword,
-
-      // Set to true if currently false; otherwise keep its value.
-      isFirstPasswordChanged: user.isFirstPasswordChanged
-        ? user.isFirstPasswordChanged
-        : true,
+      passwordHash: await hashPassword(newPass),
+      isFirstPasswordChanged: true,
+      tokenVersion: { increment: 1 },
     },
+    include: userInclude,
   });
 
-  return "Password changed successfully.";
+  disconnectUser(userId);
+
+  return makeAuthTokens(updated);
 };
 
 const getUserData = async (userId: string) => {

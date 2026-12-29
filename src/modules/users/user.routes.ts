@@ -16,7 +16,12 @@ userRoutes.post(
   userController.createUserIntoDB,
 );
 
-userRoutes.post("/change-password", userController.changeUserPassword);
+userRoutes.post(
+  "/change-password",
+  auth(),
+  validateRequest(userValidators.changePasswordValidationSchema),
+  userController.changeUserPassword,
+);
 userRoutes.post("/verify-email", userController.verifyEmailByOTP);
 userRoutes.post("/verify-otp", userController.sendVerificationOTP);
 userRoutes.get(

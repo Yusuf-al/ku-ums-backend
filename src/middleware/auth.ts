@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync";
-import { getPayload, jwtUtils, userInclude } from "../utils/jwt";
+import { getPayload, isTokenCurrent, jwtUtils, userInclude } from "../utils/jwt";
 import config from "../config";
 
 import { prisma } from "../lib/prisma";
@@ -43,6 +43,11 @@ export const auth = (roles: UserRole[] = []) => {
 
     if (!user) {
       throw AppError.unauthorized("User not found");
+    }
+
+    // Logged out from another device, or the password was changed
+    if (!isTokenCurrent(result.token, user)) {
+      throw AppError.unauthorized("You were logged out. Please login again");
     }
 
     // 4. Check status

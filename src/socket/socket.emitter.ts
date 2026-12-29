@@ -12,6 +12,11 @@ export const emitToUsers = (userIds: string[], event: string) => {
   io.to(userIds.map((id) => `user:${id}`)).emit(event);
 };
 
+/** Closes the open connections of a user whose tokens are no longer valid. */
+export const disconnectUser = (userId: string) => {
+  io?.in(`user:${userId}`).disconnectSockets(true);
+};
+
 /** To named rooms, with a payload, e.g. the viewers of one bus. */
 export const emitToRooms = (rooms: string[], event: string, payload: unknown) => {
   if (!io || !rooms.length) return;

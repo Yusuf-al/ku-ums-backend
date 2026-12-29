@@ -1,13 +1,7 @@
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
+import config from "../config";
 import AppError from "../errors/AppError";
 import { AccessList, UserRole } from "../../generated/prisma/client";
-import {
-  IJwtpayload,
-  IStaffJwtpayload,
-  IStudentJwtpayload,
-  ISuperAdminJwtpayload,
-  ITeacherJwtpayload,
-} from "../modules/auth/auth.interface";
 
 const createToken = (
   payload: JwtPayload,
@@ -153,13 +147,28 @@ export const getPayload = (user: any) => {
   throw AppError.forbidden("This account cannot log in");
 };
 
-export const makeToken = (
-  payload:
-    | IStudentJwtpayload
-    | IJwtpayload
-    | ITeacherJwtpayload
-    | IStaffJwtpayload
-    | ISuperAdminJwtpayload,
-  secret: string,
-  expiresIn: any,
-) => jwtUtils.createToken(payload, secret, expiresIn as SignOptions);
+/**
+ * Tokens from before tokenVersion existed have no `tv`. They count as 0, so
+ * nobody is logged out by the update itself.
+ */
+export const isTokenCurrent = (
+  token: JwtPayload,
+  user: { tokenVersion: number },
+) => (token.tv ?? 0) === user.tokenVersion;
+
+/** The two tokens of one login. `user` is loaded with `userInclude` */
+export const makeAccessToken = (user: any) =>
+  jwtUtils.createToken(
+    { ...getPayload(user), tv: user.tokenVersion },
+    config.jwt_access_secret,
+    config.jwt_access_expires_in as SignOptions,
+  );
+
+export const makeAuthTokens = (user: any) => ({
+  accessToken: makeAccessToken(user),
+  refreshToken: jwtUtils.createToken(
+    { ...getPayload(user), tv: user.tokenVersion },
+    config.jwt_refresh_secret,
+    config.jwt_refresh_expires_in as SignOptions,
+  ),
+});
