@@ -16,7 +16,7 @@ import {
 
 // When a student needs attention. Change the limits here.
 
-/** Below 75% there is no attendance mark at all */
+/** Percent of classes attended. Separate from the marks table, which gives marks from 60% */
 const ATTENDANCE_LIMITS = { low: 75, warning: 85 };
 /** Percent of the 30 marks. 40% is the pass mark of a course */
 const ASSESSMENT_LIMITS = { low: 40, warning: 60 };

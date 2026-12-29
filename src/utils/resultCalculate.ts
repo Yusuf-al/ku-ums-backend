@@ -3,16 +3,19 @@ export type AttendanceMarkScale = ReadonlyArray<{
   marks: number;
 }>;
 
-/** Default scale, highest bracket first. Lower bound is inclusive. */
+/** The university's attendance table, highest bracket first. Lower bound is inclusive. */
 export const DEFAULT_ATTENDANCE_MARK_SCALE: AttendanceMarkScale = [
   { minPercentage: 90, marks: 10 },
-  { minPercentage: 85, marks: 8 },
-  { minPercentage: 80, marks: 7 },
-  { minPercentage: 75, marks: 5 },
+  { minPercentage: 85, marks: 9 },
+  { minPercentage: 80, marks: 8 },
+  { minPercentage: 75, marks: 7 },
+  { minPercentage: 70, marks: 6 },
+  { minPercentage: 65, marks: 5 },
+  { minPercentage: 60, marks: 4 },
   { minPercentage: 0, marks: 0 },
 ];
 
-/** Pure helper: takes the UNROUNDED percentage so 84.99% -> 7, exactly 85% -> 8. */
+/** Pure helper: takes the UNROUNDED percentage so 84.99% -> 8, exactly 85% -> 9. */
 export const calculateAttendanceMarks = (
   percentage: number,
   scale: AttendanceMarkScale = DEFAULT_ATTENDANCE_MARK_SCALE,
