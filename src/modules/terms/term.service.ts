@@ -42,6 +42,7 @@ import {
   leaveCourses,
 } from "./registration.effects";
 import { assertTermFeePaid, createTermBill } from "../payment/payment.lifecycle";
+import { paymentService } from "../payment/payment.service";
 
 /** Opening registration notifies every student */
 const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
@@ -696,6 +697,10 @@ const getAllTermRegistrations = async (
     prisma.studentTermRegistration.count({ where: whereConditions }),
   ]);
 
+  const payments = await paymentService.getPaymentsOfRegistrations(
+    data.map(({ id }) => id),
+  );
+
   return {
     meta: {
       page,
@@ -703,7 +708,13 @@ const getAllTermRegistrations = async (
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data,
+    // null = registered before payments were switched on
+    data: payments
+      ? data.map((registration) => ({
+          ...registration,
+          payment: payments.get(registration.id) ?? null,
+        }))
+      : data,
   };
 };
 

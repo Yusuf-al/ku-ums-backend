@@ -64,6 +64,11 @@ const toPayment = (payment: TermPayment): ITermPayment => ({
   transactionId: payment.transactionId,
 });
 
+const toManagedPayment = (payment: TermPayment): IManagedPayment => ({
+  ...toPayment(payment),
+  needsReview: payment.needsReview,
+});
+
 /** Every app and page asks this first, so one setting on the server hides it all */
 const getConfig = () => ({
   enabled: config.payment.enabled,
@@ -173,6 +178,24 @@ const startPayment = async (studentId: string, client: PaymentClient) => {
     },
   });
   return { paymentUrl };
+};
+
+/**
+ * For the list of registration requests: registration id -> its bill.
+ * null while the module is off, so that list stays as it was.
+ */
+const getPaymentsOfRegistrations = async (registrationIds: string[]) => {
+  if (!config.payment.enabled) return null;
+
+  const payments = await prisma.termPayment.findMany({
+    where: { registrationId: { in: registrationIds } },
+  });
+  return new Map(
+    payments.map((payment): [string | null, IManagedPayment] => [
+      payment.registrationId,
+      toManagedPayment(payment),
+    ]),
+  );
 };
 
 /* ---------- Gateway ---------- */
@@ -383,18 +406,14 @@ const getTermPayments = async (
         collected: Number(paid?._sum.amount ?? 0),
       },
       admissionSessions: sessions.map((s) => s.admissionSession as string),
-      payments: payments.map(
-        (payment): IManagedPayment => ({
-          ...toPayment(payment),
-          needsReview: payment.needsReview,
-        }),
-      ),
+      payments: payments.map(toManagedPayment),
     },
     meta: buildPaginationMeta(paidCount + unpaidCount, pagination),
   };
 };
 
 export const paymentService = {
+  getPaymentsOfRegistrations,
   getConfig,
   getMyCurrentPayment,
   getMySlips,

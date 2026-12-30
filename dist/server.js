@@ -22094,8 +22094,6 @@ var validateRequest = (zodSchema) => {
     const payload = req.body ?? {};
     const result = zodSchema.safeParse(payload);
     if (!result.success) {
-      console.log(result.error);
-      console.log(result.error.issues);
       throw new AppError_default(
         httpStatus2.BAD_REQUEST,
         result.error.issues[0]?.message ?? "Validation failed"
@@ -32626,8 +32624,388 @@ var archiveTermPayments = async (tx, termId) => {
   });
 };
 
-// src/modules/terms/term.service.ts
+// src/modules/payment/payment.service.ts
+import httpStatus11 from "http-status";
+
+// src/modules/payment/payment.gateway.ts
+import httpStatus10 from "http-status";
+var TIMEOUT_MS = 15e3;
+var baseUrl = () => config_default.payment.is_live ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com";
+var isGatewayReady = () => {
+  const { store_id, store_password, api_url, web_url } = config_default.payment;
+  return !!(store_id && store_password && api_url && web_url);
+};
+var credentials = () => ({
+  store_id: config_default.payment.store_id,
+  store_passwd: config_default.payment.store_password
+});
+var callGateway = async (path3, init) => {
+  try {
+    const response = await fetch(`${baseUrl()}${path3}`, {
+      ...init,
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error("Payment gateway:", error.message);
+    throw new AppError_default(
+      httpStatus10.BAD_GATEWAY,
+      "The payment service does not answer. Please try again in a moment"
+    );
+  }
+};
+var createGatewaySession = async ({
+  tranId,
+  amount,
+  callbackUrl: callbackUrl2,
+  customer
+}) => {
+  const session = await callGateway("/gwprocess/v4/api.php", {
+    method: "POST",
+    body: new URLSearchParams({
+      ...credentials(),
+      total_amount: amount.toFixed(2),
+      currency: "BDT",
+      tran_id: tranId,
+      success_url: callbackUrl2("success"),
+      fail_url: callbackUrl2("fail"),
+      cancel_url: callbackUrl2("cancel"),
+      ipn_url: callbackUrl2("ipn"),
+      cus_name: customer.name,
+      cus_email: customer.email,
+      cus_phone: customer.phone,
+      cus_add1: customer.address,
+      cus_city: "Khulna",
+      cus_postcode: "9208",
+      cus_country: "Bangladesh",
+      shipping_method: "NO",
+      product_name: "Term registration fee",
+      product_category: "Education",
+      product_profile: "non-physical-goods"
+    })
+  });
+  if (session.status !== "SUCCESS" || !session.GatewayPageURL) {
+    console.error("Payment gateway refused:", session.failedreason);
+    throw new AppError_default(
+      httpStatus10.BAD_GATEWAY,
+      "The payment page could not be opened. Please try again later"
+    );
+  }
+  return session.GatewayPageURL;
+};
+var isPaidStatus = (status) => status === "VALID" || status === "VALIDATED";
+var validatePayment = (valId) => callGateway(
+  `/validator/api/validationserverAPI.php?${new URLSearchParams({
+    ...credentials(),
+    val_id: valId,
+    format: "json"
+  })}`
+);
+var findPaymentOf = async (tranId) => {
+  const { element } = await callGateway(
+    `/validator/api/merchantTransIDvalidationAPI.php?${new URLSearchParams({
+      ...credentials(),
+      tran_id: tranId,
+      format: "json"
+    })}`
+  );
+  return Array.isArray(element) ? element.find((payment) => isPaidStatus(payment.status)) : void 0;
+};
+
+// src/modules/payment/payment.service.ts
+var activeTerm = {
+  isCurrent: true,
+  completedAt: null,
+  status: { in: ACTIVE_TERM_STATUSES }
+};
+var toPayment = (payment) => ({
+  id: payment.id,
+  slipNo: payment.slipNo,
+  status: payment.status,
+  termName: payment.termName,
+  academicSession: payment.academicSession,
+  academicYear: payment.academicYear,
+  academicTerm: payment.academicTerm,
+  studentId: payment.studentUid,
+  studentName: payment.studentName,
+  disciplineName: payment.disciplineName,
+  admissionSession: payment.admissionSession,
+  credits: Number(payment.credits),
+  courses: payment.courses,
+  feeItems: payment.feeItems,
+  amount: Number(payment.amount),
+  paidAt: payment.paidAt,
+  method: payment.method,
+  transactionId: payment.transactionId
+});
+var toManagedPayment = (payment) => ({
+  ...toPayment(payment),
+  needsReview: payment.needsReview
+});
+var getConfig = () => ({
+  enabled: config_default.payment.enabled,
+  canPayOnline: config_default.payment.enabled && isGatewayReady()
+});
+var getMyCurrentPayment = async (studentId) => {
+  const payment = await prisma.termPayment.findFirst({
+    where: { studentId, archivedAt: null, term: activeTerm },
+    include: { registration: { select: { status: true } } }
+  });
+  return payment ? {
+    ...toPayment(payment),
+    registrationStatus: payment.registration?.status ?? null
+  } : null;
+};
+var getMySlips = async (studentId) => {
+  const payments = await prisma.termPayment.findMany({
+    where: { studentId, status: TermPaymentStatus.PAID },
+    orderBy: { paidAt: "desc" }
+  });
+  return payments.map(toPayment);
+};
 var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
+var callbackUrl = (client) => (event) => `${config_default.payment.api_url}/api/v1/payment/${event === "ipn" ? "ipn" : `callback/${event}?client=${client}`}`;
+var startPayment = async (studentId, client) => {
+  if (!isGatewayReady()) {
+    throw new AppError_default(
+      httpStatus11.SERVICE_UNAVAILABLE,
+      "Online payment is not set up yet. Contact your discipline office"
+    );
+  }
+  const payment = await prisma.termPayment.findFirst({
+    where: { studentId, archivedAt: null, term: activeTerm },
+    include: {
+      registration: { select: { status: true } },
+      attempts: { where: { status: PaymentAttemptStatus.INITIATED } },
+      student: {
+        select: {
+          address: true,
+          district: true,
+          user: { select: { name: true, email: true, phone: true } }
+        }
+      }
+    }
+  });
+  if (!payment) {
+    throw AppError_default.notFound("You have no term fee to pay");
+  }
+  if (payment.status === TermPaymentStatus.PAID) {
+    throw AppError_default.conflict("You have already paid the fee of this term");
+  }
+  if (!payment.registration || !ACTIVE_REGISTRATION_STATUSES.includes(payment.registration.status)) {
+    throw AppError_default.conflict(
+      "Your registration is not active, so there is nothing to pay"
+    );
+  }
+  for (const { tranId: tranId2 } of payment.attempts) {
+    const paid = await findPaymentOf(tranId2);
+    if (paid?.val_id && await settlePayment(paid.val_id, tranId2) === "paid") {
+      throw AppError_default.conflict(
+        "Your earlier payment has just been confirmed. You do not need to pay again"
+      );
+    }
+  }
+  const { user, address, district } = payment.student;
+  const { tranId } = await prisma.termPaymentAttempt.create({
+    data: { paymentId: payment.id, tranId: makePaymentCode("T") }
+  });
+  const paymentUrl = await createGatewaySession({
+    tranId,
+    amount: Number(payment.amount),
+    callbackUrl: callbackUrl(client),
+    customer: {
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      address: address || district || "Khulna University"
+    }
+  });
+  return { paymentUrl };
+};
+var getPaymentsOfRegistrations = async (registrationIds) => {
+  if (!config_default.payment.enabled) return null;
+  const payments = await prisma.termPayment.findMany({
+    where: { registrationId: { in: registrationIds } }
+  });
+  return new Map(
+    payments.map((payment) => [
+      payment.registrationId,
+      toManagedPayment(payment)
+    ])
+  );
+};
+var settlePayment = async (valId, expectedTranId) => {
+  const paid = await validatePayment(valId);
+  const { tran_id: tranId } = paid;
+  if (!isPaidStatus(paid.status) || !tranId || expectedTranId && tranId !== expectedTranId) {
+    return "failed";
+  }
+  return prisma.$transaction(async (tx) => {
+    const attempt = await tx.termPaymentAttempt.findUnique({
+      where: { tranId },
+      select: { id: true, paymentId: true }
+    });
+    if (!attempt) return "failed";
+    await tx.$queryRaw`SELECT "id" FROM "term_payments" WHERE "id" = ${attempt.paymentId} FOR UPDATE`;
+    const payment = await tx.termPayment.findUniqueOrThrow({
+      where: { id: attempt.paymentId },
+      include: { attempts: { where: { id: attempt.id } } }
+    });
+    if (paid.currency !== "BDT" || Number(paid.amount) !== Number(payment.amount)) {
+      console.error(
+        `Payment ${tranId}: got ${paid.amount} ${paid.currency}, expected ${payment.amount} BDT`
+      );
+      return "failed";
+    }
+    const known = payment.attempts[0]?.status;
+    if (known === PaymentAttemptStatus.SUCCESS || known === PaymentAttemptStatus.DUPLICATE) {
+      return "paid";
+    }
+    const isSecond = payment.status === TermPaymentStatus.PAID;
+    const method = paid.card_type?.slice(0, 100);
+    await tx.termPaymentAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        status: isSecond ? PaymentAttemptStatus.DUPLICATE : PaymentAttemptStatus.SUCCESS,
+        valId: valId.slice(0, 100),
+        method
+      }
+    });
+    if (isSecond) {
+      console.error(
+        `Payment ${tranId}: bill ${payment.slipNo} was already paid, refund it`
+      );
+      await tx.termPayment.update({
+        where: { id: payment.id },
+        data: { needsReview: true }
+      });
+      return "paid";
+    }
+    await tx.termPayment.update({
+      where: { id: payment.id },
+      data: {
+        status: TermPaymentStatus.PAID,
+        paidAt: /* @__PURE__ */ new Date(),
+        method,
+        transactionId: (paid.bank_tran_id || tranId).slice(0, 100),
+        needsReview: String(paid.risk_level) === "1"
+      }
+    });
+    return "paid";
+  }, TX_OPTIONS);
+};
+var closeAttempt = async (tranId, outcome) => {
+  if (tranId) {
+    await prisma.termPaymentAttempt.updateMany({
+      where: { tranId, status: PaymentAttemptStatus.INITIATED },
+      data: {
+        status: outcome === "failed" ? PaymentAttemptStatus.FAILED : PaymentAttemptStatus.CANCELLED
+      }
+    });
+  }
+  return outcome;
+};
+var managedPayments = (scope, termId) => ({
+  termId,
+  archivedAt: null,
+  ...scope && { student: { disciplineId: scope } },
+  OR: [
+    { status: TermPaymentStatus.PAID },
+    { registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } } }
+  ]
+});
+var getTermPayments = async (query, scope) => {
+  const pagination = calculatePagination(query);
+  const term = await prisma.academicTerm.findFirst({
+    where: activeTerm,
+    select: { id: true, name: true, academicSession: true }
+  });
+  if (!term) {
+    return {
+      data: {
+        term: null,
+        summary: { paid: 0, unpaid: 0, collected: 0 },
+        admissionSessions: [],
+        payments: []
+      },
+      meta: buildPaginationMeta(0, pagination)
+    };
+  }
+  const inScope = managedPayments(scope, term.id);
+  const { searchTerm, admissionSession, academicYear, disciplineId } = query;
+  const text3 = searchTerm?.trim();
+  const where = {
+    AND: [
+      inScope,
+      // Staff cannot widen or change their discipline: inScope always applies too
+      disciplineId ? { student: { disciplineId } } : {},
+      admissionSession ? { student: { admissionSession } } : {},
+      academicYear ? { academicYear } : {},
+      text3 ? {
+        student: {
+          OR: [
+            { studentId: { contains: text3, mode: "insensitive" } },
+            { user: { name: { contains: text3, mode: "insensitive" } } }
+          ]
+        }
+      } : {}
+    ]
+  };
+  const [payments, groups, sessions] = await Promise.all([
+    prisma.termPayment.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: pagination.skip,
+      take: pagination.limit
+    }),
+    prisma.termPayment.groupBy({
+      by: ["status"],
+      where,
+      _count: { _all: true },
+      _sum: { amount: true }
+    }),
+    prisma.student.findMany({
+      where: {
+        admissionSession: { not: null },
+        termPayments: { some: inScope }
+      },
+      distinct: ["admissionSession"],
+      orderBy: { admissionSession: "asc" },
+      select: { admissionSession: true }
+    })
+  ]);
+  const paid = groups.find((g2) => g2.status === TermPaymentStatus.PAID);
+  const unpaid = groups.find((g2) => g2.status === TermPaymentStatus.UNPAID);
+  const paidCount = paid?._count._all ?? 0;
+  const unpaidCount = unpaid?._count._all ?? 0;
+  return {
+    data: {
+      term,
+      summary: {
+        paid: paidCount,
+        unpaid: unpaidCount,
+        collected: Number(paid?._sum.amount ?? 0)
+      },
+      admissionSessions: sessions.map((s2) => s2.admissionSession),
+      payments: payments.map(toManagedPayment)
+    },
+    meta: buildPaginationMeta(paidCount + unpaidCount, pagination)
+  };
+};
+var paymentService = {
+  getPaymentsOfRegistrations,
+  getConfig,
+  getMyCurrentPayment,
+  getMySlips,
+  startPayment,
+  settlePayment,
+  closeAttempt,
+  getTermPayments
+};
+
+// src/modules/terms/term.service.ts
+var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
 var STUDENT_VISIBLE_STATUSES = [
   TermStatus.REGISTRATION_OPEN,
   TermStatus.IN_PROGRESS
@@ -32699,7 +33077,7 @@ var createAcademicTerm = async (payload) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS);
+  }, TX_OPTIONS2);
   announceNotifications(notified);
   return created;
 };
@@ -32766,7 +33144,7 @@ var updateAcademicTerm = async (payload, termId, role) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS);
+  }, TX_OPTIONS2);
   announceNotifications(notified);
   return updated;
 };
@@ -32925,7 +33303,7 @@ var termRegistration = async (studentId, payload) => {
       await createTermBill(tx, registration);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
-    }, TX_OPTIONS);
+    }, TX_OPTIONS2);
     await announceChatChanges(joinedChats);
     return created;
   } catch (error) {
@@ -33133,6 +33511,9 @@ var getAllTermRegistrations = async (query, scope) => {
     }),
     prisma.studentTermRegistration.count({ where: whereConditions })
   ]);
+  const payments = await paymentService.getPaymentsOfRegistrations(
+    data.map(({ id: id2 }) => id2)
+  );
   return {
     meta: {
       page,
@@ -33140,7 +33521,11 @@ var getAllTermRegistrations = async (query, scope) => {
       total,
       totalPages: Math.ceil(total / limit)
     },
-    data
+    // null = registered before payments were switched on
+    data: payments ? data.map((registration) => ({
+      ...registration,
+      payment: payments.get(registration.id) ?? null
+    })) : data
   };
 };
 var getSingleTermRegistration = async (id2) => {
@@ -33750,7 +34135,7 @@ var completeTerm = async (termId) => {
 var termCompletionService = { getCompletionCheck, completeTerm };
 
 // src/modules/terms/term.controller.ts
-import httpStatus10 from "http-status";
+import httpStatus12 from "http-status";
 var createNewAcademicTermIntoDB = catchAsync(
   async (req, res, next) => {
     const result = await termService.createAcademicTerm(
@@ -33758,7 +34143,7 @@ var createNewAcademicTermIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "New Academic Term created successfully",
       data: result
     });
@@ -33773,7 +34158,7 @@ var updateAcademicTermIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Academic Term updated successfully",
       data: result
     });
@@ -33786,7 +34171,7 @@ var getTermCompletionCheck = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Term completion check",
       data: result
     });
@@ -33799,7 +34184,7 @@ var completeAcademicTerm = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Academic term completed successfully",
       data: result
     });
@@ -33814,7 +34199,7 @@ var getAcademicTermFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Academic Terms retrived successfully",
       data: result
     });
@@ -33826,7 +34211,7 @@ var getAllAcademicTermFromDB = catchAsync(
     const result = await termService.getAllAcademicTerm(role);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Academic Terms retrived successfully",
       data: result
     });
@@ -33840,7 +34225,7 @@ var getAllATermRegistrations = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Registrations retrived successfully",
       meta: result.meta,
       data: result.data
@@ -33854,7 +34239,7 @@ var getSingleATermRegistration = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Registration retrived successfully",
       data: result
     });
@@ -33869,7 +34254,7 @@ var newTermRegistration = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.CREATED,
+      statusCode: httpStatus12.CREATED,
       message: "Registration Completed",
       data: result
     });
@@ -33883,7 +34268,7 @@ var getStudentRegisteredCourseFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: "Registered Courses",
       data: result
     });
@@ -33900,7 +34285,7 @@ var updateRegistrationStatus = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: `Registration has been updated to ${status}`,
       data: result
     });
@@ -33916,7 +34301,7 @@ var updateMultipleRegistrationStatus = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus10.OK,
+      statusCode: httpStatus12.OK,
       message: `Registration has been updated to ${status}`,
       data: result
     });
@@ -34096,7 +34481,7 @@ var createCourseAssessmentSchema = z9.object({
 });
 
 // src/modules/teachers/teacher.controller.ts
-import httpStatus11 from "http-status";
+import httpStatus13 from "http-status";
 
 // src/utils/resultCalculate.ts
 var DEFAULT_ATTENDANCE_MARK_SCALE = [
@@ -35495,7 +35880,7 @@ var createTeacherIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.CREATED,
+      statusCode: httpStatus13.CREATED,
       message: "Teacher created successfully",
       data: result
     });
@@ -35509,7 +35894,7 @@ var allTeachersFromDB = catchAsync(
       req.user.role === UserRole.SUPER_ADMIN ? void 0 : requireDiscipline(req.user)
     );
     sendResponse(res, {
-      statusCode: httpStatus11.OK,
+      statusCode: httpStatus13.OK,
       success: true,
       message: "All Teachers",
       data: result
@@ -35522,7 +35907,7 @@ var teacherProfile = catchAsync(
     const result = await TeacherService.getTeacherProfile(teacherId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.OK,
+      statusCode: httpStatus13.OK,
       message: "Teacher Profile",
       data: result
     });
@@ -35537,7 +35922,7 @@ var teacherAssignedCourses = catchAsync(
     const result = await TeacherService.getAssignedCourses(teacherId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.OK,
+      statusCode: httpStatus13.OK,
       message: "All Assigned Courses",
       data: result
     });
@@ -35553,7 +35938,7 @@ var teacherSelfProfile = catchAsync(
     const result = await TeacherService.getTeacherProfile(teacherId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.OK,
+      statusCode: httpStatus13.OK,
       message: "Student Profile",
       data: result
     });
@@ -35571,7 +35956,7 @@ var newCourseAssesment = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.CREATED,
+      statusCode: httpStatus13.CREATED,
       message: "New Course Assignment has been created",
       data: result
     });
@@ -35587,7 +35972,7 @@ var assignedCourseData = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.CREATED,
+      statusCode: httpStatus13.CREATED,
       message: "Course data",
       data: result
     });
@@ -35601,7 +35986,7 @@ var getTeacherAssignedStudents2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus11.OK,
+      statusCode: httpStatus13.OK,
       message: "Teacher assigned students retrieved successfully",
       meta: result.meta,
       data: result.data
@@ -35670,7 +36055,7 @@ var teacher_routes_default = teacherRoutes;
 import { Router as Router9 } from "express";
 
 // src/modules/ca/ca.controller.ts
-import httpStatus12 from "http-status";
+import httpStatus14 from "http-status";
 
 // src/modules/ca/ca.service.ts
 var getAssessmentData = async (assessmentId) => {
@@ -36051,7 +36436,7 @@ var getAssessmentData2 = catchAsync(
     const result = await CAServices.getAssessmentData(req.params.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus12.OK,
+      statusCode: httpStatus14.OK,
       message: "Assesment data",
       data: result
     });
@@ -36065,7 +36450,7 @@ var getTeacherAssessmentsData = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus12.OK,
+      statusCode: httpStatus14.OK,
       message: "Teacher Assesments data",
       data: result
     });
@@ -36080,7 +36465,7 @@ var updateAssessmentData2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus12.CREATED,
+      statusCode: httpStatus14.CREATED,
       message: "Assesment data updated successfully",
       data: result
     });
@@ -36097,7 +36482,7 @@ var inputAssessmentMarks = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus12.CREATED,
+      statusCode: httpStatus14.CREATED,
       message: "Assesment data updated successfully",
       data: result
     });
@@ -36111,7 +36496,7 @@ var deleteAssessment2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus12.OK,
+      statusCode: httpStatus14.OK,
       message: "Assessment deleted successfully",
       data: result
     });
@@ -36256,7 +36641,7 @@ var updateClassroomSchema = classroomBaseSchema.partial().refine((data) => Objec
 });
 
 // src/modules/common/common.controller.ts
-import httpStatus13 from "http-status";
+import httpStatus15 from "http-status";
 
 // src/modules/common/common.service.ts
 var isUniqueViolation = (error) => error instanceof prismaNamespace_exports.PrismaClientKnownRequestError && error.code === "P2002";
@@ -36693,7 +37078,7 @@ var createAcademicBuildingIntoDB = catchAsync(
     const result = await CommonService.createAcademicBuilding(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Academic building created successfully",
       data: result
     });
@@ -36704,7 +37089,7 @@ var createAcademicBuildingMany = catchAsync(
     const result = await CommonService.createManyAcademicBuildings(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.OK,
+      statusCode: httpStatus15.OK,
       message: "Academic buildings created successfully",
       data: result
     });
@@ -36718,7 +37103,7 @@ var updateAcademicBuilding2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.OK,
+      statusCode: httpStatus15.OK,
       message: "Academic building updated successfully",
       data: result
     });
@@ -36729,7 +37114,7 @@ var createManyClassrooms2 = catchAsync(
     const result = await CommonService.createManyClassrooms(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Classrooms created successfully",
       data: result
     });
@@ -36740,7 +37125,7 @@ var createClassroom2 = catchAsync(
     const result = await CommonService.createClassroom(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Classroom created successfully",
       data: result
     });
@@ -36754,7 +37139,7 @@ var updateClassroom2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Classroom Updated successfully",
       data: result
     });
@@ -36765,7 +37150,7 @@ var getAllBuildings2 = catchAsync(
     const result = await CommonService.getAllBuildings();
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Academic buildings retrieved successfully.",
       data: result
     });
@@ -36782,7 +37167,7 @@ var getAllClassrooms2 = catchAsync(
     });
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus13.CREATED,
+      statusCode: httpStatus15.CREATED,
       message: "Classrooms retrieved successfully.",
       data: result
     });
@@ -36880,7 +37265,7 @@ var updateClassScheduleSchema = z12.object({
 });
 
 // src/modules/classchedule/cs.controller.ts
-import httpStatus14 from "http-status";
+import httpStatus16 from "http-status";
 
 // src/utils/convertTime.ts
 var toMinutes = (time) => {
@@ -37634,7 +38019,7 @@ var createNewClassSchedule = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.CREATED,
+      statusCode: httpStatus16.CREATED,
       message: "Class Schedule created successfully",
       data: result
     });
@@ -37648,7 +38033,7 @@ var createMultipleClassSchedules2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.CREATED,
+      statusCode: httpStatus16.CREATED,
       message: `${result.length} class schedule(s) created successfully`,
       data: result
     });
@@ -37662,7 +38047,7 @@ var studentCoursesClassSchedule = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.CREATED,
+      statusCode: httpStatus16.CREATED,
       message: "Student class schedule retrived successfully",
       data: result
     });
@@ -37676,7 +38061,7 @@ var teacherClassSchedule = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.CREATED,
+      statusCode: httpStatus16.CREATED,
       message: "Teacher class Schedule retrived successfully",
       data: result
     });
@@ -37687,7 +38072,7 @@ var allCoursesClassSchedule = catchAsync(
     const result = await classScheduleService.getAllCourseSchedule();
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.OK,
+      statusCode: httpStatus16.OK,
       message: "All Courses class Schedule retrived successfully",
       data: result
     });
@@ -37700,7 +38085,7 @@ var ClassScheduleById = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus14.OK,
+      statusCode: httpStatus16.OK,
       message: " class Schedule retrived successfully",
       data: result
     });
@@ -37714,7 +38099,7 @@ var updateClassSchedule2 = catchAsync(async (req, res) => {
   );
   sendResponse(res, {
     success: true,
-    statusCode: httpStatus14.OK,
+    statusCode: httpStatus16.OK,
     message: "Class schedule updated successfully",
     data: result
   });
@@ -37726,7 +38111,7 @@ var deleteClassSchedule2 = catchAsync(async (req, res) => {
   );
   sendResponse(res, {
     success: true,
-    statusCode: httpStatus14.OK,
+    statusCode: httpStatus16.OK,
     message: "Class schedule deleted successfully",
     data: null
   });
@@ -37792,7 +38177,7 @@ var cs_routes_default = classScheduleRoutes;
 import { Router as Router12 } from "express";
 
 // src/modules/attendence/attendence.controller.ts
-import httpStatus15 from "http-status";
+import httpStatus17 from "http-status";
 
 // src/utils/getToday.ts
 var TZ = process.env.APP_TIMEZONE ?? "Asia/Dhaka";
@@ -38430,7 +38815,7 @@ var markAttendance2 = catchAsync(
     const result = await AttendanceService.markAttendance(teacherId, req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.CREATED,
+      statusCode: httpStatus17.CREATED,
       message: "Attendance marked successfully",
       data: result
     });
@@ -38463,7 +38848,7 @@ var checkMarkedAttendance2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.OK,
+      statusCode: httpStatus17.OK,
       message: result.message,
       data: result
     });
@@ -38478,7 +38863,7 @@ var studentDailyAttendance = catchAsync(
     const result = await AttendanceService.getStudentDailyAttendance(studentId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.OK,
+      statusCode: httpStatus17.OK,
       message: "Daily Attendance retrived successfully",
       data: result
     });
@@ -38493,7 +38878,7 @@ var studentAverageAttendance = catchAsync(
     const result = await AttendanceService.getAttendancePercentageOfCourse(studentId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.OK,
+      statusCode: httpStatus17.OK,
       message: " Attendance percentage retrived successfully",
       data: result
     });
@@ -38512,7 +38897,7 @@ var getCourseStudentAttendanceAndMarks2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.OK,
+      statusCode: httpStatus17.OK,
       message: "Course student attendance and marks retrieved successfully",
       data: result
     });
@@ -38532,7 +38917,7 @@ var getStudentCourseAttendanceHistory = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus15.OK,
+      statusCode: httpStatus17.OK,
       message: "Student attendance history retrieved successfully",
       data: result
     });
@@ -38585,7 +38970,7 @@ var attendence_routes_default = AttendanceRoutes;
 import { Router as Router13 } from "express";
 
 // src/modules/courseChat/courseChat.controller.ts
-import httpStatus16 from "http-status";
+import httpStatus18 from "http-status";
 
 // src/modules/courseChat/courseChat.interface.ts
 var canMemberSendMessage = ({
@@ -39436,7 +39821,7 @@ var createChatGroupIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Chat group created successfully",
       data: result
     });
@@ -39453,7 +39838,7 @@ var assignStudentModerator = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "New Modaretor added successfully",
       data: result
     });
@@ -39471,7 +39856,7 @@ var getMessages2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.OK,
+      statusCode: httpStatus18.OK,
       message: "New Modaretor added successfully",
       data: result
     });
@@ -39483,7 +39868,7 @@ var uploadAttachment = catchAsync(
     const result = await uploadChatFile(groupId, req.file);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "File uploaded successfully",
       data: result
     });
@@ -39504,7 +39889,7 @@ var createMessage2 = catchAsync(
     ]);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Message sent successfully",
       data: result
     });
@@ -39522,7 +39907,7 @@ var editMessage2 = catchAsync(
     await emitToRooms([`chat:${result.chatGroupId}`], "message:updated", result);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Message updated successfully",
       data: result
     });
@@ -39539,7 +39924,7 @@ var updateGroupPolicy2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Group policy updated successfully",
       data: result
     });
@@ -39557,7 +39942,7 @@ var updateMemberPermission2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Group policy updated successfully",
       data: result
     });
@@ -39583,7 +39968,7 @@ var markMessagesRead2 = catchAsync(
     }
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.CREATED,
+      statusCode: httpStatus18.CREATED,
       message: "Read receipts updated successfully",
       data: result
     });
@@ -39596,7 +39981,7 @@ var getGroupByCourse2 = catchAsync(async (req, res) => {
   );
   sendResponse(res, {
     success: true,
-    statusCode: httpStatus16.OK,
+    statusCode: httpStatus18.OK,
     message: "Chat group retrieved successfully",
     data: result
   });
@@ -39608,7 +39993,7 @@ var getMembers2 = catchAsync(async (req, res) => {
   );
   sendResponse(res, {
     success: true,
-    statusCode: httpStatus16.OK,
+    statusCode: httpStatus18.OK,
     message: "Members retrieved successfully",
     data: result
   });
@@ -39618,7 +40003,7 @@ var getUnreadMessageCounts = catchAsync(
     const result = await getUnreadCounts(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.OK,
+      statusCode: httpStatus18.OK,
       message: "Unread counts retrieved successfully",
       data: result
     });
@@ -39639,7 +40024,7 @@ var markRoomRead = catchAsync(
     }
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus16.OK,
+      statusCode: httpStatus18.OK,
       message: "Room marked as read",
       data: result
     });
@@ -39739,7 +40124,7 @@ var courseChat_routes_default = chatRoutes;
 import { Router as Router14 } from "express";
 
 // src/modules/super_admin/sa.controller.ts
-import httpStatus17 from "http-status";
+import httpStatus19 from "http-status";
 
 // src/modules/super_admin/sa.service.ts
 var createStaff = async (payload) => {
@@ -39914,7 +40299,7 @@ var createStaffIntoDB = catchAsync(
     const result = await superAdminServices.createStaff(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus17.CREATED,
+      statusCode: httpStatus19.CREATED,
       message: "Staff created successfully",
       data: result
     });
@@ -39958,7 +40343,7 @@ var sa_routes_default = saRoutes;
 import { Router as Router15 } from "express";
 
 // src/modules/quiz/quiz.controller.ts
-import httpStatus18 from "http-status";
+import httpStatus20 from "http-status";
 
 // src/modules/quiz/quiz.service.ts
 var teacherCheck = async (courseId, teacherId) => {
@@ -40155,7 +40540,7 @@ var createQuiz2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.CREATED,
+      statusCode: httpStatus20.CREATED,
       message: "Quiz created successfully",
       data: result
     });
@@ -40169,7 +40554,7 @@ var getQuiz2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.OK,
+      statusCode: httpStatus20.OK,
       message: "Quiz retrieved successfully",
       data: result
     });
@@ -40184,7 +40569,7 @@ var updateQuiz2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.OK,
+      statusCode: httpStatus20.OK,
       message: "Quiz updated successfully",
       data: result
     });
@@ -40198,7 +40583,7 @@ var publishQuiz2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.OK,
+      statusCode: httpStatus20.OK,
       message: "Quiz published successfully",
       data: result
     });
@@ -40212,7 +40597,7 @@ var closeQuiz2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.OK,
+      statusCode: httpStatus20.OK,
       message: "Quiz closed successfully",
       data: result
     });
@@ -40227,7 +40612,7 @@ var createManyQuizQuestions2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus18.CREATED,
+      statusCode: httpStatus20.CREATED,
       message: "Quiz questions created successfully",
       data: result
     });
@@ -40276,7 +40661,7 @@ var quiz_route_default = quizRoute;
 import { Router as Router16 } from "express";
 
 // src/modules/attemptQuiz/quizAttempt.controller.ts
-import httpStatus19 from "http-status";
+import httpStatus21 from "http-status";
 
 // src/utils/studentQuestion.ts
 var studentQuestion = (q2) => ({
@@ -40462,7 +40847,7 @@ var quizResultServices = {
 };
 
 // src/modules/attemptQuiz/quizAttempt.service.ts
-var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
 var attemptDeadline = (a3) => deadline(a3.startedAt, a3.quiz.durationMinutes, a3.quiz.endAt);
 var checkStudentRegistration = async (tx, studentId, offeredCourseId) => {
   const registration = await tx.studentTermRegistration.findFirst({
@@ -40603,7 +40988,7 @@ var startQuizAttempt = async (studentId, quizId) => {
       });
     },
     {
-      ...TX_OPTIONS2,
+      ...TX_OPTIONS3,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -40680,7 +41065,7 @@ var saveQuizAnswer = async (studentId, attemptId, questionId, optionIds) => {
       message: "Answer saved successfully",
       saved: true
     };
-  }, TX_OPTIONS2);
+  }, TX_OPTIONS3);
 };
 var resumeQuizAttempt = async (studentId, attemptId) => {
   const attempt = await prisma.quizAttempt.findUnique({
@@ -40762,7 +41147,7 @@ var submitQuizAttempt = async (studentId, attemptId) => {
       return quizResultServices.gradeSync(tx, attempt, /* @__PURE__ */ new Date());
     },
     {
-      ...TX_OPTIONS2,
+      ...TX_OPTIONS3,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -40785,7 +41170,7 @@ var availableQuizzes = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.OK,
+      statusCode: httpStatus21.OK,
       message: "Available Quizzes Retrieved Successfully",
       data: result
     });
@@ -40799,7 +41184,7 @@ var studentQuiz = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.OK,
+      statusCode: httpStatus21.OK,
       message: "Quiz Retrieved Successfully",
       data: result
     });
@@ -40813,7 +41198,7 @@ var startQuizAttempt2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.CREATED,
+      statusCode: httpStatus21.CREATED,
       message: "Quiz Attempt Started Successfully",
       data: result
     });
@@ -40829,7 +41214,7 @@ var saveQuizAnswer2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.OK,
+      statusCode: httpStatus21.OK,
       message: "Quiz Answer Saved Successfully",
       data: result
     });
@@ -40843,7 +41228,7 @@ var resumeQuizAttempt2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.OK,
+      statusCode: httpStatus21.OK,
       message: "Quiz Attempt Retrieved Successfully",
       data: result
     });
@@ -40857,7 +41242,7 @@ var submitQuizAttempt2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus19.OK,
+      statusCode: httpStatus21.OK,
       message: "Quiz Submitted Successfully",
       data: result
     });
@@ -40913,7 +41298,7 @@ var quizAttempt_route_default = quizAttemptRoute;
 import { Router as Router17 } from "express";
 
 // src/modules/result/result.controller.ts
-import httpStatus20 from "http-status";
+import httpStatus22 from "http-status";
 
 // src/modules/result/result.validation.ts
 import { z as z15 } from "zod";
@@ -40968,7 +41353,7 @@ var generateCourseResults2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus20.OK,
+      statusCode: httpStatus22.OK,
       message: result.dryRun ? "Course results previewed successfully" : "Course results generated successfully",
       data: result
     });
@@ -40988,7 +41373,7 @@ var finalizeCourseResults2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus20.OK,
+      statusCode: httpStatus22.OK,
       message: "Course results finalized successfully",
       data: result
     });
@@ -41011,7 +41396,7 @@ var listCourseResults2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus20.OK,
+      statusCode: httpStatus22.OK,
       message: "Course results retrieved successfully",
       meta,
       // remove if your sendResponse has no `meta` field
@@ -41033,7 +41418,7 @@ var getStudentCourseResult2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus20.OK,
+      statusCode: httpStatus22.OK,
       message: "Student course result retrieved successfully",
       data: result
     });
@@ -41052,7 +41437,7 @@ var myCourseResult2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus20.OK,
+      statusCode: httpStatus22.OK,
       message: "Course result retrieved successfully",
       data: result
     });
@@ -41101,7 +41486,7 @@ var result_route_default = courseResultRoutes;
 import { Router as Router18 } from "express";
 
 // src/modules/termResult/termResult.controller.ts
-import httpStatus21 from "http-status";
+import httpStatus23 from "http-status";
 
 // src/modules/termResult/termResult.service.ts
 import { randomUUID as randomUUID3 } from "crypto";
@@ -41216,7 +41601,7 @@ var filterByStatus = (students, status) => {
 };
 
 // src/modules/resultReview/resultReview.service.ts
-var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
 var nullable = (value) => value === null ? null : toNum(value);
 var getUserNames = async (tx, ids) => {
   const users = await tx.user.findMany({
@@ -41485,7 +41870,7 @@ var decideOnStudent = async (reviewer, termId, enrollmentId, decide3) => {
       );
     }
     return decide3(tx, enrollment);
-  }, TX_OPTIONS3);
+  }, TX_OPTIONS4);
 };
 var approveStudent = async (reviewer, termId, enrollmentId, remarks3) => decideOnStudent(reviewer, termId, enrollmentId, async (tx, enrollment) => {
   if (enrollment.reviewStatus === ResultReviewStatus.APPROVED) {
@@ -41583,7 +41968,7 @@ var submitDiscipline = async (reviewer, termId) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return submission;
-  }, TX_OPTIONS3);
+  }, TX_OPTIONS4);
   announceNotifications(notified);
   return result;
 };
@@ -41645,7 +42030,7 @@ var approveAndSubmitDiscipline = async (reviewer, termId, reviewToken) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return { submission, approved: count, total: students.length };
-  }, TX_OPTIONS3);
+  }, TX_OPTIONS4);
   announceNotifications(notified);
   return result;
 };
@@ -41671,7 +42056,7 @@ var returnDiscipline = async (reviewer, termId, disciplineId, remarks3) => prism
     throw AppError_default.conflict("This discipline has not submitted its results");
   }
   return { termId, disciplineId, status: DisciplineResultStatus.RETURNED };
-}, TX_OPTIONS3);
+}, TX_OPTIONS4);
 var resultReviewService = {
   getOverview,
   getDisciplineReview,
@@ -42099,7 +42484,7 @@ var publishTermResults2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus21.OK,
+      statusCode: httpStatus23.OK,
       message: "Term results published successfully",
       data: result
     });
@@ -42119,7 +42504,7 @@ var myTermResult2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus21.OK,
+      statusCode: httpStatus23.OK,
       message: "Term result retrieved successfully",
       data: result
     });
@@ -42134,7 +42519,7 @@ var myCumulativeResult2 = catchAsync(
     const result = await TermResultService.myCumulativeResult(studentId);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus21.OK,
+      statusCode: httpStatus23.OK,
       message: "Cumulative result retrieved successfully",
       data: result
     });
@@ -42151,7 +42536,7 @@ var getStudentTermResult2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus21.OK,
+      statusCode: httpStatus23.OK,
       message: "Student term result retrieved successfully",
       data: result
     });
@@ -42165,7 +42550,7 @@ var getStudentCumulativeResult = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus21.OK,
+      statusCode: httpStatus23.OK,
       message: "Student cumulative result retrieved successfully",
       data: result
     });
@@ -42214,7 +42599,7 @@ var termResult_routes_default = termResultRoutes;
 import { Router as Router19 } from "express";
 
 // src/modules/resultReview/resultReview.controller.ts
-import httpStatus22 from "http-status";
+import httpStatus24 from "http-status";
 
 // src/utils/textQuery.ts
 var textQuery = (req) => Object.fromEntries(
@@ -42234,7 +42619,7 @@ var getOverview2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Result review overview retrieved successfully",
       data: result
     });
@@ -42251,7 +42636,7 @@ var getDisciplineReview2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Discipline results retrieved successfully",
       data: result
     });
@@ -42267,7 +42652,7 @@ var approveStudent2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Student result approved",
       data: result
     });
@@ -42284,7 +42669,7 @@ var returnStudent2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Result returned to the teacher",
       data: result
     });
@@ -42298,7 +42683,7 @@ var submitDiscipline2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Discipline results submitted to the super admin",
       data: result
     });
@@ -42313,7 +42698,7 @@ var approveAndSubmitDiscipline2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "All results approved and submitted to the super admin",
       data: result
     });
@@ -42329,7 +42714,7 @@ var returnDiscipline2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus22.OK,
+      statusCode: httpStatus24.OK,
       message: "Results returned to the discipline",
       data: result
     });
@@ -42413,7 +42798,7 @@ var resultReview_routes_default = resultReviewRoutes;
 import { Router as Router20 } from "express";
 
 // src/modules/exam/examSchedule.controller.ts
-import httpStatus23 from "http-status";
+import httpStatus25 from "http-status";
 
 // src/modules/exam/examSchedule.service.ts
 import { randomUUID as randomUUID5 } from "crypto";
@@ -43237,7 +43622,7 @@ var getScheduleOptionsFromDB = catchAsync(
     const result = await examScheduleServices.getScheduleOptions(req.user.role);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Scheduling options retrieved successfully",
       data: result
     });
@@ -43251,7 +43636,7 @@ var getExamSessionsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam sessions retrieved successfully",
       data: result
     });
@@ -43265,7 +43650,7 @@ var createExamScheduleIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.CREATED,
+      statusCode: httpStatus25.CREATED,
       message: "Exam scheduled as a draft",
       data: result
     });
@@ -43279,7 +43664,7 @@ var generateExamRoutineIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.CREATED,
+      statusCode: httpStatus25.CREATED,
       message: "Draft exam routine generated",
       data: result
     });
@@ -43293,7 +43678,7 @@ var publishExamRoutineIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam routine published successfully",
       data: result
     });
@@ -43307,7 +43692,7 @@ var publishExamSessionIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam session published successfully",
       data: result
     });
@@ -43321,7 +43706,7 @@ var unpublishExamSessionIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam session moved back to draft",
       data: result
     });
@@ -43335,7 +43720,7 @@ var deleteExamSessionFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Draft exam session deleted",
       data: result
     });
@@ -43349,7 +43734,7 @@ var discardExamDraftsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Draft routine discarded",
       data: result
     });
@@ -43360,7 +43745,7 @@ var getExamCalendarFromDB = catchAsync(
     const result = await examScheduleServices.getCalendarDays(req.user.role);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam calendar retrieved successfully",
       data: result
     });
@@ -43374,7 +43759,7 @@ var upsertExamCalendarIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam calendar saved",
       data: result
     });
@@ -43385,7 +43770,7 @@ var getMyExamRoutineFromDB = catchAsync(
     const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus23.OK,
+      statusCode: httpStatus25.OK,
       message: "Exam routine retrieved successfully",
       data: result
     });
@@ -43477,7 +43862,7 @@ var examSchedule_route_default = examScheduleRoutes;
 import { Router as Router21 } from "express";
 
 // src/modules/profile/profile.controller.ts
-import httpStatus24 from "http-status";
+import httpStatus26 from "http-status";
 
 // src/modules/profile/profile.constant.ts
 var USER_FIELDS = ["name", "email", "phone"];
@@ -43990,7 +44375,7 @@ var myProfile = catchAsync(
     const result = await findMyProfile(req);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Profile retrieved successfully",
       data: result
     });
@@ -44004,7 +44389,7 @@ var studentProfile2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Student profile retrieved successfully",
       data: result
     });
@@ -44018,7 +44403,7 @@ var teacherProfile2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Teacher profile retrieved successfully",
       data: result
     });
@@ -44031,7 +44416,7 @@ var staffProfile = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Staff profile retrieved successfully",
       data: result
     });
@@ -44042,7 +44427,7 @@ var allStaff = catchAsync(
     const result = await profileService.getAllStaff(req.query);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "All staff",
       data: result
     });
@@ -44056,7 +44441,7 @@ var updateStaff2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Staff profile updated successfully",
       data: result
     });
@@ -44072,7 +44457,7 @@ var applyToStudent = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Student profile updated successfully",
       data: result
     });
@@ -44088,7 +44473,7 @@ var applyToTeacher = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Teacher profile updated successfully",
       data: result
     });
@@ -44102,7 +44487,7 @@ var createRequest2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.CREATED,
+      statusCode: httpStatus26.CREATED,
       message: "Change request sent to your discipline staff",
       data: result
     });
@@ -44113,7 +44498,7 @@ var myRequests = catchAsync(
     const result = await profileChangeRequestService.getMyRequests(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Change requests retrieved successfully",
       data: result
     });
@@ -44127,7 +44512,7 @@ var cancelRequest2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Change request cancelled",
       data: result
     });
@@ -44141,7 +44526,7 @@ var disciplineRequests = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Change requests retrieved successfully",
       data: result
     });
@@ -44156,7 +44541,7 @@ var approveRequest2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Change request approved",
       data: result
     });
@@ -44171,7 +44556,7 @@ var rejectRequest2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus24.OK,
+      statusCode: httpStatus26.OK,
       message: "Change request rejected",
       data: result
     });
@@ -44347,7 +44732,7 @@ var profile_routes_default = profileRoutes;
 import { Router as Router22 } from "express";
 
 // src/modules/announcement/announcement.controller.ts
-import httpStatus25 from "http-status";
+import httpStatus27 from "http-status";
 
 // src/modules/announcement/announcement.access.ts
 var present = (values) => [
@@ -44723,7 +45108,7 @@ var Scope = AnnouncementScope;
 var Decision = AnnouncementDecision;
 var Authority = AnnouncementAuthority;
 var MAX_IMAGES = 20;
-var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
 var placeSelect = { select: { id: true, name: true } };
 var listSelect = {
   id: true,
@@ -44962,7 +45347,7 @@ var save = async (userId, payload, rejectedId) => {
       ...firstStep ? await notifyApprovalNeeded(tx, notice, firstStep) : await notifyAnnouncementPublished(tx, notice, [userId])
     );
     return announcement;
-  }, TX_OPTIONS4);
+  }, TX_OPTIONS5);
   announceNotifications(notified);
   return { id: saved.id, status: data.status };
 };
@@ -45225,7 +45610,7 @@ var decide2 = async (userId, id2, { revision, remarks: remarks3 }, isApproved) =
       ])
     );
     return { id: id2, status: Status2.PUBLISHED };
-  }, TX_OPTIONS4);
+  }, TX_OPTIONS5);
   announceNotifications(notified);
   return result;
 };
@@ -45256,7 +45641,7 @@ var withdrawAnnouncement = async (userId, id2) => {
     });
     notified.push(...await removeAnnouncementNotifications(tx, id2));
     return { id: id2, status: Status2.WITHDRAWN };
-  }, TX_OPTIONS4);
+  }, TX_OPTIONS5);
   announceNotifications(notified);
   return result;
 };
@@ -45319,7 +45704,7 @@ var createAnnouncementIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.CREATED,
+      statusCode: httpStatus27.CREATED,
       message: savedMessage(result.status),
       data: result
     });
@@ -45334,7 +45719,7 @@ var resubmitAnnouncementIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: savedMessage(result.status),
       data: result
     });
@@ -45348,7 +45733,7 @@ var uploadAttachmentIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.CREATED,
+      statusCode: httpStatus27.CREATED,
       message: "File uploaded successfully",
       data: result
     });
@@ -45359,7 +45744,7 @@ var getOptionsFromDB = catchAsync(
     const result = await announcementServices.getOptions(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcement options retrieved successfully",
       data: result
     });
@@ -45373,7 +45758,7 @@ var getApprovalRouteFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Approval route retrieved successfully",
       data: result
     });
@@ -45387,7 +45772,7 @@ var getFeedFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcements retrieved successfully",
       data: result
     });
@@ -45401,7 +45786,7 @@ var getMyAnnouncementsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Your announcements retrieved successfully",
       data: result
     });
@@ -45415,7 +45800,7 @@ var getApprovalsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcement approvals retrieved successfully",
       data: result
     });
@@ -45429,7 +45814,7 @@ var getAnnouncementFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcement retrieved successfully",
       data: result
     });
@@ -45444,7 +45829,7 @@ var approveAnnouncementIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: result.status === AnnouncementStatus.PUBLISHED ? "Announcement approved and published" : "Announcement approved and sent to the next approver",
       data: result
     });
@@ -45459,7 +45844,7 @@ var rejectAnnouncementIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcement rejected",
       data: result
     });
@@ -45473,7 +45858,7 @@ var withdrawAnnouncementIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus25.OK,
+      statusCode: httpStatus27.OK,
       message: "Announcement withdrawn",
       data: result
     });
@@ -45587,7 +45972,7 @@ var announcement_routes_default = announcementRoutes;
 import { Router as Router23 } from "express";
 
 // src/modules/notification/notification.controller.ts
-import httpStatus26 from "http-status";
+import httpStatus28 from "http-status";
 
 // src/modules/notification/notification.service.ts
 var getUnreadCount = async (userId) => ({
@@ -45647,7 +46032,7 @@ var getMyNotificationsFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus26.OK,
+      statusCode: httpStatus28.OK,
       message: "Notifications retrieved successfully",
       data: result
     });
@@ -45658,7 +46043,7 @@ var getUnreadCountFromDB = catchAsync(
     const result = await notificationServices.getUnreadCount(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus26.OK,
+      statusCode: httpStatus28.OK,
       message: "Unread notifications counted successfully",
       data: result
     });
@@ -45672,7 +46057,7 @@ var markAsReadIntoDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus26.OK,
+      statusCode: httpStatus28.OK,
       message: "Notification marked as read",
       data: result
     });
@@ -45683,7 +46068,7 @@ var markAllAsReadIntoDB = catchAsync(
     const result = await notificationServices.markAllAsRead(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus26.OK,
+      statusCode: httpStatus28.OK,
       message: "All notifications marked as read",
       data: result
     });
@@ -45724,7 +46109,7 @@ var notification_routes_default = notificationRoutes;
 import { Router as Router24 } from "express";
 
 // src/modules/studentReport/studentReport.controller.ts
-import httpStatus27 from "http-status";
+import httpStatus29 from "http-status";
 
 // src/modules/studentReport/studentReport.rules.ts
 var ATTENDANCE_LIMITS = { low: 75, warning: 85 };
@@ -45823,7 +46208,7 @@ var byUrgency = (a3, b2) => URGENCY[a3.status] - URGENCY[b2.status] || countLow(
 
 // src/modules/studentReport/studentReport.service.ts
 var DEFAULT_LIMIT2 = 20;
-var activeTerm = {
+var activeTerm2 = {
   isCurrent: true,
   completedAt: null,
   status: { in: ACTIVE_TERM_STATUSES }
@@ -45982,7 +46367,7 @@ var getStudentReport = async (disciplineId, query) => {
     limit: query.limit ?? DEFAULT_LIMIT2
   });
   const term = await prisma.academicTerm.findFirst({
-    where: activeTerm,
+    where: activeTerm2,
     select: { id: true, name: true, academicSession: true }
   });
   const all = term ? await loadStudents(term.id, disciplineId) : [];
@@ -46017,7 +46402,7 @@ var getStudentReport = async (disciplineId, query) => {
 };
 var notifyStudent = async (disciplineId, studentId, payload) => {
   const current = await prisma.academicTerm.findFirst({
-    where: activeTerm,
+    where: activeTerm2,
     select: { id: true }
   });
   if (!current) throw AppError_default.conflict("There is no active academic term");
@@ -46067,7 +46452,7 @@ var getStudentReport2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus27.OK,
+      statusCode: httpStatus29.OK,
       message: "Student report retrieved successfully",
       data: result
     });
@@ -46082,7 +46467,7 @@ var notifyStudent2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus27.CREATED,
+      statusCode: httpStatus29.CREATED,
       message: "The student was notified",
       data: result
     });
@@ -46179,11 +46564,11 @@ var busAuth = () => catchAsync(async (req, res, next) => {
 });
 
 // src/modules/bus/bus.controller.ts
-import httpStatus29 from "http-status";
+import httpStatus31 from "http-status";
 
 // src/modules/bus/bus.service.ts
 import bcrypt3 from "bcryptjs";
-import httpStatus28 from "http-status";
+import httpStatus30 from "http-status";
 
 // src/modules/bus/bus.live.ts
 var BUS_ROOM = (id2) => `bus:${id2}`;
@@ -46399,7 +46784,7 @@ var login = async ({ identifier, passkey: passkey2, deviceUniqueId, deviceName }
   }
   if (bus.lockedUntil && bus.lockedUntil > /* @__PURE__ */ new Date()) {
     throw new AppError_default(
-      httpStatus28.TOO_MANY_REQUESTS,
+      httpStatus30.TOO_MANY_REQUESTS,
       "Too many wrong passkeys. Try again in a few minutes"
     );
   }
@@ -46556,7 +46941,7 @@ var createBusIntoDB = catchAsync(
     const result = await busServices.createBus(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.CREATED,
+      statusCode: httpStatus31.CREATED,
       message: "Bus created successfully",
       data: result
     });
@@ -46569,7 +46954,7 @@ var getBusesFromDB = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Buses retrieved successfully",
       // meta sits inside data, like the other lists the web portal reads
       data: { data, meta, pendingCount }
@@ -46581,7 +46966,7 @@ var getBusByIdFromDB = catchAsync(
     const result = await busServices.getBusById(idOf(req));
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Bus retrieved successfully",
       data: result
     });
@@ -46592,7 +46977,7 @@ var updateBusIntoDB = catchAsync(
     const result = await busServices.updateBus(idOf(req), req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Bus updated successfully",
       data: result
     });
@@ -46603,7 +46988,7 @@ var setBusActiveIntoDB = catchAsync(
     const result = await busServices.setActive(idOf(req), req.body.isActive);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: req.body.isActive ? "Bus activated" : "Bus deactivated",
       data: result
     });
@@ -46614,7 +46999,7 @@ var approveDeviceIntoDB = catchAsync(
     const result = await busServices.approveDevice(idOf(req));
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Device approved",
       data: result
     });
@@ -46625,7 +47010,7 @@ var revokeDeviceIntoDB = catchAsync(
     const result = await busServices.revokeDevice(idOf(req));
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Device revoked",
       data: result
     });
@@ -46636,7 +47021,7 @@ var resetDeviceIntoDB = catchAsync(
     const result = await busServices.resetDevice(idOf(req));
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Device binding reset",
       data: result
     });
@@ -46647,7 +47032,7 @@ var loginBus = catchAsync(
     const result = await busServices.login(req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: result.status === "APPROVED" ? "Signed in" : "Waiting for the transport office to approve this phone",
       data: result
     });
@@ -46658,7 +47043,7 @@ var getMeFromDB = catchAsync(
     const result = await busServices.getMe(req.bus.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Bus retrieved successfully",
       data: result
     });
@@ -46669,7 +47054,7 @@ var startTrackingIntoDB = catchAsync(
     const result = await busServices.startTracking(req.bus.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Location sharing started",
       data: result
     });
@@ -46680,7 +47065,7 @@ var stopTrackingIntoDB = catchAsync(
     const result = await busServices.stopTracking(req.bus.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Location sharing stopped",
       data: result
     });
@@ -46691,7 +47076,7 @@ var updateLocationIntoDB = catchAsync(
     const result = await busServices.updateLocation(req.bus.id, req.body);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Location received",
       data: result
     });
@@ -46702,7 +47087,7 @@ var getTrackableBusesFromDB = catchAsync(
     const result = await busServices.getTrackableBuses();
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Buses retrieved successfully",
       data: result
     });
@@ -46713,7 +47098,7 @@ var getTrackableBusFromDB = catchAsync(
     const result = await busServices.getTrackableBus(idOf(req));
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus29.OK,
+      statusCode: httpStatus31.OK,
       message: "Bus retrieved successfully",
       data: result
     });
@@ -46862,13 +47247,13 @@ var bus_routes_default = busRoutes;
 import { Router as Router26 } from "express";
 
 // src/modules/dashboard/dashboard.controller.ts
-import httpStatus30 from "http-status";
+import httpStatus32 from "http-status";
 
 // src/modules/dashboard/dashboard.service.ts
 var GPA_TERMS = 8;
 var activeUser = { user: { is: { status: UserStatus.ACTIVE } } };
 var getActiveTerm = () => prisma.academicTerm.findFirst({
-  where: activeTerm,
+  where: activeTerm2,
   select: {
     id: true,
     name: true,
@@ -47084,7 +47469,7 @@ var getStaffDashboard2 = catchAsync(
     );
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus30.OK,
+      statusCode: httpStatus32.OK,
       message: "Dashboard retrieved successfully",
       data: result
     });
@@ -47095,7 +47480,7 @@ var getSuperAdminDashboard2 = catchAsync(
     const result = await dashboardService.getSuperAdminDashboard(req.user.id);
     sendResponse(res, {
       success: true,
-      statusCode: httpStatus30.OK,
+      statusCode: httpStatus32.OK,
       message: "Dashboard retrieved successfully",
       data: result
     });
@@ -47125,376 +47510,6 @@ import { Router as Router27 } from "express";
 
 // src/modules/payment/payment.controller.ts
 import httpStatus33 from "http-status";
-
-// src/modules/payment/payment.service.ts
-import httpStatus32 from "http-status";
-
-// src/modules/payment/payment.gateway.ts
-import httpStatus31 from "http-status";
-var TIMEOUT_MS = 15e3;
-var baseUrl = () => config_default.payment.is_live ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com";
-var isGatewayReady = () => {
-  const { store_id, store_password, api_url, web_url } = config_default.payment;
-  return !!(store_id && store_password && api_url && web_url);
-};
-var credentials = () => ({
-  store_id: config_default.payment.store_id,
-  store_passwd: config_default.payment.store_password
-});
-var callGateway = async (path3, init) => {
-  try {
-    const response = await fetch(`${baseUrl()}${path3}`, {
-      ...init,
-      signal: AbortSignal.timeout(TIMEOUT_MS)
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return await response.json();
-  } catch (error) {
-    console.error("Payment gateway:", error.message);
-    throw new AppError_default(
-      httpStatus31.BAD_GATEWAY,
-      "The payment service does not answer. Please try again in a moment"
-    );
-  }
-};
-var createGatewaySession = async ({
-  tranId,
-  amount,
-  callbackUrl: callbackUrl2,
-  customer
-}) => {
-  const session = await callGateway("/gwprocess/v4/api.php", {
-    method: "POST",
-    body: new URLSearchParams({
-      ...credentials(),
-      total_amount: amount.toFixed(2),
-      currency: "BDT",
-      tran_id: tranId,
-      success_url: callbackUrl2("success"),
-      fail_url: callbackUrl2("fail"),
-      cancel_url: callbackUrl2("cancel"),
-      ipn_url: callbackUrl2("ipn"),
-      cus_name: customer.name,
-      cus_email: customer.email,
-      cus_phone: customer.phone,
-      cus_add1: customer.address,
-      cus_city: "Khulna",
-      cus_postcode: "9208",
-      cus_country: "Bangladesh",
-      shipping_method: "NO",
-      product_name: "Term registration fee",
-      product_category: "Education",
-      product_profile: "non-physical-goods"
-    })
-  });
-  if (session.status !== "SUCCESS" || !session.GatewayPageURL) {
-    console.error("Payment gateway refused:", session.failedreason);
-    throw new AppError_default(
-      httpStatus31.BAD_GATEWAY,
-      "The payment page could not be opened. Please try again later"
-    );
-  }
-  return session.GatewayPageURL;
-};
-var isPaidStatus = (status) => status === "VALID" || status === "VALIDATED";
-var validatePayment = (valId) => callGateway(
-  `/validator/api/validationserverAPI.php?${new URLSearchParams({
-    ...credentials(),
-    val_id: valId,
-    format: "json"
-  })}`
-);
-var findPaymentOf = async (tranId) => {
-  const { element } = await callGateway(
-    `/validator/api/merchantTransIDvalidationAPI.php?${new URLSearchParams({
-      ...credentials(),
-      tran_id: tranId,
-      format: "json"
-    })}`
-  );
-  return Array.isArray(element) ? element.find((payment) => isPaidStatus(payment.status)) : void 0;
-};
-
-// src/modules/payment/payment.service.ts
-var activeTerm2 = {
-  isCurrent: true,
-  completedAt: null,
-  status: { in: ACTIVE_TERM_STATUSES }
-};
-var toPayment = (payment) => ({
-  id: payment.id,
-  slipNo: payment.slipNo,
-  status: payment.status,
-  termName: payment.termName,
-  academicSession: payment.academicSession,
-  academicYear: payment.academicYear,
-  academicTerm: payment.academicTerm,
-  studentId: payment.studentUid,
-  studentName: payment.studentName,
-  disciplineName: payment.disciplineName,
-  admissionSession: payment.admissionSession,
-  credits: Number(payment.credits),
-  courses: payment.courses,
-  feeItems: payment.feeItems,
-  amount: Number(payment.amount),
-  paidAt: payment.paidAt,
-  method: payment.method,
-  transactionId: payment.transactionId
-});
-var getConfig = () => ({
-  enabled: config_default.payment.enabled,
-  canPayOnline: config_default.payment.enabled && isGatewayReady()
-});
-var getMyCurrentPayment = async (studentId) => {
-  const payment = await prisma.termPayment.findFirst({
-    where: { studentId, archivedAt: null, term: activeTerm2 },
-    include: { registration: { select: { status: true } } }
-  });
-  return payment ? {
-    ...toPayment(payment),
-    registrationStatus: payment.registration?.status ?? null
-  } : null;
-};
-var getMySlips = async (studentId) => {
-  const payments = await prisma.termPayment.findMany({
-    where: { studentId, status: TermPaymentStatus.PAID },
-    orderBy: { paidAt: "desc" }
-  });
-  return payments.map(toPayment);
-};
-var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
-var callbackUrl = (client) => (event) => `${config_default.payment.api_url}/api/v1/payment/${event === "ipn" ? "ipn" : `callback/${event}?client=${client}`}`;
-var startPayment = async (studentId, client) => {
-  if (!isGatewayReady()) {
-    throw new AppError_default(
-      httpStatus32.SERVICE_UNAVAILABLE,
-      "Online payment is not set up yet. Contact your discipline office"
-    );
-  }
-  const payment = await prisma.termPayment.findFirst({
-    where: { studentId, archivedAt: null, term: activeTerm2 },
-    include: {
-      registration: { select: { status: true } },
-      attempts: { where: { status: PaymentAttemptStatus.INITIATED } },
-      student: {
-        select: {
-          address: true,
-          district: true,
-          user: { select: { name: true, email: true, phone: true } }
-        }
-      }
-    }
-  });
-  if (!payment) {
-    throw AppError_default.notFound("You have no term fee to pay");
-  }
-  if (payment.status === TermPaymentStatus.PAID) {
-    throw AppError_default.conflict("You have already paid the fee of this term");
-  }
-  if (!payment.registration || !ACTIVE_REGISTRATION_STATUSES.includes(payment.registration.status)) {
-    throw AppError_default.conflict(
-      "Your registration is not active, so there is nothing to pay"
-    );
-  }
-  for (const { tranId: tranId2 } of payment.attempts) {
-    const paid = await findPaymentOf(tranId2);
-    if (paid?.val_id && await settlePayment(paid.val_id, tranId2) === "paid") {
-      throw AppError_default.conflict(
-        "Your earlier payment has just been confirmed. You do not need to pay again"
-      );
-    }
-  }
-  const { user, address, district } = payment.student;
-  const { tranId } = await prisma.termPaymentAttempt.create({
-    data: { paymentId: payment.id, tranId: makePaymentCode("T") }
-  });
-  const paymentUrl = await createGatewaySession({
-    tranId,
-    amount: Number(payment.amount),
-    callbackUrl: callbackUrl(client),
-    customer: {
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      address: address || district || "Khulna University"
-    }
-  });
-  return { paymentUrl };
-};
-var settlePayment = async (valId, expectedTranId) => {
-  const paid = await validatePayment(valId);
-  const { tran_id: tranId } = paid;
-  if (!isPaidStatus(paid.status) || !tranId || expectedTranId && tranId !== expectedTranId) {
-    return "failed";
-  }
-  return prisma.$transaction(async (tx) => {
-    const attempt = await tx.termPaymentAttempt.findUnique({
-      where: { tranId },
-      select: { id: true, paymentId: true }
-    });
-    if (!attempt) return "failed";
-    await tx.$queryRaw`SELECT "id" FROM "term_payments" WHERE "id" = ${attempt.paymentId} FOR UPDATE`;
-    const payment = await tx.termPayment.findUniqueOrThrow({
-      where: { id: attempt.paymentId },
-      include: { attempts: { where: { id: attempt.id } } }
-    });
-    if (paid.currency !== "BDT" || Number(paid.amount) !== Number(payment.amount)) {
-      console.error(
-        `Payment ${tranId}: got ${paid.amount} ${paid.currency}, expected ${payment.amount} BDT`
-      );
-      return "failed";
-    }
-    const known = payment.attempts[0]?.status;
-    if (known === PaymentAttemptStatus.SUCCESS || known === PaymentAttemptStatus.DUPLICATE) {
-      return "paid";
-    }
-    const isSecond = payment.status === TermPaymentStatus.PAID;
-    const method = paid.card_type?.slice(0, 100);
-    await tx.termPaymentAttempt.update({
-      where: { id: attempt.id },
-      data: {
-        status: isSecond ? PaymentAttemptStatus.DUPLICATE : PaymentAttemptStatus.SUCCESS,
-        valId: valId.slice(0, 100),
-        method
-      }
-    });
-    if (isSecond) {
-      console.error(
-        `Payment ${tranId}: bill ${payment.slipNo} was already paid, refund it`
-      );
-      await tx.termPayment.update({
-        where: { id: payment.id },
-        data: { needsReview: true }
-      });
-      return "paid";
-    }
-    await tx.termPayment.update({
-      where: { id: payment.id },
-      data: {
-        status: TermPaymentStatus.PAID,
-        paidAt: /* @__PURE__ */ new Date(),
-        method,
-        transactionId: (paid.bank_tran_id || tranId).slice(0, 100),
-        needsReview: String(paid.risk_level) === "1"
-      }
-    });
-    return "paid";
-  }, TX_OPTIONS5);
-};
-var closeAttempt = async (tranId, outcome) => {
-  if (tranId) {
-    await prisma.termPaymentAttempt.updateMany({
-      where: { tranId, status: PaymentAttemptStatus.INITIATED },
-      data: {
-        status: outcome === "failed" ? PaymentAttemptStatus.FAILED : PaymentAttemptStatus.CANCELLED
-      }
-    });
-  }
-  return outcome;
-};
-var managedPayments = (scope, termId) => ({
-  termId,
-  archivedAt: null,
-  ...scope && { student: { disciplineId: scope } },
-  OR: [
-    { status: TermPaymentStatus.PAID },
-    { registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } } }
-  ]
-});
-var getTermPayments = async (query, scope) => {
-  const pagination = calculatePagination(query);
-  const term = await prisma.academicTerm.findFirst({
-    where: activeTerm2,
-    select: { id: true, name: true, academicSession: true }
-  });
-  if (!term) {
-    return {
-      data: {
-        term: null,
-        summary: { paid: 0, unpaid: 0, collected: 0 },
-        admissionSessions: [],
-        payments: []
-      },
-      meta: buildPaginationMeta(0, pagination)
-    };
-  }
-  const inScope = managedPayments(scope, term.id);
-  const { searchTerm, admissionSession, academicYear, disciplineId } = query;
-  const text3 = searchTerm?.trim();
-  const where = {
-    AND: [
-      inScope,
-      // Staff cannot widen or change their discipline: inScope always applies too
-      disciplineId ? { student: { disciplineId } } : {},
-      admissionSession ? { student: { admissionSession } } : {},
-      academicYear ? { academicYear } : {},
-      text3 ? {
-        student: {
-          OR: [
-            { studentId: { contains: text3, mode: "insensitive" } },
-            { user: { name: { contains: text3, mode: "insensitive" } } }
-          ]
-        }
-      } : {}
-    ]
-  };
-  const [payments, groups, sessions] = await Promise.all([
-    prisma.termPayment.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      skip: pagination.skip,
-      take: pagination.limit
-    }),
-    prisma.termPayment.groupBy({
-      by: ["status"],
-      where,
-      _count: { _all: true },
-      _sum: { amount: true }
-    }),
-    prisma.student.findMany({
-      where: {
-        admissionSession: { not: null },
-        termPayments: { some: inScope }
-      },
-      distinct: ["admissionSession"],
-      orderBy: { admissionSession: "asc" },
-      select: { admissionSession: true }
-    })
-  ]);
-  const paid = groups.find((g2) => g2.status === TermPaymentStatus.PAID);
-  const unpaid = groups.find((g2) => g2.status === TermPaymentStatus.UNPAID);
-  const paidCount = paid?._count._all ?? 0;
-  const unpaidCount = unpaid?._count._all ?? 0;
-  return {
-    data: {
-      term,
-      summary: {
-        paid: paidCount,
-        unpaid: unpaidCount,
-        collected: Number(paid?._sum.amount ?? 0)
-      },
-      admissionSessions: sessions.map((s2) => s2.admissionSession),
-      payments: payments.map(
-        (payment) => ({
-          ...toPayment(payment),
-          needsReview: payment.needsReview
-        })
-      )
-    },
-    meta: buildPaginationMeta(paidCount + unpaidCount, pagination)
-  };
-};
-var paymentService = {
-  getConfig,
-  getMyCurrentPayment,
-  getMySlips,
-  startPayment,
-  settlePayment,
-  closeAttempt,
-  getTermPayments
-};
-
-// src/modules/payment/payment.controller.ts
 var requirePaymentModule = (req, res, next) => next(config_default.payment.enabled ? void 0 : AppError_default.notFound("Route not found"));
 var getConfig2 = catchAsync(async (req, res) => {
   sendResponse(res, {
@@ -47979,15 +47994,11 @@ var initializeSocket = (httpServer2) => {
   io2.use(socketAuth);
   io2.on("connection", (socket) => {
     const user = socket.data.user;
-    console.log("Socket connected:", user?.id);
     if (user?.id) {
       socket.join(`user:${user.id}`);
     }
     registerCourseChatEvents(io2, socket);
     registerBusEvents(io2, socket);
-    socket.on("disconnect", (reason2) => {
-      console.log("Socket disconnected:", reason2);
-    });
   });
   return io2;
 };

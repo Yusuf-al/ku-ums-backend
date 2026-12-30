@@ -24,18 +24,12 @@ export const initializeSocket = (httpServer: HttpServer) => {
   io.on("connection", (socket) => {
     const user = socket.data.user;
 
-    console.log("Socket connected:", user?.id);
-
     if (user?.id) {
       socket.join(`user:${user.id}`);
     }
 
     registerCourseChatEvents(io, socket);
     registerBusEvents(io, socket);
-
-    socket.on("disconnect", (reason) => {
-      console.log("Socket disconnected:", reason);
-    });
   });
 
   return io;
