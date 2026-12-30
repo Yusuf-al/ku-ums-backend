@@ -14,7 +14,7 @@ export const auth = (roles: UserRole[] = []) => {
     const header = req.headers.authorization;
     const accessToken =
       req.cookies?.accessToken ||
-      (header?.startsWith("Bearer ") ? header.split(" ")[1] : header);
+      (header?.startsWith("Bearer ") ? header.split(" ")[1] : undefined);
 
     if (!accessToken) {
       throw AppError.unauthorized(

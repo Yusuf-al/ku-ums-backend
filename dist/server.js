@@ -22085,6 +22085,9 @@ var AppError = class _AppError extends Error {
   static conflict(message = "Resource already exists") {
     return new _AppError(httpStatus.CONFLICT, message);
   }
+  static tooManyRequests(message = "Too many requests. Try again later") {
+    return new _AppError(httpStatus.TOO_MANY_REQUESTS, message);
+  }
 };
 var AppError_default = AppError;
 
@@ -25320,8 +25323,75 @@ var transpoter = nodemailer.createTransport({
   socketTimeout: 2e4
 });
 
-// src/modules/users/user.service.ts
+// src/utils/otp.ts
 import crypto2 from "crypto";
+var OTP_SECONDS = 5 * 60;
+var MAX_ATTEMPTS = 5;
+var FIRST_WAIT_SECONDS = 60;
+var MAX_WAIT_SECONDS = 15 * 60;
+var SENDS_REMEMBERED_SECONDS = 60 * 60;
+var keysOf = (purpose, email) => {
+  const otp = `${purpose}:${email}`;
+  return {
+    otp,
+    attempts: `${otp}:attempts`,
+    sends: `${otp}:sends`,
+    wait: `${otp}:wait`
+  };
+};
+var expiresIn = (seconds) => ({
+  expiration: { type: "EX", value: seconds }
+});
+var sendOtp = async (purpose, email, send) => {
+  const keys = keysOf(purpose, email);
+  const sends = Number(await redisClient.get(keys.sends)) || 0;
+  const retryAfter = Math.min(
+    FIRST_WAIT_SECONDS * 2 ** sends,
+    MAX_WAIT_SECONDS
+  );
+  const isAllowed = await redisClient.set(keys.wait, "1", {
+    ...expiresIn(retryAfter),
+    condition: "NX"
+  });
+  if (!isAllowed) {
+    const seconds = Math.max(await redisClient.ttl(keys.wait), 1);
+    const time = seconds > 90 ? `${Math.ceil(seconds / 60)} minutes` : `${seconds} seconds`;
+    throw AppError_default.tooManyRequests(
+      `Please wait ${time} before asking for another code`
+    );
+  }
+  const otp = crypto2.randomInt(1e5, 1e6).toString();
+  await redisClient.multi().set(keys.otp, otp, expiresIn(OTP_SECONDS)).del(keys.attempts).set(keys.sends, String(sends + 1), expiresIn(SENDS_REMEMBERED_SECONDS)).exec();
+  try {
+    await send(otp);
+  } catch (error) {
+    await redisClient.del([keys.otp, keys.wait]);
+    throw error;
+  }
+  return { retryAfter };
+};
+var useOtp = async (purpose, email, otp) => {
+  const keys = keysOf(purpose, email);
+  const saved = await redisClient.get(keys.otp);
+  if (!saved) {
+    throw AppError_default.badRequest("Invalid or expired OTP. Ask for a new code");
+  }
+  const attempts = await redisClient.incr(keys.attempts);
+  if (attempts === 1) await redisClient.expire(keys.attempts, OTP_SECONDS);
+  const isRight = attempts <= MAX_ATTEMPTS && saved === otp.trim();
+  if (!isRight && attempts >= MAX_ATTEMPTS) {
+    await redisClient.del(keys.otp);
+    throw AppError_default.tooManyRequests("Too many wrong codes. Ask for a new code");
+  }
+  if (!isRight) {
+    throw AppError_default.badRequest("OTP does not match");
+  }
+  if (!await redisClient.del(keys.otp)) {
+    throw AppError_default.badRequest("Invalid or expired OTP. Ask for a new code");
+  }
+  await redisClient.del([keys.attempts, keys.sends, keys.wait]);
+};
+var otpUtils = { sendOtp, useOtp };
 
 // src/utils/emailTamplates.ts
 var escapeHtml = (value) => {
@@ -26140,6 +26210,7 @@ Cloudinary.config({
 var cloudinary = Cloudinary;
 
 // src/modules/users/user.service.ts
+var NO_UID = "Not assigned yet";
 var createUser = async (payload) => {
   const { name, email, phone: phone2, profileImage, role, passwordHash } = payload;
   const isUserExist = await prisma.user.findUnique({
@@ -26270,15 +26341,7 @@ var verifyUserEmail = async (payload) => {
   if (!isUserExist) {
     throw AppError_default.notFound("User not found with this email");
   }
-  const otpKey = `user-verify-otp:${email}`;
-  const redisOtp = await redisClient.get(otpKey);
-  if (!redisOtp) {
-    throw AppError_default.badRequest("Invalid OTP");
-  }
-  if (redisOtp.trim() !== otp.trim()) {
-    throw AppError_default.badRequest("OTP does not match");
-  }
-  await redisClient.del(otpKey);
+  await otpUtils.useOtp("user-verify-otp", email, otp);
   const verifiedUser = await prisma.user.update({
     where: {
       email: isUserExist?.email
@@ -26291,7 +26354,7 @@ var verifyUserEmail = async (payload) => {
     }
   });
   const html = emailVerificationSuccessTemplate(
-    isUserExist?.uid,
+    isUserExist.uid ?? NO_UID,
     isUserExist?.name
   );
   await transpoter.sendMail({
@@ -26311,28 +26374,23 @@ var sendVerificationOTP = async (email) => {
       email: normalizedEmail
     }
   });
-  const expiresIn = 5 * 60;
-  const otpKey = `user-verify-otp:${user.email}`;
-  await redisClient.del(otpKey);
-  const otpValue = crypto2.randomInt(1e5, 1e6).toString();
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn
-    }
-  });
-  const html = emailVerificationOtpTemplate(
-    otpValue,
-    user?.uid,
-    user?.name
+  if (!user) {
+    throw AppError_default.notFound("User account not found");
+  }
+  return otpUtils.sendOtp(
+    "user-verify-otp",
+    user.email,
+    (otp) => transpoter.sendMail({
+      from: config_default.email_sender,
+      to: user.email,
+      subject: "Email Verification OTP",
+      html: emailVerificationOtpTemplate(
+        otp,
+        user.uid ?? NO_UID,
+        user.name
+      )
+    })
   );
-  await transpoter.sendMail({
-    from: config_default.email_sender,
-    to: email,
-    subject: "Eamil Verification OTP",
-    html
-  });
-  return "OTP Send";
 };
 var userServices = {
   createUser,
@@ -26397,7 +26455,11 @@ var getUserData2 = catchAsync(
   }
 );
 var verifyEmailByOTP = catchAsync(async (req, res) => {
-  const user = await userServices.verifyUserEmail(req.body);
+  const { email, otp } = req.body ?? {};
+  if (typeof email !== "string" || typeof otp !== "string") {
+    throw AppError_default.badRequest("Email and OTP are required");
+  }
+  const user = await userServices.verifyUserEmail({ email, otp });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus3.OK,
@@ -26406,7 +26468,11 @@ var verifyEmailByOTP = catchAsync(async (req, res) => {
   });
 });
 var sendVerificationOTP2 = catchAsync(async (req, res) => {
-  const user = await userServices.sendVerificationOTP(req.body.email);
+  const email = req.body?.email;
+  if (!email || typeof email !== "string") {
+    throw AppError_default.badRequest("Email is not provided");
+  }
+  const user = await userServices.sendVerificationOTP(email);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus3.OK,
@@ -26426,7 +26492,7 @@ var userController = {
 var auth = (roles = []) => {
   return catchAsync(async (req, res, next) => {
     const header = req.headers.authorization;
-    const accessToken = req.cookies?.accessToken || (header?.startsWith("Bearer ") ? header.split(" ")[1] : header);
+    const accessToken = req.cookies?.accessToken || (header?.startsWith("Bearer ") ? header.split(" ")[1] : void 0);
     if (!accessToken) {
       throw AppError_default.unauthorized(
         "You are not logged in. Please login to access"
@@ -32049,7 +32115,6 @@ import httpStatus9 from "http-status";
 
 // src/modules/auth/auth.service.ts
 import bcrypt2 from "bcryptjs";
-import crypto3 from "crypto";
 var loginUserService = async (payload) => {
   const { uid, email, password } = payload;
   if (!uid && !email) {
@@ -32104,68 +32169,55 @@ var logoutOtherDevices = async (userId) => {
   await disconnectUser(userId);
   return makeAuthTokens(user);
 };
-var forgotPasswordService = async (email) => {
-  const normalizedEmail = email.trim().toLowerCase();
+var sendResetOtp = async (email) => {
   const user = await prisma.user.findUnique({
     where: {
-      email: normalizedEmail
+      email: email.trim().toLowerCase()
     }
   });
   if (!user) {
     throw AppError_default.notFound("User account not found");
   }
-  if (!user.uid) {
+  const { uid } = user;
+  if (!uid) {
     throw AppError_default.forbidden(
       "Please complete your profile before resetting your password."
     );
   }
-  const expiresIn = 5 * 60;
-  const otpKey = `password-reset-otp:${user.email}`;
-  const otpValue = crypto3.randomInt(1e5, 1e6).toString();
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn
-    }
-  });
-  try {
-    const html = forgetEmailSendEmailTemplates(otpValue, user.name, user.uid);
-    await transpoter.sendMail({
+  return otpUtils.sendOtp(
+    "password-reset-otp",
+    user.email,
+    (otp) => transpoter.sendMail({
       from: config_default.email_sender,
       to: user.email,
       subject: "Reset Password",
-      html
-    });
-  } catch (error) {
-    await redisClient.del(otpKey);
-    throw error;
-  }
+      html: forgetEmailSendEmailTemplates(otp, user.name, uid)
+    })
+  );
+};
+var forgotPasswordService = async (email) => {
+  const { retryAfter } = await sendResetOtp(email);
   return {
-    message: "A password reset OTP has been sent to your email address."
+    message: "A password reset OTP has been sent to your email address.",
+    retryAfter
   };
 };
 var resetPasswordService = async (payload) => {
+  const email = payload.email.trim().toLowerCase();
   const isUserExist = await prisma.user.findFirst({
     where: {
       uid: payload.uid,
-      email: payload.email
+      email
     }
   });
   if (!isUserExist) {
     throw AppError_default.notFound(`User not found with this ${payload.uid}`);
   }
+  await otpUtils.useOtp("password-reset-otp", email, payload.otp);
   const hashedPassword = await bcrypt2.hash(
     payload.password,
     Number(config_default.bcrypt_salt_round)
   );
-  const otpKey = `password-reset-otp:${payload.email}`;
-  const redisOtp = await redisClient.get(otpKey);
-  if (!redisOtp) {
-    throw AppError_default.badRequest("Invalid OTP");
-  }
-  if (redisOtp.trim() !== payload.otp.trim()) {
-    throw AppError_default.badRequest("OTP does not match");
-  }
   await prisma.user.update({
     where: {
       email: isUserExist.email,
@@ -32178,41 +32230,11 @@ var resetPasswordService = async (payload) => {
     }
   });
   await disconnectUser(isUserExist.id);
-  await redisClient.del(otpKey);
   return {
     message: "Password has been changed successully"
   };
 };
-var resendOTPservice = async (email) => {
-  const normalizedEmail = email.trim().toLowerCase();
-  const user = await prisma.user.findUnique({
-    where: {
-      email: normalizedEmail
-    }
-  });
-  const expiresIn = 5 * 60;
-  const otpKey = `password-reset-otp:${user.email}`;
-  await redisClient.del(otpKey);
-  const otpValue = crypto3.randomInt(1e5, 1e6).toString();
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn
-    }
-  });
-  const html = forgetEmailSendEmailTemplates(
-    otpValue,
-    "User",
-    user?.uid
-  );
-  await transpoter.sendMail({
-    from: config_default.email_sender,
-    to: email,
-    subject: "Resend OTP",
-    html
-  });
-  return "OTP Send";
-};
+var resendOTPservice = (email) => sendResetOtp(email);
 var authService = {
   loginUserService,
   tokenRefresh,
@@ -32263,7 +32285,7 @@ var logoutOtherDevices2 = catchAsync(async (req, res) => {
 });
 var forgetPassword = catchAsync(async (req, res) => {
   const email = req.body.email;
-  if (!email) {
+  if (!email || typeof email !== "string") {
     throw AppError_default.badRequest("user is not provided");
   }
   const result = await authService.forgotPasswordService(email);
@@ -32281,7 +32303,10 @@ var resetPassword = catchAsync(async (req, res) => {
     otp: req.body.otp,
     password: req.body.password
   };
-  if (!body.email || !body.otp || !body.password || !body.email) {
+  const isComplete = [body.uid, body.email, body.otp, body.password].every(
+    (value) => typeof value === "string" && value.trim()
+  );
+  if (!isComplete) {
     throw AppError_default.badRequest("Credentials are not provided");
   }
   const result = await authService.resetPasswordService(body);
@@ -32303,14 +32328,15 @@ var logoutUser = catchAsync(async (req, res) => {
 });
 var resendOtp = catchAsync(async (req, res) => {
   const userEmail = req.body?.email;
-  if (!userEmail) {
-    throw AppError_default.notFound("Email not found");
+  if (!userEmail || typeof userEmail !== "string") {
+    throw AppError_default.badRequest("Email is not provided");
   }
-  await authService.resendOTPservice(userEmail);
+  const result = await authService.resendOTPservice(userEmail);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus9.OK,
-    message: "OTP has been resent !"
+    message: "OTP has been resent !",
+    data: result
   });
 });
 var authController = {
@@ -45891,7 +45917,8 @@ var getAnnouncement = async (userId, id2) => {
   const described = isInsider ? await describeSteps(steps) : [];
   return {
     ...toListItem(item),
-    content,
+    // Cleaned when saved; again here, for a text that got in another way
+    content: cleanContent(content).content,
     revision,
     attachments,
     approvals: isInsider ? steps.map((step, index) => ({

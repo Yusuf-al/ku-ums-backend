@@ -286,8 +286,6 @@ const offerCourse = async (
     throw AppError.badRequest("Academic year is required.");
   }
 
-  // Temporary debug: remove once you confirm the values arrive.
-
   return prisma.$transaction(async (tx) => {
     const course = await tx.course.findUnique({
       where: { id: cleanCourseId },

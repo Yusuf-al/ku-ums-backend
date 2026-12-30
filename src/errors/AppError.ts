@@ -43,6 +43,10 @@ class AppError extends Error {
   static conflict(message = "Resource already exists") {
     return new AppError(httpStatus.CONFLICT, message);
   }
+
+  static tooManyRequests(message = "Too many requests. Try again later") {
+    return new AppError(httpStatus.TOO_MANY_REQUESTS, message);
+  }
 }
 
 export default AppError;

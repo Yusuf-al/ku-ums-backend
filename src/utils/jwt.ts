@@ -15,23 +15,6 @@ const createToken = (
   return token;
 };
 
-// const verifyToken = (accessToken: string, sec_token: string) => {
-//   try {
-//     const verifiedToken = jwt.verify(accessToken, sec_token);
-//     if (typeof verifiedToken === "string") throw new Error("Invalid Token");
-//     return {
-//       success: true,
-//       token: verifiedToken,
-//     };
-//   } catch (error: any) {
-//     console.log("Invalid Token", error);
-//     return {
-//       success: true,
-//       error: error.message,
-//     };
-//   }
-// };
-
 const verifyToken = (accessToken: string, sec_token: string) => {
   try {
     const verifiedToken = jwt.verify(accessToken, sec_token);

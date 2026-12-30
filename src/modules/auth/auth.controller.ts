@@ -63,7 +63,7 @@ const logoutOtherDevices = catchAsync(async (req: Request, res: Response) => {
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const email = req.body.email;
 
-  if (!email) {
+  if (!email || typeof email !== "string") {
     throw AppError.badRequest("user is not provided");
   }
   const result = await authService.forgotPasswordService(email);
@@ -83,7 +83,11 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
     password: req.body.password,
   };
 
-  if (!body.email || !body.otp || !body.password || !body.email) {
+  // Strings only: an object would reach the database query as a filter
+  const isComplete = [body.uid, body.email, body.otp, body.password].every(
+    (value) => typeof value === "string" && value.trim(),
+  );
+  if (!isComplete) {
     throw AppError.badRequest("Credentials are not provided");
   }
 
@@ -109,15 +113,16 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
 
 const resendOtp = catchAsync(async (req: Request, res: Response) => {
   const userEmail = req.body?.email;
-  if (!userEmail) {
-    throw AppError.notFound("Email not found");
+  if (!userEmail || typeof userEmail !== "string") {
+    throw AppError.badRequest("Email is not provided");
   }
-  await authService.resendOTPservice(userEmail as string);
+  const result = await authService.resendOTPservice(userEmail);
 
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: "OTP has been resent !",
+    data: result,
   });
 });
 

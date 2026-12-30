@@ -2,7 +2,6 @@ import bcrypt from "bcryptjs";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
 import { JwtPayload } from "jsonwebtoken";
-import crypto from "crypto";
 import {
   isTokenCurrent,
   jwtUtils,
@@ -17,8 +16,8 @@ import AppError from "../../errors/AppError";
 import { UserStatus } from "../../../generated/prisma/client";
 import { Ilogin, IResetPassword } from "./auth.interface";
 import { transpoter } from "../../lib/nodemailer";
-import { redisClient } from "../../lib/redis";
 import { checkUser } from "../../utils/checkUser";
+import { otpUtils } from "../../utils/otp";
 import { forgetEmailSendEmailTemplates } from "../../utils/emailTamplates";
 
 const loginUserService = async (payload: Ilogin) => {
@@ -100,12 +99,11 @@ const logoutOtherDevices = async (userId: string) => {
   return makeAuthTokens(user);
 };
 
-const forgotPasswordService = async (email: string) => {
-  const normalizedEmail = email.trim().toLowerCase();
-
+/** Emails a reset code. "Forgot password" and "Resend" share one waiting time. */
+const sendResetOtp = async (email: string) => {
   const user = await prisma.user.findUnique({
     where: {
-      email: normalizedEmail,
+      email: email.trim().toLowerCase(),
     },
   });
 
@@ -113,50 +111,40 @@ const forgotPasswordService = async (email: string) => {
     throw AppError.notFound("User account not found");
   }
 
-  if (!user.uid) {
+  const { uid } = user;
+  if (!uid) {
     throw AppError.forbidden(
       "Please complete your profile before resetting your password.",
     );
   }
 
-  // Apply your existing account-status and verification checks.
-  // await checkUser(user.id, user.uid);
-
-  const expiresIn = 5 * 60;
-  const otpKey = `password-reset-otp:${user.email}`;
-  const otpValue = crypto.randomInt(100000, 1000000).toString();
-
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn,
-    },
-  });
-
-  try {
-    const html = forgetEmailSendEmailTemplates(otpValue, user.name, user.uid);
-
-    await transpoter.sendMail({
+  return otpUtils.sendOtp("password-reset-otp", user.email, (otp) =>
+    transpoter.sendMail({
       from: config.email_sender,
       to: user.email,
       subject: "Reset Password",
-      html,
-    });
-  } catch (error) {
-    await redisClient.del(otpKey);
-    throw error;
-  }
+      html: forgetEmailSendEmailTemplates(otp, user.name, uid),
+    }),
+  );
+};
+
+const forgotPasswordService = async (email: string) => {
+  const { retryAfter } = await sendResetOtp(email);
 
   return {
     message: "A password reset OTP has been sent to your email address.",
+    retryAfter,
   };
 };
 
 const resetPasswordService = async (payload: IResetPassword) => {
+  // The code is saved under the lowercase address
+  const email = payload.email.trim().toLowerCase();
+
   const isUserExist = await prisma.user.findFirst({
     where: {
       uid: payload.uid,
-      email: payload.email,
+      email,
     },
   });
 
@@ -166,22 +154,12 @@ const resetPasswordService = async (payload: IResetPassword) => {
 
   // const user = await checkUser(isUserExist.id, isUserExist.uid as string);
 
+  await otpUtils.useOtp("password-reset-otp", email, payload.otp);
+
   const hashedPassword = await bcrypt.hash(
     payload.password,
     Number(config.bcrypt_salt_round),
   );
-
-  const otpKey = `password-reset-otp:${payload.email}`;
-
-  const redisOtp = await redisClient.get(otpKey);
-
-  if (!redisOtp) {
-    throw AppError.badRequest("Invalid OTP");
-  }
-
-  if (redisOtp.trim() !== payload.otp.trim()) {
-    throw AppError.badRequest("OTP does not match");
-  }
 
   await prisma.user.update({
     where: {
@@ -197,50 +175,12 @@ const resetPasswordService = async (payload: IResetPassword) => {
 
   await disconnectUser(isUserExist.id);
 
-  await redisClient.del(otpKey);
-
   return {
     message: "Password has been changed successully",
   };
 };
 
-const resendOTPservice = async (email: string) => {
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const user = await prisma.user.findUnique({
-    where: {
-      email: normalizedEmail,
-    },
-  });
-
-  const expiresIn = 5 * 60;
-  const otpKey = `password-reset-otp:${user!.email}`;
-
-  await redisClient.del(otpKey);
-
-  const otpValue = crypto.randomInt(100000, 1000000).toString();
-
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn,
-    },
-  });
-
-  const html = forgetEmailSendEmailTemplates(
-    otpValue,
-    "User",
-    user?.uid as string,
-  );
-  await transpoter.sendMail({
-    from: config.email_sender,
-    to: email,
-    subject: "Resend OTP",
-    html,
-  });
-
-  return "OTP Send";
-};
+const resendOTPservice = (email: string) => sendResetOtp(email);
 
 export const authService = {
   loginUserService,

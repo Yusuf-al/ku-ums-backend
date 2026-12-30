@@ -7,14 +7,16 @@ import { disconnectUser } from "../../socket/socket.emitter";
 import { getHeadedDiscipline } from "../../utils/leadership";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import { transpoter } from "../../lib/nodemailer";
-import { redisClient } from "../../lib/redis";
-import crypto from "crypto";
+import { otpUtils } from "../../utils/otp";
 import {
   emailVerificationOtpTemplate,
   emailVerificationSuccessTemplate,
 } from "../../utils/emailTamplates";
 import { cloudinary } from "../../lib/cloudinary";
 import { UploadApiResponse } from "cloudinary";
+
+// Shown in emails: a new account has no user ID yet
+const NO_UID = "Not assigned yet";
 
 const createUser = async (payload: IUser) => {
   const { name, email, phone, profileImage, role, passwordHash } = payload;
@@ -177,19 +179,7 @@ const verifyUserEmail = async (payload: IVerifyEmail) => {
     throw AppError.notFound("User not found with this email");
   }
 
-  const otpKey = `user-verify-otp:${email}`;
-
-  const redisOtp = await redisClient.get(otpKey);
-
-  if (!redisOtp) {
-    throw AppError.badRequest("Invalid OTP");
-  }
-
-  if (redisOtp.trim() !== otp.trim()) {
-    throw AppError.badRequest("OTP does not match");
-  }
-
-  await redisClient.del(otpKey);
+  await otpUtils.useOtp("user-verify-otp", email, otp);
 
   const verifiedUser = await prisma.user.update({
     where: {
@@ -204,7 +194,7 @@ const verifyUserEmail = async (payload: IVerifyEmail) => {
   });
 
   const html = emailVerificationSuccessTemplate(
-    isUserExist?.uid!,
+    isUserExist.uid ?? NO_UID,
     isUserExist?.name!,
   );
 
@@ -231,33 +221,22 @@ const sendVerificationOTP = async (email: string) => {
     },
   });
 
-  const expiresIn = 5 * 60;
-  const otpKey = `user-verify-otp:${user!.email}`;
+  if (!user) {
+    throw AppError.notFound("User account not found");
+  }
 
-  await redisClient.del(otpKey);
-
-  const otpValue = crypto.randomInt(100000, 1000000).toString();
-
-  await redisClient.set(otpKey, otpValue, {
-    expiration: {
-      type: "EX",
-      value: expiresIn,
-    },
-  });
-
-  const html = emailVerificationOtpTemplate(
-    otpValue,
-    user?.uid as string,
-    user?.name as string,
+  return otpUtils.sendOtp("user-verify-otp", user.email, (otp) =>
+    transpoter.sendMail({
+      from: config.email_sender,
+      to: user.email,
+      subject: "Email Verification OTP",
+      html: emailVerificationOtpTemplate(
+        otp,
+        user.uid ?? NO_UID,
+        user.name,
+      ),
+    }),
   );
-  await transpoter.sendMail({
-    from: config.email_sender,
-    to: email,
-    subject: "Eamil Verification OTP",
-    html,
-  });
-
-  return "OTP Send";
 };
 
 export const userServices = {

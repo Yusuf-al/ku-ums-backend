@@ -553,7 +553,8 @@ const getAnnouncement = async (
 
   return {
     ...toListItem(item),
-    content,
+    // Cleaned when saved; again here, for a text that got in another way
+    content: cleanContent(content).content,
     revision,
     attachments,
     approvals: isInsider

@@ -76,7 +76,11 @@ const getUserData = catchAsync(
 );
 
 const verifyEmailByOTP = catchAsync(async (req: Request, res: Response) => {
-  const user = await userServices.verifyUserEmail(req.body as IVerifyEmail);
+  const { email, otp } = (req.body ?? {}) as IVerifyEmail;
+  if (typeof email !== "string" || typeof otp !== "string") {
+    throw AppError.badRequest("Email and OTP are required");
+  }
+  const user = await userServices.verifyUserEmail({ email, otp });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -86,7 +90,11 @@ const verifyEmailByOTP = catchAsync(async (req: Request, res: Response) => {
 });
 
 const sendVerificationOTP = catchAsync(async (req: Request, res: Response) => {
-  const user = await userServices.sendVerificationOTP(req.body.email as string);
+  const email = req.body?.email;
+  if (!email || typeof email !== "string") {
+    throw AppError.badRequest("Email is not provided");
+  }
+  const user = await userServices.sendVerificationOTP(email);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
