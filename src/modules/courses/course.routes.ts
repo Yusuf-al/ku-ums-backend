@@ -48,6 +48,17 @@ courseRoutes.post(
   courseController.offerMultipleCoursesforNewTerm,
 );
 courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
+courseRoutes.patch(
+  "/offered-course/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  validateRequest(courseValidation.updateOfferedCourseSchema),
+  courseController.updateOfferedCourse,
+);
+courseRoutes.delete(
+  "/offered-course/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.cancelOfferedCourse,
+);
 courseRoutes.post(
   "/assign-teacher/:id",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),

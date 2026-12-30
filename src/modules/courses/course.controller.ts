@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { courseService } from "./course.service";
+import { offeredCourseCorrection } from "./offeredCourse.correction";
 import { IAssignTeachersPayload, ICourse } from "./course.interface";
 import { sendResponse } from "../../utils/sendResponse";
 import { scopeOf } from "../../utils/disciplineScope";
@@ -198,6 +199,35 @@ const updateMultipleOfferedCourseStatus = catchAsync(
   },
 );
 
+const updateOfferedCourse = catchAsync(async (req: Request, res: Response) => {
+  const result = await offeredCourseCorrection.updateOfferedCourse(
+    req.params.id as string,
+    req.body,
+    scopeOf(req.user),
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Offered course changed",
+    data: result,
+  });
+});
+
+const cancelOfferedCourse = catchAsync(async (req: Request, res: Response) => {
+  const result = await offeredCourseCorrection.cancelOfferedCourse(
+    req.params.id as string,
+    scopeOf(req.user),
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Offer cancelled",
+    data: result,
+  });
+});
+
 export const courseController = {
   createCourseIntoDB,
   createManyCourseIntoDB,
@@ -210,4 +240,6 @@ export const courseController = {
   assignCourseTeacher,
   removeCourseTeacher,
   updateMultipleOfferedCourseStatus,
+  updateOfferedCourse,
+  cancelOfferedCourse,
 };

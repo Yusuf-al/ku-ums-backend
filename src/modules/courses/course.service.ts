@@ -306,21 +306,19 @@ const offerCourse = async (
       throw AppError.notFound("Discipline not found.");
     }
 
-    // Friendly error instead of a database error if it was already offered.
+    // One offer per discipline and session, whatever the year and term
     const alreadyOffered = await tx.offeredCourse.findFirst({
       where: {
         courseId: course.id,
         termId: term.id,
         disciplineId: discipline.id,
-        academicTerm: cleanAcademicTerm,
-        academicYear: cleanAcademicYear,
       },
-      select: { id: true },
+      select: { academicYear: true, academicTerm: true },
     });
 
     if (alreadyOffered) {
       throw AppError.badRequest(
-        "This course is already offered for the selected discipline, session, year and term.",
+        `This course is already offered in this session for ${alreadyOffered.academicYear}, ${alreadyOffered.academicTerm}. If that was a mistake, change or cancel it in Offered Courses`,
       );
     }
 
@@ -413,23 +411,30 @@ const offerMultipleCourses = async (
     });
     if (!discipline) throw AppError.notFound("Discipline not found.");
 
-    // Courses already offered for the same term, discipline, year and term
+    // One offer per discipline and session, whatever the year and term
     const alreadyOffered = await tx.offeredCourse.findMany({
       where: {
         courseId: { in: cleanCourseIds },
         termId: term.id,
         disciplineId: discipline.id,
-        academicTerm: cleanAcademicTerm,
-        academicYear: cleanAcademicYear,
       },
-      select: { course: { select: { courseCode: true } } },
+      select: {
+        academicYear: true,
+        academicTerm: true,
+        course: { select: { courseCode: true } },
+      },
     });
 
     if (alreadyOffered.length > 0) {
       throw AppError.badRequest(
         `Already offered: ${alreadyOffered
-          .map((o) => o.course.courseCode)
-          .join(", ")}`,
+          .map(
+            (o) =>
+              `${o.course.courseCode} (${o.academicYear}, ${o.academicTerm})`,
+          )
+          .join(
+            ", ",
+          )}. If that was a mistake, change or cancel it in Offered Courses`,
       );
     }
 
@@ -518,6 +523,7 @@ const getOfferCourses = async (filters: IOfferedCourseFilters = {}) => {
           },
         },
         discipline: { select: { id: true, name: true, code: true } },
+        _count: { select: { studentRegistrations: true, classSchedules: true } },
         term: {
           select: {
             termNo: true,

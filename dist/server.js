@@ -30596,12 +30596,23 @@ var updateMultipleOfferedCourseStatusSchema = z6.object({
   ids: z6.array(z6.string().min(1)).min(1, "Select at least one offered course"),
   status: z6.enum(OfferedCourseStatus)
 });
+var updateOfferedCourseSchema = z6.object({
+  academicYear: z6.enum(
+    ["1st Year", "2nd Year", "3rd Year", "4th Year"],
+    "Select a valid academic year"
+  ),
+  academicTerm: z6.enum(
+    ["1st Term", "2nd Term", "Short Term"],
+    "Select a valid academic term"
+  )
+});
 var courseValidation = {
   createCourseValidationSchema,
   offerMultipleCoursesSchema,
   getCoursesQuerySchema,
   getOfferedCoursesQuerySchema,
-  updateMultipleOfferedCourseStatusSchema
+  updateMultipleOfferedCourseStatusSchema,
+  updateOfferedCourseSchema
 };
 
 // src/utils/examSchedule.constant.ts
@@ -31029,15 +31040,13 @@ var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicY
       where: {
         courseId: course.id,
         termId: term.id,
-        disciplineId: discipline.id,
-        academicTerm: cleanAcademicTerm,
-        academicYear: cleanAcademicYear
+        disciplineId: discipline.id
       },
-      select: { id: true }
+      select: { academicYear: true, academicTerm: true }
     });
     if (alreadyOffered) {
       throw AppError_default.badRequest(
-        "This course is already offered for the selected discipline, session, year and term."
+        `This course is already offered in this session for ${alreadyOffered.academicYear}, ${alreadyOffered.academicTerm}. If that was a mistake, change or cancel it in Offered Courses`
       );
     }
     const offeredCourse = await tx.offeredCourse.create({
@@ -31112,15 +31121,21 @@ var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm,
       where: {
         courseId: { in: cleanCourseIds },
         termId: term.id,
-        disciplineId: discipline.id,
-        academicTerm: cleanAcademicTerm,
-        academicYear: cleanAcademicYear
+        disciplineId: discipline.id
       },
-      select: { course: { select: { courseCode: true } } }
+      select: {
+        academicYear: true,
+        academicTerm: true,
+        course: { select: { courseCode: true } }
+      }
     });
     if (alreadyOffered.length > 0) {
       throw AppError_default.badRequest(
-        `Already offered: ${alreadyOffered.map((o2) => o2.course.courseCode).join(", ")}`
+        `Already offered: ${alreadyOffered.map(
+          (o2) => `${o2.course.courseCode} (${o2.academicYear}, ${o2.academicTerm})`
+        ).join(
+          ", "
+        )}. If that was a mistake, change or cancel it in Offered Courses`
       );
     }
     await tx.offeredCourse.createMany({
@@ -31199,6 +31214,7 @@ var getOfferCourses = async (filters = {}) => {
           }
         },
         discipline: { select: { id: true, name: true, code: true } },
+        _count: { select: { studentRegistrations: true, classSchedules: true } },
         term: {
           select: {
             termNo: true,
@@ -31501,6 +31517,262 @@ var courseService = {
   updateMultipleOfferedCourseStatus
 };
 
+// src/modules/courseChat/courseChat.cleanup.ts
+var BATCH_SIZE = 100;
+var REQUEST_TIMEOUT = 1e4;
+var chatGroupsOfTerm = (termId) => ({
+  OR: [{ offeredCourse: { termId } }, { offeredCourseId: null }]
+});
+var deleteChatGroups = async (tx, where) => {
+  const ofGroups = { chatGroup: where };
+  const uploads = await tx.chatMessage.findMany({
+    where: { ...ofGroups, filePublicId: { not: null } },
+    select: { filePublicId: true, fileResourceType: true }
+  });
+  const files = uploads.map((message) => ({
+    publicId: message.filePublicId,
+    resourceType: message.fileResourceType ?? "raw"
+  }));
+  await tx.messageReadReceipt.deleteMany({ where: { message: ofGroups } });
+  await tx.chatMessage.updateMany({
+    where: { ...ofGroups, replyToMessageId: { not: null } },
+    data: { replyToMessageId: null }
+  });
+  const messages = await tx.chatMessage.deleteMany({ where: ofGroups });
+  await tx.chatGroupMember.deleteMany({ where: ofGroups });
+  await tx.chatGroupPolicy.deleteMany({ where: ofGroups });
+  const groups = await tx.chatGroup.deleteMany({ where });
+  return { groups: groups.count, messages: messages.count, files };
+};
+var deleteChatFiles = async (files) => {
+  const requests = [];
+  for (const resourceType of new Set(files.map((f2) => f2.resourceType))) {
+    const ids = files.filter((f2) => f2.resourceType === resourceType).map((f2) => f2.publicId);
+    for (let i2 = 0; i2 < ids.length; i2 += BATCH_SIZE) {
+      const batch = ids.slice(i2, i2 + BATCH_SIZE);
+      requests.push(
+        cloudinary.api.delete_resources(batch, {
+          resource_type: resourceType,
+          type: "upload",
+          timeout: REQUEST_TIMEOUT
+        }).then(
+          ({ deleted }) => batch.filter(
+            (id2) => !["deleted", "not_found"].includes(deleted[id2] ?? "")
+          )
+        ).catch((error) => {
+          console.error(
+            "Cloudinary:",
+            error?.error?.message ?? error?.message ?? "request failed"
+          );
+          return batch;
+        })
+      );
+    }
+  }
+  const failed = (await Promise.all(requests)).flat();
+  if (failed.length) {
+    console.error("Chat files left on Cloudinary:", failed);
+  }
+  return { deleted: files.length - failed.length, failed: failed.length };
+};
+
+// src/modules/terms/registration.effects.ts
+var MISSED_CLASS_REMARK = "Class held before registration";
+var recordMissedClasses = (tx, registrationIds) => {
+  const now = /* @__PURE__ */ new Date();
+  return tx.$executeRaw`
+    INSERT INTO "student_attendances"
+      ("id", "classSessionId", "studentId", "status", "remarks", "source",
+       "markedAt", "createdAt", "updatedAt")
+    SELECT gen_random_uuid()::text, session."id", registration."studentId",
+      'ABSENT', ${MISSED_CLASS_REMARK}, 'SYSTEM', ${now}, ${now}, ${now}
+    FROM "student_term_registrations" registration
+    JOIN "student_term_registration_courses" course
+      ON course."registrationId" = registration."id"
+    JOIN "class_schedules" schedule
+      ON schedule."offeredCourseId" = course."offeredCourseId"
+    JOIN "class_sessions" session
+      ON session."classScheduleId" = schedule."id"
+    WHERE registration."id" = ANY(${registrationIds})
+      AND session."attendanceSubmittedAt" IS NOT NULL
+    ON CONFLICT ("classSessionId", "studentId") DO NOTHING`;
+};
+var joinChatGroups = (tx, registrationIds) => {
+  const now = /* @__PURE__ */ new Date();
+  return tx.$queryRaw`
+    INSERT INTO "chat_group_members"
+      ("id", "chatGroupId", "userId", "role", "status", "joinedAt",
+       "createdAt", "updatedAt")
+    SELECT gen_random_uuid()::text, chat."id", student."userId",
+      'MEMBER', 'ACTIVE', ${now}, ${now}, ${now}
+    FROM "student_term_registrations" registration
+    JOIN "students" student ON student."id" = registration."studentId"
+    JOIN "student_term_registration_courses" course
+      ON course."registrationId" = registration."id"
+    JOIN "chat_groups" chat
+      ON chat."offeredCourseId" = course."offeredCourseId"
+    WHERE registration."id" = ANY(${registrationIds})
+    ON CONFLICT ("chatGroupId", "userId") DO UPDATE
+      SET "status" = 'ACTIVE', "removedAt" = NULL, "updatedAt" = EXCLUDED."updatedAt"
+      WHERE "chat_group_members"."status" <> 'ACTIVE'
+    RETURNING "userId", "chatGroupId" AS "groupId"`;
+};
+var enterCourses = async (tx, registrationIds) => {
+  if (!registrationIds.length) return [];
+  await recordMissedClasses(tx, registrationIds);
+  return joinChatGroups(tx, registrationIds);
+};
+var leaveCourses = async (tx, registrationIds) => {
+  const registrations = await tx.studentTermRegistration.findMany({
+    where: { id: { in: registrationIds } },
+    select: {
+      student: { select: { userId: true } },
+      courses: { select: { offeredCourseId: true } }
+    }
+  });
+  if (!registrations.length) return [];
+  const left = await tx.chatGroupMember.updateManyAndReturn({
+    where: {
+      status: ChatMemberStatus.ACTIVE,
+      OR: registrations.map(({ student, courses }) => ({
+        userId: student.userId,
+        chatGroup: {
+          offeredCourseId: { in: courses.map((c) => c.offeredCourseId) }
+        }
+      }))
+    },
+    data: { status: ChatMemberStatus.DEACTIVE, removedAt: /* @__PURE__ */ new Date() },
+    select: { userId: true, chatGroupId: true }
+  });
+  return left.map(({ userId, chatGroupId }) => ({
+    userId,
+    groupId: chatGroupId
+  }));
+};
+var announceChatChanges = async (changes) => {
+  const byGroup = /* @__PURE__ */ new Map();
+  for (const { userId, groupId } of changes) {
+    byGroup.set(groupId, [...byGroup.get(groupId) ?? [], userId]);
+  }
+  await Promise.all(
+    [...byGroup].map(
+      ([groupId, userIds]) => emitToUsers(userIds, "chat:unread", { groupId })
+    )
+  );
+};
+
+// src/modules/courses/offeredCourse.correction.ts
+var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
+var plural = (count, one) => `${count} ${count === 1 ? one : `${one}s`}`;
+var lockForCorrection = async (tx, offeredCourseId, scope) => {
+  const found = await tx.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { termId: true, disciplineId: true }
+  });
+  if (!found) throw AppError_default.notFound("Offered course not found");
+  assertInScope(scope, found.disciplineId, "offered courses");
+  const term = await lockTerm(tx, found.termId, "SHARE");
+  assertTermAllows(term, "OFFER_COURSE");
+  await lockCourseLists(tx, [offeredCourseId], "UPDATE");
+  const offered = await tx.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: {
+      id: true,
+      courseId: true,
+      course: { select: { courseCode: true, title: true } },
+      _count: {
+        select: {
+          studentRegistrations: true,
+          studentResults: true,
+          assessmentComponents: true,
+          examSessionCourses: true
+        }
+      }
+    }
+  });
+  if (!offered) throw AppError_default.notFound("Offered course not found");
+  return offered;
+};
+var assertNoStudents = ({ course, _count }, action) => {
+  if (_count.studentRegistrations > 0) {
+    throw AppError_default.conflict(
+      `${plural(_count.studentRegistrations, "student")} already registered for ${course.courseCode}, so it cannot be ${action}`
+    );
+  }
+  if (_count.examSessionCourses > 0) {
+    throw AppError_default.conflict(
+      `${course.courseCode} is in the exam routine, so it cannot be ${action}. Take it off the routine first`
+    );
+  }
+};
+var cancelOfferedCourse = async (offeredCourseId, scope) => {
+  const { files, chatMembers, ...result } = await prisma.$transaction(
+    async (tx) => {
+      const offered = await lockForCorrection(tx, offeredCourseId, scope);
+      const { course, _count } = offered;
+      assertNoStudents(offered, "cancelled");
+      if (_count.assessmentComponents > 0 || _count.studentResults > 0) {
+        throw AppError_default.conflict(
+          `The teacher already created assessments for ${course.courseCode}, so it cannot be cancelled. Ask the teacher to delete them first`
+        );
+      }
+      const heldClasses = await tx.classSession.count({
+        where: { classSchedule: { offeredCourseId } }
+      });
+      if (heldClasses > 0) {
+        throw AppError_default.conflict(
+          `Attendance was already taken for ${course.courseCode}, so it cannot be cancelled`
+        );
+      }
+      const schedules = await tx.classSchedule.deleteMany({
+        where: { offeredCourseId }
+      });
+      const chatMembers2 = await tx.chatGroupMember.findMany({
+        where: { chatGroup: { offeredCourseId } },
+        select: { userId: true, chatGroupId: true }
+      });
+      const chats = await deleteChatGroups(tx, { offeredCourseId });
+      await tx.offeredCourse.delete({ where: { id: offeredCourseId } });
+      await refreshOfferedFlags(tx, [offered.courseId]);
+      return {
+        id: offeredCourseId,
+        courseCode: course.courseCode,
+        title: course.title,
+        deletedClassSchedules: schedules.count,
+        files: chats.files,
+        chatMembers: chatMembers2
+      };
+    },
+    TX_OPTIONS
+  );
+  await Promise.all([
+    announceChatChanges(
+      chatMembers.map(({ userId, chatGroupId }) => ({
+        userId,
+        groupId: chatGroupId
+      }))
+    ),
+    deleteChatFiles(files)
+  ]);
+  return result;
+};
+var updateOfferedCourse = (offeredCourseId, payload, scope) => prisma.$transaction(async (tx) => {
+  const offered = await lockForCorrection(tx, offeredCourseId, scope);
+  assertNoStudents(offered, "changed");
+  return tx.offeredCourse.update({
+    where: { id: offeredCourseId },
+    data: {
+      academicYear: payload.academicYear,
+      academicTerm: payload.academicTerm
+    },
+    select: { id: true, academicYear: true, academicTerm: true }
+  });
+}, TX_OPTIONS);
+var offeredCourseCorrection = {
+  cancelOfferedCourse,
+  updateOfferedCourse
+};
+
 // src/modules/courses/course.controller.ts
 import httpStatus8 from "http-status";
 var createCourseIntoDB = catchAsync(
@@ -31670,6 +31942,31 @@ var updateMultipleOfferedCourseStatus2 = catchAsync(
     });
   }
 );
+var updateOfferedCourse2 = catchAsync(async (req, res) => {
+  const result = await offeredCourseCorrection.updateOfferedCourse(
+    req.params.id,
+    req.body,
+    scopeOf(req.user)
+  );
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus8.OK,
+    message: "Offered course changed",
+    data: result
+  });
+});
+var cancelOfferedCourse2 = catchAsync(async (req, res) => {
+  const result = await offeredCourseCorrection.cancelOfferedCourse(
+    req.params.id,
+    scopeOf(req.user)
+  );
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus8.OK,
+    message: "Offer cancelled",
+    data: result
+  });
+});
 var courseController = {
   createCourseIntoDB,
   createManyCourseIntoDB,
@@ -31681,7 +31978,9 @@ var courseController = {
   getSignleOfferCourse,
   assignCourseTeacher,
   removeCourseTeacher,
-  updateMultipleOfferedCourseStatus: updateMultipleOfferedCourseStatus2
+  updateMultipleOfferedCourseStatus: updateMultipleOfferedCourseStatus2,
+  updateOfferedCourse: updateOfferedCourse2,
+  cancelOfferedCourse: cancelOfferedCourse2
 };
 
 // src/modules/courses/course.routes.ts
@@ -31726,6 +32025,17 @@ courseRoutes.post(
   courseController.offerMultipleCoursesforNewTerm
 );
 courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
+courseRoutes.patch(
+  "/offered-course/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  validateRequest(courseValidation.updateOfferedCourseSchema),
+  courseController.updateOfferedCourse
+);
+courseRoutes.delete(
+  "/offered-course/:id",
+  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.cancelOfferedCourse
+);
 courseRoutes.post(
   "/assign-teacher/:id",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
@@ -32442,91 +32752,6 @@ var removeTermNotifications = (tx) => tx.notification.deleteMany({
   }
 });
 
-// src/modules/terms/registration.effects.ts
-var MISSED_CLASS_REMARK = "Class held before registration";
-var recordMissedClasses = (tx, registrationIds) => {
-  const now = /* @__PURE__ */ new Date();
-  return tx.$executeRaw`
-    INSERT INTO "student_attendances"
-      ("id", "classSessionId", "studentId", "status", "remarks", "source",
-       "markedAt", "createdAt", "updatedAt")
-    SELECT gen_random_uuid()::text, session."id", registration."studentId",
-      'ABSENT', ${MISSED_CLASS_REMARK}, 'SYSTEM', ${now}, ${now}, ${now}
-    FROM "student_term_registrations" registration
-    JOIN "student_term_registration_courses" course
-      ON course."registrationId" = registration."id"
-    JOIN "class_schedules" schedule
-      ON schedule."offeredCourseId" = course."offeredCourseId"
-    JOIN "class_sessions" session
-      ON session."classScheduleId" = schedule."id"
-    WHERE registration."id" = ANY(${registrationIds})
-      AND session."attendanceSubmittedAt" IS NOT NULL
-    ON CONFLICT ("classSessionId", "studentId") DO NOTHING`;
-};
-var joinChatGroups = (tx, registrationIds) => {
-  const now = /* @__PURE__ */ new Date();
-  return tx.$queryRaw`
-    INSERT INTO "chat_group_members"
-      ("id", "chatGroupId", "userId", "role", "status", "joinedAt",
-       "createdAt", "updatedAt")
-    SELECT gen_random_uuid()::text, chat."id", student."userId",
-      'MEMBER', 'ACTIVE', ${now}, ${now}, ${now}
-    FROM "student_term_registrations" registration
-    JOIN "students" student ON student."id" = registration."studentId"
-    JOIN "student_term_registration_courses" course
-      ON course."registrationId" = registration."id"
-    JOIN "chat_groups" chat
-      ON chat."offeredCourseId" = course."offeredCourseId"
-    WHERE registration."id" = ANY(${registrationIds})
-    ON CONFLICT ("chatGroupId", "userId") DO UPDATE
-      SET "status" = 'ACTIVE', "removedAt" = NULL, "updatedAt" = EXCLUDED."updatedAt"
-      WHERE "chat_group_members"."status" <> 'ACTIVE'
-    RETURNING "userId", "chatGroupId" AS "groupId"`;
-};
-var enterCourses = async (tx, registrationIds) => {
-  if (!registrationIds.length) return [];
-  await recordMissedClasses(tx, registrationIds);
-  return joinChatGroups(tx, registrationIds);
-};
-var leaveCourses = async (tx, registrationIds) => {
-  const registrations = await tx.studentTermRegistration.findMany({
-    where: { id: { in: registrationIds } },
-    select: {
-      student: { select: { userId: true } },
-      courses: { select: { offeredCourseId: true } }
-    }
-  });
-  if (!registrations.length) return [];
-  const left = await tx.chatGroupMember.updateManyAndReturn({
-    where: {
-      status: ChatMemberStatus.ACTIVE,
-      OR: registrations.map(({ student, courses }) => ({
-        userId: student.userId,
-        chatGroup: {
-          offeredCourseId: { in: courses.map((c) => c.offeredCourseId) }
-        }
-      }))
-    },
-    data: { status: ChatMemberStatus.DEACTIVE, removedAt: /* @__PURE__ */ new Date() },
-    select: { userId: true, chatGroupId: true }
-  });
-  return left.map(({ userId, chatGroupId }) => ({
-    userId,
-    groupId: chatGroupId
-  }));
-};
-var announceChatChanges = async (changes) => {
-  const byGroup = /* @__PURE__ */ new Map();
-  for (const { userId, groupId } of changes) {
-    byGroup.set(groupId, [...byGroup.get(groupId) ?? [], userId]);
-  }
-  await Promise.all(
-    [...byGroup].map(
-      ([groupId, userIds]) => emitToUsers(userIds, "chat:unread", { groupId })
-    )
-  );
-};
-
 // src/modules/payment/payment.lifecycle.ts
 import { randomBytes } from "crypto";
 
@@ -32769,7 +32994,7 @@ var getMySlips = async (studentId) => {
   });
   return payments.map(toPayment);
 };
-var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
 var callbackUrl = (client) => (event) => `${config_default.payment.api_url}/api/v1/payment/${event === "ipn" ? "ipn" : `callback/${event}?client=${client}`}`;
 var startPayment = async (studentId, client) => {
   if (!isGatewayReady()) {
@@ -32898,7 +33123,7 @@ var settlePayment = async (valId, expectedTranId) => {
       }
     });
     return "paid";
-  }, TX_OPTIONS);
+  }, TX_OPTIONS2);
 };
 var closeAttempt = async (tranId, outcome) => {
   if (tranId) {
@@ -33010,7 +33235,7 @@ var paymentService = {
 };
 
 // src/modules/terms/term.service.ts
-var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
 var STUDENT_VISIBLE_STATUSES = [
   TermStatus.REGISTRATION_OPEN,
   TermStatus.IN_PROGRESS
@@ -33082,7 +33307,7 @@ var createAcademicTerm = async (payload) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS2);
+  }, TX_OPTIONS3);
   announceNotifications(notified);
   return created;
 };
@@ -33149,7 +33374,7 @@ var updateAcademicTerm = async (payload, termId, role) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS2);
+  }, TX_OPTIONS3);
   announceNotifications(notified);
   return updated;
 };
@@ -33240,16 +33465,16 @@ var termRegistration = async (studentId, payload) => {
       "The student is already registered for this academic term"
     );
   }
+  const canRegisterFor = {
+    id: { in: offeredCourseIds },
+    termId: academicTermId,
+    disciplineId: student.disciplineId,
+    academicYear,
+    academicTerm: academicRegTerm,
+    status: OfferedCourseStatus.OPEN
+  };
   const offeredCourses = await prisma.offeredCourse.findMany({
-    where: {
-      id: { in: offeredCourseIds },
-      termId: academicTermId,
-      disciplineId: student.disciplineId,
-      academicYear,
-      academicTerm: academicRegTerm,
-      status: OfferedCourseStatus.OPEN
-      //
-    },
+    where: canRegisterFor,
     select: { id: true }
   });
   if (offeredCourses.length !== offeredCourseIds.length) {
@@ -33266,6 +33491,14 @@ var termRegistration = async (studentId, payload) => {
       assertTermAllows(lockedTerm, "REGISTER");
       assertRegistrationWindow(lockedTerm);
       await lockCourseLists(tx, offeredCourseIds, "SHARE");
+      const stillOffered = await tx.offeredCourse.count({
+        where: canRegisterFor
+      });
+      if (stillOffered !== offeredCourseIds.length) {
+        throw AppError_default.conflict(
+          "The offered courses were just changed. Reload the page and try again"
+        );
+      }
       await tx.studentTermEnrollment.upsert({
         where: {
           studentId_termId: { studentId: student.id, termId: academicTerm.id }
@@ -33308,7 +33541,7 @@ var termRegistration = async (studentId, payload) => {
       await createTermBill(tx, registration);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
-    }, TX_OPTIONS2);
+    }, TX_OPTIONS3);
     await announceChatChanges(joinedChats);
     return created;
   } catch (error) {
@@ -33740,65 +33973,6 @@ var snapshotTermResults = async (tx, termId) => tx.$executeRaw`
       AND o."termId" = ${termId}
       AND r."isFinalized"
       AND r."courseCode" IS NULL`;
-
-// src/modules/courseChat/courseChat.cleanup.ts
-var BATCH_SIZE = 100;
-var REQUEST_TIMEOUT = 1e4;
-var chatGroupsOfTerm = (termId) => ({
-  OR: [{ offeredCourse: { termId } }, { offeredCourseId: null }]
-});
-var deleteChatGroups = async (tx, where) => {
-  const ofGroups = { chatGroup: where };
-  const uploads = await tx.chatMessage.findMany({
-    where: { ...ofGroups, filePublicId: { not: null } },
-    select: { filePublicId: true, fileResourceType: true }
-  });
-  const files = uploads.map((message) => ({
-    publicId: message.filePublicId,
-    resourceType: message.fileResourceType ?? "raw"
-  }));
-  await tx.messageReadReceipt.deleteMany({ where: { message: ofGroups } });
-  await tx.chatMessage.updateMany({
-    where: { ...ofGroups, replyToMessageId: { not: null } },
-    data: { replyToMessageId: null }
-  });
-  const messages = await tx.chatMessage.deleteMany({ where: ofGroups });
-  await tx.chatGroupMember.deleteMany({ where: ofGroups });
-  await tx.chatGroupPolicy.deleteMany({ where: ofGroups });
-  const groups = await tx.chatGroup.deleteMany({ where });
-  return { groups: groups.count, messages: messages.count, files };
-};
-var deleteChatFiles = async (files) => {
-  const requests = [];
-  for (const resourceType of new Set(files.map((f2) => f2.resourceType))) {
-    const ids = files.filter((f2) => f2.resourceType === resourceType).map((f2) => f2.publicId);
-    for (let i2 = 0; i2 < ids.length; i2 += BATCH_SIZE) {
-      const batch = ids.slice(i2, i2 + BATCH_SIZE);
-      requests.push(
-        cloudinary.api.delete_resources(batch, {
-          resource_type: resourceType,
-          type: "upload",
-          timeout: REQUEST_TIMEOUT
-        }).then(
-          ({ deleted }) => batch.filter(
-            (id2) => !["deleted", "not_found"].includes(deleted[id2] ?? "")
-          )
-        ).catch((error) => {
-          console.error(
-            "Cloudinary:",
-            error?.error?.message ?? error?.message ?? "request failed"
-          );
-          return batch;
-        })
-      );
-    }
-  }
-  const failed = (await Promise.all(requests)).flat();
-  if (failed.length) {
-    console.error("Chat files left on Cloudinary:", failed);
-  }
-  return { deleted: files.length - failed.length, failed: failed.length };
-};
 
 // src/modules/resultReview/resultReview.rules.ts
 var reviewableEnrollments = (termId, disciplineId) => ({
@@ -37634,12 +37808,12 @@ var draftClassSchedule = async ({ buildingId, floorNos }, disciplineId) => {
 };
 
 // src/modules/classchedule/cs.conflicts.ts
-var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
 var dayName = (day2) => day2.charAt(0) + day2.slice(1).toLowerCase();
 var runScheduleTransaction = async (work) => {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await prisma.$transaction(work, TX_OPTIONS3);
+      return await prisma.$transaction(work, TX_OPTIONS4);
     } catch (error) {
       if (error instanceof AppError_default) throw error;
       const isConnectionLost = /conn(ection)? (crashed|terminated|closed)|terminating connection|ECONNRESET|P1017/i.test(
@@ -41093,7 +41267,7 @@ var quizResultServices = {
 };
 
 // src/modules/attemptQuiz/quizAttempt.service.ts
-var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
 var attemptDeadline = (a3) => deadline(a3.startedAt, a3.quiz.durationMinutes, a3.quiz.endAt);
 var checkStudentRegistration = async (tx, studentId, offeredCourseId) => {
   const registration = await tx.studentTermRegistration.findFirst({
@@ -41234,7 +41408,7 @@ var startQuizAttempt = async (studentId, quizId) => {
       });
     },
     {
-      ...TX_OPTIONS4,
+      ...TX_OPTIONS5,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -41311,7 +41485,7 @@ var saveQuizAnswer = async (studentId, attemptId, questionId, optionIds) => {
       message: "Answer saved successfully",
       saved: true
     };
-  }, TX_OPTIONS4);
+  }, TX_OPTIONS5);
 };
 var resumeQuizAttempt = async (studentId, attemptId) => {
   const attempt = await prisma.quizAttempt.findUnique({
@@ -41393,7 +41567,7 @@ var submitQuizAttempt = async (studentId, attemptId) => {
       return quizResultServices.gradeSync(tx, attempt, /* @__PURE__ */ new Date());
     },
     {
-      ...TX_OPTIONS4,
+      ...TX_OPTIONS5,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -41847,7 +42021,7 @@ var filterByStatus = (students, status) => {
 };
 
 // src/modules/resultReview/resultReview.service.ts
-var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS6 = { maxWait: 1e4, timeout: 3e4 };
 var nullable = (value) => value === null ? null : toNum(value);
 var getUserNames = async (tx, ids) => {
   const users = await tx.user.findMany({
@@ -42116,7 +42290,7 @@ var decideOnStudent = async (reviewer, termId, enrollmentId, decide3) => {
       );
     }
     return decide3(tx, enrollment);
-  }, TX_OPTIONS5);
+  }, TX_OPTIONS6);
 };
 var approveStudent = async (reviewer, termId, enrollmentId, remarks3) => decideOnStudent(reviewer, termId, enrollmentId, async (tx, enrollment) => {
   if (enrollment.reviewStatus === ResultReviewStatus.APPROVED) {
@@ -42214,7 +42388,7 @@ var submitDiscipline = async (reviewer, termId) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return submission;
-  }, TX_OPTIONS5);
+  }, TX_OPTIONS6);
   announceNotifications(notified);
   return result;
 };
@@ -42276,7 +42450,7 @@ var approveAndSubmitDiscipline = async (reviewer, termId, reviewToken) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return { submission, approved: count, total: students.length };
-  }, TX_OPTIONS5);
+  }, TX_OPTIONS6);
   announceNotifications(notified);
   return result;
 };
@@ -42302,7 +42476,7 @@ var returnDiscipline = async (reviewer, termId, disciplineId, remarks3) => prism
     throw AppError_default.conflict("This discipline has not submitted its results");
   }
   return { termId, disciplineId, status: DisciplineResultStatus.RETURNED };
-}, TX_OPTIONS5);
+}, TX_OPTIONS6);
 var resultReviewService = {
   getOverview,
   getDisciplineReview,
@@ -45354,7 +45528,7 @@ var Scope = AnnouncementScope;
 var Decision = AnnouncementDecision;
 var Authority = AnnouncementAuthority;
 var MAX_IMAGES = 20;
-var TX_OPTIONS6 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS7 = { maxWait: 1e4, timeout: 3e4 };
 var placeSelect = { select: { id: true, name: true } };
 var listSelect = {
   id: true,
@@ -45593,7 +45767,7 @@ var save = async (userId, payload, rejectedId) => {
       ...firstStep ? await notifyApprovalNeeded(tx, notice, firstStep) : await notifyAnnouncementPublished(tx, notice, [userId])
     );
     return announcement;
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
   announceNotifications(notified);
   return { id: saved.id, status: data.status };
 };
@@ -45856,7 +46030,7 @@ var decide2 = async (userId, id2, { revision, remarks: remarks3 }, isApproved) =
       ])
     );
     return { id: id2, status: Status2.PUBLISHED };
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
   announceNotifications(notified);
   return result;
 };
@@ -45887,7 +46061,7 @@ var withdrawAnnouncement = async (userId, id2) => {
     });
     notified.push(...await removeAnnouncementNotifications(tx, id2));
     return { id: id2, status: Status2.WITHDRAWN };
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
   announceNotifications(notified);
   return result;
 };

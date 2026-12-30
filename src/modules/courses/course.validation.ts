@@ -75,10 +75,24 @@ const updateMultipleOfferedCourseStatusSchema = z.object({
   status: z.enum(OfferedCourseStatus),
 });
 
+const updateOfferedCourseSchema = z.object({
+  academicYear: z.enum(
+    ["1st Year", "2nd Year", "3rd Year", "4th Year"],
+    "Select a valid academic year",
+  ),
+  academicTerm: z.enum(
+    ["1st Term", "2nd Term", "Short Term"],
+    "Select a valid academic term",
+  ),
+});
+
+export type IUpdateOfferedCourse = z.infer<typeof updateOfferedCourseSchema>;
+
 export const courseValidation = {
   createCourseValidationSchema,
   offerMultipleCoursesSchema,
   getCoursesQuerySchema,
   getOfferedCoursesQuerySchema,
   updateMultipleOfferedCourseStatusSchema,
+  updateOfferedCourseSchema,
 };

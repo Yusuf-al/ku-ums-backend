@@ -365,15 +365,16 @@ const termRegistration = async (
     );
   }
 
+  const canRegisterFor = {
+    id: { in: offeredCourseIds },
+    termId: academicTermId,
+    disciplineId: student.disciplineId,
+    academicYear,
+    academicTerm: academicRegTerm,
+    status: OfferedCourseStatus.OPEN,
+  };
   const offeredCourses = await prisma.offeredCourse.findMany({
-    where: {
-      id: { in: offeredCourseIds },
-      termId: academicTermId,
-      disciplineId: student.disciplineId,
-      academicYear,
-      academicTerm: academicRegTerm,
-      status: OfferedCourseStatus.OPEN, //
-    },
+    where: canRegisterFor,
     select: { id: true },
   });
 
@@ -395,6 +396,15 @@ const termRegistration = async (
       assertTermAllows(lockedTerm, "REGISTER");
       assertRegistrationWindow(lockedTerm);
       await lockCourseLists(tx, offeredCourseIds, "SHARE");
+      // Staff may have cancelled or changed an offer since the check above
+      const stillOffered = await tx.offeredCourse.count({
+        where: canRegisterFor,
+      });
+      if (stillOffered !== offeredCourseIds.length) {
+        throw AppError.conflict(
+          "The offered courses were just changed. Reload the page and try again",
+        );
+      }
 
       // Safe if the enrollment already exists
       await tx.studentTermEnrollment.upsert({
