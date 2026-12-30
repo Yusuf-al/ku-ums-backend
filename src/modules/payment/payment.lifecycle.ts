@@ -13,39 +13,36 @@ type Tx = Prisma.TransactionClient;
 export const makePaymentCode = (prefix: string) =>
   `${prefix}${Date.now().toString(36)}${randomBytes(5).toString("hex")}`.toUpperCase();
 
-/** Part of registering: there is never a new registration without its bill */
-export const createTermBill = async (tx: Tx, registrationId: string) => {
+interface IRegisteredForBill {
+  id: string;
+  studentId: string;
+  academicTermId: string;
+  academicYear: string;
+  academicRegTerm: string;
+  academicTerm: { name: string; academicSession: string };
+  student: {
+    studentId: string;
+    admissionSession: string | null;
+    user: { name: string };
+    discipline: { name: string };
+  };
+  courses: {
+    offeredCourse: {
+      course: { courseCode: string; title: string; credit: Prisma.Decimal };
+    };
+  }[];
+}
+
+/**
+ * Part of registering: there is never a new registration without its bill.
+ * It gets the registration that was just created, so it adds one query only.
+ */
+export const createTermBill = async (
+  tx: Tx,
+  registration: IRegisteredForBill,
+) => {
   if (!config.payment.enabled) return;
 
-  const registration = await tx.studentTermRegistration.findUniqueOrThrow({
-    where: { id: registrationId },
-    select: {
-      studentId: true,
-      academicTermId: true,
-      academicYear: true,
-      academicRegTerm: true,
-      academicTerm: { select: { name: true, academicSession: true } },
-      student: {
-        select: {
-          studentId: true,
-          admissionSession: true,
-          user: { select: { name: true } },
-          discipline: { select: { name: true } },
-        },
-      },
-      courses: {
-        select: {
-          offeredCourse: {
-            select: {
-              course: {
-                select: { courseCode: true, title: true, credit: true },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
   const { student, academicTerm } = registration;
 
   const courses = registration.courses.map(({ offeredCourse: { course } }) => ({
@@ -61,7 +58,7 @@ export const createTermBill = async (tx: Tx, registrationId: string) => {
       slipNo: makePaymentCode("KU"),
       studentId: registration.studentId,
       termId: registration.academicTermId,
-      registrationId,
+      registrationId: registration.id,
       termName: academicTerm.name,
       academicSession: academicTerm.academicSession,
       academicYear: registration.academicYear,

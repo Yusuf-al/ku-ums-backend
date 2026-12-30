@@ -423,6 +423,7 @@ const termRegistration = async (
             select: {
               id: true,
               studentId: true,
+              admissionSession: true,
               user: { select: { id: true, uid: true, name: true } },
               discipline: true,
             },
@@ -436,10 +437,10 @@ const termRegistration = async (
         },
       });
 
-      await createTermBill(tx, registration.id);
+      await createTermBill(tx, registration);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
-    });
+    }, TX_OPTIONS);
 
     await announceChatChanges(joinedChats);
     return created;

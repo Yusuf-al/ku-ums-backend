@@ -97,6 +97,9 @@ const getMySlips = async (studentId: string) => {
   return payments.map(toPayment);
 };
 
+/** The default of 5 seconds is too short when the database is far from the server */
+const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
+
 const callbackUrl =
   (client: PaymentClient) =>
   (event: "success" | "fail" | "cancel" | "ipn"): string =>
@@ -258,7 +261,7 @@ const settlePayment = async (
       },
     });
     return "paid";
-  });
+  }, TX_OPTIONS);
 };
 
 /** Anyone can call this address, so it can never undo or confirm a payment */

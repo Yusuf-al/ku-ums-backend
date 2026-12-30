@@ -32570,37 +32570,8 @@ var calculateFees = (credits, {
 
 // src/modules/payment/payment.lifecycle.ts
 var makePaymentCode = (prefix) => `${prefix}${Date.now().toString(36)}${randomBytes(5).toString("hex")}`.toUpperCase();
-var createTermBill = async (tx, registrationId) => {
+var createTermBill = async (tx, registration) => {
   if (!config_default.payment.enabled) return;
-  const registration = await tx.studentTermRegistration.findUniqueOrThrow({
-    where: { id: registrationId },
-    select: {
-      studentId: true,
-      academicTermId: true,
-      academicYear: true,
-      academicRegTerm: true,
-      academicTerm: { select: { name: true, academicSession: true } },
-      student: {
-        select: {
-          studentId: true,
-          admissionSession: true,
-          user: { select: { name: true } },
-          discipline: { select: { name: true } }
-        }
-      },
-      courses: {
-        select: {
-          offeredCourse: {
-            select: {
-              course: {
-                select: { courseCode: true, title: true, credit: true }
-              }
-            }
-          }
-        }
-      }
-    }
-  });
   const { student, academicTerm } = registration;
   const courses = registration.courses.map(({ offeredCourse: { course } }) => ({
     courseCode: course.courseCode,
@@ -32613,7 +32584,7 @@ var createTermBill = async (tx, registrationId) => {
       slipNo: makePaymentCode("KU"),
       studentId: registration.studentId,
       termId: registration.academicTermId,
-      registrationId,
+      registrationId: registration.id,
       termName: academicTerm.name,
       academicSession: academicTerm.academicSession,
       academicYear: registration.academicYear,
@@ -32938,6 +32909,7 @@ var termRegistration = async (studentId, payload) => {
             select: {
               id: true,
               studentId: true,
+              admissionSession: true,
               user: { select: { id: true, uid: true, name: true } },
               discipline: true
             }
@@ -32950,10 +32922,10 @@ var termRegistration = async (studentId, payload) => {
           }
         }
       });
-      await createTermBill(tx, registration.id);
+      await createTermBill(tx, registration);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
-    });
+    }, TX_OPTIONS);
     await announceChatChanges(joinedChats);
     return created;
   } catch (error) {
@@ -47290,6 +47262,7 @@ var getMySlips = async (studentId) => {
   });
   return payments.map(toPayment);
 };
+var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
 var callbackUrl = (client) => (event) => `${config_default.payment.api_url}/api/v1/payment/${event === "ipn" ? "ipn" : `callback/${event}?client=${client}`}`;
 var startPayment = async (studentId, client) => {
   if (!isGatewayReady()) {
@@ -47406,7 +47379,7 @@ var settlePayment = async (valId, expectedTranId) => {
       }
     });
     return "paid";
-  });
+  }, TX_OPTIONS5);
 };
 var closeAttempt = async (tranId, outcome) => {
   if (tranId) {
