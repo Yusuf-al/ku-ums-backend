@@ -6,229 +6,62 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import {
-  isTimeOverlapping,
-  validateScheduleTime,
-} from "../../utils/convertTime";
+import { validateScheduleTime } from "../../utils/convertTime";
 import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { lockOfferedCourseTerm } from "../../utils/termLifecycle";
-import { IClassSchedule } from "./cs.interface";
-import { IMultipleClassSchedule, IUpdateClassSchedule } from "./cs.validation";
+import { reserveSlots, runScheduleTransaction } from "./cs.conflicts";
+import {
+  ICreateClassSchedule,
+  IMultipleClassSchedule,
+  IUpdateClassSchedule,
+} from "./cs.validation";
 
-const createClassSchedule = async (
-  payload: IClassSchedule,
-  scope: DisciplineScope,
-) => {
-  const { offeredCourseId, classroomId, day, startTime, endTime, isActive } =
-    payload;
-
-  // 1. Validate time
-  const { start, end } = validateScheduleTime(startTime, endTime);
-
-  // 2. Check offered course
-  const offeredCourse = await prisma.offeredCourse.findUnique({
-    where: { id: offeredCourseId },
-    select: {
-      id: true,
-      status: true,
-      disciplineId: true,
-      instructorIds: true,
-    },
-  });
-
-  if (!offeredCourse) {
-    throw AppError.notFound("Offered course not found");
-  }
-  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
-
-  if (
-    offeredCourse.status === OfferedCourseStatus.CANCELLED ||
-    offeredCourse.status === OfferedCourseStatus.COMPLETED
-  ) {
-    throw AppError.badRequest(
-      `Cannot schedule a ${offeredCourse.status.toLowerCase()} course`,
-    );
-  }
-
-  // 3. Check classroom
-  const classroom = await prisma.classroom.findUnique({
-    where: { id: classroomId },
+const scheduleInclude = {
+  classroom: {
     select: {
       id: true,
       roomNo: true,
-      status: true,
+      title: true,
+      academicBuilding: { select: { name: true, code: true } },
     },
+  },
+  offeredCourse: {
+    select: {
+      id: true,
+      course: { select: { courseCode: true, title: true } },
+    },
+  },
+} satisfies Prisma.ClassScheduleInclude;
+
+const assertCourseOpen = (status: OfferedCourseStatus) => {
+  if (
+    status === OfferedCourseStatus.CANCELLED ||
+    status === OfferedCourseStatus.COMPLETED
+  ) {
+    throw AppError.badRequest(
+      `Cannot schedule a ${status.toLowerCase()} course`,
+    );
+  }
+};
+
+/** Room number of every id. Fails when a room is missing or cannot be used */
+const getUsableRooms = async (classroomIds: string[]) => {
+  const rooms = await prisma.classroom.findMany({
+    where: { id: { in: classroomIds } },
+    select: { id: true, roomNo: true, status: true },
   });
 
-  if (!classroom) {
+  const roomNos = new Map<string, string>();
+  for (const room of rooms) {
+    if (room.status !== RoomStatus.AVAILABLE) {
+      throw AppError.badRequest(`Room ${room.roomNo} is not available`);
+    }
+    roomNos.set(room.id, room.roomNo);
+  }
+  if (classroomIds.some((id) => !roomNos.has(id))) {
     throw AppError.notFound("Classroom not found");
   }
-
-  if (classroom.status !== RoomStatus.AVAILABLE) {
-    throw AppError.badRequest(`Room ${classroom.roomNo} is not available`);
-  }
-
-  // 4. Start transaction
-  try {
-    return await prisma.$transaction(
-      async (tx) => {
-        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
-
-        // Get all active schedules for this day
-        const existingSchedules = await tx.classSchedule.findMany({
-          where: {
-            day: day as WeekDay,
-            isActive: true,
-          },
-          select: {
-            id: true,
-            offeredCourseId: true,
-            classroomId: true,
-            startTime: true,
-            endTime: true,
-            offeredCourse: {
-              select: {
-                instructorIds: true,
-                course: {
-                  select: {
-                    courseCode: true,
-                  },
-                },
-              },
-            },
-          },
-        });
-
-        // ============================================
-        // CHECK 1: CLASSROOM CONFLICT
-        // ============================================
-
-        const roomConflict = existingSchedules.find(
-          (schedule) =>
-            schedule.classroomId === classroomId &&
-            isTimeOverlapping(schedule.startTime, schedule.endTime, start, end),
-        );
-
-        if (roomConflict) {
-          throw AppError.conflict(
-            `Room ${classroom.roomNo} is already booked on ${day} ` +
-              `${roomConflict.startTime}-${roomConflict.endTime} ` +
-              `for ${roomConflict.offeredCourse.course.courseCode}`,
-          );
-        }
-
-        // ============================================
-        // CHECK 2: SAME COURSE ON SAME DAY
-        // ============================================
-
-        const courseConflict = existingSchedules.find(
-          (schedule) => schedule.offeredCourseId === offeredCourseId,
-        );
-
-        if (courseConflict) {
-          throw AppError.conflict(
-            `This course already has a class on ${day} ` +
-              `(${courseConflict.startTime}-${courseConflict.endTime})`,
-          );
-        }
-
-        // ============================================
-        // CHECK 3: INSTRUCTOR CONFLICT
-        // ============================================
-
-        const instructorConflict = existingSchedules.find((schedule) => {
-          // Ignore the same course
-          if (schedule.offeredCourseId === offeredCourseId) {
-            return false;
-          }
-
-          // Check whether both courses share an instructor
-          const hasCommonInstructor = schedule.offeredCourse.instructorIds.some(
-            (instructorId) =>
-              offeredCourse.instructorIds.includes(instructorId),
-          );
-
-          if (!hasCommonInstructor) {
-            return false;
-          }
-
-          // Check time overlap
-          return isTimeOverlapping(
-            schedule.startTime,
-            schedule.endTime,
-            start,
-            end,
-          );
-        });
-
-        if (instructorConflict) {
-          throw AppError.conflict(
-            `An instructor is already teaching ` +
-              `${instructorConflict.offeredCourse.course.courseCode} on ${day} ` +
-              `${instructorConflict.startTime}-${instructorConflict.endTime}`,
-          );
-        }
-
-        // ============================================
-        // CREATE CLASS SCHEDULE
-        // ============================================
-
-        const schedule = await tx.classSchedule.create({
-          data: {
-            offeredCourseId,
-            classroomId,
-            day: day as WeekDay,
-            startTime: startTime.trim().toUpperCase(),
-            endTime: endTime.trim().toUpperCase(),
-            ...(isActive !== undefined && { isActive }),
-          },
-          include: {
-            classroom: {
-              select: {
-                id: true,
-                roomNo: true,
-                title: true,
-                academicBuilding: {
-                  select: {
-                    name: true,
-                    code: true,
-                  },
-                },
-              },
-            },
-            offeredCourse: {
-              select: {
-                id: true,
-                course: {
-                  select: {
-                    courseCode: true,
-                    title: true,
-                  },
-                },
-              },
-            },
-          },
-        });
-
-        return schedule;
-      },
-      {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-      },
-    );
-  } catch (error) {
-    // Handle concurrent booking conflicts
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2034"
-    ) {
-      throw AppError.conflict(
-        "This time slot was just taken. Please try again",
-      );
-    }
-
-    throw error;
-  }
+  return roomNos;
 };
 
 const createMultipleClassSchedules = async (
@@ -237,176 +70,72 @@ const createMultipleClassSchedules = async (
 ) => {
   const { offeredCourseId, schedules, isActive } = payload;
 
-  // 1. Validate each item's times
-  const entries = schedules.map((item) => {
-    const { start, end } = validateScheduleTime(item.startTime, item.endTime);
+  // 1. Times and days
+  const entries = schedules.map((item) => ({
+    day: item.day,
+    classroomId: item.classroomId,
+    startTime: item.startTime.trim().toUpperCase(),
+    endTime: item.endTime.trim().toUpperCase(),
+    ...validateScheduleTime(item.startTime, item.endTime),
+  }));
 
-    return {
-      day: item.day as WeekDay,
-      classroomId: item.classroomId,
-      startTime: item.startTime.trim().toUpperCase(),
-      endTime: item.endTime.trim().toUpperCase(),
-      start,
-      end,
-    };
-  });
-
-  // 2. A course can have only one class per day
-  const seenDays = new Set<string>();
-  for (const entry of entries) {
-    if (seenDays.has(entry.day)) {
-      throw AppError.conflict(`${entry.day} is used more than once`);
-    }
-    seenDays.add(entry.day);
+  if (new Set(entries.map((entry) => entry.day)).size < entries.length) {
+    throw AppError.badRequest("A course can have only one class per day");
   }
 
-  // 3. Offered course
-  const offeredCourse = await prisma.offeredCourse.findUnique({
-    where: { id: offeredCourseId },
-    select: { id: true, status: true, disciplineId: true, instructorIds: true },
-  });
+  // 2. Course and rooms
+  const [offeredCourse, roomNos] = await Promise.all([
+    prisma.offeredCourse.findUnique({
+      where: { id: offeredCourseId },
+      select: {
+        id: true,
+        termId: true,
+        status: true,
+        disciplineId: true,
+        instructorIds: true,
+      },
+    }),
+    getUsableRooms(entries.map((entry) => entry.classroomId)),
+  ]);
+
   if (!offeredCourse) throw AppError.notFound("Offered course not found");
   assertInScope(scope, offeredCourse.disciplineId, "class schedules");
+  assertCourseOpen(offeredCourse.status);
 
-  if (
-    offeredCourse.status === OfferedCourseStatus.CANCELLED ||
-    offeredCourse.status === OfferedCourseStatus.COMPLETED
-  ) {
-    throw AppError.badRequest(
-      `Cannot schedule a ${offeredCourse.status.toLowerCase()} course`,
+  // 3. Check conflicts and create everything, or nothing
+  return runScheduleTransaction(async (tx) => {
+    await reserveSlots(
+      tx,
+      offeredCourse,
+      entries.map((entry) => ({
+        ...entry,
+        roomNo: roomNos.get(entry.classroomId)!,
+      })),
     );
-  }
 
-  // 4. Classrooms
-  const classroomIds = [...new Set(entries.map((e) => e.classroomId))];
-  const classrooms = await prisma.classroom.findMany({
-    where: { id: { in: classroomIds } },
-    select: { id: true, roomNo: true, status: true },
+    return tx.classSchedule.createManyAndReturn({
+      data: entries.map(({ day, classroomId, startTime, endTime }) => ({
+        offeredCourseId,
+        classroomId,
+        day,
+        startTime,
+        endTime,
+        ...(isActive !== undefined && { isActive }),
+      })),
+      include: scheduleInclude,
+    });
   });
+};
 
-  const roomMap = new Map(classrooms.map((c) => [c.id, c]));
-  for (const id of classroomIds) {
-    const room = roomMap.get(id);
-    if (!room) throw AppError.notFound("Classroom not found");
-    if (room.status !== RoomStatus.AVAILABLE) {
-      throw AppError.badRequest(`Room ${room.roomNo} is not available`);
-    }
-  }
-
-  // 5. Check conflicts and create everything in one transaction
-  try {
-    return await prisma.$transaction(
-      async (tx) => {
-        await lockOfferedCourseTerm(tx, offeredCourseId, "SCHEDULE_CLASS");
-
-        const existingSchedules = await tx.classSchedule.findMany({
-          where: { day: { in: [...seenDays] as WeekDay[] }, isActive: true },
-          select: {
-            offeredCourseId: true,
-            classroomId: true,
-            day: true,
-            startTime: true,
-            endTime: true,
-            offeredCourse: {
-              select: {
-                instructorIds: true,
-                course: { select: { courseCode: true } },
-              },
-            },
-          },
-        });
-
-        for (const entry of entries) {
-          const sameDay = existingSchedules.filter((s) => s.day === entry.day);
-          const room = roomMap.get(entry.classroomId)!;
-
-          const roomConflict = sameDay.find(
-            (s) =>
-              s.classroomId === entry.classroomId &&
-              isTimeOverlapping(s.startTime, s.endTime, entry.start, entry.end),
-          );
-          if (roomConflict) {
-            throw AppError.conflict(
-              `Room ${room.roomNo} is already booked on ${entry.day} ` +
-                `${roomConflict.startTime}-${roomConflict.endTime} ` +
-                `for ${roomConflict.offeredCourse.course.courseCode}`,
-            );
-          }
-
-          const courseConflict = sameDay.find(
-            (s) => s.offeredCourseId === offeredCourseId,
-          );
-          if (courseConflict) {
-            throw AppError.conflict(
-              `This course already has a class on ${entry.day} ` +
-                `(${courseConflict.startTime}-${courseConflict.endTime})`,
-            );
-          }
-
-          const instructorConflict = sameDay.find(
-            (s) =>
-              s.offeredCourseId !== offeredCourseId &&
-              s.offeredCourse.instructorIds.some((id) =>
-                offeredCourse.instructorIds.includes(id),
-              ) &&
-              isTimeOverlapping(s.startTime, s.endTime, entry.start, entry.end),
-          );
-          if (instructorConflict) {
-            throw AppError.conflict(
-              `An instructor is already teaching ` +
-                `${instructorConflict.offeredCourse.course.courseCode} on ${entry.day} ` +
-                `${instructorConflict.startTime}-${instructorConflict.endTime}`,
-            );
-          }
-        }
-
-        const created = [];
-        for (const entry of entries) {
-          created.push(
-            await tx.classSchedule.create({
-              data: {
-                offeredCourseId,
-                classroomId: entry.classroomId,
-                day: entry.day,
-                startTime: entry.startTime,
-                endTime: entry.endTime,
-                ...(isActive !== undefined && { isActive }),
-              },
-              include: {
-                classroom: {
-                  select: {
-                    id: true,
-                    roomNo: true,
-                    title: true,
-                    academicBuilding: { select: { name: true, code: true } },
-                  },
-                },
-                offeredCourse: {
-                  select: {
-                    id: true,
-                    course: { select: { courseCode: true, title: true } },
-                  },
-                },
-              },
-            }),
-          );
-        }
-
-        return created;
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2034"
-    ) {
-      throw AppError.conflict(
-        "This time slot was just taken. Please try again",
-      );
-    }
-    throw error;
-  }
+const createClassSchedule = async (
+  { offeredCourseId, isActive, ...slot }: ICreateClassSchedule,
+  scope: DisciplineScope,
+) => {
+  const [created] = await createMultipleClassSchedules(
+    { offeredCourseId, isActive, schedules: [slot] },
+    scope,
+  );
+  return created;
 };
 
 const getAllCourseSchedule = async () => {
@@ -417,6 +146,7 @@ const getAllCourseSchedule = async () => {
       day: true,
       startTime: true,
       endTime: true,
+      isActive: true,
       classroom: {
         select: {
           id: true,
@@ -710,6 +440,7 @@ const updateClassSchedule = async (
       offeredCourse: {
         select: {
           id: true,
+          termId: true,
           status: true,
           disciplineId: true,
           instructorIds: true,
@@ -725,15 +456,7 @@ const updateClassSchedule = async (
   // 2. Check offered course
   const offeredCourse = existing.offeredCourse;
   assertInScope(scope, offeredCourse.disciplineId, "class schedules");
-
-  if (
-    offeredCourse.status === OfferedCourseStatus.CANCELLED ||
-    offeredCourse.status === OfferedCourseStatus.COMPLETED
-  ) {
-    throw AppError.badRequest(
-      `Cannot update a schedule of a ${offeredCourse.status.toLowerCase()} course`,
-    );
-  }
+  assertCourseOpen(offeredCourse.status);
 
   // 3. Merge new values with stored ones, then validate time
   const day = (payload.day ?? existing.day) as WeekDay;
@@ -745,137 +468,26 @@ const updateClassSchedule = async (
 
   const { start, end } = validateScheduleTime(startTime, endTime);
 
-  // 4. Check classroom
-  const classroom = await prisma.classroom.findUnique({
-    where: { id: classroomId },
-    select: { id: true, roomNo: true, status: true },
-  });
+  // 4. Room, conflicts and update
+  const roomNos = await getUsableRooms([classroomId]);
 
-  if (!classroom) {
-    throw AppError.notFound("Classroom not found");
-  }
-
-  if (classroom.status !== RoomStatus.AVAILABLE) {
-    throw AppError.badRequest(`Room ${classroom.roomNo} is not available`);
-  }
-
-  // 5. Start transaction
-  try {
-    return await prisma.$transaction(
-      async (tx) => {
-        await lockOfferedCourseTerm(
-          tx,
-          existing.offeredCourseId,
-          "SCHEDULE_CLASS",
-        );
-
-        // Active schedules on the (possibly new) day, excluding this one
-        const existingSchedules = await tx.classSchedule.findMany({
-          where: {
-            day,
-            isActive: true,
-            id: { not: classScheduleId },
-          },
-          select: {
-            id: true,
-            offeredCourseId: true,
-            classroomId: true,
-            startTime: true,
-            endTime: true,
-            offeredCourse: {
-              select: {
-                instructorIds: true,
-                course: { select: { courseCode: true } },
-              },
-            },
-          },
-        });
-
-        if (existing.isActive) {
-          // CHECK 1: CLASSROOM CONFLICT
-          const roomConflict = existingSchedules.find(
-            (s) =>
-              s.classroomId === classroomId &&
-              isTimeOverlapping(s.startTime, s.endTime, start, end),
-          );
-
-          if (roomConflict) {
-            throw AppError.conflict(
-              `Room ${classroom.roomNo} is already booked on ${day} ` +
-                `${roomConflict.startTime}-${roomConflict.endTime} ` +
-                `for ${roomConflict.offeredCourse.course.courseCode}`,
-            );
-          }
-
-          // CHECK 2: SAME COURSE ON SAME DAY (matters when the day changes)
-          const courseConflict = existingSchedules.find(
-            (s) => s.offeredCourseId === existing.offeredCourseId,
-          );
-
-          if (courseConflict) {
-            throw AppError.conflict(
-              `This course already has a class on ${day} ` +
-                `(${courseConflict.startTime}-${courseConflict.endTime})`,
-            );
-          }
-
-          // CHECK 3: INSTRUCTOR CONFLICT
-          const instructorConflict = existingSchedules.find((s) => {
-            if (s.offeredCourseId === existing.offeredCourseId) return false;
-
-            const hasCommonInstructor = s.offeredCourse.instructorIds.some(
-              (id) => offeredCourse.instructorIds.includes(id),
-            );
-            if (!hasCommonInstructor) return false;
-
-            return isTimeOverlapping(s.startTime, s.endTime, start, end);
-          });
-
-          if (instructorConflict) {
-            throw AppError.conflict(
-              `An instructor is already teaching ` +
-                `${instructorConflict.offeredCourse.course.courseCode} on ${day} ` +
-                `${instructorConflict.startTime}-${instructorConflict.endTime}`,
-            );
-          }
-        }
-
-        // UPDATE CLASS SCHEDULE
-        return tx.classSchedule.update({
-          where: { id: classScheduleId },
-          data: { day, classroomId, startTime, endTime },
-          include: {
-            classroom: {
-              select: {
-                id: true,
-                roomNo: true,
-                title: true,
-                academicBuilding: { select: { name: true, code: true } },
-              },
-            },
-            offeredCourse: {
-              select: {
-                id: true,
-                course: { select: { courseCode: true, title: true } },
-              },
-            },
-          },
-        });
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+  return runScheduleTransaction(async (tx) => {
+    // An inactive class does not use its room
+    await reserveSlots(
+      tx,
+      offeredCourse,
+      existing.isActive
+        ? [{ day, classroomId, roomNo: roomNos.get(classroomId)!, start, end }]
+        : [],
+      classScheduleId,
     );
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2034"
-    ) {
-      throw AppError.conflict(
-        "This time slot was just taken. Please try again",
-      );
-    }
 
-    throw error;
-  }
+    return tx.classSchedule.update({
+      where: { id: classScheduleId },
+      data: { day, classroomId, startTime, endTime },
+      include: scheduleInclude,
+    });
+  });
 };
 
 const deleteClassSchedule = async (
@@ -895,7 +507,7 @@ const deleteClassSchedule = async (
   }
   assertInScope(scope, existing.offeredCourse.disciplineId, "class schedules");
 
-  await prisma.$transaction(async (tx) => {
+  await runScheduleTransaction(async (tx) => {
     await lockOfferedCourseTerm(tx, existing.offeredCourseId, "SCHEDULE_CLASS");
 
     // Attendance marks are calculated from these sessions

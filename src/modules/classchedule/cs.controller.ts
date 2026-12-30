@@ -4,12 +4,11 @@ import { sendResponse } from "../../utils/sendResponse";
 import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
 import { classScheduleService } from "./cs.service";
-import { IClassSchedule } from "./cs.interface";
 
 const createNewClassSchedule = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await classScheduleService.createClassSchedule(
-      req.body as IClassSchedule,
+      req.body,
       scopeOf(req.user),
     );
 

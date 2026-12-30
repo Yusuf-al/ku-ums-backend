@@ -497,6 +497,11 @@ const getOfferCourses = async (filters: IOfferedCourseFilters = {}) => {
       take: limit,
       orderBy: { [orderField]: orderDir },
       include: {
+        instructors: {
+          select: {
+            teacher: { select: { id: true, user: { select: { name: true } } } },
+          },
+        },
         course: {
           select: {
             id: true,

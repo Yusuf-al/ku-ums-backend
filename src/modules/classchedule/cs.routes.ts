@@ -21,7 +21,7 @@ classScheduleRoutes.post(
 classScheduleRoutes.post(
   "/create-schedule/multiple",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
-  // validateRequest(createMultipleClassScheduleSchema),
+  validateRequest(createMultipleClassScheduleSchema),
   classScheduleController.createMultipleClassSchedules,
 );
 
