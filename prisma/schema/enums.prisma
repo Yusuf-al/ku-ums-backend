@@ -328,3 +328,16 @@ enum BusDeviceStatus {
   APPROVED // deviceUniqueId may sign in and share the location
   REVOKED // the phone was blocked. Nobody can sign in until it is reset
 }
+
+enum TermPaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum PaymentAttemptStatus {
+  INITIATED
+  SUCCESS
+  FAILED
+  CANCELLED
+  DUPLICATE // paid although the bill was already paid: to be refunded
+}

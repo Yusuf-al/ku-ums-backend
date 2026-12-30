@@ -28,4 +28,21 @@ export default {
   // "true": staff need the discipline head's approval for a session too
   staff_session_announcement_needs_approval:
     process.env.STAFF_SESSION_ANNOUNCEMENT_NEEDS_APPROVAL === "true",
+  // Off unless it is exactly "true". Off = the system works as before payments
+  payment: {
+    enabled: process.env.ENABLE_PAYMENT_MODULE === "true",
+    // "false": staff can approve a registration before it is paid
+    required_for_approval:
+      process.env.PAYMENT_REQUIRED_FOR_APPROVAL !== "false",
+    // "2" = second column of the fee table
+    fee_column: process.env.PAYMENT_FEE_COLUMN === "2" ? 1 : 0,
+    include_transport: process.env.PAYMENT_INCLUDE_TRANSPORT !== "false",
+    // Public addresses of this server and of the website, without a slash at the end
+    api_url: process.env.PAYMENT_API_URL?.replace(/\/+$/, ""),
+    web_url: process.env.PAYMENT_WEB_URL?.replace(/\/+$/, ""),
+    store_id: process.env.SSLCOMMERZ_STORE_ID,
+    store_password: process.env.SSLCOMMERZ_STORE_PASSWORD,
+    // Test mode unless it is exactly "true"
+    is_live: process.env.SSLCOMMERZ_IS_LIVE === "true",
+  },
 };

@@ -17,6 +17,10 @@ import {
   refreshOfferedFlags,
 } from "../../utils/termLifecycle";
 import { removeTermNotifications } from "../notification/notification.events";
+import {
+  archiveTermPayments,
+  countPaymentSlips,
+} from "../payment/payment.lifecycle";
 import { reviewableEnrollments } from "../resultReview/resultReview.rules";
 
 type Tx = Prisma.TransactionClient;
@@ -99,6 +103,7 @@ const getCompletionCheck = async (termId: string) => {
     resultReviews,
     studentAlerts,
     publishedResults,
+    paymentSlips,
   ] = await Promise.all([
     getBlockers(prisma, term),
     prisma.offeredCourse.count({ where: { termId } }),
@@ -119,6 +124,7 @@ const getCompletionCheck = async (termId: string) => {
     prisma.studentCourseResult.count({
       where: { enrollment: { termId, resultPublishedAt: { not: null } } },
     }),
+    countPaymentSlips(prisma, termId),
   ]);
 
   return {
@@ -138,7 +144,11 @@ const getCompletionCheck = async (termId: string) => {
       resultReviews,
       studentAlerts,
     },
-    willKeep: { publishedResults },
+    willKeep: {
+      publishedResults,
+      // Only sent when the payment module is on
+      ...(paymentSlips !== null && { paymentSlips }),
+    },
   };
 };
 
@@ -216,6 +226,9 @@ const deleteTermData = (termId: string) =>
 
       // 5. Course chats
       const chats = await deleteChatGroups(tx, chatGroupsOfTerm(termId));
+
+      // Payments leave the staff pages. Students keep their slips
+      await archiveTermPayments(tx, termId);
 
       // 6. Registrations and offered courses
       await tx.studentCourseResult.updateMany({

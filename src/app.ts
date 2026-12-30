@@ -30,6 +30,7 @@ import notificationRoutes from "./modules/notification/notification.routes";
 import studentReportRoutes from "./modules/studentReport/studentReport.routes";
 import busRoutes from "./modules/bus/bus.routes";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes";
+import paymentRoutes from "./modules/payment/payment.routes";
 
 const app: Application = express();
 
@@ -86,6 +87,7 @@ app.use("/api/v1/notification", notificationRoutes);
 app.use("/api/v1/student-report", studentReportRoutes);
 app.use("/api/v1/bus", busRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
+app.use("/api/v1/payment", paymentRoutes);
 
 app.use((req: Request, res: Response) => {
   sendResponse(res, {

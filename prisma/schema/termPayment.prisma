@@ -1,0 +1,62 @@
+// One bill per student and term, created with the registration. It keeps its own copy
+// of everything the slip shows, because completing the term deletes the registration.
+model TermPayment {
+  id     String @id @default(uuid())
+  slipNo String @unique @db.VarChar(30)
+
+  studentId      String
+  termId         String?
+  registrationId String? @unique
+
+  termName         String  @db.VarChar(100)
+  academicSession  String  @db.VarChar(20)
+  academicYear     String  @db.VarChar(20)
+  academicTerm     String  @db.VarChar(20)
+  studentUid       String  @db.VarChar(40)
+  studentName      String  @db.VarChar(150)
+  disciplineName   String  @db.VarChar(150)
+  admissionSession String?
+  credits          Decimal @db.Decimal(6, 2)
+  courses          Json // IPaymentCourse[]
+  feeItems         Json // IFeeItem[]
+  amount           Decimal @db.Decimal(10, 2)
+
+  status        TermPaymentStatus @default(UNPAID)
+  paidAt        DateTime?         @db.Timestamptz(3)
+  method        String?           @db.VarChar(100)
+  transactionId String?           @db.VarChar(100)
+  // The gateway marked the payment as risky, so staff should look at it
+  needsReview   Boolean           @default(false)
+  // Set when the term is completed: hidden from staff, kept for the student
+  archivedAt    DateTime?         @db.Timestamptz(3)
+
+  student      Student                  @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  term         AcademicTerm?            @relation(fields: [termId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  registration StudentTermRegistration? @relation(fields: [registrationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  attempts     TermPaymentAttempt[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([studentId, termId])
+  @@index([termId, archivedAt, status])
+  @@map("term_payments")
+}
+
+// One visit to the payment page. A bill can need several.
+model TermPaymentAttempt {
+  id        String               @id @default(uuid())
+  paymentId String
+  tranId    String               @unique @db.VarChar(30)
+  status    PaymentAttemptStatus @default(INITIATED)
+  valId     String?              @db.VarChar(100)
+  method    String?              @db.VarChar(100)
+
+  payment TermPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([paymentId, status])
+  @@map("term_payment_attempts")
+}

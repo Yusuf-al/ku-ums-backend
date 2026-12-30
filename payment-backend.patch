@@ -1,0 +1,1349 @@
+diff --git a/prisma/migrations/20261230120000_term_payments/migration.sql b/prisma/migrations/20261230120000_term_payments/migration.sql
+new file mode 100644
+index 0000000..13fc28f
+--- /dev/null
++++ b/prisma/migrations/20261230120000_term_payments/migration.sql
+@@ -0,0 +1,81 @@
++-- Only new tables and types: nothing that exists is changed
++-- CreateEnum
++CREATE TYPE "TermPaymentStatus" AS ENUM ('UNPAID', 'PAID');
++
++-- CreateEnum
++CREATE TYPE "PaymentAttemptStatus" AS ENUM ('INITIATED', 'SUCCESS', 'FAILED', 'CANCELLED', 'DUPLICATE');
++
++-- CreateTable
++CREATE TABLE "term_payments" (
++    "id" TEXT NOT NULL,
++    "slipNo" VARCHAR(30) NOT NULL,
++    "studentId" TEXT NOT NULL,
++    "termId" TEXT,
++    "registrationId" TEXT,
++    "termName" VARCHAR(100) NOT NULL,
++    "academicSession" VARCHAR(20) NOT NULL,
++    "academicYear" VARCHAR(20) NOT NULL,
++    "academicTerm" VARCHAR(20) NOT NULL,
++    "studentUid" VARCHAR(40) NOT NULL,
++    "studentName" VARCHAR(150) NOT NULL,
++    "disciplineName" VARCHAR(150) NOT NULL,
++    "admissionSession" TEXT,
++    "credits" DECIMAL(6,2) NOT NULL,
++    "courses" JSONB NOT NULL,
++    "feeItems" JSONB NOT NULL,
++    "amount" DECIMAL(10,2) NOT NULL,
++    "status" "TermPaymentStatus" NOT NULL DEFAULT 'UNPAID',
++    "paidAt" TIMESTAMPTZ(3),
++    "method" VARCHAR(100),
++    "transactionId" VARCHAR(100),
++    "needsReview" BOOLEAN NOT NULL DEFAULT false,
++    "archivedAt" TIMESTAMPTZ(3),
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
++
++    CONSTRAINT "term_payments_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateTable
++CREATE TABLE "term_payment_attempts" (
++    "id" TEXT NOT NULL,
++    "paymentId" TEXT NOT NULL,
++    "tranId" VARCHAR(30) NOT NULL,
++    "status" "PaymentAttemptStatus" NOT NULL DEFAULT 'INITIATED',
++    "valId" VARCHAR(100),
++    "method" VARCHAR(100),
++    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMPTZ(3) NOT NULL,
++
++    CONSTRAINT "term_payment_attempts_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateIndex
++CREATE UNIQUE INDEX "term_payments_slipNo_key" ON "term_payments"("slipNo");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "term_payments_registrationId_key" ON "term_payments"("registrationId");
++
++-- CreateIndex
++CREATE INDEX "term_payments_termId_archivedAt_status_idx" ON "term_payments"("termId", "archivedAt", "status");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "term_payments_studentId_termId_key" ON "term_payments"("studentId", "termId");
++
++-- CreateIndex
++CREATE UNIQUE INDEX "term_payment_attempts_tranId_key" ON "term_payment_attempts"("tranId");
++
++-- CreateIndex
++CREATE INDEX "term_payment_attempts_paymentId_status_idx" ON "term_payment_attempts"("paymentId", "status");
++
++-- AddForeignKey
++ALTER TABLE "term_payments" ADD CONSTRAINT "term_payments_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "students"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "term_payments" ADD CONSTRAINT "term_payments_termId_fkey" FOREIGN KEY ("termId") REFERENCES "academic_terms"("id") ON DELETE SET NULL ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "term_payments" ADD CONSTRAINT "term_payments_registrationId_fkey" FOREIGN KEY ("registrationId") REFERENCES "student_term_registrations"("id") ON DELETE SET NULL ON UPDATE CASCADE;
++
++-- AddForeignKey
++ALTER TABLE "term_payment_attempts" ADD CONSTRAINT "term_payment_attempts_paymentId_fkey" FOREIGN KEY ("paymentId") REFERENCES "term_payments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+diff --git a/prisma/schema/academicterms.prisma b/prisma/schema/academicterms.prisma
+index e33f725..67d1463 100644
+--- a/prisma/schema/academicterms.prisma
++++ b/prisma/schema/academicterms.prisma
+@@ -26,6 +26,7 @@ model AcademicTerm {
+   studentEnrollments       StudentTermEnrollment[]
+   studentTermRegistrations StudentTermRegistration[]
+   disciplineResults        DisciplineTermResult[]
++  termPayments             TermPayment[]
+ 
+   @@unique([year, termNo, academicSession])
+   @@index([year, termNo])
+diff --git a/prisma/schema/enums.prisma b/prisma/schema/enums.prisma
+index f0d8070..feb07b5 100644
+--- a/prisma/schema/enums.prisma
++++ b/prisma/schema/enums.prisma
+@@ -328,3 +328,16 @@ enum BusDeviceStatus {
+   APPROVED // deviceUniqueId may sign in and share the location
+   REVOKED // the phone was blocked. Nobody can sign in until it is reset
+ }
++
++enum TermPaymentStatus {
++  UNPAID
++  PAID
++}
++
++enum PaymentAttemptStatus {
++  INITIATED
++  SUCCESS
++  FAILED
++  CANCELLED
++  DUPLICATE // paid although the bill was already paid: to be refunded
++}
+diff --git a/prisma/schema/studentTermRegistration.prisma b/prisma/schema/studentTermRegistration.prisma
+index ec6d399..a216ffd 100644
+--- a/prisma/schema/studentTermRegistration.prisma
++++ b/prisma/schema/studentTermRegistration.prisma
+@@ -15,6 +15,7 @@ model StudentTermRegistration {
+   academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+ 
+   courses StudentTermRegistrationCourse[]
++  payment TermPayment?
+ 
+   createdAt DateTime @default(now()) @db.Timestamptz(3)
+   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+diff --git a/prisma/schema/students.prisma b/prisma/schema/students.prisma
+index e80e992..d2ccbf7 100644
+--- a/prisma/schema/students.prisma
++++ b/prisma/schema/students.prisma
+@@ -26,6 +26,7 @@ model Student {
+ 
+   pastAcademicProfile StudentPastAcademicProfile[]
+   termRegistrations   StudentTermRegistration[]
++  termPayments        TermPayment[]
+ 
+   attendances  StudentAttendance[]
+   quizAttempts QuizAttempt[]
+diff --git a/prisma/schema/termPayment.prisma b/prisma/schema/termPayment.prisma
+new file mode 100644
+index 0000000..82c3d21
+--- /dev/null
++++ b/prisma/schema/termPayment.prisma
+@@ -0,0 +1,62 @@
++// One bill per student and term, created with the registration. It keeps its own copy
++// of everything the slip shows, because completing the term deletes the registration.
++model TermPayment {
++  id     String @id @default(uuid())
++  slipNo String @unique @db.VarChar(30)
++
++  studentId      String
++  termId         String?
++  registrationId String? @unique
++
++  termName         String  @db.VarChar(100)
++  academicSession  String  @db.VarChar(20)
++  academicYear     String  @db.VarChar(20)
++  academicTerm     String  @db.VarChar(20)
++  studentUid       String  @db.VarChar(40)
++  studentName      String  @db.VarChar(150)
++  disciplineName   String  @db.VarChar(150)
++  admissionSession String?
++  credits          Decimal @db.Decimal(6, 2)
++  courses          Json // IPaymentCourse[]
++  feeItems         Json // IFeeItem[]
++  amount           Decimal @db.Decimal(10, 2)
++
++  status        TermPaymentStatus @default(UNPAID)
++  paidAt        DateTime?         @db.Timestamptz(3)
++  method        String?           @db.VarChar(100)
++  transactionId String?           @db.VarChar(100)
++  // The gateway marked the payment as risky, so staff should look at it
++  needsReview   Boolean           @default(false)
++  // Set when the term is completed: hidden from staff, kept for the student
++  archivedAt    DateTime?         @db.Timestamptz(3)
++
++  student      Student                  @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
++  term         AcademicTerm?            @relation(fields: [termId], references: [id], onDelete: SetNull, onUpdate: Cascade)
++  registration StudentTermRegistration? @relation(fields: [registrationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
++  attempts     TermPaymentAttempt[]
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++  updatedAt DateTime @updatedAt @db.Timestamptz(3)
++
++  @@unique([studentId, termId])
++  @@index([termId, archivedAt, status])
++  @@map("term_payments")
++}
++
++// One visit to the payment page. A bill can need several.
++model TermPaymentAttempt {
++  id        String               @id @default(uuid())
++  paymentId String
++  tranId    String               @unique @db.VarChar(30)
++  status    PaymentAttemptStatus @default(INITIATED)
++  valId     String?              @db.VarChar(100)
++  method    String?              @db.VarChar(100)
++
++  payment TermPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
++
++  createdAt DateTime @default(now()) @db.Timestamptz(3)
++  updatedAt DateTime @updatedAt @db.Timestamptz(3)
++
++  @@index([paymentId, status])
++  @@map("term_payment_attempts")
++}
+diff --git a/src/app.ts b/src/app.ts
+index 7a3311d..01d0653 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -30,6 +30,7 @@ import notificationRoutes from "./modules/notification/notification.routes";
+ import studentReportRoutes from "./modules/studentReport/studentReport.routes";
+ import busRoutes from "./modules/bus/bus.routes";
+ import dashboardRoutes from "./modules/dashboard/dashboard.routes";
++import paymentRoutes from "./modules/payment/payment.routes";
+ 
+ const app: Application = express();
+ 
+@@ -86,6 +87,7 @@ app.use("/api/v1/notification", notificationRoutes);
+ app.use("/api/v1/student-report", studentReportRoutes);
+ app.use("/api/v1/bus", busRoutes);
+ app.use("/api/v1/dashboard", dashboardRoutes);
++app.use("/api/v1/payment", paymentRoutes);
+ 
+ app.use((req: Request, res: Response) => {
+   sendResponse(res, {
+diff --git a/src/config/index.ts b/src/config/index.ts
+index 5a59d27..951b684 100644
+--- a/src/config/index.ts
++++ b/src/config/index.ts
+@@ -28,4 +28,21 @@ export default {
+   // "true": staff need the discipline head's approval for a session too
+   staff_session_announcement_needs_approval:
+     process.env.STAFF_SESSION_ANNOUNCEMENT_NEEDS_APPROVAL === "true",
++  // Off unless it is exactly "true". Off = the system works as before payments
++  payment: {
++    enabled: process.env.ENABLE_PAYMENT_MODULE === "true",
++    // "false": staff can approve a registration before it is paid
++    required_for_approval:
++      process.env.PAYMENT_REQUIRED_FOR_APPROVAL !== "false",
++    // "2" = second column of the fee table
++    fee_column: process.env.PAYMENT_FEE_COLUMN === "2" ? 1 : 0,
++    include_transport: process.env.PAYMENT_INCLUDE_TRANSPORT !== "false",
++    // Public addresses of this server and of the website, without a slash at the end
++    api_url: process.env.PAYMENT_API_URL?.replace(/\/+$/, ""),
++    web_url: process.env.PAYMENT_WEB_URL?.replace(/\/+$/, ""),
++    store_id: process.env.SSLCOMMERZ_STORE_ID,
++    store_password: process.env.SSLCOMMERZ_STORE_PASSWORD,
++    // Test mode unless it is exactly "true"
++    is_live: process.env.SSLCOMMERZ_IS_LIVE === "true",
++  },
+ };
+diff --git a/src/modules/payment/payment.controller.ts b/src/modules/payment/payment.controller.ts
+new file mode 100644
+index 0000000..457f8fb
+--- /dev/null
++++ b/src/modules/payment/payment.controller.ts
+@@ -0,0 +1,141 @@
++import { NextFunction, Request, Response } from "express";
++import httpStatus from "http-status";
++import config from "../../config";
++import AppError from "../../errors/AppError";
++import { catchAsync } from "../../utils/catchAsync";
++import { scopeOf } from "../../utils/disciplineScope";
++import { sendResponse } from "../../utils/sendResponse";
++import { textQuery } from "../../utils/textQuery";
++import { ITermPaymentQuery, PaymentOutcome } from "./payment.interface";
++import { paymentService } from "./payment.service";
++
++/** Off = these addresses do not exist */
++const requirePaymentModule = (
++  req: Request,
++  res: Response,
++  next: NextFunction,
++) =>
++  next(config.payment.enabled ? undefined : AppError.notFound("Route not found"));
++
++const getConfig = catchAsync(async (req: Request, res: Response) => {
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.OK,
++    message: "Payment settings",
++    data: paymentService.getConfig(),
++  });
++});
++
++const getMyCurrentPayment = catchAsync(async (req: Request, res: Response) => {
++  const result = await paymentService.getMyCurrentPayment(req.user.sid);
++
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.OK,
++    message: "Current term payment retrieved successfully",
++    data: result,
++  });
++});
++
++const getMySlips = catchAsync(async (req: Request, res: Response) => {
++  const result = await paymentService.getMySlips(req.user.sid);
++
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.OK,
++    message: "Payment slips retrieved successfully",
++    data: result,
++  });
++});
++
++const startPayment = catchAsync(async (req: Request, res: Response) => {
++  const result = await paymentService.startPayment(
++    req.user.sid,
++    req.body.client,
++  );
++
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.CREATED,
++    message: "Payment page opened",
++    data: result,
++  });
++});
++
++const getTermPayments = catchAsync(async (req: Request, res: Response) => {
++  const { data, meta } = await paymentService.getTermPayments(
++    textQuery(req) as ITermPaymentQuery,
++    scopeOf(req.user),
++  );
++
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.OK,
++    message: "Term payments retrieved successfully",
++    data,
++    meta,
++  });
++});
++
++/* ---------- Called by the gateway, without a login ---------- */
++
++const textOf = (value: unknown) =>
++  typeof value === "string" && value ? value : undefined;
++
++/** The gateway sends the student's browser here. It always goes on to a page */
++const handleCallback = catchAsync(async (req: Request, res: Response) => {
++  const tranId = textOf(req.body?.tran_id);
++  const valId = textOf(req.body?.val_id);
++  let outcome: PaymentOutcome = "pending";
++
++  try {
++    if (req.params.event === "success" && valId) {
++      outcome = await paymentService.settlePayment(valId, tranId);
++    } else if (req.params.event === "fail") {
++      outcome = await paymentService.closeAttempt(tranId, "failed");
++    } else if (req.params.event === "cancel") {
++      outcome = await paymentService.closeAttempt(tranId, "cancelled");
++    }
++  } catch (error) {
++    // Not checked is not failed: the IPN or the next try finds the payment
++    console.error("Payment callback:", (error as Error).message);
++  }
++
++  res.redirect(
++    httpStatus.SEE_OTHER,
++    req.query.client === "app"
++      ? `${config.payment.api_url}/api/v1/payment/result?payment=${outcome}`
++      : `${config.payment.web_url}/student/dashboard/term-registration?payment=${outcome}`,
++  );
++});
++
++/** The mobile app closes the payment page when it sees this address */
++const showResult = (req: Request, res: Response) => {
++  res.type("text/plain").send("You can go back to the app now.");
++};
++
++/** Server to server: arrives also when the student closed the page */
++const handleIpn = catchAsync(async (req: Request, res: Response) => {
++  const valId = textOf(req.body?.val_id);
++  const result = valId
++    ? await paymentService.settlePayment(valId, textOf(req.body?.tran_id))
++    : "ignored";
++
++  sendResponse(res, {
++    success: true,
++    statusCode: httpStatus.OK,
++    message: `IPN received: ${result}`,
++  });
++});
++
++export const paymentController = {
++  requirePaymentModule,
++  getConfig,
++  getMyCurrentPayment,
++  getMySlips,
++  startPayment,
++  getTermPayments,
++  handleCallback,
++  showResult,
++  handleIpn,
++};
+diff --git a/src/modules/payment/payment.fees.ts b/src/modules/payment/payment.fees.ts
+new file mode 100644
+index 0000000..da2d49e
+--- /dev/null
++++ b/src/modules/payment/payment.fees.ts
+@@ -0,0 +1,53 @@
++import config from "../../config";
++import { IFeeItem } from "./payment.interface";
++
++/** The university's fee table: one amount per column. PAYMENT_FEE_COLUMN picks it */
++const FIXED_FEES: [string, number, number][] = [
++  ["Student Welfare", 150, 150],
++  ["B.N.C.C", 50, 50],
++  ["Cultural", 150, 150],
++  ["Library", 100, 100],
++  ["Publications", 70, 100],
++  ["Religious Fee", 50, 100],
++  ["Health Checkup/Medical", 100, 150],
++  ["Sports", 100, 150],
++  ["Grade Sheet", 20, 20],
++];
++const TRANSPORT_FEE = 600;
++const REGISTRATION_FEE_PER_CREDIT = 40;
++const EXAM_FEE_PER_CREDIT = 20;
++
++/** Credits like 0.75 must not turn into 45.00000001 */
++const money = (amount: number) => Math.round(amount * 100) / 100;
++
++export const calculateFees = (
++  credits: number,
++  {
++    fee_column: column,
++    include_transport: withTransport,
++  }: Pick<
++    typeof config.payment,
++    "fee_column" | "include_transport"
++  > = config.payment,
++) => {
++  const feeItems: IFeeItem[] = [
++    ...FIXED_FEES.map(([label, ...amounts]) => ({
++      label,
++      amount: amounts[column] as number,
++    })),
++    ...(withTransport ? [{ label: "Transport", amount: TRANSPORT_FEE }] : []),
++    {
++      label: `Course Registration Fee (${credits} credits x ${REGISTRATION_FEE_PER_CREDIT})`,
++      amount: money(credits * REGISTRATION_FEE_PER_CREDIT),
++    },
++    {
++      label: `Exam Fee (${credits} credits x ${EXAM_FEE_PER_CREDIT})`,
++      amount: money(credits * EXAM_FEE_PER_CREDIT),
++    },
++  ];
++
++  return {
++    feeItems,
++    amount: money(feeItems.reduce((sum, item) => sum + item.amount, 0)),
++  };
++};
+diff --git a/src/modules/payment/payment.gateway.ts b/src/modules/payment/payment.gateway.ts
+new file mode 100644
+index 0000000..abaf076
+--- /dev/null
++++ b/src/modules/payment/payment.gateway.ts
+@@ -0,0 +1,132 @@
++import httpStatus from "http-status";
++import config from "../../config";
++import AppError from "../../errors/AppError";
++
++// Everything that is specific to SSLCommerz. Another gateway replaces only this file.
++// https://developer.sslcommerz.com/doc/v4/
++
++const TIMEOUT_MS = 15_000;
++
++const baseUrl = () =>
++  config.payment.is_live
++    ? "https://securepay.sslcommerz.com"
++    : "https://sandbox.sslcommerz.com";
++
++export const isGatewayReady = () => {
++  const { store_id, store_password, api_url, web_url } = config.payment;
++  return !!(store_id && store_password && api_url && web_url);
++};
++
++const credentials = () => ({
++  store_id: config.payment.store_id as string,
++  store_passwd: config.payment.store_password as string,
++});
++
++const callGateway = async <T>(path: string, init?: RequestInit): Promise<T> => {
++  try {
++    const response = await fetch(`${baseUrl()}${path}`, {
++      ...init,
++      signal: AbortSignal.timeout(TIMEOUT_MS),
++    });
++    if (!response.ok) throw new Error(`HTTP ${response.status}`);
++    return (await response.json()) as T;
++  } catch (error) {
++    // Never log the address: it can contain the store password
++    console.error("Payment gateway:", (error as Error).message);
++    throw new AppError(
++      httpStatus.BAD_GATEWAY,
++      "The payment service does not answer. Please try again in a moment",
++    );
++  }
++};
++
++interface IGatewaySession {
++  tranId: string;
++  amount: number;
++  callbackUrl: (event: "success" | "fail" | "cancel" | "ipn") => string;
++  customer: { name: string; email: string; phone: string; address: string };
++}
++
++/** Opens a payment page and returns its address */
++export const createGatewaySession = async ({
++  tranId,
++  amount,
++  callbackUrl,
++  customer,
++}: IGatewaySession): Promise<string> => {
++  const session = await callGateway<{
++    status?: string;
++    failedreason?: string;
++    GatewayPageURL?: string;
++  }>("/gwprocess/v4/api.php", {
++    method: "POST",
++    body: new URLSearchParams({
++      ...credentials(),
++      total_amount: amount.toFixed(2),
++      currency: "BDT",
++      tran_id: tranId,
++      success_url: callbackUrl("success"),
++      fail_url: callbackUrl("fail"),
++      cancel_url: callbackUrl("cancel"),
++      ipn_url: callbackUrl("ipn"),
++      cus_name: customer.name,
++      cus_email: customer.email,
++      cus_phone: customer.phone,
++      cus_add1: customer.address,
++      cus_city: "Khulna",
++      cus_postcode: "9208",
++      cus_country: "Bangladesh",
++      shipping_method: "NO",
++      product_name: "Term registration fee",
++      product_category: "Education",
++      product_profile: "non-physical-goods",
++    }),
++  });
++
++  if (session.status !== "SUCCESS" || !session.GatewayPageURL) {
++    console.error("Payment gateway refused:", session.failedreason);
++    throw new AppError(
++      httpStatus.BAD_GATEWAY,
++      "The payment page could not be opened. Please try again later",
++    );
++  }
++  return session.GatewayPageURL;
++};
++
++export interface IGatewayPayment {
++  status?: string;
++  tran_id?: string;
++  val_id?: string;
++  amount?: string;
++  currency?: string;
++  bank_tran_id?: string;
++  card_type?: string;
++  risk_level?: string | number;
++}
++
++export const isPaidStatus = (status?: string) =>
++  status === "VALID" || status === "VALIDATED";
++
++/** The only proof of a payment: what the browser or the IPN sends can be faked */
++export const validatePayment = (valId: string) =>
++  callGateway<IGatewayPayment>(
++    `/validator/api/validationserverAPI.php?${new URLSearchParams({
++      ...credentials(),
++      val_id: valId,
++      format: "json",
++    })}`,
++  );
++
++/** The paid try of a transaction, for when no message about it arrived */
++export const findPaymentOf = async (tranId: string) => {
++  const { element } = await callGateway<{ element?: IGatewayPayment[] }>(
++    `/validator/api/merchantTransIDvalidationAPI.php?${new URLSearchParams({
++      ...credentials(),
++      tran_id: tranId,
++      format: "json",
++    })}`,
++  );
++  return Array.isArray(element)
++    ? element.find((payment) => isPaidStatus(payment.status))
++    : undefined;
++};
+diff --git a/src/modules/payment/payment.interface.ts b/src/modules/payment/payment.interface.ts
+new file mode 100644
+index 0000000..11d3570
+--- /dev/null
++++ b/src/modules/payment/payment.interface.ts
+@@ -0,0 +1,57 @@
++import { TermRegistrationStatus } from "../../../generated/prisma/client";
++
++export interface IFeeItem {
++  label: string;
++  amount: number;
++}
++
++export interface IPaymentCourse {
++  courseCode: string;
++  title: string;
++  credits: number;
++}
++
++/** A bill, and once it is paid also the payment slip */
++export interface ITermPayment {
++  id: string;
++  slipNo: string;
++  status: "UNPAID" | "PAID";
++  termName: string;
++  academicSession: string;
++  academicYear: string;
++  academicTerm: string;
++  studentId: string;
++  studentName: string;
++  disciplineName: string;
++  admissionSession: string | null;
++  credits: number;
++  courses: IPaymentCourse[];
++  feeItems: IFeeItem[];
++  amount: number;
++  paidAt: Date | null;
++  method: string | null;
++  transactionId: string | null;
++}
++
++export interface IMyPayment extends ITermPayment {
++  registrationStatus: TermRegistrationStatus | null;
++}
++
++export interface IManagedPayment extends ITermPayment {
++  needsReview: boolean;
++}
++
++export interface ITermPaymentQuery {
++  page?: string;
++  limit?: string;
++  searchTerm?: string;
++  admissionSession?: string;
++  academicYear?: string;
++  /** Super admin only. Staff always get their own discipline */
++  disciplineId?: string;
++}
++
++export type PaymentClient = "web" | "app";
++
++/** What the student is told after coming back from the payment page */
++export type PaymentOutcome = "paid" | "failed" | "cancelled" | "pending";
+diff --git a/src/modules/payment/payment.lifecycle.ts b/src/modules/payment/payment.lifecycle.ts
+new file mode 100644
+index 0000000..f34351b
+--- /dev/null
++++ b/src/modules/payment/payment.lifecycle.ts
+@@ -0,0 +1,116 @@
++import { randomBytes } from "crypto";
++import { Prisma, TermPaymentStatus } from "../../../generated/prisma/client";
++import config from "../../config";
++import AppError from "../../errors/AppError";
++import { calculateFees } from "./payment.fees";
++
++// Where payments touch registration, approval and completing a term. Each function
++// does nothing while the module is off, so its tables do not even have to exist.
++
++type Tx = Prisma.TransactionClient;
++
++/** Slip number and transaction id. The gateway allows 30 characters */
++export const makePaymentCode = (prefix: string) =>
++  `${prefix}${Date.now().toString(36)}${randomBytes(5).toString("hex")}`.toUpperCase();
++
++/** Part of registering: there is never a new registration without its bill */
++export const createTermBill = async (tx: Tx, registrationId: string) => {
++  if (!config.payment.enabled) return;
++
++  const registration = await tx.studentTermRegistration.findUniqueOrThrow({
++    where: { id: registrationId },
++    select: {
++      studentId: true,
++      academicTermId: true,
++      academicYear: true,
++      academicRegTerm: true,
++      academicTerm: { select: { name: true, academicSession: true } },
++      student: {
++        select: {
++          studentId: true,
++          admissionSession: true,
++          user: { select: { name: true } },
++          discipline: { select: { name: true } },
++        },
++      },
++      courses: {
++        select: {
++          offeredCourse: {
++            select: {
++              course: {
++                select: { courseCode: true, title: true, credit: true },
++              },
++            },
++          },
++        },
++      },
++    },
++  });
++  const { student, academicTerm } = registration;
++
++  const courses = registration.courses.map(({ offeredCourse: { course } }) => ({
++    courseCode: course.courseCode,
++    title: course.title,
++    credits: Number(course.credit),
++  }));
++  const credits =
++    Math.round(courses.reduce((sum, c) => sum + c.credits, 0) * 100) / 100;
++
++  await tx.termPayment.create({
++    data: {
++      slipNo: makePaymentCode("KU"),
++      studentId: registration.studentId,
++      termId: registration.academicTermId,
++      registrationId,
++      termName: academicTerm.name,
++      academicSession: academicTerm.academicSession,
++      academicYear: registration.academicYear,
++      academicTerm: registration.academicRegTerm,
++      studentUid: student.studentId,
++      studentName: student.user.name,
++      disciplineName: student.discipline.name,
++      admissionSession: student.admissionSession,
++      credits,
++      courses,
++      ...calculateFees(credits),
++    } as unknown as Prisma.TermPaymentUncheckedCreateInput, // typed JSON columns
++  });
++};
++
++/** Registrations from before the module was switched on have no bill and pass */
++export const assertTermFeePaid = async (tx: Tx, registrationIds: string[]) => {
++  const { enabled, required_for_approval } = config.payment;
++  if (!enabled || !required_for_approval) return;
++
++  const unpaid = await tx.termPayment.count({
++    where: {
++      registrationId: { in: registrationIds },
++      status: TermPaymentStatus.UNPAID,
++    },
++  });
++  if (unpaid > 0) {
++    throw AppError.conflict(
++      `${unpaid} selected student(s) have not paid the term fee yet`,
++    );
++  }
++};
++
++export const countPaymentSlips = async (tx: Tx, termId: string) =>
++  config.payment.enabled
++    ? tx.termPayment.count({
++        where: { termId, status: TermPaymentStatus.PAID },
++      })
++    : null;
++
++/**
++ * Hidden from staff and super admin, never deleted. Unpaid bills are kept as well:
++ * the gateway can still report a payment that was made just before.
++ */
++export const archiveTermPayments = async (tx: Tx, termId: string) => {
++  if (!config.payment.enabled) return;
++
++  await tx.termPayment.updateMany({
++    where: { termId, archivedAt: null },
++    data: { archivedAt: new Date() },
++  });
++};
+diff --git a/src/modules/payment/payment.routes.ts b/src/modules/payment/payment.routes.ts
+new file mode 100644
+index 0000000..9eca49d
+--- /dev/null
++++ b/src/modules/payment/payment.routes.ts
+@@ -0,0 +1,47 @@
++import { Router } from "express";
++import { UserRole } from "../../../generated/prisma/client";
++import { auth } from "../../middleware/auth";
++import { validateRequest } from "../../middleware/validateRequest";
++import { paymentController } from "./payment.controller";
++import { paymentValidation } from "./payment.validation";
++
++const paymentRoutes = Router();
++
++// Works while the module is off too: this is how the website and the app know
++paymentRoutes.get("/config", paymentController.getConfig);
++
++// Money can arrive just after the module was switched off, so these stay reachable.
++// They only believe what the gateway itself confirms
++paymentRoutes.post("/callback/:event", paymentController.handleCallback);
++paymentRoutes.get("/result", paymentController.showResult);
++paymentRoutes.post("/ipn", paymentController.handleIpn);
++
++paymentRoutes.use(paymentController.requirePaymentModule);
++
++paymentRoutes.get(
++  "/me/current",
++  auth([UserRole.STUDENT]),
++  paymentController.getMyCurrentPayment,
++);
++
++paymentRoutes.get(
++  "/me/slips",
++  auth([UserRole.STUDENT]),
++  paymentController.getMySlips,
++);
++
++paymentRoutes.post(
++  "/me/pay",
++  auth([UserRole.STUDENT]),
++  validateRequest(paymentValidation.startPaymentSchema),
++  paymentController.startPayment,
++);
++
++// The current term. Staff: only their own discipline
++paymentRoutes.get(
++  "/term",
++  auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
++  paymentController.getTermPayments,
++);
++
++export default paymentRoutes;
+diff --git a/src/modules/payment/payment.service.ts b/src/modules/payment/payment.service.ts
+new file mode 100644
+index 0000000..c038272
+--- /dev/null
++++ b/src/modules/payment/payment.service.ts
+@@ -0,0 +1,402 @@
++import httpStatus from "http-status";
++import {
++  PaymentAttemptStatus,
++  Prisma,
++  TermPayment,
++  TermPaymentStatus,
++} from "../../../generated/prisma/client";
++import config from "../../config";
++import AppError from "../../errors/AppError";
++import { prisma } from "../../lib/prisma";
++import { DisciplineScope } from "../../utils/disciplineScope";
++import {
++  buildPaginationMeta,
++  calculatePagination,
++} from "../../utils/paginationHelper";
++import {
++  ACTIVE_REGISTRATION_STATUSES,
++  ACTIVE_TERM_STATUSES,
++} from "../../utils/termLifecycle";
++import {
++  createGatewaySession,
++  findPaymentOf,
++  isGatewayReady,
++  isPaidStatus,
++  validatePayment,
++} from "./payment.gateway";
++import {
++  IFeeItem,
++  IManagedPayment,
++  IMyPayment,
++  IPaymentCourse,
++  ITermPayment,
++  ITermPaymentQuery,
++  PaymentClient,
++  PaymentOutcome,
++} from "./payment.interface";
++import { makePaymentCode } from "./payment.lifecycle";
++
++/** Completing a term makes it no longer current */
++const activeTerm = {
++  isCurrent: true,
++  completedAt: null,
++  status: { in: ACTIVE_TERM_STATUSES },
++} satisfies Prisma.AcademicTermWhereInput;
++
++const toPayment = (payment: TermPayment): ITermPayment => ({
++  id: payment.id,
++  slipNo: payment.slipNo,
++  status: payment.status,
++  termName: payment.termName,
++  academicSession: payment.academicSession,
++  academicYear: payment.academicYear,
++  academicTerm: payment.academicTerm,
++  studentId: payment.studentUid,
++  studentName: payment.studentName,
++  disciplineName: payment.disciplineName,
++  admissionSession: payment.admissionSession,
++  credits: Number(payment.credits),
++  courses: payment.courses as unknown as IPaymentCourse[],
++  feeItems: payment.feeItems as unknown as IFeeItem[],
++  amount: Number(payment.amount),
++  paidAt: payment.paidAt,
++  method: payment.method,
++  transactionId: payment.transactionId,
++});
++
++/** Every app and page asks this first, so one setting on the server hides it all */
++const getConfig = () => ({
++  enabled: config.payment.enabled,
++  canPayOnline: config.payment.enabled && isGatewayReady(),
++});
++
++/* ---------- Student ---------- */
++
++const getMyCurrentPayment = async (
++  studentId: string,
++): Promise<IMyPayment | null> => {
++  const payment = await prisma.termPayment.findFirst({
++    where: { studentId, archivedAt: null, term: activeTerm },
++    include: { registration: { select: { status: true } } },
++  });
++
++  return payment
++    ? {
++        ...toPayment(payment),
++        registrationStatus: payment.registration?.status ?? null,
++      }
++    : null;
++};
++
++/** All terms, completed ones too */
++const getMySlips = async (studentId: string) => {
++  const payments = await prisma.termPayment.findMany({
++    where: { studentId, status: TermPaymentStatus.PAID },
++    orderBy: { paidAt: "desc" },
++  });
++  return payments.map(toPayment);
++};
++
++const callbackUrl =
++  (client: PaymentClient) =>
++  (event: "success" | "fail" | "cancel" | "ipn"): string =>
++    `${config.payment.api_url}/api/v1/payment/${
++      event === "ipn" ? "ipn" : `callback/${event}?client=${client}`
++    }`;
++
++/** Opens the payment page of the student's own bill. The amount is never sent by the client */
++const startPayment = async (studentId: string, client: PaymentClient) => {
++  if (!isGatewayReady()) {
++    throw new AppError(
++      httpStatus.SERVICE_UNAVAILABLE,
++      "Online payment is not set up yet. Contact your discipline office",
++    );
++  }
++
++  const payment = await prisma.termPayment.findFirst({
++    where: { studentId, archivedAt: null, term: activeTerm },
++    include: {
++      registration: { select: { status: true } },
++      attempts: { where: { status: PaymentAttemptStatus.INITIATED } },
++      student: {
++        select: {
++          address: true,
++          district: true,
++          user: { select: { name: true, email: true, phone: true } },
++        },
++      },
++    },
++  });
++
++  if (!payment) {
++    throw AppError.notFound("You have no term fee to pay");
++  }
++  if (payment.status === TermPaymentStatus.PAID) {
++    throw AppError.conflict("You have already paid the fee of this term");
++  }
++  if (
++    !payment.registration ||
++    !ACTIVE_REGISTRATION_STATUSES.includes(payment.registration.status)
++  ) {
++    throw AppError.conflict(
++      "Your registration is not active, so there is nothing to pay",
++    );
++  }
++
++  // The student may have paid and closed the page too early. Never ask twice
++  for (const { tranId } of payment.attempts) {
++    const paid = await findPaymentOf(tranId);
++    if (paid?.val_id && (await settlePayment(paid.val_id, tranId)) === "paid") {
++      throw AppError.conflict(
++        "Your earlier payment has just been confirmed. You do not need to pay again",
++      );
++    }
++  }
++
++  const { user, address, district } = payment.student;
++  const { tranId } = await prisma.termPaymentAttempt.create({
++    data: { paymentId: payment.id, tranId: makePaymentCode("T") },
++  });
++
++  const paymentUrl = await createGatewaySession({
++    tranId,
++    amount: Number(payment.amount),
++    callbackUrl: callbackUrl(client),
++    customer: {
++      name: user.name,
++      email: user.email,
++      phone: user.phone,
++      address: address || district || "Khulna University",
++    },
++  });
++  return { paymentUrl };
++};
++
++/* ---------- Gateway ---------- */
++
++/**
++ * Marks a bill as paid. The success page, the IPN and startPayment can all report the
++ * same payment, at the same moment, so it must be safe to run more than once.
++ */
++const settlePayment = async (
++  valId: string,
++  expectedTranId?: string,
++): Promise<PaymentOutcome> => {
++  const paid = await validatePayment(valId);
++  const { tran_id: tranId } = paid;
++  if (
++    !isPaidStatus(paid.status) ||
++    !tranId ||
++    (expectedTranId && tranId !== expectedTranId)
++  ) {
++    return "failed";
++  }
++
++  return prisma.$transaction(async (tx) => {
++    const attempt = await tx.termPaymentAttempt.findUnique({
++      where: { tranId },
++      select: { id: true, paymentId: true },
++    });
++    if (!attempt) return "failed";
++
++    await tx.$queryRaw`SELECT "id" FROM "term_payments" WHERE "id" = ${attempt.paymentId} FOR UPDATE`;
++    const payment = await tx.termPayment.findUniqueOrThrow({
++      where: { id: attempt.paymentId },
++      include: { attempts: { where: { id: attempt.id } } },
++    });
++
++    if (
++      paid.currency !== "BDT" ||
++      Number(paid.amount) !== Number(payment.amount)
++    ) {
++      console.error(
++        `Payment ${tranId}: got ${paid.amount} ${paid.currency}, expected ${payment.amount} BDT`,
++      );
++      return "failed";
++    }
++
++    const known = payment.attempts[0]?.status;
++    if (
++      known === PaymentAttemptStatus.SUCCESS ||
++      known === PaymentAttemptStatus.DUPLICATE
++    ) {
++      return "paid";
++    }
++
++    const isSecond = payment.status === TermPaymentStatus.PAID;
++    const method = paid.card_type?.slice(0, 100);
++    await tx.termPaymentAttempt.update({
++      where: { id: attempt.id },
++      data: {
++        status: isSecond
++          ? PaymentAttemptStatus.DUPLICATE
++          : PaymentAttemptStatus.SUCCESS,
++        valId: valId.slice(0, 100),
++        method,
++      },
++    });
++
++    if (isSecond) {
++      console.error(
++        `Payment ${tranId}: bill ${payment.slipNo} was already paid, refund it`,
++      );
++      await tx.termPayment.update({
++        where: { id: payment.id },
++        data: { needsReview: true },
++      });
++      return "paid";
++    }
++
++    await tx.termPayment.update({
++      where: { id: payment.id },
++      data: {
++        status: TermPaymentStatus.PAID,
++        paidAt: new Date(),
++        method,
++        transactionId: (paid.bank_tran_id || tranId).slice(0, 100),
++        needsReview: String(paid.risk_level) === "1",
++      },
++    });
++    return "paid";
++  });
++};
++
++/** Anyone can call this address, so it can never undo or confirm a payment */
++const closeAttempt = async (
++  tranId: string | undefined,
++  outcome: "failed" | "cancelled",
++): Promise<PaymentOutcome> => {
++  if (tranId) {
++    await prisma.termPaymentAttempt.updateMany({
++      where: { tranId, status: PaymentAttemptStatus.INITIATED },
++      data: {
++        status:
++          outcome === "failed"
++            ? PaymentAttemptStatus.FAILED
++            : PaymentAttemptStatus.CANCELLED,
++      },
++    });
++  }
++  return outcome;
++};
++
++/* ---------- Staff and super admin ---------- */
++
++/** Paid ones, and unpaid ones of registrations that still count */
++const managedPayments = (
++  scope: DisciplineScope,
++  termId: string,
++): Prisma.TermPaymentWhereInput => ({
++  termId,
++  archivedAt: null,
++  ...(scope && { student: { disciplineId: scope } }),
++  OR: [
++    { status: TermPaymentStatus.PAID },
++    { registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } } },
++  ],
++});
++
++/** The current term only: which term is never part of the request */
++const getTermPayments = async (
++  query: ITermPaymentQuery,
++  scope: DisciplineScope,
++) => {
++  const pagination = calculatePagination(query);
++  const term = await prisma.academicTerm.findFirst({
++    where: activeTerm,
++    select: { id: true, name: true, academicSession: true },
++  });
++
++  if (!term) {
++    return {
++      data: {
++        term: null,
++        summary: { paid: 0, unpaid: 0, collected: 0 },
++        admissionSessions: [],
++        payments: [],
++      },
++      meta: buildPaginationMeta(0, pagination),
++    };
++  }
++
++  const inScope = managedPayments(scope, term.id);
++  const { searchTerm, admissionSession, academicYear, disciplineId } = query;
++  const text = searchTerm?.trim();
++  const where: Prisma.TermPaymentWhereInput = {
++    AND: [
++      inScope,
++      // Staff cannot widen or change their discipline: inScope always applies too
++      disciplineId ? { student: { disciplineId } } : {},
++      admissionSession ? { student: { admissionSession } } : {},
++      academicYear ? { academicYear } : {},
++      text
++        ? {
++            student: {
++              OR: [
++                { studentId: { contains: text, mode: "insensitive" } },
++                { user: { name: { contains: text, mode: "insensitive" } } },
++              ],
++            },
++          }
++        : {},
++    ],
++  };
++
++  const [payments, groups, sessions] = await Promise.all([
++    prisma.termPayment.findMany({
++      where,
++      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
++      skip: pagination.skip,
++      take: pagination.limit,
++    }),
++    prisma.termPayment.groupBy({
++      by: ["status"],
++      where,
++      _count: { _all: true },
++      _sum: { amount: true },
++    }),
++    prisma.student.findMany({
++      where: {
++        admissionSession: { not: null },
++        termPayments: { some: inScope },
++      },
++      distinct: ["admissionSession"],
++      orderBy: { admissionSession: "asc" },
++      select: { admissionSession: true },
++    }),
++  ]);
++
++  const paid = groups.find((g) => g.status === TermPaymentStatus.PAID);
++  const unpaid = groups.find((g) => g.status === TermPaymentStatus.UNPAID);
++  const paidCount = paid?._count._all ?? 0;
++  const unpaidCount = unpaid?._count._all ?? 0;
++
++  return {
++    data: {
++      term,
++      summary: {
++        paid: paidCount,
++        unpaid: unpaidCount,
++        collected: Number(paid?._sum.amount ?? 0),
++      },
++      admissionSessions: sessions.map((s) => s.admissionSession as string),
++      payments: payments.map(
++        (payment): IManagedPayment => ({
++          ...toPayment(payment),
++          needsReview: payment.needsReview,
++        }),
++      ),
++    },
++    meta: buildPaginationMeta(paidCount + unpaidCount, pagination),
++  };
++};
++
++export const paymentService = {
++  getConfig,
++  getMyCurrentPayment,
++  getMySlips,
++  startPayment,
++  settlePayment,
++  closeAttempt,
++  getTermPayments,
++};
+diff --git a/src/modules/payment/payment.validation.ts b/src/modules/payment/payment.validation.ts
+new file mode 100644
+index 0000000..cd8af96
+--- /dev/null
++++ b/src/modules/payment/payment.validation.ts
+@@ -0,0 +1,7 @@
++import { z } from "zod";
++
++const startPaymentSchema = z.object({
++  client: z.enum(["web", "app"]).default("web"),
++});
++
++export const paymentValidation = { startPaymentSchema };
+diff --git a/src/modules/terms/term.service.ts b/src/modules/terms/term.service.ts
+index d96e335..9921940 100644
+--- a/src/modules/terms/term.service.ts
++++ b/src/modules/terms/term.service.ts
+@@ -41,6 +41,7 @@ import {
+   IChatChange,
+   leaveCourses,
+ } from "./registration.effects";
++import { assertTermFeePaid, createTermBill } from "../payment/payment.lifecycle";
+ 
+ /** Opening registration notifies every student */
+ const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
+@@ -435,6 +436,7 @@ const termRegistration = async (
+         },
+       });
+ 
++      await createTermBill(tx, registration.id);
+       joinedChats = await enterCourses(tx, [registration.id]);
+       return registration;
+     });
+@@ -846,6 +848,13 @@ const updateTermRegistrationStatus = async (
+         );
+       }
+ 
++      if (status === TermRegistrationStatus.APPROVED) {
++        await assertTermFeePaid(
++          tx,
++          changing.map((r) => r.id),
++        );
++      }
++
+       const { count } = await tx.studentTermRegistration.updateMany({
+         where: { id: { in: changing.map((r) => r.id) } },
+         data: {
+diff --git a/src/modules/terms/termCompletion.service.ts b/src/modules/terms/termCompletion.service.ts
+index 33fce79..28cc01a 100644
+--- a/src/modules/terms/termCompletion.service.ts
++++ b/src/modules/terms/termCompletion.service.ts
+@@ -17,6 +17,10 @@ import {
+   refreshOfferedFlags,
+ } from "../../utils/termLifecycle";
+ import { removeTermNotifications } from "../notification/notification.events";
++import {
++  archiveTermPayments,
++  countPaymentSlips,
++} from "../payment/payment.lifecycle";
+ import { reviewableEnrollments } from "../resultReview/resultReview.rules";
+ 
+ type Tx = Prisma.TransactionClient;
+@@ -99,6 +103,7 @@ const getCompletionCheck = async (termId: string) => {
+     resultReviews,
+     studentAlerts,
+     publishedResults,
++    paymentSlips,
+   ] = await Promise.all([
+     getBlockers(prisma, term),
+     prisma.offeredCourse.count({ where: { termId } }),
+@@ -119,6 +124,7 @@ const getCompletionCheck = async (termId: string) => {
+     prisma.studentCourseResult.count({
+       where: { enrollment: { termId, resultPublishedAt: { not: null } } },
+     }),
++    countPaymentSlips(prisma, termId),
+   ]);
+ 
+   return {
+@@ -138,7 +144,11 @@ const getCompletionCheck = async (termId: string) => {
+       resultReviews,
+       studentAlerts,
+     },
+-    willKeep: { publishedResults },
++    willKeep: {
++      publishedResults,
++      // Only sent when the payment module is on
++      ...(paymentSlips !== null && { paymentSlips }),
++    },
+   };
+ };
+ 
+@@ -217,6 +227,9 @@ const deleteTermData = (termId: string) =>
+       // 5. Course chats
+       const chats = await deleteChatGroups(tx, chatGroupsOfTerm(termId));
+ 
++      // Payments leave the staff pages. Students keep their slips
++      await archiveTermPayments(tx, termId);
++
+       // 6. Registrations and offered courses
+       await tx.studentCourseResult.updateMany({
+         where: ofTerm,

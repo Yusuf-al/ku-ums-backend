@@ -41,6 +41,7 @@ import {
   IChatChange,
   leaveCourses,
 } from "./registration.effects";
+import { assertTermFeePaid, createTermBill } from "../payment/payment.lifecycle";
 
 /** Opening registration notifies every student */
 const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
@@ -435,6 +436,7 @@ const termRegistration = async (
         },
       });
 
+      await createTermBill(tx, registration.id);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
     });
@@ -843,6 +845,13 @@ const updateTermRegistrationStatus = async (
           `${invalid.length} registration(s) cannot change from ${[
             ...new Set(invalid.map((r) => r.status)),
           ].join(" / ")} to ${status}`,
+        );
+      }
+
+      if (status === TermRegistrationStatus.APPROVED) {
+        await assertTermFeePaid(
+          tx,
+          changing.map((r) => r.id),
         );
       }
 

@@ -26,6 +26,7 @@ model Student {
 
   pastAcademicProfile StudentPastAcademicProfile[]
   termRegistrations   StudentTermRegistration[]
+  termPayments        TermPayment[]
 
   attendances  StudentAttendance[]
   quizAttempts QuizAttempt[]
