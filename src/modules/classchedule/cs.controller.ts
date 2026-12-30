@@ -3,7 +3,10 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
+import { requireDiscipline } from "../../utils/profileAccess";
+import { draftClassSchedule as draftSchedule } from "./cs.draft";
 import { classScheduleService } from "./cs.service";
+import { classScheduleQuerySchema } from "./cs.validation";
 
 const createNewClassSchedule = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -24,6 +27,33 @@ const createNewClassSchedule = catchAsync(
 const createMultipleClassSchedules = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await classScheduleService.createMultipleClassSchedules(
+      req.body,
+      scopeOf(req.user),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: `${result.length} class schedule(s) created successfully`,
+      data: result,
+    });
+  },
+);
+
+const draftClassSchedule = catchAsync(async (req: Request, res: Response) => {
+  const result = await draftSchedule(req.body, requireDiscipline(req.user));
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Draft class schedule created",
+    data: result,
+  });
+});
+
+const createBulkClassSchedules = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await classScheduleService.createClassSchedules(
       req.body,
       scopeOf(req.user),
     );
@@ -71,7 +101,9 @@ const teacherClassSchedule = catchAsync(
 
 const allCoursesClassSchedule = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = await classScheduleService.getAllCourseSchedule();
+    const result = await classScheduleService.getAllCourseSchedule(
+      classScheduleQuerySchema.parse(req.query),
+    );
 
     sendResponse(res, {
       success: true,
@@ -129,6 +161,8 @@ const deleteClassSchedule = catchAsync(async (req: Request, res: Response) => {
 export const classScheduleController = {
   createNewClassSchedule,
   createMultipleClassSchedules,
+  draftClassSchedule,
+  createBulkClassSchedules,
   studentCoursesClassSchedule,
   teacherClassSchedule,
   allCoursesClassSchedule,

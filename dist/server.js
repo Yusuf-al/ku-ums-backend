@@ -37260,6 +37260,22 @@ var createMultipleClassScheduleSchema = z12.object({
   }),
   isActive: z12.boolean().optional()
 });
+var bulkClassScheduleSchema = z12.object({
+  classes: z12.array(scheduleItemSchema.extend({ offeredCourseId: z12.string() })).min(1, { message: "Add at least one class" }).max(500, { message: "Create at most 500 classes at once" })
+});
+var draftClassScheduleSchema = z12.object({
+  buildingId: z12.string({ message: "Select a building" }).min(1, {
+    message: "Select a building"
+  }),
+  /** The first one is the primary floor, the others are secondary */
+  floorNos: z12.array(z12.int({ message: "Select a floor" }), { message: "Select a floor" }).min(1, { message: "Select a floor" }).refine((floors) => new Set(floors).size === floors.length, {
+    message: "Select every floor only once"
+  })
+});
+var classScheduleQuerySchema = z12.object({
+  academicYear: z12.string().trim().optional(),
+  academicTerm: z12.string().trim().optional()
+});
 var updateClassScheduleSchema = z12.object({
   day: z12.enum(WeekDay).optional(),
   classroomId: z12.string().optional(),
@@ -37290,6 +37306,11 @@ var toMinutes = (time) => {
   }
   return hours * 60 + minutes;
 };
+var toTimeText = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  const pad2 = (value) => String(value).padStart(2, "0");
+  return `${pad2(hours % 12 || 12)}:${pad2(minutes % 60)} ${hours < 12 ? "AM" : "PM"}`;
+};
 var validateScheduleTime = (startTime, endTime) => {
   const start = toMinutes(startTime);
   const end = toMinutes(endTime);
@@ -37302,6 +37323,314 @@ var isTimeOverlapping = (existingStart, existingEnd, newStart, newEnd) => {
   const oldStart = toMinutes(existingStart);
   const oldEnd = toMinutes(existingEnd);
   return oldStart < newEnd && oldEnd > newStart;
+};
+
+// src/modules/classchedule/cs.generator.ts
+var HOUR = 60;
+var STEP = 30;
+var DAY_START = 8 * HOUR;
+var DAY_END = 21 * HOUR;
+var TEACHING_HOURS = [
+  { from: 9 * HOUR, to: 13 * HOUR },
+  { from: 14 * HOUR, to: 17 * HOUR }
+];
+var DAYS = Object.values(WeekDay);
+var ATTEMPTS = 40;
+var PENALTY = { floor: 200, unsuitableRoom: 5e3, notPlaced: 1e5 };
+var roomKey = (id2) => `room:${id2}`;
+var teacherKey = (id2) => `teacher:${id2}`;
+var groupKey = (group) => `group:${group}`;
+var planKeys = { room: roomKey, teacher: teacherKey, group: groupKey };
+var isLabCourse = (type) => /lab|sessional|practical/i.test(type ?? "");
+var weeklyClasses = (credit, type) => {
+  if (isLabCourse(type)) {
+    const minutes = Math.ceil(credit * 2 * HOUR / STEP) * STEP;
+    return [Math.min(Math.max(minutes, HOUR), 3 * HOUR)];
+  }
+  const count = Math.min(Math.max(Math.ceil(credit), 1), DAYS.length);
+  return Array(count).fill(HOUR);
+};
+var toMask = (start, end) => {
+  let mask = 0;
+  for (let time = DAY_START; time < DAY_END; time += STEP) {
+    if (time < end && time + STEP > start) {
+      mask |= 1 << (time - DAY_START) / STEP;
+    }
+  }
+  return mask;
+};
+var countBits = (mask) => {
+  let count = 0;
+  for (let rest = mask; rest; rest &= rest - 1) count++;
+  return count;
+};
+var makeRandom = (seed) => () => {
+  seed = seed * 1664525 + 1013904223 >>> 0;
+  return seed / 2 ** 32;
+};
+var slotsFor = (minutes) => TEACHING_HOURS.flatMap(({ from, to }) => {
+  const slots = [];
+  for (let start = from; start + minutes <= to; start += STEP) {
+    const end = start + minutes;
+    slots.push({
+      start,
+      end,
+      mask: toMask(start, end),
+      // The half hours just before and after the class
+      edges: toMask(start - STEP, end + STEP) & ~toMask(start, end),
+      opens: start === from
+    });
+  }
+  return slots;
+});
+var planOnce = (courses, rooms, busyTimes, random2) => {
+  const busy = /* @__PURE__ */ new Map();
+  const at = (key, day2) => `${key}:${day2}`;
+  const maskOf = (key, day2) => busy.get(at(key, day2)) ?? 0;
+  const occupy = (key, day2, mask) => busy.set(at(key, day2), maskOf(key, day2) | mask);
+  for (const item of busyTimes) {
+    const mask = toMask(item.start, item.end);
+    for (const key of item.keys) occupy(key, item.day, mask);
+  }
+  const hasLab = rooms.some((room) => room.isLab);
+  let score = 0;
+  const queue = courses.map((course) => ({
+    course,
+    lengths: weeklyClasses(course.credit, course.type),
+    order: random2()
+  })).sort((a3, b2) => b2.lengths[0] - a3.lengths[0] || a3.order - b2.order);
+  const planned = [];
+  for (const { course, lengths } of queue) {
+    const isLab = isLabCourse(course.type);
+    const people = [
+      groupKey(course.group),
+      ...course.instructorIds.map(teacherKey)
+    ];
+    const usedDays = [];
+    let lastRoom;
+    for (const minutes of lengths) {
+      let best = null;
+      let arePeopleFree = false;
+      for (const [dayIndex, day3] of DAYS.entries()) {
+        if (usedDays.includes(dayIndex)) continue;
+        const peopleMask = people.reduce(
+          (mask, key) => mask | maskOf(key, day3),
+          0
+        );
+        const groupMask = maskOf(groupKey(course.group), day3);
+        for (const slot of slotsFor(minutes)) {
+          if (peopleMask & slot.mask) continue;
+          arePeopleFree = true;
+          const timeScore = countBits(peopleMask) * 1.5 + (groupMask && !(groupMask & slot.edges) ? 4 : 0) + (usedDays.some((used) => Math.abs(used - dayIndex) === 1) ? 6 : 0) + (slot.start - 9 * HOUR) / 120;
+          for (const room of rooms) {
+            const roomMask = maskOf(roomKey(room.id), day3);
+            if (roomMask & slot.mask) continue;
+            const spare = (room.capacity ?? course.students) - course.students;
+            const total = timeScore + // No half hours that are too short for another class
+            (slot.opens || roomMask & slot.edges ? 0 : 3) + (spare < 0 ? PENALTY.unsuitableRoom - spare : spare / 50) + room.floorRank * PENALTY.floor + (lastRoom && lastRoom !== room.id ? 3 : 0) + (hasLab && isLab && !room.isLab ? PENALTY.unsuitableRoom : 0) + (room.isLab && !isLab ? 10 : 0) + random2() * 2;
+            if (!best || total < best.score) {
+              best = {
+                score: total,
+                place: {
+                  day: day3,
+                  start: slot.start,
+                  end: slot.end,
+                  roomId: room.id
+                }
+              };
+            }
+          }
+        }
+      }
+      if (!best?.place) {
+        score += PENALTY.notPlaced;
+        planned.push({
+          courseId: course.id,
+          minutes,
+          place: null,
+          problem: arePeopleFree ? "No room on the chosen floors is free when the teacher and students are" : "The teacher and students have no free time together"
+        });
+        continue;
+      }
+      const { day: day2, start, end, roomId } = best.place;
+      for (const key of [...people, roomKey(roomId)]) {
+        occupy(key, day2, toMask(start, end));
+      }
+      usedDays.push(DAYS.indexOf(day2));
+      lastRoom = roomId;
+      score += best.score;
+      planned.push({ courseId: course.id, minutes, place: best.place });
+    }
+  }
+  return { planned, score };
+};
+var planClasses = (courses, rooms, busyTimes) => {
+  const random2 = makeRandom(1);
+  let best = planOnce(courses, rooms, busyTimes, random2);
+  for (let attempt = 1; attempt < ATTEMPTS; attempt++) {
+    const next = planOnce(courses, rooms, busyTimes, random2);
+    if (next.score < best.score) best = next;
+  }
+  return best.planned;
+};
+
+// src/modules/classchedule/cs.draft.ts
+var TEACHING_ROOM_TYPES = [
+  RoomType.CLASSROOM,
+  RoomType.LABORATORY,
+  RoomType.SEMINAR_ROOM,
+  RoomType.AUDITORIUM
+];
+var groupOf = (course) => `${course.academicYear}|${course.academicTerm}`;
+var draftClassSchedule = async ({ buildingId, floorNos }, disciplineId) => {
+  const [term, rooms] = await Promise.all([
+    prisma.academicTerm.findFirst({ where: { isCurrent: true } }),
+    prisma.classroom.findMany({
+      where: {
+        academicBuildingId: buildingId,
+        floorNo: { in: floorNos },
+        status: RoomStatus.AVAILABLE,
+        roomType: { in: TEACHING_ROOM_TYPES }
+      },
+      select: { id: true, capacity: true, roomType: true, floorNo: true },
+      orderBy: { roomNo: "asc" }
+    })
+  ]);
+  if (!term) throw AppError_default.conflict("There is no current academic term");
+  assertTermAllows(term, "SCHEDULE_CLASS");
+  if (!rooms.length) {
+    throw AppError_default.badRequest(
+      "The chosen floors have no available classroom. Choose another floor"
+    );
+  }
+  const offered = await prisma.offeredCourse.findMany({
+    where: {
+      termId: term.id,
+      disciplineId,
+      status: {
+        notIn: [OfferedCourseStatus.CANCELLED, OfferedCourseStatus.COMPLETED]
+      }
+    },
+    select: {
+      id: true,
+      academicYear: true,
+      academicTerm: true,
+      instructorIds: true,
+      instructors: {
+        select: {
+          teacher: { select: { id: true, user: { select: { name: true } } } }
+        }
+      },
+      course: {
+        select: { courseCode: true, title: true, credit: true, type: true }
+      },
+      _count: {
+        select: {
+          classSchedules: { where: { isActive: true } },
+          studentRegistrations: { where: ON_COURSE_LIST }
+        }
+      }
+    }
+  });
+  if (!offered.length) {
+    throw AppError_default.badRequest("No course is offered in the current term yet");
+  }
+  const open = offered.filter((item) => !item._count.classSchedules).sort(
+    (a3, b2) => groupOf(a3).localeCompare(groupOf(b2)) || a3.course.courseCode.localeCompare(b2.course.courseCode)
+  );
+  if (!open.length) {
+    throw AppError_default.badRequest(
+      "Every offered course already has a class schedule"
+    );
+  }
+  const existing = await prisma.classSchedule.findMany({
+    where: {
+      isActive: true,
+      OR: [
+        { classroomId: { in: rooms.map((room) => room.id) } },
+        { offeredCourse: { disciplineId, termId: term.id } },
+        {
+          offeredCourse: {
+            instructorIds: { hasSome: open.flatMap((item) => item.instructorIds) }
+          }
+        }
+      ]
+    },
+    select: {
+      day: true,
+      startTime: true,
+      endTime: true,
+      classroomId: true,
+      offeredCourse: {
+        select: {
+          disciplineId: true,
+          academicYear: true,
+          academicTerm: true,
+          instructorIds: true
+        }
+      }
+    }
+  });
+  const planned = planClasses(
+    open.map((item) => ({
+      id: item.id,
+      type: item.course.type,
+      credit: Number(item.course.credit),
+      instructorIds: item.instructorIds,
+      group: groupOf(item),
+      students: item._count.studentRegistrations
+    })),
+    rooms.map((room) => ({
+      id: room.id,
+      capacity: room.capacity,
+      isLab: room.roomType === RoomType.LABORATORY,
+      floorRank: floorNos.indexOf(room.floorNo)
+    })),
+    existing.map(({ day: day2, startTime, endTime, classroomId, offeredCourse }) => ({
+      day: day2,
+      start: toMinutes(startTime),
+      end: toMinutes(endTime),
+      keys: [
+        planKeys.room(classroomId),
+        ...offeredCourse.instructorIds.map(planKeys.teacher),
+        ...offeredCourse.disciplineId === disciplineId ? [planKeys.group(groupOf(offeredCourse))] : []
+      ]
+    }))
+  );
+  const courseById = new Map(open.map((item) => [item.id, item]));
+  const roomById = new Map(rooms.map((room) => [room.id, room]));
+  return {
+    disciplineId,
+    alreadyScheduled: offered.length - open.length,
+    courses: open.map((item) => ({
+      id: item.id,
+      courseCode: item.course.courseCode,
+      title: item.course.title,
+      credit: Number(item.course.credit),
+      isLab: isLabCourse(item.course.type),
+      academicYear: item.academicYear,
+      academicTerm: item.academicTerm,
+      instructorIds: item.instructorIds,
+      instructors: item.instructors.map(({ teacher }) => ({
+        id: teacher.id,
+        name: teacher.user.name
+      }))
+    })),
+    classes: planned.map(({ courseId, minutes, place, problem }) => {
+      const students = courseById.get(courseId)._count.studentRegistrations;
+      const seats = place && roomById.get(place.roomId).capacity;
+      return {
+        offeredCourseId: courseId,
+        minutes,
+        day: place?.day ?? null,
+        startTime: place ? toTimeText(place.start) : null,
+        endTime: place ? toTimeText(place.end) : null,
+        classroomId: place?.roomId ?? null,
+        problem: problem ?? null,
+        warning: seats && students > seats ? `${students} students are registered, but the room has ${seats} seats` : null
+      };
+    })
+  };
 };
 
 // src/modules/classchedule/cs.conflicts.ts
@@ -37328,11 +37657,13 @@ var runScheduleTransaction = async (work) => {
     }
   }
 };
-var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
-  const term = await lockTerm(tx, course.termId, "SHARE");
-  assertTermAllows(term, "SCHEDULE_CLASS");
+var reserveSlots = async (tx, termIds, slots, ignoreScheduleId) => {
+  for (const termId of [...new Set(termIds)].sort()) {
+    const term = await lockTerm(tx, termId, "SHARE");
+    assertTermAllows(term, "SCHEDULE_CLASS");
+  }
   const keys = slots.flatMap(
-    ({ day: day2, classroomId }) => [classroomId, course.id, ...course.instructorIds].map(
+    ({ day: day2, classroomId, course }) => [classroomId, course.id, ...course.instructorIds].map(
       (id2) => `class-schedule:${day2}:${id2}`
     )
   );
@@ -37350,8 +37681,14 @@ var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
       ...ignoreScheduleId && { id: { not: ignoreScheduleId } },
       OR: [
         { classroomId: { in: slots.map((slot) => slot.classroomId) } },
-        { offeredCourseId: course.id },
-        { offeredCourse: { instructorIds: { hasSome: course.instructorIds } } }
+        { offeredCourseId: { in: slots.map((slot) => slot.course.id) } },
+        {
+          offeredCourse: {
+            instructorIds: {
+              hasSome: slots.flatMap((slot) => slot.course.instructorIds)
+            }
+          }
+        }
       ]
     },
     select: {
@@ -37369,6 +37706,8 @@ var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
     }
   });
   for (const slot of slots) {
+    const { course } = slot;
+    const { courseCode } = course.course;
     const sameDay = existing.filter((item) => item.day === slot.day);
     const overlapping = sameDay.filter(
       (item) => isTimeOverlapping(item.startTime, item.endTime, slot.start, slot.end)
@@ -37379,7 +37718,7 @@ var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
     );
     if (roomClass) {
       throw AppError_default.conflict(
-        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time`
+        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time for ${courseCode}`
       );
     }
     const courseClass = sameDay.find(
@@ -37387,7 +37726,7 @@ var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
     );
     if (courseClass) {
       throw AppError_default.conflict(
-        `This course already has a class on ${when(courseClass)}. Choose another day`
+        `${courseCode} already has a class on ${when(courseClass)}. Choose another day`
       );
     }
     const teacherClass = overlapping.find(
@@ -37397,9 +37736,17 @@ var reserveSlots = async (tx, course, slots, ignoreScheduleId) => {
     );
     if (teacherClass) {
       throw AppError_default.conflict(
-        `The teacher of this course already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`
+        `The teacher of ${courseCode} already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`
       );
     }
+    existing.push({
+      offeredCourseId: course.id,
+      classroomId: slot.classroomId,
+      day: slot.day,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      offeredCourse: course
+    });
   }
 };
 
@@ -37444,56 +37791,68 @@ var getUsableRooms = async (classroomIds) => {
   }
   return roomNos;
 };
-var createMultipleClassSchedules = async (payload, scope) => {
-  const { offeredCourseId, schedules, isActive } = payload;
-  const entries = schedules.map((item) => ({
+var createClassSchedules = async ({ classes, isActive }, scope) => {
+  const entries = classes.map((item) => ({
+    offeredCourseId: item.offeredCourseId,
     day: item.day,
     classroomId: item.classroomId,
     startTime: item.startTime.trim().toUpperCase(),
     endTime: item.endTime.trim().toUpperCase(),
     ...validateScheduleTime(item.startTime, item.endTime)
   }));
-  if (new Set(entries.map((entry) => entry.day)).size < entries.length) {
+  const courseDays = entries.map((item) => `${item.offeredCourseId} ${item.day}`);
+  if (new Set(courseDays).size < entries.length) {
     throw AppError_default.badRequest("A course can have only one class per day");
   }
-  const [offeredCourse, roomNos] = await Promise.all([
-    prisma.offeredCourse.findUnique({
-      where: { id: offeredCourseId },
+  const courseIds = [...new Set(entries.map((item) => item.offeredCourseId))];
+  const [offeredCourses, roomNos] = await Promise.all([
+    prisma.offeredCourse.findMany({
+      where: { id: { in: courseIds } },
       select: {
         id: true,
         termId: true,
         status: true,
         disciplineId: true,
-        instructorIds: true
+        instructorIds: true,
+        course: { select: { courseCode: true } }
       }
     }),
     getUsableRooms(entries.map((entry) => entry.classroomId))
   ]);
-  if (!offeredCourse) throw AppError_default.notFound("Offered course not found");
-  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
-  assertCourseOpen(offeredCourse.status);
+  if (offeredCourses.length < courseIds.length) {
+    throw AppError_default.notFound("Offered course not found");
+  }
+  for (const offeredCourse of offeredCourses) {
+    assertInScope(scope, offeredCourse.disciplineId, "class schedules");
+    assertCourseOpen(offeredCourse.status);
+  }
+  const courseById = new Map(offeredCourses.map((item) => [item.id, item]));
   return runScheduleTransaction(async (tx) => {
     await reserveSlots(
       tx,
-      offeredCourse,
+      offeredCourses.map((item) => item.termId),
       entries.map((entry) => ({
         ...entry,
+        course: courseById.get(entry.offeredCourseId),
         roomNo: roomNos.get(entry.classroomId)
       }))
     );
     return tx.classSchedule.createManyAndReturn({
-      data: entries.map(({ day: day2, classroomId, startTime, endTime }) => ({
-        offeredCourseId,
-        classroomId,
-        day: day2,
-        startTime,
-        endTime,
+      data: entries.map(({ start, end, ...entry }) => ({
+        ...entry,
         ...isActive !== void 0 && { isActive }
       })),
       include: scheduleInclude
     });
   });
 };
+var createMultipleClassSchedules = ({ offeredCourseId, schedules, isActive }, scope) => createClassSchedules(
+  {
+    classes: schedules.map((slot) => ({ offeredCourseId, ...slot })),
+    isActive
+  },
+  scope
+);
 var createClassSchedule = async ({ offeredCourseId, isActive, ...slot }, scope) => {
   const [created] = await createMultipleClassSchedules(
     { offeredCourseId, isActive, schedules: [slot] },
@@ -37501,8 +37860,17 @@ var createClassSchedule = async ({ offeredCourseId, isActive, ...slot }, scope) 
   );
   return created;
 };
-var getAllCourseSchedule = async () => {
+var getAllCourseSchedule = async ({
+  academicYear,
+  academicTerm
+} = {}) => {
   const courseClassSchedules = await prisma.classSchedule.findMany({
+    where: {
+      offeredCourse: {
+        ...academicYear && { academicYear },
+        ...academicTerm && { academicTerm }
+      }
+    },
     select: {
       id: true,
       day: true,
@@ -37526,6 +37894,8 @@ var getAllCourseSchedule = async () => {
         select: {
           id: true,
           disciplineId: true,
+          academicYear: true,
+          academicTerm: true,
           course: {
             select: {
               courseCode: true,
@@ -37766,7 +38136,8 @@ var updateClassSchedule = async (classScheduleId, payload, scope) => {
           termId: true,
           status: true,
           disciplineId: true,
-          instructorIds: true
+          instructorIds: true,
+          course: { select: { courseCode: true } }
         }
       }
     }
@@ -37786,8 +38157,19 @@ var updateClassSchedule = async (classScheduleId, payload, scope) => {
   return runScheduleTransaction(async (tx) => {
     await reserveSlots(
       tx,
-      offeredCourse,
-      existing.isActive ? [{ day: day2, classroomId, roomNo: roomNos.get(classroomId), start, end }] : [],
+      [offeredCourse.termId],
+      existing.isActive ? [
+        {
+          course: offeredCourse,
+          day: day2,
+          classroomId,
+          roomNo: roomNos.get(classroomId),
+          startTime,
+          endTime,
+          start,
+          end
+        }
+      ] : [],
       classScheduleId
     );
     return tx.classSchedule.update({
@@ -37825,6 +38207,7 @@ var deleteClassSchedule = async (classScheduleId, scope) => {
 };
 var classScheduleService = {
   createClassSchedule,
+  createClassSchedules,
   createMultipleClassSchedules,
   getStudentRegisteredCourseSchedule,
   getTeacherAssignedCourseSchedule,
@@ -37852,6 +38235,29 @@ var createNewClassSchedule = catchAsync(
 var createMultipleClassSchedules2 = catchAsync(
   async (req, res, next) => {
     const result = await classScheduleService.createMultipleClassSchedules(
+      req.body,
+      scopeOf(req.user)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus16.CREATED,
+      message: `${result.length} class schedule(s) created successfully`,
+      data: result
+    });
+  }
+);
+var draftClassSchedule2 = catchAsync(async (req, res) => {
+  const result = await draftClassSchedule(req.body, requireDiscipline(req.user));
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus16.OK,
+    message: "Draft class schedule created",
+    data: result
+  });
+});
+var createBulkClassSchedules = catchAsync(
+  async (req, res) => {
+    const result = await classScheduleService.createClassSchedules(
       req.body,
       scopeOf(req.user)
     );
@@ -37893,7 +38299,9 @@ var teacherClassSchedule = catchAsync(
 );
 var allCoursesClassSchedule = catchAsync(
   async (req, res, next) => {
-    const result = await classScheduleService.getAllCourseSchedule();
+    const result = await classScheduleService.getAllCourseSchedule(
+      classScheduleQuerySchema.parse(req.query)
+    );
     sendResponse(res, {
       success: true,
       statusCode: httpStatus16.OK,
@@ -37943,6 +38351,8 @@ var deleteClassSchedule2 = catchAsync(async (req, res) => {
 var classScheduleController = {
   createNewClassSchedule,
   createMultipleClassSchedules: createMultipleClassSchedules2,
+  draftClassSchedule: draftClassSchedule2,
+  createBulkClassSchedules,
   studentCoursesClassSchedule,
   teacherClassSchedule,
   allCoursesClassSchedule,
@@ -37964,6 +38374,18 @@ classScheduleRoutes.post(
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createMultipleClassScheduleSchema),
   classScheduleController.createMultipleClassSchedules
+);
+classScheduleRoutes.post(
+  "/draft",
+  auth([UserRole.STAFF]),
+  validateRequest(draftClassScheduleSchema),
+  classScheduleController.draftClassSchedule
+);
+classScheduleRoutes.post(
+  "/create-schedule/bulk",
+  auth([UserRole.STAFF]),
+  validateRequest(bulkClassScheduleSchema),
+  classScheduleController.createBulkClassSchedules
 );
 classScheduleRoutes.get(
   "/all",
@@ -47220,9 +47642,9 @@ var getGpaByTerm = async () => {
     take: GPA_TERMS,
     select: { id: true, name: true, academicSession: true }
   });
-  const groupOf = new Map(groups.map((group) => [group.termId, group]));
+  const groupOf2 = new Map(groups.map((group) => [group.termId, group]));
   return terms.reverse().map(({ id: id2, name, academicSession }) => {
-    const group = groupOf.get(id2);
+    const group = groupOf2.get(id2);
     return {
       termId: id2,
       name,

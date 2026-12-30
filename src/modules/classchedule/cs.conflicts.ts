@@ -6,19 +6,23 @@ import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
 
 type Tx = Prisma.TransactionClient;
 
-/** One weekly class: `start` and `end` are minutes from midnight */
-export interface IScheduleSlot {
-  day: WeekDay;
-  classroomId: string;
-  roomNo: string;
-  start: number;
-  end: number;
-}
-
 export interface IScheduledCourse {
   id: string;
   termId: string;
   instructorIds: string[];
+  course: { courseCode: string };
+}
+
+/** One weekly class: `start` and `end` are minutes from midnight */
+export interface IScheduleSlot {
+  course: IScheduledCourse;
+  day: WeekDay;
+  classroomId: string;
+  roomNo: string;
+  startTime: string;
+  endTime: string;
+  start: number;
+  end: number;
 }
 
 /** The default of 5 seconds is too short when the database is far from the server */
@@ -59,21 +63,23 @@ export const runScheduleTransaction = async <T>(
 };
 
 /**
- * Checks that the room, the course and its teachers are free, and keeps them free
- * until the transaction ends. Two requests for the same room and day wait for each
+ * Checks that the rooms, courses and teachers are free, also between the new classes
+ * themselves, and keeps them free until the transaction ends. Two requests for the same room and day wait for each
  * other, so the second one sees the class of the first. Requests for other rooms
  * do not wait.
  */
 export const reserveSlots = async (
   tx: Tx,
-  course: IScheduledCourse,
+  termIds: string[],
   slots: IScheduleSlot[],
   ignoreScheduleId?: string,
 ) => {
-  const term = await lockTerm(tx, course.termId, "SHARE");
-  assertTermAllows(term, "SCHEDULE_CLASS");
+  for (const termId of [...new Set(termIds)].sort()) {
+    const term = await lockTerm(tx, termId, "SHARE");
+    assertTermAllows(term, "SCHEDULE_CLASS");
+  }
 
-  const keys = slots.flatMap(({ day, classroomId }) =>
+  const keys = slots.flatMap(({ day, classroomId, course }) =>
     [classroomId, course.id, ...course.instructorIds].map(
       (id) => `class-schedule:${day}:${id}`,
     ),
@@ -94,8 +100,14 @@ export const reserveSlots = async (
       ...(ignoreScheduleId && { id: { not: ignoreScheduleId } }),
       OR: [
         { classroomId: { in: slots.map((slot) => slot.classroomId) } },
-        { offeredCourseId: course.id },
-        { offeredCourse: { instructorIds: { hasSome: course.instructorIds } } },
+        { offeredCourseId: { in: slots.map((slot) => slot.course.id) } },
+        {
+          offeredCourse: {
+            instructorIds: {
+              hasSome: slots.flatMap((slot) => slot.course.instructorIds),
+            },
+          },
+        },
       ],
     },
     select: {
@@ -114,6 +126,8 @@ export const reserveSlots = async (
   });
 
   for (const slot of slots) {
+    const { course } = slot;
+    const { courseCode } = course.course;
     const sameDay = existing.filter((item) => item.day === slot.day);
     const overlapping = sameDay.filter((item) =>
       isTimeOverlapping(item.startTime, item.endTime, slot.start, slot.end),
@@ -126,7 +140,7 @@ export const reserveSlots = async (
     );
     if (roomClass) {
       throw AppError.conflict(
-        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time`,
+        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time for ${courseCode}`,
       );
     }
 
@@ -136,7 +150,7 @@ export const reserveSlots = async (
     );
     if (courseClass) {
       throw AppError.conflict(
-        `This course already has a class on ${when(courseClass)}. Choose another day`,
+        `${courseCode} already has a class on ${when(courseClass)}. Choose another day`,
       );
     }
 
@@ -147,8 +161,18 @@ export const reserveSlots = async (
     );
     if (teacherClass) {
       throw AppError.conflict(
-        `The teacher of this course already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`,
+        `The teacher of ${courseCode} already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`,
       );
     }
+
+    // The next new class must not clash with this one either
+    existing.push({
+      offeredCourseId: course.id,
+      classroomId: slot.classroomId,
+      day: slot.day,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      offeredCourse: course,
+    });
   }
 };

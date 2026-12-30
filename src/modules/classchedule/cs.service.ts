@@ -11,6 +11,8 @@ import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { lockOfferedCourseTerm } from "../../utils/termLifecycle";
 import { reserveSlots, runScheduleTransaction } from "./cs.conflicts";
 import {
+  IBulkClassSchedule,
+  IClassScheduleQuery,
   ICreateClassSchedule,
   IMultipleClassSchedule,
   IUpdateClassSchedule,
@@ -64,14 +66,14 @@ const getUsableRooms = async (classroomIds: string[]) => {
   return roomNos;
 };
 
-const createMultipleClassSchedules = async (
-  payload: IMultipleClassSchedule,
+/** Saves classes of one or many courses: all of them, or nothing */
+const createClassSchedules = async (
+  { classes, isActive }: IBulkClassSchedule & { isActive?: boolean },
   scope: DisciplineScope,
 ) => {
-  const { offeredCourseId, schedules, isActive } = payload;
-
   // 1. Times and days
-  const entries = schedules.map((item) => ({
+  const entries = classes.map((item) => ({
+    offeredCourseId: item.offeredCourseId,
     day: item.day,
     classroomId: item.classroomId,
     startTime: item.startTime.trim().toUpperCase(),
@@ -79,53 +81,70 @@ const createMultipleClassSchedules = async (
     ...validateScheduleTime(item.startTime, item.endTime),
   }));
 
-  if (new Set(entries.map((entry) => entry.day)).size < entries.length) {
+  const courseDays = entries.map((item) => `${item.offeredCourseId} ${item.day}`);
+  if (new Set(courseDays).size < entries.length) {
     throw AppError.badRequest("A course can have only one class per day");
   }
 
-  // 2. Course and rooms
-  const [offeredCourse, roomNos] = await Promise.all([
-    prisma.offeredCourse.findUnique({
-      where: { id: offeredCourseId },
+  // 2. Courses and rooms
+  const courseIds = [...new Set(entries.map((item) => item.offeredCourseId))];
+  const [offeredCourses, roomNos] = await Promise.all([
+    prisma.offeredCourse.findMany({
+      where: { id: { in: courseIds } },
       select: {
         id: true,
         termId: true,
         status: true,
         disciplineId: true,
         instructorIds: true,
+        course: { select: { courseCode: true } },
       },
     }),
     getUsableRooms(entries.map((entry) => entry.classroomId)),
   ]);
 
-  if (!offeredCourse) throw AppError.notFound("Offered course not found");
-  assertInScope(scope, offeredCourse.disciplineId, "class schedules");
-  assertCourseOpen(offeredCourse.status);
+  if (offeredCourses.length < courseIds.length) {
+    throw AppError.notFound("Offered course not found");
+  }
+  for (const offeredCourse of offeredCourses) {
+    assertInScope(scope, offeredCourse.disciplineId, "class schedules");
+    assertCourseOpen(offeredCourse.status);
+  }
+  const courseById = new Map(offeredCourses.map((item) => [item.id, item]));
 
-  // 3. Check conflicts and create everything, or nothing
+  // 3. Check conflicts and create
   return runScheduleTransaction(async (tx) => {
     await reserveSlots(
       tx,
-      offeredCourse,
+      offeredCourses.map((item) => item.termId),
       entries.map((entry) => ({
         ...entry,
+        course: courseById.get(entry.offeredCourseId)!,
         roomNo: roomNos.get(entry.classroomId)!,
       })),
     );
 
     return tx.classSchedule.createManyAndReturn({
-      data: entries.map(({ day, classroomId, startTime, endTime }) => ({
-        offeredCourseId,
-        classroomId,
-        day,
-        startTime,
-        endTime,
+      data: entries.map(({ start, end, ...entry }) => ({
+        ...entry,
         ...(isActive !== undefined && { isActive }),
       })),
       include: scheduleInclude,
     });
   });
 };
+
+const createMultipleClassSchedules = (
+  { offeredCourseId, schedules, isActive }: IMultipleClassSchedule,
+  scope: DisciplineScope,
+) =>
+  createClassSchedules(
+    {
+      classes: schedules.map((slot) => ({ offeredCourseId, ...slot })),
+      isActive,
+    },
+    scope,
+  );
 
 const createClassSchedule = async (
   { offeredCourseId, isActive, ...slot }: ICreateClassSchedule,
@@ -138,9 +157,18 @@ const createClassSchedule = async (
   return created;
 };
 
-const getAllCourseSchedule = async () => {
+const getAllCourseSchedule = async ({
+  academicYear,
+  academicTerm,
+}: IClassScheduleQuery = {}) => {
   // Get class schedules for all registered courses
   const courseClassSchedules = await prisma.classSchedule.findMany({
+    where: {
+      offeredCourse: {
+        ...(academicYear && { academicYear }),
+        ...(academicTerm && { academicTerm }),
+      },
+    },
     select: {
       id: true,
       day: true,
@@ -164,6 +192,8 @@ const getAllCourseSchedule = async () => {
         select: {
           id: true,
           disciplineId: true,
+          academicYear: true,
+          academicTerm: true,
           course: {
             select: {
               courseCode: true,
@@ -444,6 +474,7 @@ const updateClassSchedule = async (
           status: true,
           disciplineId: true,
           instructorIds: true,
+          course: { select: { courseCode: true } },
         },
       },
     },
@@ -475,9 +506,20 @@ const updateClassSchedule = async (
     // An inactive class does not use its room
     await reserveSlots(
       tx,
-      offeredCourse,
+      [offeredCourse.termId],
       existing.isActive
-        ? [{ day, classroomId, roomNo: roomNos.get(classroomId)!, start, end }]
+        ? [
+            {
+              course: offeredCourse,
+              day,
+              classroomId,
+              roomNo: roomNos.get(classroomId)!,
+              startTime,
+              endTime,
+              start,
+              end,
+            },
+          ]
         : [],
       classScheduleId,
     );
@@ -527,6 +569,7 @@ const deleteClassSchedule = async (
 
 export const classScheduleService = {
   createClassSchedule,
+  createClassSchedules,
   createMultipleClassSchedules,
   getStudentRegisteredCourseSchedule,
   getTeacherAssignedCourseSchedule,

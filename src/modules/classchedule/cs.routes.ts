@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { validateRequest } from "../../middleware/validateRequest";
 import {
+  bulkClassScheduleSchema,
   createClassScheduleSchema,
   createMultipleClassScheduleSchema,
+  draftClassScheduleSchema,
   updateClassScheduleSchema,
 } from "./cs.validation";
 import { classScheduleController } from "./cs.controller";
@@ -23,6 +25,21 @@ classScheduleRoutes.post(
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   validateRequest(createMultipleClassScheduleSchema),
   classScheduleController.createMultipleClassSchedules,
+);
+
+// Only calculates a schedule, it saves nothing
+classScheduleRoutes.post(
+  "/draft",
+  auth([UserRole.STAFF]),
+  validateRequest(draftClassScheduleSchema),
+  classScheduleController.draftClassSchedule,
+);
+
+classScheduleRoutes.post(
+  "/create-schedule/bulk",
+  auth([UserRole.STAFF]),
+  validateRequest(bulkClassScheduleSchema),
+  classScheduleController.createBulkClassSchedules,
 );
 
 classScheduleRoutes.get(

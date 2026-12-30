@@ -24,6 +24,13 @@ export const toMinutes = (time: string): number => {
   return hours * 60 + minutes;
 };
 
+/** 780 -> "01:00 PM" */
+export const toTimeText = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(hours % 12 || 12)}:${pad(minutes % 60)} ${hours < 12 ? "AM" : "PM"}`;
+};
+
 export const toTimeColumn = (time: string): Date => {
   const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
 

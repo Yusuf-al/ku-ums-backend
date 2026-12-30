@@ -29,6 +29,31 @@ export const createMultipleClassScheduleSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const bulkClassScheduleSchema = z.object({
+  classes: z
+    .array(scheduleItemSchema.extend({ offeredCourseId: z.string() }))
+    .min(1, { message: "Add at least one class" })
+    .max(500, { message: "Create at most 500 classes at once" }),
+});
+
+export const draftClassScheduleSchema = z.object({
+  buildingId: z.string({ message: "Select a building" }).min(1, {
+    message: "Select a building",
+  }),
+  /** The first one is the primary floor, the others are secondary */
+  floorNos: z
+    .array(z.int({ message: "Select a floor" }), { message: "Select a floor" })
+    .min(1, { message: "Select a floor" })
+    .refine((floors) => new Set(floors).size === floors.length, {
+      message: "Select every floor only once",
+    }),
+});
+
+export const classScheduleQuerySchema = z.object({
+  academicYear: z.string().trim().optional(),
+  academicTerm: z.string().trim().optional(),
+});
+
 export const updateClassScheduleSchema = z
   .object({
     day: z.enum(WeekDay).optional(),
@@ -39,6 +64,12 @@ export const updateClassScheduleSchema = z
   .refine((d) => Object.keys(d).length > 0, {
     message: "Provide at least one field to update",
   });
+
+export type IBulkClassSchedule = z.infer<typeof bulkClassScheduleSchema>;
+
+export type IClassScheduleQuery = z.infer<typeof classScheduleQuerySchema>;
+
+export type IDraftClassSchedule = z.infer<typeof draftClassScheduleSchema>;
 
 export type ICreateClassSchedule = z.infer<typeof createClassScheduleSchema>;
 
