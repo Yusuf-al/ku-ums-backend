@@ -324,7 +324,6 @@ export async function seedCourses() {
         description: null,
         type: c.type,
         credit: c.credit,
-        isOffered: false,
         status: "ACTIVE" as const,
         disciplineId,
       })),

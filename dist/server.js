@@ -30560,7 +30560,6 @@ var createCourseValidationSchema = z6.object({
     (value) => Number.isInteger(value * 100),
     "Credit can have at most 2 decimal places"
   ),
-  isOffered: z6.boolean().default(false),
   status: z6.enum(CourseStatus).default(CourseStatus.ACTIVE)
 });
 var offerMultipleCoursesSchema = z6.object({
@@ -30576,7 +30575,8 @@ var getCoursesQuerySchema = z6.object({
   credit: z6.coerce.number().positive().optional(),
   status: z6.enum(CourseStatus).optional(),
   type: z6.string().trim().optional(),
-  isOffered: z6.boolean().optional(),
+  // Text in the URL: z.boolean() refuses it, z.coerce makes "false" true
+  isOffered: z6.enum(["true", "false"]).transform((value) => value === "true").optional(),
   page: z6.coerce.number().int().positive().optional(),
   limit: z6.coerce.number().int().positive().max(500).optional(),
   sortBy: z6.string().trim().optional(),
@@ -30788,23 +30788,13 @@ var lockCourseResult = async (tx, resultId) => runLock(
   tx.$queryRaw`SELECT "id" FROM "student_course_results" WHERE "id" = ${resultId} FOR UPDATE`
 );
 var lockCurrentTerm = async (tx) => runLock(tx.$executeRaw`SELECT pg_advisory_xact_lock(726001)`);
-var refreshOfferedFlags = async (tx, courseIds) => {
-  const { count } = await tx.course.updateMany({
-    where: {
-      id: { in: courseIds },
-      isOffered: true,
-      offeredCourses: {
-        none: {
-          term: {
-            status: { notIn: [TermStatus.COMPLETED, TermStatus.CANCELLED] }
-          }
-        }
-      }
-    },
-    data: { isOffered: false }
-  });
-  return count;
+var OFFERED_NOW = {
+  term: { isCurrent: true, status: { in: ACTIVE_TERM_STATUSES } }
 };
+var clearOldOfferedFlags = (tx) => tx.course.updateMany({
+  where: { isOffered: true },
+  data: { isOffered: false }
+});
 
 // src/modules/courses/course.service.ts
 var normalizeCourse = (course) => ({
@@ -30932,7 +30922,9 @@ var getAllCourses = async (query) => {
   const { page, limit, skip: skip2, sortBy, sortOrder } = calculatePagination(query);
   const where = {
     ...status && { status },
-    ...isOffered !== void 0 && { isOffered },
+    ...isOffered !== void 0 && {
+      offeredCourses: isOffered ? { some: OFFERED_NOW } : { none: OFFERED_NOW }
+    },
     ...type && { type },
     // see note on type below
     ...credit !== void 0 && { credit },
@@ -30948,20 +30940,31 @@ var getAllCourses = async (query) => {
   };
   const orderField = sortBy && COURSE_SORT_FIELDS.includes(sortBy) ? sortBy : "createdAt";
   const orderDir = sortOrder === "asc" ? "asc" : "desc";
-  const [data, total] = await Promise.all([
+  const [courses, total] = await Promise.all([
     prisma.course.findMany({
       where,
       skip: skip2,
       take: limit,
       orderBy: { [orderField]: orderDir },
-      include: { discipline: { select: { name: true, code: true } } },
-      omit: { createdAt: true, updatedAt: true, disciplineId: true }
+      include: {
+        discipline: { select: { name: true, code: true } },
+        offeredCourses: { where: OFFERED_NOW, select: { id: true }, take: 1 }
+      },
+      omit: {
+        createdAt: true,
+        updatedAt: true,
+        disciplineId: true,
+        isOffered: true
+      }
     }),
     prisma.course.count({ where })
   ]);
   return {
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
-    data
+    data: courses.map(({ offeredCourses, ...course }) => ({
+      ...course,
+      isOffered: offeredCourses.length > 0
+    }))
   };
 };
 var updateCourseStatus = async (courseId, status) => {
@@ -31067,10 +31070,6 @@ var offerCourse = async (courseId, disciplineId, termId, academicTerm, academicY
         academicYear: true
       }
     });
-    await tx.course.update({
-      where: { id: course.id },
-      data: { isOffered: true }
-    });
     return offeredCourse;
   });
 };
@@ -31146,10 +31145,6 @@ var offerMultipleCourses = async (courseIds, disciplineId, termId, academicTerm,
         academicTerm: cleanAcademicTerm,
         academicYear: cleanAcademicYear
       }))
-    });
-    await tx.course.updateMany({
-      where: { id: { in: cleanCourseIds } },
-      data: { isOffered: true }
     });
     return tx.offeredCourse.findMany({
       where: {
@@ -31678,7 +31673,6 @@ var lockForCorrection = async (tx, offeredCourseId, scope) => {
     where: { id: offeredCourseId },
     select: {
       id: true,
-      courseId: true,
       course: { select: { courseCode: true, title: true } },
       _count: {
         select: {
@@ -31733,7 +31727,6 @@ var cancelOfferedCourse = async (offeredCourseId, scope) => {
       });
       const chats = await deleteChatGroups(tx, { offeredCourseId });
       await tx.offeredCourse.delete({ where: { id: offeredCourseId } });
-      await refreshOfferedFlags(tx, [offered.courseId]);
       return {
         id: offeredCourseId,
         courseCode: course.courseCode,
@@ -33388,14 +33381,7 @@ var releaseCancelledTerm = async (tx, termId) => {
     where: { courses: { some: ofTerm } },
     data: { status: ExamScheduleStatus.CANCELLED }
   });
-  const offered = await tx.offeredCourse.findMany({
-    where: { termId },
-    select: { courseId: true }
-  });
-  await refreshOfferedFlags(
-    tx,
-    offered.map((item) => item.courseId)
-  );
+  await clearOldOfferedFlags(tx);
 };
 var getAcademicTerm = async (termId, role) => {
   const hasFullAccess = !!role && FULL_ACCESS_ROLES.includes(role);
@@ -34281,7 +34267,7 @@ var deleteTermData = (termId) => prisma.$transaction(
         completedAt: /* @__PURE__ */ new Date()
       }
     });
-    const coursesReset = await refreshOfferedFlags(tx, courseIds);
+    await clearOldOfferedFlags(tx);
     const after = await countPreserved(tx);
     if (after.incomplete > before.incomplete || after.enrollments !== before.enrollments || after.courseResults !== before.courseResults || after.profiles !== before.profiles) {
       throw AppError_default.conflict(
@@ -34301,7 +34287,7 @@ var deleteTermData = (termId) => prisma.$transaction(
         registrations: registrations.count,
         resultReviews: resultReviews.count
       },
-      coursesReset,
+      coursesReset: new Set(courseIds).size,
       chatFiles: chats.files
     };
   },
@@ -48833,7 +48819,6 @@ async function seedCourses() {
       description: null,
       type: c.type,
       credit: c.credit,
-      isOffered: false,
       status: "ACTIVE",
       disciplineId
     }))

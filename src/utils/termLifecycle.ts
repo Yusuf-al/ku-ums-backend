@@ -205,21 +205,20 @@ export const lockCourseResult = async (tx: Tx, resultId: string) =>
 export const lockCurrentTerm = async (tx: Tx) =>
   runLock(tx.$executeRaw`SELECT pg_advisory_xact_lock(726001)`);
 
-/** Courses with no offering left in a running or planned term can be offered again */
-export const refreshOfferedFlags = async (tx: Tx, courseIds: string[]) => {
-  const { count } = await tx.course.updateMany({
-    where: {
-      id: { in: courseIds },
-      isOffered: true,
-      offeredCourses: {
-        none: {
-          term: {
-            status: { notIn: [TermStatus.COMPLETED, TermStatus.CANCELLED] },
-          },
-        },
-      },
-    },
+/**
+ * Offers that make a course "Offered" now: those of the current, active term.
+ * Always looked up, never stored, so the filter and the badge cannot disagree.
+ */
+export const OFFERED_NOW = {
+  term: { isCurrent: true, status: { in: ACTIVE_TERM_STATUSES } },
+} satisfies Prisma.OfferedCourseWhereInput;
+
+/**
+ * courses.isOffered is an old column that nothing reads or sets any more.
+ * Clears what earlier versions left in it when a term ends.
+ */
+export const clearOldOfferedFlags = (tx: Tx) =>
+  tx.course.updateMany({
+    where: { isOffered: true },
     data: { isOffered: false },
   });
-  return count;
-};

@@ -6,7 +6,6 @@ import {
   assertTermAllows,
   lockCourseLists,
   lockTerm,
-  refreshOfferedFlags,
 } from "../../utils/termLifecycle";
 import {
   deleteChatFiles,
@@ -48,7 +47,6 @@ const lockForCorrection = async (
     where: { id: offeredCourseId },
     select: {
       id: true,
-      courseId: true,
       course: { select: { courseCode: true, title: true } },
       _count: {
         select: {
@@ -115,7 +113,6 @@ const cancelOfferedCourse = async (
       const chats = await deleteChatGroups(tx, { offeredCourseId });
 
       await tx.offeredCourse.delete({ where: { id: offeredCourseId } });
-      await refreshOfferedFlags(tx, [offered.courseId]);
 
       return {
         id: offeredCourseId,

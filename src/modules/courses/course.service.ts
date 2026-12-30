@@ -11,6 +11,7 @@ import { calculatePagination } from "../../utils/paginationHelper";
 import {
   assertTermAllows,
   lockTerm,
+  OFFERED_NOW,
   ON_COURSE_LIST,
 } from "../../utils/termLifecycle";
 import {
@@ -176,7 +177,9 @@ const getAllCourses = async (query: IGetCoursesQuery) => {
 
   const where: Prisma.CourseWhereInput = {
     ...(status && { status }),
-    ...(isOffered !== undefined && { isOffered }),
+    ...(isOffered !== undefined && {
+      offeredCourses: isOffered ? { some: OFFERED_NOW } : { none: OFFERED_NOW },
+    }),
     ...(type && { type: type as any }), // see note on type below
     ...(credit !== undefined && { credit }),
     ...(discipline && {
@@ -194,21 +197,32 @@ const getAllCourses = async (query: IGetCoursesQuery) => {
     sortBy && COURSE_SORT_FIELDS.includes(sortBy) ? sortBy : "createdAt";
   const orderDir = sortOrder === "asc" ? "asc" : "desc";
 
-  const [data, total] = await Promise.all([
+  const [courses, total] = await Promise.all([
     prisma.course.findMany({
       where,
       skip,
       take: limit,
       orderBy: { [orderField]: orderDir },
-      include: { discipline: { select: { name: true, code: true } } },
-      omit: { createdAt: true, updatedAt: true, disciplineId: true },
+      include: {
+        discipline: { select: { name: true, code: true } },
+        offeredCourses: { where: OFFERED_NOW, select: { id: true }, take: 1 },
+      },
+      omit: {
+        createdAt: true,
+        updatedAt: true,
+        disciplineId: true,
+        isOffered: true,
+      },
     }),
     prisma.course.count({ where }),
   ]);
 
   return {
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
-    data,
+    data: courses.map(({ offeredCourses, ...course }) => ({
+      ...course,
+      isOffered: offeredCourses.length > 0,
+    })),
   };
 };
 
@@ -340,11 +354,6 @@ const offerCourse = async (
       },
     });
 
-    await tx.course.update({
-      where: { id: course.id },
-      data: { isOffered: true },
-    });
-
     return offeredCourse;
   });
 };
@@ -446,11 +455,6 @@ const offerMultipleCourses = async (
         academicTerm: cleanAcademicTerm,
         academicYear: cleanAcademicYear,
       })),
-    });
-
-    await tx.course.updateMany({
-      where: { id: { in: cleanCourseIds } },
-      data: { isOffered: true },
     });
 
     return tx.offeredCourse.findMany({

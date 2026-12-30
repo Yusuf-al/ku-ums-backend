@@ -6,7 +6,6 @@ export interface ICourse {
   description?: string | null;
   credit: number;
   disciplineId: string;
-  isOffered?: boolean;
   status?: CourseStatus;
 }
 
@@ -16,7 +15,6 @@ export interface IUpdateCourse {
   description?: string | null;
   credit?: number;
   disciplineId: string;
-  isOffered?: Boolean;
   status?: CourseStatus;
 }
 

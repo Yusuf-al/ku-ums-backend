@@ -12,9 +12,9 @@ import {
   deleteChatGroups,
 } from "../courseChat/courseChat.cleanup";
 import {
+  clearOldOfferedFlags,
   lockCurrentTerm,
   lockTerm,
-  refreshOfferedFlags,
 } from "../../utils/termLifecycle";
 import { removeTermNotifications } from "../notification/notification.events";
 import {
@@ -288,7 +288,8 @@ const deleteTermData = (termId: string) =>
         },
       });
 
-      const coursesReset = await refreshOfferedFlags(tx, courseIds);
+      // The deleted offers already make every course "Not Offered"
+      await clearOldOfferedFlags(tx);
 
       // 10. Roll everything back if a published result was touched
       const after = await countPreserved(tx);
@@ -316,7 +317,7 @@ const deleteTermData = (termId: string) =>
           registrations: registrations.count,
           resultReviews: resultReviews.count,
         },
-        coursesReset,
+        coursesReset: new Set(courseIds).size,
         chatFiles: chats.files,
       };
     },

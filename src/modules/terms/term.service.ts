@@ -23,11 +23,11 @@ import {
   ACTIVE_TERM_STATUSES,
   assertRegistrationWindow,
   assertTermAllows,
+  clearOldOfferedFlags,
   lockCourseLists,
   lockCurrentTerm,
   lockEnrollments,
   lockTerm,
-  refreshOfferedFlags,
   TERM_TRANSITIONS,
 } from "../../utils/termLifecycle";
 import {
@@ -262,14 +262,7 @@ const releaseCancelledTerm = async (
     data: { status: ExamScheduleStatus.CANCELLED },
   });
 
-  const offered = await tx.offeredCourse.findMany({
-    where: { termId },
-    select: { courseId: true },
-  });
-  await refreshOfferedFlags(
-    tx,
-    offered.map((item) => item.courseId),
-  );
+  await clearOldOfferedFlags(tx);
 };
 
 const getAcademicTerm = async (termId: string, role?: string) => {

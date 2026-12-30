@@ -28,7 +28,6 @@ const createCourseValidationSchema = z.object({
       (value) => Number.isInteger(value * 100),
       "Credit can have at most 2 decimal places",
     ),
-  isOffered: z.boolean().default(false),
   status: z.enum(CourseStatus).default(CourseStatus.ACTIVE),
 });
 
@@ -46,7 +45,11 @@ const getCoursesQuerySchema = z.object({
   credit: z.coerce.number().positive().optional(),
   status: z.enum(CourseStatus).optional(),
   type: z.string().trim().optional(),
-  isOffered: z.boolean().optional(),
+  // Text in the URL: z.boolean() refuses it, z.coerce makes "false" true
+  isOffered: z
+    .enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional(),
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(500).optional(),
   sortBy: z.string().trim().optional(),
