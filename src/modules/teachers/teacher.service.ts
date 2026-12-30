@@ -13,6 +13,7 @@ import { ITeacherStudentQuery } from "./teacher.interface";
 
 import { calcAttendance } from "../result/result.service";
 import { resolveSection } from "../../utils/assessmentSection";
+import { ON_COURSE_LIST } from "../../utils/termLifecycle";
 import {
   announceNotifications,
   notifyAssessment,
@@ -521,7 +522,7 @@ const getAssignedCourses = async (teacherId: string) => {
           },
           _count: {
             select: {
-              studentRegistrations: true,
+              studentRegistrations: { where: ON_COURSE_LIST },
             },
           },
         },
@@ -663,6 +664,7 @@ const getAssignCourseData = async (
       },
 
       studentRegistrations: {
+        where: ON_COURSE_LIST,
         select: {
           registration: {
             select: {
@@ -804,6 +806,7 @@ const getTeacherAssignedStudents = async (
         },
       },
       studentRegistrations: {
+        where: ON_COURSE_LIST,
         select: {
           registration: {
             select: {

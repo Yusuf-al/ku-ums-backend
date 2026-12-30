@@ -39,6 +39,14 @@ studentRoutes.get(
   StudentController.studentProfile,
 );
 
+// Block / unblock, only by staff of the student's own discipline
+studentRoutes.patch(
+  "/:id/status",
+  auth([UserRole.STAFF]),
+  validateRequest(studentValidator.updateStudentStatusSchema),
+  StudentController.updateStudentStatus,
+);
+
 // studentRoutes.get(
 //   "/my-assessments",
 //   auth([UserRole.STUDENT]),

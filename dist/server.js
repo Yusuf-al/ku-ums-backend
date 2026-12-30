@@ -22746,6 +22746,7 @@ enum ProfileStatus {
   ACTIVE
   INACTIVE
   ARCHIVED
+  BLOCKED // by the discipline staff: absent in every class, no new registration
 }
 
 enum EmploymentStatus {
@@ -24549,7 +24550,8 @@ var UserStatus = {
 var ProfileStatus = {
   ACTIVE: "ACTIVE",
   INACTIVE: "INACTIVE",
-  ARCHIVED: "ARCHIVED"
+  ARCHIVED: "ARCHIVED",
+  BLOCKED: "BLOCKED"
 };
 var EmploymentStatus = {
   ACTIVE: "ACTIVE",
@@ -29614,12 +29616,58 @@ var createStudentProfileValidationSchema = z5.object({
     })
   ).default([])
 });
+var updateStudentStatusSchema = z5.object({
+  status: z5.enum([ProfileStatus.ACTIVE, ProfileStatus.BLOCKED], {
+    message: "Status must be ACTIVE or BLOCKED"
+  })
+});
 var studentValidator = {
+  updateStudentStatusSchema,
   createStudentProfileValidationSchema
 };
 
 // src/modules/students/student.controller.ts
 import httpStatus7 from "http-status";
+
+// src/utils/profileAccess.ts
+var scopeSelect = { userId: true, disciplineId: true };
+var findProfileScope = (kind, id2) => {
+  const args = { where: { id: id2 }, select: scopeSelect };
+  if (kind === "student") return prisma.student.findUnique(args);
+  if (kind === "teacher") return prisma.teacher.findUnique(args);
+  return prisma.staffProfile.findUnique(args);
+};
+var canViewProfile = (viewer, kind, target) => {
+  if (viewer.role === UserRole.SUPER_ADMIN) return true;
+  if (viewer.id === target.userId) return true;
+  if (kind === "staff" || viewer.role === UserRole.STUDENT) return false;
+  return !!viewer.disciplineId && viewer.disciplineId === target.disciplineId;
+};
+var isTaughtBy = async (viewer, studentId) => {
+  if (viewer.role !== UserRole.TEACHER || !viewer.tid) return false;
+  const registration = await prisma.studentTermRegistrationCourse.findFirst({
+    where: {
+      registration: { studentId },
+      offeredCourse: { instructors: { some: { teacherId: viewer.tid } } }
+    },
+    select: { id: true }
+  });
+  return !!registration;
+};
+var requireDiscipline = (user) => {
+  if (!user.disciplineId) {
+    throw AppError_default.forbidden("Your account is not assigned to any discipline");
+  }
+  return user.disciplineId;
+};
+
+// src/utils/disciplineScope.ts
+var scopeOf = (user) => user.role === UserRole.SUPER_ADMIN ? void 0 : requireDiscipline(user);
+var assertInScope = (scope, disciplineId, what) => {
+  if (scope && scope !== disciplineId) {
+    throw AppError_default.forbidden(`You can only manage ${what} of your discipline`);
+  }
+};
 
 // src/utils/generateUid.ts
 var lockUids = (tx) => tx.$executeRaw`SELECT pg_advisory_xact_lock(726002)`;
@@ -30181,7 +30229,30 @@ var myAssessments = async (studentId) => {
   });
   return assessments;
 };
+var updateStudentStatus = async (id2, { status }, scope) => {
+  const student = await prisma.student.findUnique({
+    where: { id: id2 },
+    select: { disciplineId: true }
+  });
+  if (!student) throw AppError_default.notFound("Student not found");
+  assertInScope(scope, student.disciplineId, "students");
+  const isBlocking = status === ProfileStatus.BLOCKED;
+  const { count } = await prisma.student.updateMany({
+    where: {
+      id: id2,
+      status: isBlocking ? ProfileStatus.ACTIVE : ProfileStatus.BLOCKED
+    },
+    data: { status }
+  });
+  if (count === 0) {
+    throw AppError_default.conflict(
+      isBlocking ? "Only an active student can be blocked" : "This student is not blocked"
+    );
+  }
+  return { id: id2, status };
+};
 var StudentService = {
+  updateStudentStatus,
   createStudent,
   getAllStudent,
   getStudentProfile,
@@ -30256,44 +30327,28 @@ var studentAssessments = catchAsync(
     });
   }
 );
+var updateStudentStatus2 = catchAsync(
+  async (req, res, next) => {
+    const result = await StudentService.updateStudentStatus(
+      req.params.id,
+      req.body,
+      scopeOf(req.user)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus7.OK,
+      message: result.status === ProfileStatus.BLOCKED ? "Student blocked" : "Student unblocked",
+      data: result
+    });
+  }
+);
 var StudentController = {
+  updateStudentStatus: updateStudentStatus2,
   createStudentIntoDB,
   allStudentsFromDB,
   studentProfile,
   studentSelfProfile,
   studentAssessments
-};
-
-// src/utils/profileAccess.ts
-var scopeSelect = { userId: true, disciplineId: true };
-var findProfileScope = (kind, id2) => {
-  const args = { where: { id: id2 }, select: scopeSelect };
-  if (kind === "student") return prisma.student.findUnique(args);
-  if (kind === "teacher") return prisma.teacher.findUnique(args);
-  return prisma.staffProfile.findUnique(args);
-};
-var canViewProfile = (viewer, kind, target) => {
-  if (viewer.role === UserRole.SUPER_ADMIN) return true;
-  if (viewer.id === target.userId) return true;
-  if (kind === "staff" || viewer.role === UserRole.STUDENT) return false;
-  return !!viewer.disciplineId && viewer.disciplineId === target.disciplineId;
-};
-var isTaughtBy = async (viewer, studentId) => {
-  if (viewer.role !== UserRole.TEACHER || !viewer.tid) return false;
-  const registration = await prisma.studentTermRegistrationCourse.findFirst({
-    where: {
-      registration: { studentId },
-      offeredCourse: { instructors: { some: { teacherId: viewer.tid } } }
-    },
-    select: { id: true }
-  });
-  return !!registration;
-};
-var requireDiscipline = (user) => {
-  if (!user.disciplineId) {
-    throw AppError_default.forbidden("Your account is not assigned to any discipline");
-  }
-  return user.disciplineId;
 };
 
 // src/middleware/profileAccess.ts
@@ -30337,6 +30392,12 @@ studentRoutes.get(
   auth([UserRole.STAFF, UserRole.TEACHER, UserRole.SUPER_ADMIN]),
   requireProfileAccess("student"),
   StudentController.studentProfile
+);
+studentRoutes.patch(
+  "/:id/status",
+  auth([UserRole.STAFF]),
+  validateRequest(studentValidator.updateStudentStatusSchema),
+  StudentController.updateStudentStatus
 );
 var student_routes_default = studentRoutes;
 
@@ -30398,14 +30459,6 @@ var courseValidation = {
   updateMultipleOfferedCourseStatusSchema
 };
 
-// src/utils/disciplineScope.ts
-var scopeOf = (user) => user.role === UserRole.SUPER_ADMIN ? void 0 : requireDiscipline(user);
-var assertInScope = (scope, disciplineId, what) => {
-  if (scope && scope !== disciplineId) {
-    throw AppError_default.forbidden(`You can only manage ${what} of your discipline`);
-  }
-};
-
 // src/utils/examSchedule.constant.ts
 var EXAM_TIME_ZONE = "Asia/Dhaka";
 var EXAM_UTC_OFFSET = "+06:00";
@@ -30459,6 +30512,9 @@ var ACTIVE_REGISTRATION_STATUSES = [
   TermRegistrationStatus.PENDING,
   TermRegistrationStatus.APPROVED
 ];
+var ON_COURSE_LIST = {
+  registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } }
+};
 var ACTIVE_TERM_STATUSES = [
   TermStatus.REGISTRATION_OPEN,
   TermStatus.IN_PROGRESS
@@ -30488,7 +30544,7 @@ var TERM_ACTIONS = {
   },
   SCHEDULE_CLASS: {
     label: "Changing class schedules",
-    allowed: ["IN_PROGRESS"]
+    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
   },
   SCHEDULE_EXAM: {
     label: "Changing the exam routine",
@@ -30559,6 +30615,12 @@ var lockOfferedCourseTerm = async (tx, offeredCourseId, action) => {
   const term = await lockTerm(tx, offered.termId, "SHARE");
   assertTermAllows(term, action);
   return term;
+};
+var lockCourseLists = async (tx, offeredCourseIds, mode) => {
+  if (!offeredCourseIds.length) return;
+  await runLock(
+    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR NO KEY UPDATE` : tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR SHARE`
+  );
 };
 var lockEnrollments = async (tx, enrollmentIds) => {
   if (!enrollmentIds.length) return;
@@ -31076,16 +31138,7 @@ var getSingleOfferedCourse = async (offerCourseId) => {
       },
       // Registered students
       studentRegistrations: {
-        // where: {
-        //   registration: {
-        //     status: "APPROVED",
-        //     student: {
-        //       user: {
-        //         status: "ACTIVE",
-        //       },
-        //     },
-        //   },
-        // },
+        where: ON_COURSE_LIST,
         select: {
           id: true,
           registeredAt: true,
@@ -32239,6 +32292,91 @@ var removeTermNotifications = (tx) => tx.notification.deleteMany({
   }
 });
 
+// src/modules/terms/registration.effects.ts
+var MISSED_CLASS_REMARK = "Class held before registration";
+var recordMissedClasses = (tx, registrationIds) => {
+  const now = /* @__PURE__ */ new Date();
+  return tx.$executeRaw`
+    INSERT INTO "student_attendances"
+      ("id", "classSessionId", "studentId", "status", "remarks", "source",
+       "markedAt", "createdAt", "updatedAt")
+    SELECT gen_random_uuid()::text, session."id", registration."studentId",
+      'ABSENT', ${MISSED_CLASS_REMARK}, 'SYSTEM', ${now}, ${now}, ${now}
+    FROM "student_term_registrations" registration
+    JOIN "student_term_registration_courses" course
+      ON course."registrationId" = registration."id"
+    JOIN "class_schedules" schedule
+      ON schedule."offeredCourseId" = course."offeredCourseId"
+    JOIN "class_sessions" session
+      ON session."classScheduleId" = schedule."id"
+    WHERE registration."id" = ANY(${registrationIds})
+      AND session."attendanceSubmittedAt" IS NOT NULL
+    ON CONFLICT ("classSessionId", "studentId") DO NOTHING`;
+};
+var joinChatGroups = (tx, registrationIds) => {
+  const now = /* @__PURE__ */ new Date();
+  return tx.$queryRaw`
+    INSERT INTO "chat_group_members"
+      ("id", "chatGroupId", "userId", "role", "status", "joinedAt",
+       "createdAt", "updatedAt")
+    SELECT gen_random_uuid()::text, chat."id", student."userId",
+      'MEMBER', 'ACTIVE', ${now}, ${now}, ${now}
+    FROM "student_term_registrations" registration
+    JOIN "students" student ON student."id" = registration."studentId"
+    JOIN "student_term_registration_courses" course
+      ON course."registrationId" = registration."id"
+    JOIN "chat_groups" chat
+      ON chat."offeredCourseId" = course."offeredCourseId"
+    WHERE registration."id" = ANY(${registrationIds})
+    ON CONFLICT ("chatGroupId", "userId") DO UPDATE
+      SET "status" = 'ACTIVE', "removedAt" = NULL, "updatedAt" = EXCLUDED."updatedAt"
+      WHERE "chat_group_members"."status" <> 'ACTIVE'
+    RETURNING "userId", "chatGroupId" AS "groupId"`;
+};
+var enterCourses = async (tx, registrationIds) => {
+  if (!registrationIds.length) return [];
+  await recordMissedClasses(tx, registrationIds);
+  return joinChatGroups(tx, registrationIds);
+};
+var leaveCourses = async (tx, registrationIds) => {
+  const registrations = await tx.studentTermRegistration.findMany({
+    where: { id: { in: registrationIds } },
+    select: {
+      student: { select: { userId: true } },
+      courses: { select: { offeredCourseId: true } }
+    }
+  });
+  if (!registrations.length) return [];
+  const left = await tx.chatGroupMember.updateManyAndReturn({
+    where: {
+      status: ChatMemberStatus.ACTIVE,
+      OR: registrations.map(({ student, courses }) => ({
+        userId: student.userId,
+        chatGroup: {
+          offeredCourseId: { in: courses.map((c) => c.offeredCourseId) }
+        }
+      }))
+    },
+    data: { status: ChatMemberStatus.DEACTIVE, removedAt: /* @__PURE__ */ new Date() },
+    select: { userId: true, chatGroupId: true }
+  });
+  return left.map(({ userId, chatGroupId }) => ({
+    userId,
+    groupId: chatGroupId
+  }));
+};
+var announceChatChanges = async (changes) => {
+  const byGroup = /* @__PURE__ */ new Map();
+  for (const { userId, groupId } of changes) {
+    byGroup.set(groupId, [...byGroup.get(groupId) ?? [], userId]);
+  }
+  await Promise.all(
+    [...byGroup].map(
+      ([groupId, userIds]) => emitToUsers(userIds, "chat:unread", { groupId })
+    )
+  );
+};
+
 // src/modules/terms/term.service.ts
 var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
 var STUDENT_VISIBLE_STATUSES = [
@@ -32440,6 +32578,11 @@ var termRegistration = async (studentId, payload) => {
     select: { id: true, disciplineId: true, status: true }
   });
   if (!student) throw AppError_default.notFound("Student not found");
+  if (student.status === "BLOCKED") {
+    throw AppError_default.forbidden(
+      "You are blocked from registering. Contact your discipline office"
+    );
+  }
   if (student.status !== "ACTIVE") {
     throw AppError_default.badRequest("This student is not active");
   }
@@ -32485,10 +32628,12 @@ var termRegistration = async (studentId, payload) => {
     );
   }
   try {
-    return await prisma.$transaction(async (tx) => {
+    let joinedChats = [];
+    const created = await prisma.$transaction(async (tx) => {
       const lockedTerm = await lockTerm(tx, academicTermId, "SHARE");
       assertTermAllows(lockedTerm, "REGISTER");
       assertRegistrationWindow(lockedTerm);
+      await lockCourseLists(tx, offeredCourseIds, "SHARE");
       await tx.studentTermEnrollment.upsert({
         where: {
           studentId_termId: { studentId: student.id, termId: academicTerm.id }
@@ -32496,7 +32641,7 @@ var termRegistration = async (studentId, payload) => {
         create: { studentId: student.id, termId: academicTerm.id },
         update: {}
       });
-      return tx.studentTermRegistration.create({
+      const registration = await tx.studentTermRegistration.create({
         data: {
           studentId: student.id,
           academicTermId,
@@ -32527,7 +32672,11 @@ var termRegistration = async (studentId, payload) => {
           }
         }
       });
+      joinedChats = await enterCourses(tx, [registration.id]);
+      return registration;
     });
+    await announceChatChanges(joinedChats);
+    return created;
   } catch (error) {
     if (error instanceof prismaNamespace_exports.PrismaClientKnownRequestError && error.code === "P2002") {
       console.error("Unique constraint failed:", {
@@ -32790,6 +32939,7 @@ var updateTermRegistrationStatus = async (ids, status, scope) => {
     throw AppError_default.badRequest("Invalid registration status");
   }
   const notified = [];
+  let chatChanges = [];
   const result = await prisma.$transaction(
     async (tx) => {
       const found = await tx.studentTermRegistration.findMany({
@@ -32798,7 +32948,8 @@ var updateTermRegistrationStatus = async (ids, status, scope) => {
           id: true,
           studentId: true,
           academicTermId: true,
-          student: { select: { disciplineId: true } }
+          student: { select: { disciplineId: true } },
+          courses: { select: { offeredCourseId: true } }
         }
       });
       if (found.length === 0) {
@@ -32826,6 +32977,15 @@ var updateTermRegistrationStatus = async (ids, status, scope) => {
         enrollmentIds.push(...enrollments.map((e) => e.id));
       }
       await lockEnrollments(tx, enrollmentIds);
+      await lockCourseLists(
+        tx,
+        [
+          ...new Set(
+            found.flatMap((r2) => r2.courses.map((c) => c.offeredCourseId))
+          )
+        ],
+        "SHARE"
+      );
       const reviewed = await tx.studentTermEnrollment.count({
         where: {
           id: { in: enrollmentIds },
@@ -32862,6 +33022,11 @@ var updateTermRegistrationStatus = async (ids, status, scope) => {
           approvedAt: status === TermRegistrationStatus.APPROVED ? /* @__PURE__ */ new Date() : null
         }
       });
+      const updateCourses = ACTIVE_REGISTRATION_STATUSES.includes(status) ? enterCourses : leaveCourses;
+      chatChanges = await updateCourses(
+        tx,
+        changing.map((r2) => r2.id)
+      );
       const changedIds = new Set(changing.map((r2) => r2.id));
       for (const term of terms) {
         const studentIds = found.filter((r2) => r2.academicTermId === term.id && changedIds.has(r2.id)).map((r2) => r2.studentId);
@@ -32879,6 +33044,7 @@ var updateTermRegistrationStatus = async (ids, status, scope) => {
     { maxWait: 1e4, timeout: 3e4 }
   );
   announceNotifications(notified);
+  await announceChatChanges(chatChanges);
   return result;
 };
 var termService = {
@@ -34721,7 +34887,7 @@ var getAssignedCourses = async (teacherId) => {
           },
           _count: {
             select: {
-              studentRegistrations: true
+              studentRegistrations: { where: ON_COURSE_LIST }
             }
           }
         }
@@ -34838,6 +35004,7 @@ var getAssignCourseData = async (offerCourseId, teacherId) => {
         }
       },
       studentRegistrations: {
+        where: ON_COURSE_LIST,
         select: {
           registration: {
             select: {
@@ -34952,6 +35119,7 @@ var getTeacherAssignedStudents = async (teacherId, query) => {
         }
       },
       studentRegistrations: {
+        where: ON_COURSE_LIST,
         select: {
           registration: {
             select: {
@@ -35251,7 +35419,7 @@ var getAssessmentData = async (assessmentId) => {
           id: true,
           course: { select: { title: true, courseCode: true, credit: true } },
           studentRegistrations: {
-            // where: { registration: { status: "APPROVED" } }, // adjust to your status enum
+            where: ON_COURSE_LIST,
             select: {
               registration: {
                 select: {
@@ -35427,8 +35595,12 @@ var inputCourseAseesmentMarks = async (assessmentId, items, teacherId) => {
     where: { id: assessment.offeredCourseId },
     select: {
       studentRegistrations: {
-        // where: { registration: { status: "APPROVED" } },
-        where: { registration: { studentId: { in: studentIds } } },
+        where: {
+          registration: {
+            ...ON_COURSE_LIST.registration,
+            studentId: { in: studentIds }
+          }
+        },
         select: { registration: { select: { studentId: true } } }
       }
     }
@@ -37372,6 +37544,7 @@ var getToday = () => {
 
 // src/modules/attendence/attendence.service.ts
 var ALREADY_MARKED_MESSAGE = "Attendance for this class has already been marked today";
+var BLOCKED_REMARK = "Student is blocked";
 var validatePayload = (payload) => {
   if (!payload?.offeredCourseId) {
     throw AppError_default.badRequest("offeredCourseId is required");
@@ -37402,12 +37575,47 @@ var validatePayload = (payload) => {
     seen.add(item.studentId);
   }
 };
-var getRegisteredStudentIds = async (offeredCourseId) => {
-  const rows = await prisma.studentTermRegistrationCourse.findMany({
-    where: { offeredCourseId },
-    select: { registration: { select: { studentId: true } } }
+var getCourseStudents = async (tx, offeredCourseId) => {
+  const rows = await tx.studentTermRegistrationCourse.findMany({
+    where: { offeredCourseId, ...ON_COURSE_LIST },
+    select: {
+      registration: {
+        select: { studentId: true, student: { select: { status: true } } }
+      }
+    }
   });
-  return new Set(rows.map((r2) => r2.registration.studentId));
+  return new Map(
+    rows.map(({ registration }) => [
+      registration.studentId,
+      { isBlocked: registration.student.status === ProfileStatus.BLOCKED }
+    ])
+  );
+};
+var resolveAttendances = (attendances, students) => {
+  const notRegistered = attendances.filter((a3) => !students.has(a3.studentId));
+  if (notRegistered.length > 0) {
+    throw AppError_default.badRequest(
+      `${notRegistered.length} student(s) are no longer registered for this course. Check the updated list and submit again.`
+    );
+  }
+  const payloadIds = new Set(attendances.map((a3) => a3.studentId));
+  const blockedIds = [...students].filter(([, student]) => student.isBlocked).map(([id2]) => id2);
+  const missing = [...students].filter(
+    ([id2, student]) => !student.isBlocked && !payloadIds.has(id2)
+  );
+  if (missing.length > 0) {
+    throw AppError_default.badRequest(
+      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`
+    );
+  }
+  return [
+    ...attendances.filter((a3) => !students.get(a3.studentId)?.isBlocked),
+    ...blockedIds.map((studentId) => ({
+      studentId,
+      status: AttendanceStatus.ABSENT,
+      remarks: BLOCKED_REMARK
+    }))
+  ];
 };
 var getTeacher = async (teacherId) => {
   const teacher = await prisma.teacher.findFirst({
@@ -37420,7 +37628,7 @@ var getTeacher = async (teacherId) => {
 var markAttendance = async (teacherId, payload) => {
   validatePayload(payload);
   const teacher = await getTeacher(teacherId);
-  const { offeredCourseId, classScheduleId, attendances } = payload;
+  const { offeredCourseId, classScheduleId } = payload;
   const offeredCourse = await prisma.offeredCourse.findUnique({
     where: { id: offeredCourseId },
     select: {
@@ -37456,22 +37664,13 @@ var markAttendance = async (teacherId, payload) => {
   if (!schedule) {
     throw AppError_default.notFound("Schedule not found");
   }
-  const registered = await getRegisteredStudentIds(offeredCourseId);
-  const payloadIds = new Set(attendances.map((a3) => a3.studentId));
-  const notRegistered = attendances.filter((a3) => !registered.has(a3.studentId));
-  if (notRegistered.length > 0) {
-    throw AppError_default.badRequest(
-      `Students not registered for this course: ${notRegistered.map((a3) => a3.studentId).join(", ")}`
-    );
-  }
-  const missing = [...registered].filter((id2) => !payloadIds.has(id2));
-  if (missing.length > 0) {
-    throw AppError_default.badRequest(
-      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`
-    );
-  }
   return prisma.$transaction(
     async (tx) => {
+      await lockCourseLists(tx, [offeredCourseId], "UPDATE");
+      const attendances = resolveAttendances(
+        payload.attendances,
+        await getCourseStudents(tx, offeredCourseId)
+      );
       const now = /* @__PURE__ */ new Date();
       let session = await tx.classSession.findUnique({
         where: {
@@ -37822,7 +38021,7 @@ var getCourseStudentAttendanceAndMarks = async (teacherId, offeredCourseId, mark
     throw AppError_default.forbidden("You are not assigned to this offered course");
   }
   const registrations = await prisma.studentTermRegistrationCourse.findMany({
-    where: { offeredCourseId },
+    where: { offeredCourseId, ...ON_COURSE_LIST },
     select: {
       registration: {
         select: {
@@ -37830,6 +38029,7 @@ var getCourseStudentAttendanceAndMarks = async (teacherId, offeredCourseId, mark
             select: {
               id: true,
               studentId: true,
+              status: true,
               user: {
                 select: {
                   name: true
@@ -37876,6 +38076,7 @@ var getCourseStudentAttendanceAndMarks = async (teacherId, offeredCourseId, mark
       studentId: student.id,
       studentCode: student.studentId,
       name: student.user.name,
+      isBlocked: student.status === ProfileStatus.BLOCKED,
       totalConductedLectures,
       totalPresent: present2,
       totalAbsent: absent,
@@ -38148,6 +38349,7 @@ var canMemberSendMessage = ({
 // src/modules/courseChat/courseChat.service.ts
 var createCourseChatGroup = async (offeredCourseId, teacherId) => {
   return prisma.$transaction(async (tx) => {
+    await lockCourseLists(tx, [offeredCourseId], "UPDATE");
     const offeredCourse = await tx.offeredCourse.findUnique({
       where: { id: offeredCourseId },
       include: {
@@ -38158,7 +38360,7 @@ var createCourseChatGroup = async (offeredCourseId, teacherId) => {
           }
         },
         studentRegistrations: {
-          // where: { registration: { status: "APPROVED" } },
+          where: ON_COURSE_LIST,
           include: {
             registration: {
               include: {

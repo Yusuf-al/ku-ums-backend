@@ -59,3 +59,8 @@ export interface IStudentQuery {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 }
+
+/** ACTIVE = unblock */
+export interface IUpdateStudentStatus {
+  status: typeof ProfileStatus.ACTIVE | typeof ProfileStatus.BLOCKED;
+}

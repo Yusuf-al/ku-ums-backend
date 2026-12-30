@@ -1,6 +1,8 @@
 import {
   AttendanceSource,
   AttendanceStatus,
+  Prisma,
+  ProfileStatus,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
@@ -11,10 +13,13 @@ import {
   calculateAttendanceMarks,
   DEFAULT_ATTENDANCE_MARK_SCALE,
 } from "../../utils/resultCalculate";
+import { lockCourseLists, ON_COURSE_LIST } from "../../utils/termLifecycle";
 import { MarkAttendancePayload } from "./attendence.interface";
 
 const ALREADY_MARKED_MESSAGE =
   "Attendance for this class has already been marked today";
+
+const BLOCKED_REMARK = "Student is blocked";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -60,19 +65,65 @@ const validatePayload = (payload: MarkAttendancePayload) => {
   }
 };
 
-/**
- * Students registered for the offered course.
- * ASSUMPTION: StudentTermRegistrationCourse has `offeredCourseId` and a relation
- * `registration` -> StudentTermRegistration with `studentId`.
- */
-const getRegisteredStudentIds = async (
+/** Students on the course list, and whether each of them is blocked */
+const getCourseStudents = async (
+  tx: Prisma.TransactionClient,
   offeredCourseId: string,
-): Promise<Set<string>> => {
-  const rows = await prisma.studentTermRegistrationCourse.findMany({
-    where: { offeredCourseId },
-    select: { registration: { select: { studentId: true } } },
+): Promise<Map<string, { isBlocked: boolean }>> => {
+  const rows = await tx.studentTermRegistrationCourse.findMany({
+    where: { offeredCourseId, ...ON_COURSE_LIST },
+    select: {
+      registration: {
+        select: { studentId: true, student: { select: { status: true } } },
+      },
+    },
   });
-  return new Set(rows.map((r) => r.registration.studentId));
+  return new Map(
+    rows.map(({ registration }) => [
+      registration.studentId,
+      { isBlocked: registration.student.status === ProfileStatus.BLOCKED },
+    ]),
+  );
+};
+
+/**
+ * The payload must contain EVERY registered student, and nobody else: attendance
+ * can only be submitted once per class, so a missing student could never be marked
+ * afterwards. Blocked students are absent, whatever the payload says.
+ */
+const resolveAttendances = (
+  attendances: MarkAttendancePayload["attendances"],
+  students: Map<string, { isBlocked: boolean }>,
+): MarkAttendancePayload["attendances"] => {
+  const notRegistered = attendances.filter((a) => !students.has(a.studentId));
+  if (notRegistered.length > 0) {
+    throw AppError.badRequest(
+      `${notRegistered.length} student(s) are no longer registered for this course. Check the updated list and submit again.`,
+    );
+  }
+
+  const payloadIds = new Set(attendances.map((a) => a.studentId));
+  const blockedIds = [...students]
+    .filter(([, student]) => student.isBlocked)
+    .map(([id]) => id);
+
+  const missing = [...students].filter(
+    ([id, student]) => !student.isBlocked && !payloadIds.has(id),
+  );
+  if (missing.length > 0) {
+    throw AppError.badRequest(
+      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`,
+    );
+  }
+
+  return [
+    ...attendances.filter((a) => !students.get(a.studentId)?.isBlocked),
+    ...blockedIds.map((studentId) => ({
+      studentId,
+      status: AttendanceStatus.ABSENT,
+      remarks: BLOCKED_REMARK,
+    })),
+  ];
 };
 
 const getTeacher = async (teacherId: string) => {
@@ -91,7 +142,7 @@ const markAttendance = async (
   validatePayload(payload);
 
   const teacher = await getTeacher(teacherId);
-  const { offeredCourseId, classScheduleId, attendances } = payload;
+  const { offeredCourseId, classScheduleId } = payload;
 
   // 1. Course must be assigned to this teacher
   //    (uses the join table, the source of truth, instead of instructorIds)
@@ -136,29 +187,15 @@ const markAttendance = async (
     throw AppError.notFound("Schedule not found");
   }
 
-  // 3. The payload must contain EVERY registered student, and nobody else.
-  //    Attendance can only be submitted once per class, so a missing student
-  //    could never be marked afterwards.
-  const registered = await getRegisteredStudentIds(offeredCourseId);
-  const payloadIds = new Set(attendances.map((a) => a.studentId));
-
-  const notRegistered = attendances.filter((a) => !registered.has(a.studentId));
-  if (notRegistered.length > 0) {
-    throw AppError.badRequest(
-      `Students not registered for this course: ${notRegistered.map((a) => a.studentId).join(", ")}`,
-    );
-  }
-
-  const missing = [...registered].filter((id) => !payloadIds.has(id));
-  if (missing.length > 0) {
-    throw AppError.badRequest(
-      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`,
-    );
-  }
-
-  // 4. Find/create the session and save attendance atomically
+  // 3. Find/create the session and save attendance atomically
   return prisma.$transaction(
     async (tx) => {
+      await lockCourseLists(tx, [offeredCourseId], "UPDATE");
+      const attendances = resolveAttendances(
+        payload.attendances,
+        await getCourseStudents(tx, offeredCourseId),
+      );
+
       const now = new Date();
 
       // A session is unique per (classScheduleId, sessionDate):
@@ -603,7 +640,7 @@ const getCourseStudentAttendanceAndMarks = async (
 
   // 3. Fetch students enrolled (registered) in this offered course
   const registrations = await prisma.studentTermRegistrationCourse.findMany({
-    where: { offeredCourseId },
+    where: { offeredCourseId, ...ON_COURSE_LIST },
     select: {
       registration: {
         select: {
@@ -611,6 +648,7 @@ const getCourseStudentAttendanceAndMarks = async (
             select: {
               id: true,
               studentId: true,
+              status: true,
               user: {
                 select: {
                   name: true,
@@ -673,6 +711,7 @@ const getCourseStudentAttendanceAndMarks = async (
         studentId: student.id,
         studentCode: student.studentId,
         name: student.user.name,
+        isBlocked: student.status === ProfileStatus.BLOCKED,
         totalConductedLectures,
         totalPresent: present,
         totalAbsent: absent,

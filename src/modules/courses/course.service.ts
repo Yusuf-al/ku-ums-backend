@@ -8,7 +8,11 @@ import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 import { capitalize } from "../../utils/capitalize";
 import { calculatePagination } from "../../utils/paginationHelper";
-import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
+import {
+  assertTermAllows,
+  lockTerm,
+  ON_COURSE_LIST,
+} from "../../utils/termLifecycle";
 import {
   IAssignTeachersPayload,
   ICourse,
@@ -603,16 +607,7 @@ const getSingleOfferedCourse = async (offerCourseId: string) => {
 
       // Registered students
       studentRegistrations: {
-        // where: {
-        //   registration: {
-        //     status: "APPROVED",
-        //     student: {
-        //       user: {
-        //         status: "ACTIVE",
-        //       },
-        //     },
-        //   },
-        // },
+        where: ON_COURSE_LIST,
         select: {
           id: true,
           registeredAt: true,

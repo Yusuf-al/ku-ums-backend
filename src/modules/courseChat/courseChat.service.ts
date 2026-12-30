@@ -1,6 +1,7 @@
 import { z } from "zod";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { lockCourseLists, ON_COURSE_LIST } from "../../utils/termLifecycle";
 import { canMemberSendMessage } from "./courseChat.interface";
 import {
   CreateMessageInput,
@@ -22,6 +23,9 @@ const createCourseChatGroup = async (
   teacherId: string,
 ) => {
   return prisma.$transaction(async (tx) => {
+    // Students who register from now on are added by their registration
+    await lockCourseLists(tx, [offeredCourseId], "UPDATE");
+
     const offeredCourse = await tx.offeredCourse.findUnique({
       where: { id: offeredCourseId },
       include: {
@@ -32,7 +36,7 @@ const createCourseChatGroup = async (
           },
         },
         studentRegistrations: {
-          // where: { registration: { status: "APPROVED" } },
+          where: ON_COURSE_LIST,
           include: {
             registration: {
               include: {

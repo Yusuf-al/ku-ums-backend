@@ -19,9 +19,11 @@ import {
 import { IGetTermsQuery } from "./term.validation";
 import { calculatePagination } from "../../utils/paginationHelper";
 import {
+  ACTIVE_REGISTRATION_STATUSES,
   ACTIVE_TERM_STATUSES,
   assertRegistrationWindow,
   assertTermAllows,
+  lockCourseLists,
   lockCurrentTerm,
   lockEnrollments,
   lockTerm,
@@ -33,6 +35,12 @@ import {
   notifyRegistrationDecided,
   notifyRegistrationOpened,
 } from "../notification/notification.events";
+import {
+  announceChatChanges,
+  enterCourses,
+  IChatChange,
+  leaveCourses,
+} from "./registration.effects";
 
 /** Opening registration notifies every student */
 const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
@@ -317,6 +325,11 @@ const termRegistration = async (
   });
 
   if (!student) throw AppError.notFound("Student not found");
+  if (student.status === "BLOCKED") {
+    throw AppError.forbidden(
+      "You are blocked from registering. Contact your discipline office",
+    );
+  }
   if (student.status !== "ACTIVE") {
     throw AppError.badRequest("This student is not active");
   }
@@ -373,11 +386,13 @@ const termRegistration = async (
   // ---------- Writes (atomic) ----------
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    let joinedChats: IChatChange[] = [];
+    const created = await prisma.$transaction(async (tx) => {
       // Registration may have closed since the checks above
       const lockedTerm = await lockTerm(tx, academicTermId, "SHARE");
       assertTermAllows(lockedTerm, "REGISTER");
       assertRegistrationWindow(lockedTerm);
+      await lockCourseLists(tx, offeredCourseIds, "SHARE");
 
       // Safe if the enrollment already exists
       await tx.studentTermEnrollment.upsert({
@@ -388,7 +403,7 @@ const termRegistration = async (
         update: {},
       });
 
-      return tx.studentTermRegistration.create({
+      const registration = await tx.studentTermRegistration.create({
         data: {
           studentId: student.id,
           academicTermId,
@@ -419,7 +434,13 @@ const termRegistration = async (
           },
         },
       });
+
+      joinedChats = await enterCourses(tx, [registration.id]);
+      return registration;
     });
+
+    await announceChatChanges(joinedChats);
+    return created;
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -740,6 +761,7 @@ const updateTermRegistrationStatus = async (
   }
 
   const notified: string[] = [];
+  let chatChanges: IChatChange[] = [];
   const result = await prisma.$transaction(
     async (tx) => {
       const found = await tx.studentTermRegistration.findMany({
@@ -749,6 +771,7 @@ const updateTermRegistrationStatus = async (
           studentId: true,
           academicTermId: true,
           student: { select: { disciplineId: true } },
+          courses: { select: { offeredCourseId: true } },
         },
       });
       if (found.length === 0) {
@@ -781,6 +804,15 @@ const updateTermRegistrationStatus = async (
         enrollmentIds.push(...enrollments.map((e) => e.id));
       }
       await lockEnrollments(tx, enrollmentIds);
+      await lockCourseLists(
+        tx,
+        [
+          ...new Set(
+            found.flatMap((r) => r.courses.map((c) => c.offeredCourseId)),
+          ),
+        ],
+        "SHARE",
+      );
 
       const reviewed = await tx.studentTermEnrollment.count({
         where: {
@@ -823,6 +855,14 @@ const updateTermRegistrationStatus = async (
         },
       });
 
+      const updateCourses = ACTIVE_REGISTRATION_STATUSES.includes(status)
+        ? enterCourses
+        : leaveCourses;
+      chatChanges = await updateCourses(
+        tx,
+        changing.map((r) => r.id),
+      );
+
       // Only those that really changed: approving twice is no news
       const changedIds = new Set(changing.map((r) => r.id));
       for (const term of terms) {
@@ -845,6 +885,7 @@ const updateTermRegistrationStatus = async (
   );
 
   announceNotifications(notified);
+  await announceChatChanges(chatChanges);
   return result;
 };
 

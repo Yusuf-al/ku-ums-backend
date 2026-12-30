@@ -3,10 +3,15 @@ import { catchAsync } from "../../utils/catchAsync";
 import httpStatus from "http-status";
 import { sendResponse } from "../../utils/sendResponse";
 
-import { IStudentProfile, IStudentQuery } from "./student.interface";
+import {
+  IStudentProfile,
+  IStudentQuery,
+  IUpdateStudentStatus,
+} from "./student.interface";
 import { StudentService } from "./student.service";
-import { UserRole } from "../../../generated/prisma/client";
+import { ProfileStatus, UserRole } from "../../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
+import { scopeOf } from "../../utils/disciplineScope";
 
 const createStudentIntoDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -91,7 +96,28 @@ const studentAssessments = catchAsync(
   },
 );
 
+const updateStudentStatus = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await StudentService.updateStudentStatus(
+      req.params.id as string,
+      req.body as IUpdateStudentStatus,
+      scopeOf(req.user),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message:
+        result.status === ProfileStatus.BLOCKED
+          ? "Student blocked"
+          : "Student unblocked",
+      data: result,
+    });
+  },
+);
+
 export const StudentController = {
+  updateStudentStatus,
   createStudentIntoDB,
   allStudentsFromDB,
   studentProfile,

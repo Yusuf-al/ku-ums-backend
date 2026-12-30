@@ -1,0 +1,818 @@
+diff --git a/prisma/migrations/20261230080000_student_blocked/migration.sql b/prisma/migrations/20261230080000_student_blocked/migration.sql
+new file mode 100644
+index 0000000..d8cd16b
+--- /dev/null
++++ b/prisma/migrations/20261230080000_student_blocked/migration.sql
+@@ -0,0 +1,2 @@
++-- AlterEnum
++ALTER TYPE "ProfileStatus" ADD VALUE 'BLOCKED';
+diff --git a/prisma/schema/enums.prisma b/prisma/schema/enums.prisma
+index cfdf428..f0d8070 100644
+--- a/prisma/schema/enums.prisma
++++ b/prisma/schema/enums.prisma
+@@ -16,6 +16,7 @@ enum ProfileStatus {
+   ACTIVE
+   INACTIVE
+   ARCHIVED
++  BLOCKED // by the discipline staff: absent in every class, no new registration
+ }
+ 
+ enum EmploymentStatus {
+diff --git a/src/modules/attendence/attendence.service.ts b/src/modules/attendence/attendence.service.ts
+index 2c09ea8..89efc26 100644
+--- a/src/modules/attendence/attendence.service.ts
++++ b/src/modules/attendence/attendence.service.ts
+@@ -1,6 +1,8 @@
+ import {
+   AttendanceSource,
+   AttendanceStatus,
++  Prisma,
++  ProfileStatus,
+ } from "../../../generated/prisma/client";
+ import AppError from "../../errors/AppError";
+ import { prisma } from "../../lib/prisma";
+@@ -11,11 +13,14 @@ import {
+   calculateAttendanceMarks,
+   DEFAULT_ATTENDANCE_MARK_SCALE,
+ } from "../../utils/resultCalculate";
++import { lockCourseLists, ON_COURSE_LIST } from "../../utils/termLifecycle";
+ import { MarkAttendancePayload } from "./attendence.interface";
+ 
+ const ALREADY_MARKED_MESSAGE =
+   "Attendance for this class has already been marked today";
+ 
++const BLOCKED_REMARK = "Student is blocked";
++
+ /* ------------------------------------------------------------------ */
+ /* Helpers                                                             */
+ /* ------------------------------------------------------------------ */
+@@ -60,19 +65,65 @@ const validatePayload = (payload: MarkAttendancePayload) => {
+   }
+ };
+ 
+-/**
+- * Students registered for the offered course.
+- * ASSUMPTION: StudentTermRegistrationCourse has `offeredCourseId` and a relation
+- * `registration` -> StudentTermRegistration with `studentId`.
+- */
+-const getRegisteredStudentIds = async (
++/** Students on the course list, and whether each of them is blocked */
++const getCourseStudents = async (
++  tx: Prisma.TransactionClient,
+   offeredCourseId: string,
+-): Promise<Set<string>> => {
+-  const rows = await prisma.studentTermRegistrationCourse.findMany({
+-    where: { offeredCourseId },
+-    select: { registration: { select: { studentId: true } } },
++): Promise<Map<string, { isBlocked: boolean }>> => {
++  const rows = await tx.studentTermRegistrationCourse.findMany({
++    where: { offeredCourseId, ...ON_COURSE_LIST },
++    select: {
++      registration: {
++        select: { studentId: true, student: { select: { status: true } } },
++      },
++    },
+   });
+-  return new Set(rows.map((r) => r.registration.studentId));
++  return new Map(
++    rows.map(({ registration }) => [
++      registration.studentId,
++      { isBlocked: registration.student.status === ProfileStatus.BLOCKED },
++    ]),
++  );
++};
++
++/**
++ * The payload must contain EVERY registered student, and nobody else: attendance
++ * can only be submitted once per class, so a missing student could never be marked
++ * afterwards. Blocked students are absent, whatever the payload says.
++ */
++const resolveAttendances = (
++  attendances: MarkAttendancePayload["attendances"],
++  students: Map<string, { isBlocked: boolean }>,
++): MarkAttendancePayload["attendances"] => {
++  const notRegistered = attendances.filter((a) => !students.has(a.studentId));
++  if (notRegistered.length > 0) {
++    throw AppError.badRequest(
++      `${notRegistered.length} student(s) are no longer registered for this course. Check the updated list and submit again.`,
++    );
++  }
++
++  const payloadIds = new Set(attendances.map((a) => a.studentId));
++  const blockedIds = [...students]
++    .filter(([, student]) => student.isBlocked)
++    .map(([id]) => id);
++
++  const missing = [...students].filter(
++    ([id, student]) => !student.isBlocked && !payloadIds.has(id),
++  );
++  if (missing.length > 0) {
++    throw AppError.badRequest(
++      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`,
++    );
++  }
++
++  return [
++    ...attendances.filter((a) => !students.get(a.studentId)?.isBlocked),
++    ...blockedIds.map((studentId) => ({
++      studentId,
++      status: AttendanceStatus.ABSENT,
++      remarks: BLOCKED_REMARK,
++    })),
++  ];
+ };
+ 
+ const getTeacher = async (teacherId: string) => {
+@@ -91,7 +142,7 @@ const markAttendance = async (
+   validatePayload(payload);
+ 
+   const teacher = await getTeacher(teacherId);
+-  const { offeredCourseId, classScheduleId, attendances } = payload;
++  const { offeredCourseId, classScheduleId } = payload;
+ 
+   // 1. Course must be assigned to this teacher
+   //    (uses the join table, the source of truth, instead of instructorIds)
+@@ -136,29 +187,15 @@ const markAttendance = async (
+     throw AppError.notFound("Schedule not found");
+   }
+ 
+-  // 3. The payload must contain EVERY registered student, and nobody else.
+-  //    Attendance can only be submitted once per class, so a missing student
+-  //    could never be marked afterwards.
+-  const registered = await getRegisteredStudentIds(offeredCourseId);
+-  const payloadIds = new Set(attendances.map((a) => a.studentId));
+-
+-  const notRegistered = attendances.filter((a) => !registered.has(a.studentId));
+-  if (notRegistered.length > 0) {
+-    throw AppError.badRequest(
+-      `Students not registered for this course: ${notRegistered.map((a) => a.studentId).join(", ")}`,
+-    );
+-  }
+-
+-  const missing = [...registered].filter((id) => !payloadIds.has(id));
+-  if (missing.length > 0) {
+-    throw AppError.badRequest(
+-      `Attendance is missing for ${missing.length} registered student(s). Mark every student before submitting.`,
+-    );
+-  }
+-
+-  // 4. Find/create the session and save attendance atomically
++  // 3. Find/create the session and save attendance atomically
+   return prisma.$transaction(
+     async (tx) => {
++      await lockCourseLists(tx, [offeredCourseId], "UPDATE");
++      const attendances = resolveAttendances(
++        payload.attendances,
++        await getCourseStudents(tx, offeredCourseId),
++      );
++
+       const now = new Date();
+ 
+       // A session is unique per (classScheduleId, sessionDate):
+@@ -603,7 +640,7 @@ const getCourseStudentAttendanceAndMarks = async (
+ 
+   // 3. Fetch students enrolled (registered) in this offered course
+   const registrations = await prisma.studentTermRegistrationCourse.findMany({
+-    where: { offeredCourseId },
++    where: { offeredCourseId, ...ON_COURSE_LIST },
+     select: {
+       registration: {
+         select: {
+@@ -611,6 +648,7 @@ const getCourseStudentAttendanceAndMarks = async (
+             select: {
+               id: true,
+               studentId: true,
++              status: true,
+               user: {
+                 select: {
+                   name: true,
+@@ -673,6 +711,7 @@ const getCourseStudentAttendanceAndMarks = async (
+         studentId: student.id,
+         studentCode: student.studentId,
+         name: student.user.name,
++        isBlocked: student.status === ProfileStatus.BLOCKED,
+         totalConductedLectures,
+         totalPresent: present,
+         totalAbsent: absent,
+diff --git a/src/modules/ca/ca.service.ts b/src/modules/ca/ca.service.ts
+index 61e8085..11b6cfa 100644
+--- a/src/modules/ca/ca.service.ts
++++ b/src/modules/ca/ca.service.ts
+@@ -10,7 +10,7 @@ import {
+   resolveSection,
+   RESULT_PAGE_TYPE_MESSAGE,
+ } from "../../utils/assessmentSection";
+-import { lockEnrollments } from "../../utils/termLifecycle";
++import { lockEnrollments, ON_COURSE_LIST } from "../../utils/termLifecycle";
+ import {
+   announceNotifications,
+   notifyAssessment,
+@@ -30,7 +30,7 @@ const getAssessmentData = async (assessmentId: string) => {
+ 
+           course: { select: { title: true, courseCode: true, credit: true } },
+           studentRegistrations: {
+-            // where: { registration: { status: "APPROVED" } }, // adjust to your status enum
++            where: ON_COURSE_LIST,
+             select: {
+               registration: {
+                 select: {
+@@ -257,8 +257,12 @@ const inputCourseAseesmentMarks = async (
+     where: { id: assessment.offeredCourseId },
+     select: {
+       studentRegistrations: {
+-        // where: { registration: { status: "APPROVED" } },
+-        where: { registration: { studentId: { in: studentIds } } },
++        where: {
++          registration: {
++            ...ON_COURSE_LIST.registration,
++            studentId: { in: studentIds },
++          },
++        },
+         select: { registration: { select: { studentId: true } } },
+       },
+     },
+diff --git a/src/modules/courseChat/courseChat.service.ts b/src/modules/courseChat/courseChat.service.ts
+index 4dae32d..51c605d 100644
+--- a/src/modules/courseChat/courseChat.service.ts
++++ b/src/modules/courseChat/courseChat.service.ts
+@@ -1,6 +1,7 @@
+ import { z } from "zod";
+ import AppError from "../../errors/AppError";
+ import { prisma } from "../../lib/prisma";
++import { lockCourseLists, ON_COURSE_LIST } from "../../utils/termLifecycle";
+ import { canMemberSendMessage } from "./courseChat.interface";
+ import {
+   CreateMessageInput,
+@@ -22,6 +23,9 @@ const createCourseChatGroup = async (
+   teacherId: string,
+ ) => {
+   return prisma.$transaction(async (tx) => {
++    // Students who register from now on are added by their registration
++    await lockCourseLists(tx, [offeredCourseId], "UPDATE");
++
+     const offeredCourse = await tx.offeredCourse.findUnique({
+       where: { id: offeredCourseId },
+       include: {
+@@ -32,7 +36,7 @@ const createCourseChatGroup = async (
+           },
+         },
+         studentRegistrations: {
+-          // where: { registration: { status: "APPROVED" } },
++          where: ON_COURSE_LIST,
+           include: {
+             registration: {
+               include: {
+diff --git a/src/modules/courses/course.service.ts b/src/modules/courses/course.service.ts
+index 9ba963f..816b7f2 100644
+--- a/src/modules/courses/course.service.ts
++++ b/src/modules/courses/course.service.ts
+@@ -8,7 +8,11 @@ import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
+ import { prisma } from "../../lib/prisma";
+ import { capitalize } from "../../utils/capitalize";
+ import { calculatePagination } from "../../utils/paginationHelper";
+-import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
++import {
++  assertTermAllows,
++  lockTerm,
++  ON_COURSE_LIST,
++} from "../../utils/termLifecycle";
+ import {
+   IAssignTeachersPayload,
+   ICourse,
+@@ -603,16 +607,7 @@ const getSingleOfferedCourse = async (offerCourseId: string) => {
+ 
+       // Registered students
+       studentRegistrations: {
+-        // where: {
+-        //   registration: {
+-        //     status: "APPROVED",
+-        //     student: {
+-        //       user: {
+-        //         status: "ACTIVE",
+-        //       },
+-        //     },
+-        //   },
+-        // },
++        where: ON_COURSE_LIST,
+         select: {
+           id: true,
+           registeredAt: true,
+diff --git a/src/modules/students/student.controller.ts b/src/modules/students/student.controller.ts
+index 77b0d69..8ffb0ad 100644
+--- a/src/modules/students/student.controller.ts
++++ b/src/modules/students/student.controller.ts
+@@ -3,10 +3,15 @@ import { catchAsync } from "../../utils/catchAsync";
+ import httpStatus from "http-status";
+ import { sendResponse } from "../../utils/sendResponse";
+ 
+-import { IStudentProfile, IStudentQuery } from "./student.interface";
++import {
++  IStudentProfile,
++  IStudentQuery,
++  IUpdateStudentStatus,
++} from "./student.interface";
+ import { StudentService } from "./student.service";
+-import { UserRole } from "../../../generated/prisma/client";
++import { ProfileStatus, UserRole } from "../../../generated/prisma/client";
+ import { prisma } from "../../lib/prisma";
++import { scopeOf } from "../../utils/disciplineScope";
+ 
+ const createStudentIntoDB = catchAsync(
+   async (req: Request, res: Response, next: NextFunction) => {
+@@ -91,7 +96,28 @@ const studentAssessments = catchAsync(
+   },
+ );
+ 
++const updateStudentStatus = catchAsync(
++  async (req: Request, res: Response, next: NextFunction) => {
++    const result = await StudentService.updateStudentStatus(
++      req.params.id as string,
++      req.body as IUpdateStudentStatus,
++      scopeOf(req.user),
++    );
++
++    sendResponse(res, {
++      success: true,
++      statusCode: httpStatus.OK,
++      message:
++        result.status === ProfileStatus.BLOCKED
++          ? "Student blocked"
++          : "Student unblocked",
++      data: result,
++    });
++  },
++);
++
+ export const StudentController = {
++  updateStudentStatus,
+   createStudentIntoDB,
+   allStudentsFromDB,
+   studentProfile,
+diff --git a/src/modules/students/student.interface.ts b/src/modules/students/student.interface.ts
+index 8a74d00..a5369d5 100644
+--- a/src/modules/students/student.interface.ts
++++ b/src/modules/students/student.interface.ts
+@@ -59,3 +59,8 @@ export interface IStudentQuery {
+   sortBy?: string;
+   sortOrder?: "asc" | "desc";
+ }
++
++/** ACTIVE = unblock */
++export interface IUpdateStudentStatus {
++  status: typeof ProfileStatus.ACTIVE | typeof ProfileStatus.BLOCKED;
++}
+diff --git a/src/modules/students/student.routes.ts b/src/modules/students/student.routes.ts
+index f59d588..3873b69 100644
+--- a/src/modules/students/student.routes.ts
++++ b/src/modules/students/student.routes.ts
+@@ -39,6 +39,14 @@ studentRoutes.get(
+   StudentController.studentProfile,
+ );
+ 
++// Block / unblock, only by staff of the student's own discipline
++studentRoutes.patch(
++  "/:id/status",
++  auth([UserRole.STAFF]),
++  validateRequest(studentValidator.updateStudentStatusSchema),
++  StudentController.updateStudentStatus,
++);
++
+ // studentRoutes.get(
+ //   "/my-assessments",
+ //   auth([UserRole.STUDENT]),
+diff --git a/src/modules/students/student.service.ts b/src/modules/students/student.service.ts
+index 17e2d4e..5c50f36 100644
+--- a/src/modules/students/student.service.ts
++++ b/src/modules/students/student.service.ts
+@@ -5,6 +5,7 @@ import {
+   UserStatus,
+ } from "../../../generated/prisma/client";
+ import AppError from "../../errors/AppError";
++import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
+ import { prisma } from "../../lib/prisma";
+ 
+ import { generateStudentId } from "../../utils/generateStudentId";
+@@ -12,7 +13,11 @@ import {
+   buildPaginationMeta,
+   calculatePagination,
+ } from "../../utils/paginationHelper";
+-import { IStudentProfile, IStudentQuery } from "./student.interface";
++import {
++  IStudentProfile,
++  IStudentQuery,
++  IUpdateStudentStatus,
++} from "./student.interface";
+ import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
+ 
+ const studentSearchableFields: (keyof Prisma.StudentWhereInput)[] = [
+@@ -543,7 +548,40 @@ const myAssessments = async (studentId: string) => {
+   return assessments;
+ };
+ 
++/** Block an active student, or undo it. Archived and inactive ones stay as they are */
++const updateStudentStatus = async (
++  id: string,
++  { status }: IUpdateStudentStatus,
++  scope: DisciplineScope,
++) => {
++  const student = await prisma.student.findUnique({
++    where: { id },
++    select: { disciplineId: true },
++  });
++  if (!student) throw AppError.notFound("Student not found");
++  assertInScope(scope, student.disciplineId, "students");
++
++  const isBlocking = status === ProfileStatus.BLOCKED;
++  const { count } = await prisma.student.updateMany({
++    where: {
++      id,
++      status: isBlocking ? ProfileStatus.ACTIVE : ProfileStatus.BLOCKED,
++    },
++    data: { status },
++  });
++  if (count === 0) {
++    throw AppError.conflict(
++      isBlocking
++        ? "Only an active student can be blocked"
++        : "This student is not blocked",
++    );
++  }
++
++  return { id, status };
++};
++
+ export const StudentService = {
++  updateStudentStatus,
+   createStudent,
+   getAllStudent,
+   getStudentProfile,
+diff --git a/src/modules/students/student.validation.ts b/src/modules/students/student.validation.ts
+index 49463c5..9754d68 100644
+--- a/src/modules/students/student.validation.ts
++++ b/src/modules/students/student.validation.ts
+@@ -1,5 +1,5 @@
+ import { z } from "zod";
+-import { PreviousExamType } from "../../../generated/prisma/client";
++import { PreviousExamType, ProfileStatus } from "../../../generated/prisma/client";
+ 
+ const createStudentProfileValidationSchema = z.object({
+   admissionSession: z
+@@ -43,7 +43,14 @@ const createStudentProfileValidationSchema = z.object({
+     .default([]),
+ });
+ 
++const updateStudentStatusSchema = z.object({
++  status: z.enum([ProfileStatus.ACTIVE, ProfileStatus.BLOCKED], {
++    message: "Status must be ACTIVE or BLOCKED",
++  }),
++});
++
+ export const studentValidator = {
++  updateStudentStatusSchema,
+   createStudentProfileValidationSchema,
+ };
+ 
+diff --git a/src/modules/teachers/teacher.service.ts b/src/modules/teachers/teacher.service.ts
+index 6de2a11..bbd7b23 100644
+--- a/src/modules/teachers/teacher.service.ts
++++ b/src/modules/teachers/teacher.service.ts
+@@ -13,6 +13,7 @@ import { ITeacherStudentQuery } from "./teacher.interface";
+ 
+ import { calcAttendance } from "../result/result.service";
+ import { resolveSection } from "../../utils/assessmentSection";
++import { ON_COURSE_LIST } from "../../utils/termLifecycle";
+ import {
+   announceNotifications,
+   notifyAssessment,
+@@ -521,7 +522,7 @@ const getAssignedCourses = async (teacherId: string) => {
+           },
+           _count: {
+             select: {
+-              studentRegistrations: true,
++              studentRegistrations: { where: ON_COURSE_LIST },
+             },
+           },
+         },
+@@ -663,6 +664,7 @@ const getAssignCourseData = async (
+       },
+ 
+       studentRegistrations: {
++        where: ON_COURSE_LIST,
+         select: {
+           registration: {
+             select: {
+@@ -804,6 +806,7 @@ const getTeacherAssignedStudents = async (
+         },
+       },
+       studentRegistrations: {
++        where: ON_COURSE_LIST,
+         select: {
+           registration: {
+             select: {
+diff --git a/src/modules/terms/registration.effects.ts b/src/modules/terms/registration.effects.ts
+new file mode 100644
+index 0000000..1bc06fe
+--- /dev/null
++++ b/src/modules/terms/registration.effects.ts
+@@ -0,0 +1,115 @@
++import { ChatMemberStatus, Prisma } from "../../../generated/prisma/client";
++import { emitToUsers } from "../../socket/socket.emitter";
++
++// What a registration changes outside the registration itself. Everything runs in
++// the transaction of the registration and can safely run again: rows that already
++// exist are kept.
++
++type Tx = Prisma.TransactionClient;
++
++export interface IChatChange {
++  userId: string;
++  groupId: string;
++}
++
++const MISSED_CLASS_REMARK = "Class held before registration";
++
++/** Classes whose attendance was taken without the student count as absent */
++const recordMissedClasses = (tx: Tx, registrationIds: string[]) => {
++  const now = new Date();
++
++  return tx.$executeRaw`
++    INSERT INTO "student_attendances"
++      ("id", "classSessionId", "studentId", "status", "remarks", "source",
++       "markedAt", "createdAt", "updatedAt")
++    SELECT gen_random_uuid()::text, session."id", registration."studentId",
++      'ABSENT', ${MISSED_CLASS_REMARK}, 'SYSTEM', ${now}, ${now}, ${now}
++    FROM "student_term_registrations" registration
++    JOIN "student_term_registration_courses" course
++      ON course."registrationId" = registration."id"
++    JOIN "class_schedules" schedule
++      ON schedule."offeredCourseId" = course."offeredCourseId"
++    JOIN "class_sessions" session
++      ON session."classScheduleId" = schedule."id"
++    WHERE registration."id" = ANY(${registrationIds})
++      AND session."attendanceSubmittedAt" IS NOT NULL
++    ON CONFLICT ("classSessionId", "studentId") DO NOTHING`;
++};
++
++/** New members, and former ones whose registration counts again */
++const joinChatGroups = (tx: Tx, registrationIds: string[]) => {
++  const now = new Date();
++
++  return tx.$queryRaw<IChatChange[]>`
++    INSERT INTO "chat_group_members"
++      ("id", "chatGroupId", "userId", "role", "status", "joinedAt",
++       "createdAt", "updatedAt")
++    SELECT gen_random_uuid()::text, chat."id", student."userId",
++      'MEMBER', 'ACTIVE', ${now}, ${now}, ${now}
++    FROM "student_term_registrations" registration
++    JOIN "students" student ON student."id" = registration."studentId"
++    JOIN "student_term_registration_courses" course
++      ON course."registrationId" = registration."id"
++    JOIN "chat_groups" chat
++      ON chat."offeredCourseId" = course."offeredCourseId"
++    WHERE registration."id" = ANY(${registrationIds})
++    ON CONFLICT ("chatGroupId", "userId") DO UPDATE
++      SET "status" = 'ACTIVE', "removedAt" = NULL, "updatedAt" = EXCLUDED."updatedAt"
++      WHERE "chat_group_members"."status" <> 'ACTIVE'
++    RETURNING "userId", "chatGroupId" AS "groupId"`;
++};
++
++/** Registered or approved */
++export const enterCourses = async (tx: Tx, registrationIds: string[]) => {
++  if (!registrationIds.length) return [];
++
++  await recordMissedClasses(tx, registrationIds);
++  return joinChatGroups(tx, registrationIds);
++};
++
++/** Rejected or cancelled. Messages and attendance records are kept */
++export const leaveCourses = async (
++  tx: Tx,
++  registrationIds: string[],
++): Promise<IChatChange[]> => {
++  const registrations = await tx.studentTermRegistration.findMany({
++    where: { id: { in: registrationIds } },
++    select: {
++      student: { select: { userId: true } },
++      courses: { select: { offeredCourseId: true } },
++    },
++  });
++  if (!registrations.length) return [];
++
++  const left = await tx.chatGroupMember.updateManyAndReturn({
++    where: {
++      status: ChatMemberStatus.ACTIVE,
++      OR: registrations.map(({ student, courses }) => ({
++        userId: student.userId,
++        chatGroup: {
++          offeredCourseId: { in: courses.map((c) => c.offeredCourseId) },
++        },
++      })),
++    },
++    data: { status: ChatMemberStatus.DEACTIVE, removedAt: new Date() },
++    select: { userId: true, chatGroupId: true },
++  });
++  return left.map(({ userId, chatGroupId }) => ({
++    userId,
++    groupId: chatGroupId,
++  }));
++};
++
++/** Refreshes the chat list of open browsers. Only after the commit. */
++export const announceChatChanges = async (changes: IChatChange[]) => {
++  const byGroup = new Map<string, string[]>();
++  for (const { userId, groupId } of changes) {
++    byGroup.set(groupId, [...(byGroup.get(groupId) ?? []), userId]);
++  }
++
++  await Promise.all(
++    [...byGroup].map(([groupId, userIds]) =>
++      emitToUsers(userIds, "chat:unread", { groupId }),
++    ),
++  );
++};
+diff --git a/src/modules/terms/term.service.ts b/src/modules/terms/term.service.ts
+index 867d7f7..d96e335 100644
+--- a/src/modules/terms/term.service.ts
++++ b/src/modules/terms/term.service.ts
+@@ -19,9 +19,11 @@ import {
+ import { IGetTermsQuery } from "./term.validation";
+ import { calculatePagination } from "../../utils/paginationHelper";
+ import {
++  ACTIVE_REGISTRATION_STATUSES,
+   ACTIVE_TERM_STATUSES,
+   assertRegistrationWindow,
+   assertTermAllows,
++  lockCourseLists,
+   lockCurrentTerm,
+   lockEnrollments,
+   lockTerm,
+@@ -33,6 +35,12 @@ import {
+   notifyRegistrationDecided,
+   notifyRegistrationOpened,
+ } from "../notification/notification.events";
++import {
++  announceChatChanges,
++  enterCourses,
++  IChatChange,
++  leaveCourses,
++} from "./registration.effects";
+ 
+ /** Opening registration notifies every student */
+ const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
+@@ -317,6 +325,11 @@ const termRegistration = async (
+   });
+ 
+   if (!student) throw AppError.notFound("Student not found");
++  if (student.status === "BLOCKED") {
++    throw AppError.forbidden(
++      "You are blocked from registering. Contact your discipline office",
++    );
++  }
+   if (student.status !== "ACTIVE") {
+     throw AppError.badRequest("This student is not active");
+   }
+@@ -373,11 +386,13 @@ const termRegistration = async (
+   // ---------- Writes (atomic) ----------
+ 
+   try {
+-    return await prisma.$transaction(async (tx) => {
++    let joinedChats: IChatChange[] = [];
++    const created = await prisma.$transaction(async (tx) => {
+       // Registration may have closed since the checks above
+       const lockedTerm = await lockTerm(tx, academicTermId, "SHARE");
+       assertTermAllows(lockedTerm, "REGISTER");
+       assertRegistrationWindow(lockedTerm);
++      await lockCourseLists(tx, offeredCourseIds, "SHARE");
+ 
+       // Safe if the enrollment already exists
+       await tx.studentTermEnrollment.upsert({
+@@ -388,7 +403,7 @@ const termRegistration = async (
+         update: {},
+       });
+ 
+-      return tx.studentTermRegistration.create({
++      const registration = await tx.studentTermRegistration.create({
+         data: {
+           studentId: student.id,
+           academicTermId,
+@@ -419,7 +434,13 @@ const termRegistration = async (
+           },
+         },
+       });
++
++      joinedChats = await enterCourses(tx, [registration.id]);
++      return registration;
+     });
++
++    await announceChatChanges(joinedChats);
++    return created;
+   } catch (error) {
+     if (
+       error instanceof Prisma.PrismaClientKnownRequestError &&
+@@ -740,6 +761,7 @@ const updateTermRegistrationStatus = async (
+   }
+ 
+   const notified: string[] = [];
++  let chatChanges: IChatChange[] = [];
+   const result = await prisma.$transaction(
+     async (tx) => {
+       const found = await tx.studentTermRegistration.findMany({
+@@ -749,6 +771,7 @@ const updateTermRegistrationStatus = async (
+           studentId: true,
+           academicTermId: true,
+           student: { select: { disciplineId: true } },
++          courses: { select: { offeredCourseId: true } },
+         },
+       });
+       if (found.length === 0) {
+@@ -781,6 +804,15 @@ const updateTermRegistrationStatus = async (
+         enrollmentIds.push(...enrollments.map((e) => e.id));
+       }
+       await lockEnrollments(tx, enrollmentIds);
++      await lockCourseLists(
++        tx,
++        [
++          ...new Set(
++            found.flatMap((r) => r.courses.map((c) => c.offeredCourseId)),
++          ),
++        ],
++        "SHARE",
++      );
+ 
+       const reviewed = await tx.studentTermEnrollment.count({
+         where: {
+@@ -823,6 +855,14 @@ const updateTermRegistrationStatus = async (
+         },
+       });
+ 
++      const updateCourses = ACTIVE_REGISTRATION_STATUSES.includes(status)
++        ? enterCourses
++        : leaveCourses;
++      chatChanges = await updateCourses(
++        tx,
++        changing.map((r) => r.id),
++      );
++
+       // Only those that really changed: approving twice is no news
+       const changedIds = new Set(changing.map((r) => r.id));
+       for (const term of terms) {
+@@ -845,6 +885,7 @@ const updateTermRegistrationStatus = async (
+   );
+ 
+   announceNotifications(notified);
++  await announceChatChanges(chatChanges);
+   return result;
+ };
+ 
+diff --git a/src/utils/termLifecycle.ts b/src/utils/termLifecycle.ts
+index bcf0bbc..09980b7 100644
+--- a/src/utils/termLifecycle.ts
++++ b/src/utils/termLifecycle.ts
+@@ -15,6 +15,11 @@ export const ACTIVE_REGISTRATION_STATUSES: TermRegistrationStatus[] = [
+   TermRegistrationStatus.APPROVED,
+ ];
+ 
++/** Rows of StudentTermRegistrationCourse that put a student on the course list */
++export const ON_COURSE_LIST = {
++  registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } },
++} satisfies Prisma.StudentTermRegistrationCourseWhereInput;
++
+ /** Statuses in which a term can be the current one */
+ export const ACTIVE_TERM_STATUSES: TermStatus[] = [
+   TermStatus.REGISTRATION_OPEN,
+@@ -48,7 +53,7 @@ const TERM_ACTIONS = {
+   },
+   SCHEDULE_CLASS: {
+     label: "Changing class schedules",
+-    allowed: ["IN_PROGRESS"],
++    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"],
+   },
+   SCHEDULE_EXAM: {
+     label: "Changing the exam routine",
+@@ -160,6 +165,26 @@ export const lockOfferedCourseTerm = async (
+   return term;
+ };
+ 
++/**
++ * Keeps the student list of courses still for the rest of the transaction.
++ * SHARE: changing registrations (many students at once are fine).
++ * UPDATE: work that copies the whole list, i.e. taking attendance and creating
++ * the chat group. Without it, a student who registers at the same moment would
++ * be in neither. Always locked in id order, so two bulk changes cannot deadlock.
++ */
++export const lockCourseLists = async (
++  tx: Tx,
++  offeredCourseIds: string[],
++  mode: "SHARE" | "UPDATE",
++) => {
++  if (!offeredCourseIds.length) return;
++  await runLock(
++    mode === "UPDATE"
++      ? tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR NO KEY UPDATE`
++      : tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR SHARE`,
++  );
++};
++
+ /**
+  * Serializes everything that writes one student's term results (marks, finalize,
+  * review). Always locked in id order, so two bulk writes cannot deadlock.

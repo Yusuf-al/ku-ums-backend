@@ -15,6 +15,11 @@ export const ACTIVE_REGISTRATION_STATUSES: TermRegistrationStatus[] = [
   TermRegistrationStatus.APPROVED,
 ];
 
+/** Rows of StudentTermRegistrationCourse that put a student on the course list */
+export const ON_COURSE_LIST = {
+  registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } },
+} satisfies Prisma.StudentTermRegistrationCourseWhereInput;
+
 /** Statuses in which a term can be the current one */
 export const ACTIVE_TERM_STATUSES: TermStatus[] = [
   TermStatus.REGISTRATION_OPEN,
@@ -48,7 +53,7 @@ const TERM_ACTIONS = {
   },
   SCHEDULE_CLASS: {
     label: "Changing class schedules",
-    allowed: ["IN_PROGRESS"],
+    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"],
   },
   SCHEDULE_EXAM: {
     label: "Changing the exam routine",
@@ -158,6 +163,26 @@ export const lockOfferedCourseTerm = async (
   const term = await lockTerm(tx, offered.termId, "SHARE");
   assertTermAllows(term, action);
   return term;
+};
+
+/**
+ * Keeps the student list of courses still for the rest of the transaction.
+ * SHARE: changing registrations (many students at once are fine).
+ * UPDATE: work that copies the whole list, i.e. taking attendance and creating
+ * the chat group. Without it, a student who registers at the same moment would
+ * be in neither. Always locked in id order, so two bulk changes cannot deadlock.
+ */
+export const lockCourseLists = async (
+  tx: Tx,
+  offeredCourseIds: string[],
+  mode: "SHARE" | "UPDATE",
+) => {
+  if (!offeredCourseIds.length) return;
+  await runLock(
+    mode === "UPDATE"
+      ? tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR NO KEY UPDATE`
+      : tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR SHARE`,
+  );
 };
 
 /**

@@ -5,6 +5,7 @@ import {
   UserStatus,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
+import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 
 import { generateStudentId } from "../../utils/generateStudentId";
@@ -12,7 +13,11 @@ import {
   buildPaginationMeta,
   calculatePagination,
 } from "../../utils/paginationHelper";
-import { IStudentProfile, IStudentQuery } from "./student.interface";
+import {
+  IStudentProfile,
+  IStudentQuery,
+  IUpdateStudentStatus,
+} from "./student.interface";
 import { sendCredentialsEmail } from "../../utils/sendCredentialsEmail";
 
 const studentSearchableFields: (keyof Prisma.StudentWhereInput)[] = [
@@ -543,7 +548,40 @@ const myAssessments = async (studentId: string) => {
   return assessments;
 };
 
+/** Block an active student, or undo it. Archived and inactive ones stay as they are */
+const updateStudentStatus = async (
+  id: string,
+  { status }: IUpdateStudentStatus,
+  scope: DisciplineScope,
+) => {
+  const student = await prisma.student.findUnique({
+    where: { id },
+    select: { disciplineId: true },
+  });
+  if (!student) throw AppError.notFound("Student not found");
+  assertInScope(scope, student.disciplineId, "students");
+
+  const isBlocking = status === ProfileStatus.BLOCKED;
+  const { count } = await prisma.student.updateMany({
+    where: {
+      id,
+      status: isBlocking ? ProfileStatus.ACTIVE : ProfileStatus.BLOCKED,
+    },
+    data: { status },
+  });
+  if (count === 0) {
+    throw AppError.conflict(
+      isBlocking
+        ? "Only an active student can be blocked"
+        : "This student is not blocked",
+    );
+  }
+
+  return { id, status };
+};
+
 export const StudentService = {
+  updateStudentStatus,
   createStudent,
   getAllStudent,
   getStudentProfile,

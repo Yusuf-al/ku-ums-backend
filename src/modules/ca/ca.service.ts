@@ -10,7 +10,7 @@ import {
   resolveSection,
   RESULT_PAGE_TYPE_MESSAGE,
 } from "../../utils/assessmentSection";
-import { lockEnrollments } from "../../utils/termLifecycle";
+import { lockEnrollments, ON_COURSE_LIST } from "../../utils/termLifecycle";
 import {
   announceNotifications,
   notifyAssessment,
@@ -30,7 +30,7 @@ const getAssessmentData = async (assessmentId: string) => {
 
           course: { select: { title: true, courseCode: true, credit: true } },
           studentRegistrations: {
-            // where: { registration: { status: "APPROVED" } }, // adjust to your status enum
+            where: ON_COURSE_LIST,
             select: {
               registration: {
                 select: {
@@ -257,8 +257,12 @@ const inputCourseAseesmentMarks = async (
     where: { id: assessment.offeredCourseId },
     select: {
       studentRegistrations: {
-        // where: { registration: { status: "APPROVED" } },
-        where: { registration: { studentId: { in: studentIds } } },
+        where: {
+          registration: {
+            ...ON_COURSE_LIST.registration,
+            studentId: { in: studentIds },
+          },
+        },
         select: { registration: { select: { studentId: true } } },
       },
     },

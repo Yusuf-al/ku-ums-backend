@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PreviousExamType } from "../../../generated/prisma/client";
+import { PreviousExamType, ProfileStatus } from "../../../generated/prisma/client";
 
 const createStudentProfileValidationSchema = z.object({
   admissionSession: z
@@ -43,7 +43,14 @@ const createStudentProfileValidationSchema = z.object({
     .default([]),
 });
 
+const updateStudentStatusSchema = z.object({
+  status: z.enum([ProfileStatus.ACTIVE, ProfileStatus.BLOCKED], {
+    message: "Status must be ACTIVE or BLOCKED",
+  }),
+});
+
 export const studentValidator = {
+  updateStudentStatusSchema,
   createStudentProfileValidationSchema,
 };
 

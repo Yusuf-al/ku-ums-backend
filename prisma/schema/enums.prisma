@@ -16,6 +16,7 @@ enum ProfileStatus {
   ACTIVE
   INACTIVE
   ARCHIVED
+  BLOCKED // by the discipline staff: absent in every class, no new registration
 }
 
 enum EmploymentStatus {
