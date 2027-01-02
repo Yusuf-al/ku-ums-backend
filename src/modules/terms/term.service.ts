@@ -413,6 +413,7 @@ const termRegistration = async (
           studentId: student.id,
           academicTermId,
           status: TermRegistrationStatus.PENDING,
+          registeredAt: new Date(),
           remarks,
           academicRegTerm,
           academicYear,
@@ -480,8 +481,16 @@ const getStudentRegisteredCourse = async (studentId: string) => {
   const registeredTerm = await prisma.studentTermRegistration.findFirst({
     where: { studentId: student.id },
     orderBy: { createdAt: "desc" },
-    select: { id: true },
+    select: { id: true, status: true },
   });
+
+  // Rejected or cancelled: the student is not in these courses
+  if (
+    registeredTerm &&
+    !ACTIVE_REGISTRATION_STATUSES.includes(registeredTerm.status)
+  ) {
+    return [];
+  }
 
   // Between two terms nobody is registered
   if (!registeredTerm) return [];
@@ -595,6 +604,15 @@ const StudentRegistrationStatusUpdate = async (
 
 // const searchableFields = ["name", "studentId"];
 
+/** Earlier registrations were saved without registeredAt */
+const withRegisteredAt = <T extends { registeredAt: Date | null; createdAt: Date }>({
+  createdAt,
+  ...registration
+}: T) => ({
+  ...registration,
+  registeredAt: registration.registeredAt ?? createdAt,
+});
+
 const getAllTermRegistrations = async (
   query: ITermRegistrationQuery,
   scope: DisciplineScope,
@@ -659,17 +677,18 @@ const getAllTermRegistrations = async (
   const whereConditions: Prisma.StudentTermRegistrationWhereInput =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  const [data, total] = await Promise.all([
+  const [rows, total] = await Promise.all([
     prisma.studentTermRegistration.findMany({
       where: whereConditions,
       skip,
       take: limit,
-      orderBy: { [sortBy || "registeredAt"]: sortOrder || "desc" },
+      orderBy: { [sortBy || "createdAt"]: sortOrder || "desc" },
       select: {
         id: true,
         academicRegTerm: true,
         academicYear: true,
         registeredAt: true,
+        createdAt: true,
         status: true,
         courses: {
           select: {
@@ -700,6 +719,8 @@ const getAllTermRegistrations = async (
     prisma.studentTermRegistration.count({ where: whereConditions }),
   ]);
 
+  const data = rows.map(withRegisteredAt);
+
   const payments = await paymentService.getPaymentsOfRegistrations(
     data.map(({ id }) => id),
   );
@@ -729,6 +750,7 @@ const getSingleTermRegistration = async (id: string) => {
       academicRegTerm: true,
       academicYear: true,
       registeredAt: true,
+      createdAt: true,
       status: true,
       courses: {
         select: {
@@ -759,7 +781,7 @@ const getSingleTermRegistration = async (id: string) => {
     throw AppError.notFound("Term registration not found");
   }
 
-  return result;
+  return withRegisteredAt(result);
 };
 
 const updateTermRegistrationStatus = async (

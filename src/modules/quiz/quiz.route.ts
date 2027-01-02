@@ -1,11 +1,6 @@
 import { Router } from "express";
 
-import {
-  createQuizSchema,
-  updateQuizSchema,
-  createQuizParamsSchema,
-  quizIdSchema,
-} from "./quiz.validation";
+import { createQuizSchema, updateQuizSchema } from "./quiz.validation";
 
 import { auth } from "../../middleware/auth";
 import { UserRole } from "../../../generated/prisma/client";
@@ -17,6 +12,7 @@ const quizRoute = Router();
 quizRoute.post(
   "/:offeredCourseId/assessments/:assessmentId",
   auth([UserRole.TEACHER]),
+  validateRequest(createQuizSchema),
   quizController.createQuiz,
 );
 
@@ -31,7 +27,14 @@ quizRoute.post(
 quizRoute.patch(
   "/:quizId",
   auth([UserRole.TEACHER]),
+  validateRequest(updateQuizSchema),
   quizController.updateQuiz,
+);
+
+quizRoute.patch(
+  "/:quizId/questions/:questionId",
+  auth([UserRole.TEACHER]),
+  quizController.updateQuizQuestion,
 );
 
 quizRoute.post(

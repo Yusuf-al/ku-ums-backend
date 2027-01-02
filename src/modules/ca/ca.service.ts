@@ -1,6 +1,7 @@
 import {
   AssessmentType,
   AssignmentStatus,
+  UserRole,
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
@@ -11,6 +12,7 @@ import {
   RESULT_PAGE_TYPE_MESSAGE,
 } from "../../utils/assessmentSection";
 import { lockEnrollments, ON_COURSE_LIST } from "../../utils/termLifecycle";
+import { assertInScope, scopeOf } from "../../utils/disciplineScope";
 import { markUnfinishedAttempts } from "../attemptQuiz/unfinishedAttempts.service";
 import {
   announceNotifications,
@@ -18,6 +20,34 @@ import {
   removeAssessmentNotifications,
 } from "../notification/notification.events";
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
+
+/** Teachers of the course, staff of its discipline, and the super admin */
+const assertCanReadMarks = async (
+  assessmentId: string,
+  user: { role: UserRole; tid?: string; disciplineId?: string },
+) => {
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    select: {
+      offeredCourse: {
+        select: {
+          disciplineId: true,
+          instructors: { select: { teacherId: true } },
+        },
+      },
+    },
+  });
+  if (!assessment) throw AppError.notFound("Course assessment is not found");
+
+  const { disciplineId, instructors } = assessment.offeredCourse;
+  if (user.role === UserRole.TEACHER) {
+    if (!instructors.some((item) => item.teacherId === user.tid)) {
+      throw AppError.forbidden("You are not assigned to this offered course");
+    }
+    return;
+  }
+  assertInScope(scopeOf(user), disciplineId, "assessments");
+};
 
 const getAssessmentData = async (assessmentId: string) => {
   await markUnfinishedAttempts({ quiz: { assessmentId } });
@@ -443,6 +473,17 @@ const deleteAssessment = async (assessmentId: string, userId: string) => {
   await assertNotFinalized(assessment.offeredCourseId);
 
   await prisma.$transaction(async (tx) => {
+    // The quiz goes with it, but never the answers of students
+    const attempts = await tx.quizAttempt.count({
+      where: { quiz: { assessmentId } },
+    });
+    if (attempts) {
+      throw AppError.conflict(
+        "Students have already taken this quiz, so the assessment cannot be deleted",
+      );
+    }
+    await tx.quiz.deleteMany({ where: { assessmentId } });
+
     // Remove marks belonging to this assessment first.
     await tx.courseAssessmentMark.deleteMany({
       where: {
@@ -466,6 +507,7 @@ const deleteAssessment = async (assessmentId: string, userId: string) => {
 };
 
 export const CAServices = {
+  assertCanReadMarks,
   getAssessmentData,
   updateAssessmentData,
   inputCourseAseesmentMarks,

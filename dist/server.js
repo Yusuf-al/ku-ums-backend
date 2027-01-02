@@ -925,12 +925,12 @@ ${log32.fields?.reason}`;
       y2.e = getBase10Exponent2(xd, e);
       return external2 ? finalise2(y2, pr, rm) : y2;
     };
-    P3.precision = P3.sd = function(z23) {
+    P3.precision = P3.sd = function(z24) {
       var k2, x2 = this;
-      if (z23 !== void 0 && z23 !== !!z23 && z23 !== 1 && z23 !== 0) throw Error(invalidArgument2 + z23);
+      if (z24 !== void 0 && z24 !== !!z24 && z24 !== 1 && z24 !== 0) throw Error(invalidArgument2 + z24);
       if (x2.d) {
         k2 = getPrecision2(x2.d);
-        if (z23 && x2.e + 1 > k2) k2 = x2.e + 1;
+        if (z24 && x2.e + 1 > k2) k2 = x2.e + 1;
       } else {
         k2 = NaN;
       }
@@ -3093,7 +3093,7 @@ var require_client = __commonJS({
     }
     var Ao = require_dist();
     var Jt = {};
-    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z23, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
+    Ne(Jt, { $: () => Ii, bgBlack: () => wu, bgBlue: () => Pu, bgCyan: () => Su, bgGreen: () => xu, bgMagenta: () => Tu, bgRed: () => bu, bgWhite: () => vu, bgYellow: () => Eu, black: () => fu, blue: () => xe, bold: () => z24, cyan: () => se2, dim: () => ot, gray: () => ut, green: () => at, grey: () => hu, hidden: () => du, inverse: () => pu, italic: () => cu, magenta: () => gu, red: () => be2, reset: () => uu, strikethrough: () => mu, underline: () => st, white: () => yu, yellow: () => lt });
     var Yr;
     var Ai;
     var Ci;
@@ -3108,7 +3108,7 @@ var require_client = __commonJS({
       };
     }
     var uu = v2(0, 0);
-    var z23 = v2(1, 22);
+    var z24 = v2(1, 22);
     var ot = v2(2, 22);
     var cu = v2(3, 23);
     var st = v2(4, 24);
@@ -3159,7 +3159,7 @@ var require_client = __commonJS({
         let { enabled: i2, namespace: o2, color: s2, log: a3 } = t;
         if (n.length !== 0 && ct.push([o2, ...n]), ct.length > Au && ct.shift(), pt.enabled(o2) || i2) {
           let l3 = n.map((c) => typeof c == "string" ? c : ku(c)), u2 = `+${Date.now() - Ni}ms`;
-          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z23(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
+          Ni = Date.now(), globalThis.DEBUG_COLORS ? a3(Jt[s2](z24(o2)), ...l3, Jt[s2](u2)) : a3(o2, ...l3, u2);
         }
       };
       return new Proxy(r2, { get: (n, i2) => t[i2], set: (n, i2, o2) => t[i2] = o2 });
@@ -3275,7 +3275,7 @@ var require_client = __commonJS({
     var _e2 = ((A2) => (A2.findUnique = "findUnique", A2.findUniqueOrThrow = "findUniqueOrThrow", A2.findFirst = "findFirst", A2.findFirstOrThrow = "findFirstOrThrow", A2.findMany = "findMany", A2.create = "create", A2.createMany = "createMany", A2.createManyAndReturn = "createManyAndReturn", A2.update = "update", A2.updateMany = "updateMany", A2.updateManyAndReturn = "updateManyAndReturn", A2.upsert = "upsert", A2.delete = "delete", A2.deleteMany = "deleteMany", A2.groupBy = "groupBy", A2.count = "count", A2.aggregate = "aggregate", A2.findRaw = "findRaw", A2.aggregateRaw = "aggregateRaw", A2))(_e2 || {});
     var Yi = B2(Bi());
     var Zi = B2(__require("fs"));
-    var Gi = { keyword: se2, entity: se2, value: (e) => z23(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z23(xe(e)), string: (e) => z23(at(e)), boolean: lt, number: se2, comment: ut };
+    var Gi = { keyword: se2, entity: se2, value: (e) => z24(xe(e)), punctuation: xe, directive: se2, function: se2, variable: (e) => z24(xe(e)), string: (e) => z24(at(e)), boolean: lt, number: se2, comment: ut };
     var $u = (e) => e;
     var Zt = {};
     var Lu = 0;
@@ -3465,7 +3465,7 @@ var require_client = __commonJS({
 `);
       }
     };
-    var ju = { red: be2, gray: ut, dim: ot, bold: z23, underline: st, highlightSource: (e) => e.highlight() };
+    var ju = { red: be2, gray: ut, dim: ot, bold: z24, underline: st, highlightSource: (e) => e.highlight() };
     var Uu = { red: (e) => e, gray: (e) => e, dim: (e) => e, bold: (e) => e, underline: (e) => e, highlightSource: (e) => e };
     function Bu({ message: e, originalMethod: t, isPanic: r2, callArguments: n }) {
       return { functionName: `prisma.${t}()`, message: e, isPanic: r2 ?? false, callArguments: n };
@@ -3650,7 +3650,7 @@ var require_client = __commonJS({
     };
     var rr = (e) => e;
     var nr = { bold: rr, red: rr, green: rr, dim: rr, enabled: false };
-    var so = { bold: z23, red: be2, green: at, dim: ot, enabled: true };
+    var so = { bold: z24, red: be2, green: at, dim: ot, enabled: true };
     var Le = { write(e) {
       e.writeLine(",");
     } };
@@ -25027,7 +25027,11 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 var connectionString = `${config_default.db_url}`;
 var adapter = new PrismaPg({ connectionString });
-var prisma = new PrismaClient({ adapter });
+var prisma = new PrismaClient({
+  adapter,
+  // Prisma's own limit of 5 seconds is too short when the database is far from the server
+  transactionOptions: { maxWait: 1e4, timeout: 3e4 }
+});
 
 // src/utils/jwt.ts
 import jwt from "jsonwebtoken";
@@ -27346,12 +27350,12 @@ P2.plus = P2.add = function(y2) {
   y2.e = getBase10Exponent(xd, e);
   return external ? finalise(y2, pr, rm) : y2;
 };
-P2.precision = P2.sd = function(z23) {
+P2.precision = P2.sd = function(z24) {
   var k2, x2 = this;
-  if (z23 !== void 0 && z23 !== !!z23 && z23 !== 1 && z23 !== 0) throw Error(invalidArgument + z23);
+  if (z24 !== void 0 && z24 !== !!z24 && z24 !== 1 && z24 !== 0) throw Error(invalidArgument + z24);
   if (x2.d) {
     k2 = getPrecision(x2.d);
-    if (z23 && x2.e + 1 > k2) k2 = x2.e + 1;
+    if (z24 && x2.e + 1 > k2) k2 = x2.e + 1;
   } else {
     k2 = NaN;
   }
@@ -29919,6 +29923,187 @@ var assertInScope = (scope, disciplineId, what) => {
   }
 };
 
+// src/utils/examSchedule.constant.ts
+var EXAM_TIME_ZONE = "Asia/Dhaka";
+var EXAM_UTC_OFFSET = "+06:00";
+var EXAM_WEEKEND_DAYS = [5, 6];
+var MAX_DISCIPLINES_PER_SESSION = 3;
+var EXAM_ROOM_TYPES = [
+  RoomType.CLASSROOM,
+  RoomType.SEMINAR_ROOM,
+  RoomType.AUDITORIUM
+];
+var UNUSABLE_ROOM_STATUSES = [
+  RoomStatus.UNDER_MAINTENANCE,
+  RoomStatus.UNAVAILABLE
+];
+var DEFAULT_EXAM_SHIFTS = [
+  { startTime: "10:00", endTime: "13:00" },
+  { startTime: "14:00", endTime: "17:00" }
+];
+var ENROLLED_REGISTRATION_STATUSES = [
+  TermRegistrationStatus.PENDING,
+  TermRegistrationStatus.APPROVED
+];
+var EXAMINABLE_COURSE_STATUSES = [
+  OfferedCourseStatus.OPEN,
+  OfferedCourseStatus.IN_PROGRESS,
+  OfferedCourseStatus.COMPLETED
+];
+var EXAM_TRANSACTION_OPTIONS = {
+  maxWait: 1e4,
+  timeout: 3e4
+};
+
+// src/utils/examSchedule.utils.ts
+var toDateColumn = (date) => /* @__PURE__ */ new Date(`${date}T00:00:00.000Z`);
+var toDateString = (date) => date.toISOString().slice(0, 10);
+var toInstant = (date, time) => /* @__PURE__ */ new Date(`${date}T${time}:00.000${EXAM_UTC_OFFSET}`);
+var clockFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: EXAM_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+});
+var toClock = (instant) => clockFormat.format(instant);
+var todayString = () => new Intl.DateTimeFormat("en-CA", { timeZone: EXAM_TIME_ZONE }).format(
+  /* @__PURE__ */ new Date()
+);
+var isOverlapping = (a3, b2) => a3.start < b2.end && b2.start < a3.end;
+
+// src/utils/termLifecycle.ts
+var ACTIVE_REGISTRATION_STATUSES = [
+  TermRegistrationStatus.PENDING,
+  TermRegistrationStatus.APPROVED
+];
+var ON_COURSE_LIST = {
+  registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } }
+};
+var ACTIVE_TERM_STATUSES = [
+  TermStatus.REGISTRATION_OPEN,
+  TermStatus.IN_PROGRESS
+];
+var TERM_TRANSITIONS = {
+  PLANNED: ["REGISTRATION_OPEN", "CANCELLED"],
+  REGISTRATION_OPEN: ["IN_PROGRESS", "CANCELLED"],
+  // back to REGISTRATION_OPEN = late registration
+  IN_PROGRESS: ["REGISTRATION_OPEN", "CANCELLED"],
+  COMPLETED: [],
+  CANCELLED: []
+};
+var TERM_ACTIONS = {
+  REGISTER: {
+    label: "Term registration",
+    allowed: ["REGISTRATION_OPEN"]
+  },
+  // Students can only register for courses that already exist, so offering has to
+  // be possible before the term is in progress
+  OFFER_COURSE: {
+    label: "Offering courses",
+    allowed: ["PLANNED", "REGISTRATION_OPEN", "IN_PROGRESS"]
+  },
+  APPROVE_REGISTRATION: {
+    label: "Updating registrations",
+    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
+  },
+  SCHEDULE_CLASS: {
+    label: "Changing class schedules",
+    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
+  },
+  SCHEDULE_EXAM: {
+    label: "Changing the exam routine",
+    allowed: ["IN_PROGRESS"]
+  },
+  // COMPLETED: terms that were completed before results had a review step
+  RESULTS: {
+    label: "Processing results",
+    allowed: ["IN_PROGRESS", "COMPLETED"]
+  }
+};
+var readable = (status) => status.toLowerCase().replaceAll("_", " ");
+var assertTermAllows = (term, action) => {
+  const { label, allowed } = TERM_ACTIONS[action];
+  if (!allowed.includes(term.status)) {
+    throw AppError_default.conflict(
+      `${label} is not possible while ${term.name} is ${readable(term.status)}. It must be ${allowed.map(readable).join(" or ")}`
+    );
+  }
+  if (ACTIVE_TERM_STATUSES.includes(term.status) && !term.isCurrent) {
+    throw AppError_default.conflict(
+      `${term.name} is not the current academic term. Make it current in Term Management first`
+    );
+  }
+};
+var assertRegistrationWindow = (term) => {
+  if (!term.registrationStart || !term.registrationEnd) {
+    throw AppError_default.badRequest("Registration dates are not set for this term");
+  }
+  const today = todayString();
+  const start = toDateString(term.registrationStart);
+  const end = toDateString(term.registrationEnd);
+  if (today < start) {
+    throw AppError_default.badRequest(
+      `Registration for ${term.name} starts on ${start}`
+    );
+  }
+  if (today > end) {
+    throw AppError_default.badRequest(`Registration for ${term.name} ended on ${end}`);
+  }
+};
+var runLock = async (query) => {
+  try {
+    await query;
+  } catch (error) {
+    if (/40001|40P01|could not serialize|deadlock/i.test(String(error))) {
+      throw AppError_default.conflict(
+        "This record was just changed by someone else. Please try again"
+      );
+    }
+    throw error;
+  }
+};
+var lockTerm = async (tx, termId, mode) => {
+  await runLock(
+    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR UPDATE` : tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR SHARE`
+  );
+  const term = await tx.academicTerm.findUnique({ where: { id: termId } });
+  if (!term) throw AppError_default.notFound("Academic term not found");
+  return term;
+};
+var lockOfferedCourseTerm = async (tx, offeredCourseId, action) => {
+  const offered = await tx.offeredCourse.findUnique({
+    where: { id: offeredCourseId },
+    select: { termId: true }
+  });
+  if (!offered) throw AppError_default.notFound("Offered course not found");
+  const term = await lockTerm(tx, offered.termId, "SHARE");
+  assertTermAllows(term, action);
+  return term;
+};
+var lockCourseLists = async (tx, offeredCourseIds, mode) => {
+  if (!offeredCourseIds.length) return;
+  await runLock(
+    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR NO KEY UPDATE` : tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR SHARE`
+  );
+};
+var lockEnrollments = async (tx, enrollmentIds) => {
+  if (!enrollmentIds.length) return;
+  await runLock(
+    tx.$queryRaw`SELECT "id" FROM "student_term_enrollments" WHERE "id" = ANY(${enrollmentIds}) ORDER BY "id" FOR UPDATE`
+  );
+};
+var lockCourseResult = async (tx, resultId) => runLock(
+  tx.$queryRaw`SELECT "id" FROM "student_course_results" WHERE "id" = ${resultId} FOR UPDATE`
+);
+var lockCurrentTerm = async (tx) => runLock(tx.$executeRaw`SELECT pg_advisory_xact_lock(726001)`);
+var OFFERED_NOW = {
+  term: { isCurrent: true, status: { in: ACTIVE_TERM_STATUSES } }
+};
+var clearOldOfferedFlags = (tx) => tx.course.updateMany({
+  where: { isOffered: true },
+  data: { isOffered: false }
+});
+
 // src/utils/generateUid.ts
 var lockUids = (tx) => tx.$executeRaw`SELECT pg_advisory_xact_lock(726002)`;
 var nextFreeUid = async (tx, prefix, serial, minDigits) => {
@@ -30423,7 +30608,8 @@ var myAssessments = async (studentId) => {
   }
   const registrations = await prisma.studentTermRegistration.findMany({
     where: {
-      studentId: student.id
+      studentId: student.id,
+      status: { in: ACTIVE_REGISTRATION_STATUSES }
     },
     select: {
       courses: {
@@ -30458,7 +30644,8 @@ var myAssessments = async (studentId) => {
         select: {
           id: true,
           startAt: true,
-          endAt: true
+          endAt: true,
+          status: true
         }
       },
       offeredCourse: {
@@ -30477,7 +30664,9 @@ var myAssessments = async (studentId) => {
       displayOrder: "asc"
     }
   });
-  return assessments;
+  return assessments.map(
+    (assessment) => assessment.quiz?.status === "DRAFT" ? { ...assessment, quiz: null } : assessment
+  );
 };
 var updateStudentStatus = async (id2, { status }, scope) => {
   const student = await prisma.student.findUnique({
@@ -30660,9 +30849,12 @@ var createCourseValidationSchema = z6.object({
   courseCode: z6.string().trim().min(1, "Course code is required").max(30, "Course code cannot exceed 30 characters"),
   title: z6.string().trim().min(1, "Course title is required").max(200, "Course title cannot exceed 200 characters"),
   description: z6.string().trim().nullable().optional(),
+  // "Lab" gets lab rooms and longer classes in the one-click schedule
+  type: z6.string().trim().max(50).nullable().optional(),
   disciplineId: z6.string("Invalid   discipline Id ").trim(),
   credit: z6.coerce.number().positive("Credit must be greater than 0").max(99.99, "Credit cannot exceed 99.99").refine(
-    (value) => Number.isInteger(value * 100),
+    // 1.1 * 100 is 110.00000000000001
+    (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6,
     "Credit can have at most 2 decimal places"
   ),
   status: z6.enum(CourseStatus).default(CourseStatus.ACTIVE)
@@ -30720,186 +30912,225 @@ var courseValidation = {
   updateOfferedCourseSchema
 };
 
-// src/utils/examSchedule.constant.ts
-var EXAM_TIME_ZONE = "Asia/Dhaka";
-var EXAM_UTC_OFFSET = "+06:00";
-var EXAM_WEEKEND_DAYS = [5, 6];
-var MAX_DISCIPLINES_PER_SESSION = 3;
-var EXAM_ROOM_TYPES = [
-  RoomType.CLASSROOM,
-  RoomType.SEMINAR_ROOM,
-  RoomType.AUDITORIUM
-];
-var UNUSABLE_ROOM_STATUSES = [
-  RoomStatus.UNDER_MAINTENANCE,
-  RoomStatus.UNAVAILABLE
-];
-var DEFAULT_EXAM_SHIFTS = [
-  { startTime: "10:00", endTime: "13:00" },
-  { startTime: "14:00", endTime: "17:00" }
-];
-var ENROLLED_REGISTRATION_STATUSES = [
-  TermRegistrationStatus.PENDING,
-  TermRegistrationStatus.APPROVED
-];
-var EXAMINABLE_COURSE_STATUSES = [
-  OfferedCourseStatus.OPEN,
-  OfferedCourseStatus.IN_PROGRESS,
-  OfferedCourseStatus.COMPLETED
-];
-var EXAM_TRANSACTION_OPTIONS = {
-  maxWait: 1e4,
-  timeout: 3e4
-};
-
-// src/utils/examSchedule.utils.ts
-var toDateColumn = (date) => /* @__PURE__ */ new Date(`${date}T00:00:00.000Z`);
-var toDateString = (date) => date.toISOString().slice(0, 10);
-var toInstant = (date, time) => /* @__PURE__ */ new Date(`${date}T${time}:00.000${EXAM_UTC_OFFSET}`);
-var clockFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: EXAM_TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23"
-});
-var toClock = (instant) => clockFormat.format(instant);
-var todayString = () => new Intl.DateTimeFormat("en-CA", { timeZone: EXAM_TIME_ZONE }).format(
-  /* @__PURE__ */ new Date()
-);
-var isOverlapping = (a3, b2) => a3.start < b2.end && b2.start < a3.end;
-
-// src/utils/termLifecycle.ts
-var ACTIVE_REGISTRATION_STATUSES = [
-  TermRegistrationStatus.PENDING,
-  TermRegistrationStatus.APPROVED
-];
-var ON_COURSE_LIST = {
-  registration: { status: { in: ACTIVE_REGISTRATION_STATUSES } }
-};
-var ACTIVE_TERM_STATUSES = [
-  TermStatus.REGISTRATION_OPEN,
-  TermStatus.IN_PROGRESS
-];
-var TERM_TRANSITIONS = {
-  PLANNED: ["REGISTRATION_OPEN", "CANCELLED"],
-  REGISTRATION_OPEN: ["IN_PROGRESS", "CANCELLED"],
-  // back to REGISTRATION_OPEN = late registration
-  IN_PROGRESS: ["REGISTRATION_OPEN", "CANCELLED"],
-  COMPLETED: [],
-  CANCELLED: []
-};
-var TERM_ACTIONS = {
-  REGISTER: {
-    label: "Term registration",
-    allowed: ["REGISTRATION_OPEN"]
-  },
-  // Students can only register for courses that already exist, so offering has to
-  // be possible before the term is in progress
-  OFFER_COURSE: {
-    label: "Offering courses",
-    allowed: ["PLANNED", "REGISTRATION_OPEN", "IN_PROGRESS"]
-  },
-  APPROVE_REGISTRATION: {
-    label: "Updating registrations",
-    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
-  },
-  SCHEDULE_CLASS: {
-    label: "Changing class schedules",
-    allowed: ["REGISTRATION_OPEN", "IN_PROGRESS"]
-  },
-  SCHEDULE_EXAM: {
-    label: "Changing the exam routine",
-    allowed: ["IN_PROGRESS"]
-  },
-  // COMPLETED: terms that were completed before results had a review step
-  RESULTS: {
-    label: "Processing results",
-    allowed: ["IN_PROGRESS", "COMPLETED"]
-  }
-};
-var readable = (status) => status.toLowerCase().replaceAll("_", " ");
-var assertTermAllows = (term, action) => {
-  const { label, allowed } = TERM_ACTIONS[action];
-  if (!allowed.includes(term.status)) {
-    throw AppError_default.conflict(
-      `${label} is not possible while ${term.name} is ${readable(term.status)}. It must be ${allowed.map(readable).join(" or ")}`
-    );
-  }
-  if (ACTIVE_TERM_STATUSES.includes(term.status) && !term.isCurrent) {
-    throw AppError_default.conflict(
-      `${term.name} is not the current academic term. Make it current in Term Management first`
-    );
-  }
-};
-var assertRegistrationWindow = (term) => {
-  if (!term.registrationStart || !term.registrationEnd) {
-    throw AppError_default.badRequest("Registration dates are not set for this term");
-  }
-  const today = todayString();
-  const start = toDateString(term.registrationStart);
-  const end = toDateString(term.registrationEnd);
-  if (today < start) {
+// src/utils/convertTime.ts
+var toMinutes = (time) => {
+  const match = time.trim().match(/^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i);
+  if (!match) {
     throw AppError_default.badRequest(
-      `Registration for ${term.name} starts on ${start}`
+      `Invalid time format: ${time}. Example: 12:00 PM`
     );
   }
-  if (today > end) {
-    throw AppError_default.badRequest(`Registration for ${term.name} ended on ${end}`);
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3].toUpperCase();
+  if (period === "AM") {
+    if (hours === 12) hours = 0;
+  } else {
+    if (hours !== 12) hours += 12;
+  }
+  return hours * 60 + minutes;
+};
+var toTimeText = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  const pad2 = (value) => String(value).padStart(2, "0");
+  return `${pad2(hours % 12 || 12)}:${pad2(minutes % 60)} ${hours < 12 ? "AM" : "PM"}`;
+};
+var validateScheduleTime = (startTime, endTime) => {
+  const start = toMinutes(startTime);
+  const end = toMinutes(endTime);
+  if (end <= start) {
+    throw AppError_default.badRequest("End time must be after start time");
+  }
+  return { start, end };
+};
+var isTimeOverlapping = (existingStart, existingEnd, newStart, newEnd) => {
+  const oldStart = toMinutes(existingStart);
+  const oldEnd = toMinutes(existingEnd);
+  return oldStart < newEnd && oldEnd > newStart;
+};
+
+// src/modules/classchedule/cs.conflicts.ts
+var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
+var dayName = (day2) => day2.charAt(0) + day2.slice(1).toLowerCase();
+var runScheduleTransaction = async (work) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await prisma.$transaction(work, TX_OPTIONS);
+    } catch (error) {
+      if (error instanceof AppError_default) throw error;
+      const isConnectionLost = /conn(ection)? (crashed|terminated|closed)|terminating connection|ECONNRESET|P1017/i.test(
+        `${error.code} ${String(error)}`
+      );
+      if (isConnectionLost && attempt === 1) continue;
+      if (isConnectionLost || error.code === "P2028") {
+        console.error("Class schedule transaction failed", error);
+        throw new AppError_default(
+          503,
+          "The database is responding slowly, so the class schedule was not saved. Please try again"
+        );
+      }
+      throw error;
+    }
   }
 };
-var runLock = async (query) => {
-  try {
-    await query;
-  } catch (error) {
-    if (/40001|40P01|could not serialize|deadlock/i.test(String(error))) {
+var lockKeys = (tx, keys) => tx.$executeRaw`
+  SELECT pg_advisory_xact_lock(k.key)
+  FROM (
+    SELECT DISTINCT hashtextextended(name, 0) AS key
+    FROM unnest(${keys}::text[]) AS name
+    ORDER BY key
+  ) AS k`;
+var reserveSlots = async (tx, termIds, slots, ignoreScheduleId) => {
+  for (const termId of [...new Set(termIds)].sort()) {
+    const term = await lockTerm(tx, termId, "SHARE");
+    assertTermAllows(term, "SCHEDULE_CLASS");
+  }
+  const keys = slots.flatMap(
+    ({ day: day2, classroomId, course }) => [classroomId, course.id, ...course.instructorIds].map(
+      (id2) => `class-schedule:${day2}:${id2}`
+    )
+  );
+  await lockKeys(tx, keys);
+  const existing = await tx.classSchedule.findMany({
+    where: {
+      isActive: true,
+      day: { in: slots.map((slot) => slot.day) },
+      ...ignoreScheduleId && { id: { not: ignoreScheduleId } },
+      OR: [
+        { classroomId: { in: slots.map((slot) => slot.classroomId) } },
+        { offeredCourseId: { in: slots.map((slot) => slot.course.id) } },
+        {
+          offeredCourse: {
+            instructorIds: {
+              hasSome: slots.flatMap((slot) => slot.course.instructorIds)
+            }
+          }
+        }
+      ]
+    },
+    select: {
+      offeredCourseId: true,
+      classroomId: true,
+      day: true,
+      startTime: true,
+      endTime: true,
+      offeredCourse: {
+        select: {
+          instructorIds: true,
+          course: { select: { courseCode: true } }
+        }
+      }
+    }
+  });
+  for (const slot of slots) {
+    const { course } = slot;
+    const { courseCode } = course.course;
+    const sameDay = existing.filter((item) => item.day === slot.day);
+    const overlapping = sameDay.filter(
+      (item) => isTimeOverlapping(item.startTime, item.endTime, slot.start, slot.end)
+    );
+    const when = (item) => `${dayName(slot.day)} from ${item.startTime} to ${item.endTime}`;
+    const roomClass = overlapping.find(
+      (item) => item.classroomId === slot.classroomId
+    );
+    if (roomClass) {
       throw AppError_default.conflict(
-        "This record was just changed by someone else. Please try again"
+        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time for ${courseCode}`
       );
     }
-    throw error;
+    const courseClass = sameDay.find(
+      (item) => item.offeredCourseId === course.id
+    );
+    if (courseClass) {
+      throw AppError_default.conflict(
+        `${courseCode} already has a class on ${when(courseClass)}. Choose another day`
+      );
+    }
+    const teacherClass = overlapping.find(
+      (item) => item.offeredCourse.instructorIds.some(
+        (id2) => course.instructorIds.includes(id2)
+      )
+    );
+    if (teacherClass) {
+      throw AppError_default.conflict(
+        `The teacher of ${courseCode} already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`
+      );
+    }
+    existing.push({
+      offeredCourseId: course.id,
+      classroomId: slot.classroomId,
+      day: slot.day,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      offeredCourse: course
+    });
   }
 };
-var lockTerm = async (tx, termId, mode) => {
-  await runLock(
-    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR UPDATE` : tx.$queryRaw`SELECT "id" FROM "academic_terms" WHERE "id" = ${termId} FOR SHARE`
+var assertTeachersFree = async (tx, offeredCourseId, teacherIds) => {
+  await lockKeys(
+    tx,
+    Object.values(WeekDay).flatMap(
+      (day2) => [offeredCourseId, ...teacherIds].map(
+        (id2) => `class-schedule:${day2}:${id2}`
+      )
+    )
   );
-  const term = await tx.academicTerm.findUnique({ where: { id: termId } });
-  if (!term) throw AppError_default.notFound("Academic term not found");
-  return term;
-};
-var lockOfferedCourseTerm = async (tx, offeredCourseId, action) => {
-  const offered = await tx.offeredCourse.findUnique({
-    where: { id: offeredCourseId },
-    select: { termId: true }
+  const assigned = await tx.offeredCourseInstructor.findMany({
+    where: { offeredCourseId },
+    select: { teacherId: true }
   });
-  if (!offered) throw AppError_default.notFound("Offered course not found");
-  const term = await lockTerm(tx, offered.termId, "SHARE");
-  assertTermAllows(term, action);
-  return term;
+  const assignedIds = new Set(assigned.map((row) => row.teacherId));
+  const added = teacherIds.filter((id2) => !assignedIds.has(id2));
+  if (!added.length) return;
+  const classes = await tx.classSchedule.findMany({
+    where: { offeredCourseId, isActive: true },
+    select: { day: true, startTime: true, endTime: true }
+  });
+  if (!classes.length) return;
+  const otherClasses = await tx.classSchedule.findMany({
+    where: {
+      isActive: true,
+      offeredCourseId: { not: offeredCourseId },
+      day: { in: classes.map((item) => item.day) },
+      offeredCourse: {
+        instructors: { some: { teacherId: { in: added } } }
+      }
+    },
+    select: {
+      day: true,
+      startTime: true,
+      endTime: true,
+      offeredCourse: {
+        select: {
+          instructors: { select: { teacherId: true } },
+          course: { select: { courseCode: true } }
+        }
+      }
+    }
+  });
+  for (const item of classes) {
+    const clash = otherClasses.find(
+      (other) => other.day === item.day && isTimeOverlapping(
+        other.startTime,
+        other.endTime,
+        toMinutes(item.startTime),
+        toMinutes(item.endTime)
+      )
+    );
+    if (!clash) continue;
+    const teacher = await tx.teacher.findFirst({
+      where: {
+        id: {
+          in: clash.offeredCourse.instructors.map((row) => row.teacherId).filter((id2) => added.includes(id2))
+        }
+      },
+      select: { user: { select: { name: true } } }
+    });
+    throw AppError_default.conflict(
+      `${teacher?.user.name ?? "This teacher"} already teaches ${clash.offeredCourse.course.courseCode} on ${dayName(clash.day)} from ${clash.startTime} to ${clash.endTime}, at the same time as a class of this course`
+    );
+  }
 };
-var lockCourseLists = async (tx, offeredCourseIds, mode) => {
-  if (!offeredCourseIds.length) return;
-  await runLock(
-    mode === "UPDATE" ? tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR NO KEY UPDATE` : tx.$queryRaw`SELECT "id" FROM "offered_courses" WHERE "id" = ANY(${offeredCourseIds}) ORDER BY "id" FOR SHARE`
-  );
-};
-var lockEnrollments = async (tx, enrollmentIds) => {
-  if (!enrollmentIds.length) return;
-  await runLock(
-    tx.$queryRaw`SELECT "id" FROM "student_term_enrollments" WHERE "id" = ANY(${enrollmentIds}) ORDER BY "id" FOR UPDATE`
-  );
-};
-var lockCourseResult = async (tx, resultId) => runLock(
-  tx.$queryRaw`SELECT "id" FROM "student_course_results" WHERE "id" = ${resultId} FOR UPDATE`
-);
-var lockCurrentTerm = async (tx) => runLock(tx.$executeRaw`SELECT pg_advisory_xact_lock(726001)`);
-var OFFERED_NOW = {
-  term: { isCurrent: true, status: { in: ACTIVE_TERM_STATUSES } }
-};
-var clearOldOfferedFlags = (tx) => tx.course.updateMany({
-  where: { isOffered: true },
-  data: { isOffered: false }
-});
 
 // src/modules/courses/course.service.ts
 var normalizeCourse = (course) => ({
@@ -31050,7 +31281,7 @@ var getAllCourses = async (query) => {
       where,
       skip: skip2,
       take: limit,
-      orderBy: { [orderField]: orderDir },
+      orderBy: [{ [orderField]: orderDir }, { id: "asc" }],
       include: {
         discipline: { select: { name: true, code: true } },
         offeredCourses: { where: OFFERED_NOW, select: { id: true }, take: 1 }
@@ -31291,7 +31522,7 @@ var getOfferCourses = async (filters = {}) => {
       where,
       skip: skip2,
       take: limit,
-      orderBy: { [orderField]: orderDir },
+      orderBy: [{ [orderField]: orderDir }, { id: "asc" }],
       include: {
         instructors: {
           select: {
@@ -31483,6 +31714,7 @@ var assignTeacherToCourse = async (payload, offeredCourseId, scope) => {
     throw AppError_default.notFound(`Teacher not found: ${missing.join(", ")}`);
   }
   return prisma.$transaction(async (tx) => {
+    await assertTeachersFree(tx, offeredCourseId, teacherIds);
     await tx.offeredCourseInstructor.createMany({
       data: teacherIds.map((teacherId) => ({
         offeredCourseId,
@@ -31762,7 +31994,7 @@ var announceChatChanges = async (changes) => {
 };
 
 // src/modules/courses/offeredCourse.correction.ts
-var TX_OPTIONS = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
 var plural = (count, one) => `${count} ${count === 1 ? one : `${one}s`}`;
 var lockForCorrection = async (tx, offeredCourseId, scope) => {
   const found = await tx.offeredCourse.findUnique({
@@ -31841,7 +32073,7 @@ var cancelOfferedCourse = async (offeredCourseId, scope) => {
         chatMembers: chatMembers2
       };
     },
-    TX_OPTIONS
+    TX_OPTIONS2
   );
   await Promise.all([
     announceChatChanges(
@@ -31865,7 +32097,7 @@ var updateOfferedCourse = (offeredCourseId, payload, scope) => prisma.$transacti
     },
     select: { id: true, academicYear: true, academicTerm: true }
   });
-}, TX_OPTIONS);
+}, TX_OPTIONS2);
 var offeredCourseCorrection = {
   cancelOfferedCourse,
   updateOfferedCourse
@@ -33056,7 +33288,7 @@ var getMySlips = async (studentId) => {
   });
   return payments.map(toPayment);
 };
-var TX_OPTIONS2 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
 var callbackUrl = (client) => (event) => `${config_default.payment.api_url}/api/v1/payment/${event === "ipn" ? "ipn" : `callback/${event}?client=${client}`}`;
 var startPayment = async (studentId, client) => {
   if (!isGatewayReady()) {
@@ -33185,7 +33417,7 @@ var settlePayment = async (valId, expectedTranId) => {
       }
     });
     return "paid";
-  }, TX_OPTIONS2);
+  }, TX_OPTIONS3);
 };
 var closeAttempt = async (tranId, outcome) => {
   if (tranId) {
@@ -33297,7 +33529,7 @@ var paymentService = {
 };
 
 // src/modules/terms/term.service.ts
-var TX_OPTIONS3 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
 var STUDENT_VISIBLE_STATUSES = [
   TermStatus.REGISTRATION_OPEN,
   TermStatus.IN_PROGRESS
@@ -33369,7 +33601,7 @@ var createAcademicTerm = async (payload) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS3);
+  }, TX_OPTIONS4);
   announceNotifications(notified);
   return created;
 };
@@ -33436,7 +33668,7 @@ var updateAcademicTerm = async (payload, termId, role) => {
       notified.push(...await notifyRegistrationOpened(tx, term));
     }
     return term;
-  }, TX_OPTIONS3);
+  }, TX_OPTIONS4);
   announceNotifications(notified);
   return updated;
 };
@@ -33566,6 +33798,7 @@ var termRegistration = async (studentId, payload) => {
           studentId: student.id,
           academicTermId,
           status: TermRegistrationStatus.PENDING,
+          registeredAt: /* @__PURE__ */ new Date(),
           remarks: remarks3,
           academicRegTerm,
           academicYear,
@@ -33596,7 +33829,7 @@ var termRegistration = async (studentId, payload) => {
       await createTermBill(tx, registration);
       joinedChats = await enterCourses(tx, [registration.id]);
       return registration;
-    }, TX_OPTIONS3);
+    }, TX_OPTIONS4);
     await announceChatChanges(joinedChats);
     return created;
   } catch (error) {
@@ -33624,8 +33857,11 @@ var getStudentRegisteredCourse = async (studentId) => {
   const registeredTerm = await prisma.studentTermRegistration.findFirst({
     where: { studentId: student.id },
     orderBy: { createdAt: "desc" },
-    select: { id: true }
+    select: { id: true, status: true }
   });
+  if (registeredTerm && !ACTIVE_REGISTRATION_STATUSES.includes(registeredTerm.status)) {
+    return [];
+  }
   if (!registeredTerm) return [];
   const registeredCourses = await prisma.studentTermRegistrationCourse.findMany(
     {
@@ -33720,6 +33956,13 @@ var StudentRegistrationStatusUpdate = async (registrationId, status, scope) => {
     status
   };
 };
+var withRegisteredAt = ({
+  createdAt,
+  ...registration
+}) => ({
+  ...registration,
+  registeredAt: registration.registeredAt ?? createdAt
+});
 var getAllTermRegistrations = async (query, scope) => {
   const { searchTerm, name, studentId, academicYear, academicTerm, status } = query;
   const disciplineId = scope ?? query.disciplineId;
@@ -33764,17 +34007,18 @@ var getAllTermRegistrations = async (query, scope) => {
     andConditions.push({ student: { disciplineId } });
   }
   const whereConditions = andConditions.length > 0 ? { AND: andConditions } : {};
-  const [data, total] = await Promise.all([
+  const [rows, total] = await Promise.all([
     prisma.studentTermRegistration.findMany({
       where: whereConditions,
       skip: skip2,
       take: limit,
-      orderBy: { [sortBy || "registeredAt"]: sortOrder || "desc" },
+      orderBy: { [sortBy || "createdAt"]: sortOrder || "desc" },
       select: {
         id: true,
         academicRegTerm: true,
         academicYear: true,
         registeredAt: true,
+        createdAt: true,
         status: true,
         courses: {
           select: {
@@ -33804,6 +34048,7 @@ var getAllTermRegistrations = async (query, scope) => {
     }),
     prisma.studentTermRegistration.count({ where: whereConditions })
   ]);
+  const data = rows.map(withRegisteredAt);
   const payments = await paymentService.getPaymentsOfRegistrations(
     data.map(({ id: id2 }) => id2)
   );
@@ -33829,6 +34074,7 @@ var getSingleTermRegistration = async (id2) => {
       academicRegTerm: true,
       academicYear: true,
       registeredAt: true,
+      createdAt: true,
       status: true,
       courses: {
         select: {
@@ -33857,7 +34103,7 @@ var getSingleTermRegistration = async (id2) => {
   if (!result) {
     throw AppError_default.notFound("Term registration not found");
   }
-  return result;
+  return withRegisteredAt(result);
 };
 var updateTermRegistrationStatus = async (ids, status, scope) => {
   const uniqueIds = [...new Set(Array.isArray(ids) ? ids : [ids])];
@@ -34901,7 +35147,7 @@ var quizResultServices = {
 
 // src/modules/attemptQuiz/unfinishedAttempts.service.ts
 var AT_ONCE = 5;
-var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
 var markOne = (attemptId, submittedAt) => prisma.$transaction(async (tx) => {
   const open = await tx.$queryRaw`
       SELECT "id" FROM "quiz_attempts"
@@ -34912,7 +35158,7 @@ var markOne = (attemptId, submittedAt) => prisma.$transaction(async (tx) => {
     include: { quiz: { include: { assessment: true } } }
   });
   await quizResultServices.gradeSync(tx, attempt, submittedAt, true);
-}, TX_OPTIONS4);
+}, TX_OPTIONS5);
 var markUnfinishedAttempts = async (where, { includeRunning = false } = {}) => {
   const attempts = await prisma.quizAttempt.findMany({
     where: { ...where, status: "IN_PROGRESS" },
@@ -36561,6 +36807,28 @@ import { Router as Router9 } from "express";
 import httpStatus14 from "http-status";
 
 // src/modules/ca/ca.service.ts
+var assertCanReadMarks = async (assessmentId, user) => {
+  const assessment = await prisma.courseAssessmentComponent.findUnique({
+    where: { id: assessmentId },
+    select: {
+      offeredCourse: {
+        select: {
+          disciplineId: true,
+          instructors: { select: { teacherId: true } }
+        }
+      }
+    }
+  });
+  if (!assessment) throw AppError_default.notFound("Course assessment is not found");
+  const { disciplineId, instructors } = assessment.offeredCourse;
+  if (user.role === UserRole.TEACHER) {
+    if (!instructors.some((item) => item.teacherId === user.tid)) {
+      throw AppError_default.forbidden("You are not assigned to this offered course");
+    }
+    return;
+  }
+  assertInScope(scopeOf(user), disciplineId, "assessments");
+};
 var getAssessmentData = async (assessmentId) => {
   await markUnfinishedAttempts({ quiz: { assessmentId } });
   const assessment = await prisma.courseAssessmentComponent.findUnique({
@@ -36910,6 +37178,15 @@ var deleteAssessment = async (assessmentId, userId) => {
   }
   await assertNotFinalized(assessment.offeredCourseId);
   await prisma.$transaction(async (tx) => {
+    const attempts = await tx.quizAttempt.count({
+      where: { quiz: { assessmentId } }
+    });
+    if (attempts) {
+      throw AppError_default.conflict(
+        "Students have already taken this quiz, so the assessment cannot be deleted"
+      );
+    }
+    await tx.quiz.deleteMany({ where: { assessmentId } });
     await tx.courseAssessmentMark.deleteMany({
       where: {
         assessmentComponentId: assessmentId
@@ -36927,6 +37204,7 @@ var deleteAssessment = async (assessmentId, userId) => {
   };
 };
 var CAServices = {
+  assertCanReadMarks,
   getAssessmentData,
   updateAssessmentData,
   inputCourseAseesmentMarks,
@@ -36937,6 +37215,7 @@ var CAServices = {
 // src/modules/ca/ca.controller.ts
 var getAssessmentData2 = catchAsync(
   async (req, res, next) => {
+    await CAServices.assertCanReadMarks(req.params.id, req.user);
     const result = await CAServices.getAssessmentData(req.params.id);
     sendResponse(res, {
       success: true,
@@ -37787,43 +38066,6 @@ var updateClassScheduleSchema = z12.object({
 // src/modules/classchedule/cs.controller.ts
 import httpStatus16 from "http-status";
 
-// src/utils/convertTime.ts
-var toMinutes = (time) => {
-  const match = time.trim().match(/^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i);
-  if (!match) {
-    throw AppError_default.badRequest(
-      `Invalid time format: ${time}. Example: 12:00 PM`
-    );
-  }
-  let hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  const period = match[3].toUpperCase();
-  if (period === "AM") {
-    if (hours === 12) hours = 0;
-  } else {
-    if (hours !== 12) hours += 12;
-  }
-  return hours * 60 + minutes;
-};
-var toTimeText = (minutes) => {
-  const hours = Math.floor(minutes / 60);
-  const pad2 = (value) => String(value).padStart(2, "0");
-  return `${pad2(hours % 12 || 12)}:${pad2(minutes % 60)} ${hours < 12 ? "AM" : "PM"}`;
-};
-var validateScheduleTime = (startTime, endTime) => {
-  const start = toMinutes(startTime);
-  const end = toMinutes(endTime);
-  if (end <= start) {
-    throw AppError_default.badRequest("End time must be after start time");
-  }
-  return { start, end };
-};
-var isTimeOverlapping = (existingStart, existingEnd, newStart, newEnd) => {
-  const oldStart = toMinutes(existingStart);
-  const oldEnd = toMinutes(existingEnd);
-  return oldStart < newEnd && oldEnd > newStart;
-};
-
 // src/modules/classchedule/cs.generator.ts
 var HOUR = 60;
 var STEP = 30;
@@ -38130,123 +38372,6 @@ var draftClassSchedule = async ({ buildingId, floorNos }, disciplineId) => {
       };
     })
   };
-};
-
-// src/modules/classchedule/cs.conflicts.ts
-var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
-var dayName = (day2) => day2.charAt(0) + day2.slice(1).toLowerCase();
-var runScheduleTransaction = async (work) => {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await prisma.$transaction(work, TX_OPTIONS5);
-    } catch (error) {
-      if (error instanceof AppError_default) throw error;
-      const isConnectionLost = /conn(ection)? (crashed|terminated|closed)|terminating connection|ECONNRESET|P1017/i.test(
-        `${error.code} ${String(error)}`
-      );
-      if (isConnectionLost && attempt === 1) continue;
-      if (isConnectionLost || error.code === "P2028") {
-        console.error("Class schedule transaction failed", error);
-        throw new AppError_default(
-          503,
-          "The database is responding slowly, so the class schedule was not saved. Please try again"
-        );
-      }
-      throw error;
-    }
-  }
-};
-var reserveSlots = async (tx, termIds, slots, ignoreScheduleId) => {
-  for (const termId of [...new Set(termIds)].sort()) {
-    const term = await lockTerm(tx, termId, "SHARE");
-    assertTermAllows(term, "SCHEDULE_CLASS");
-  }
-  const keys = slots.flatMap(
-    ({ day: day2, classroomId, course }) => [classroomId, course.id, ...course.instructorIds].map(
-      (id2) => `class-schedule:${day2}:${id2}`
-    )
-  );
-  await tx.$executeRaw`
-    SELECT pg_advisory_xact_lock(k.key)
-    FROM (
-      SELECT DISTINCT hashtextextended(name, 0) AS key
-      FROM unnest(${keys}::text[]) AS name
-      ORDER BY key
-    ) AS k`;
-  const existing = await tx.classSchedule.findMany({
-    where: {
-      isActive: true,
-      day: { in: slots.map((slot) => slot.day) },
-      ...ignoreScheduleId && { id: { not: ignoreScheduleId } },
-      OR: [
-        { classroomId: { in: slots.map((slot) => slot.classroomId) } },
-        { offeredCourseId: { in: slots.map((slot) => slot.course.id) } },
-        {
-          offeredCourse: {
-            instructorIds: {
-              hasSome: slots.flatMap((slot) => slot.course.instructorIds)
-            }
-          }
-        }
-      ]
-    },
-    select: {
-      offeredCourseId: true,
-      classroomId: true,
-      day: true,
-      startTime: true,
-      endTime: true,
-      offeredCourse: {
-        select: {
-          instructorIds: true,
-          course: { select: { courseCode: true } }
-        }
-      }
-    }
-  });
-  for (const slot of slots) {
-    const { course } = slot;
-    const { courseCode } = course.course;
-    const sameDay = existing.filter((item) => item.day === slot.day);
-    const overlapping = sameDay.filter(
-      (item) => isTimeOverlapping(item.startTime, item.endTime, slot.start, slot.end)
-    );
-    const when = (item) => `${dayName(slot.day)} from ${item.startTime} to ${item.endTime}`;
-    const roomClass = overlapping.find(
-      (item) => item.classroomId === slot.classroomId
-    );
-    if (roomClass) {
-      throw AppError_default.conflict(
-        `Room ${slot.roomNo} is already booked on ${when(roomClass)} for ${roomClass.offeredCourse.course.courseCode}. Choose another room or time for ${courseCode}`
-      );
-    }
-    const courseClass = sameDay.find(
-      (item) => item.offeredCourseId === course.id
-    );
-    if (courseClass) {
-      throw AppError_default.conflict(
-        `${courseCode} already has a class on ${when(courseClass)}. Choose another day`
-      );
-    }
-    const teacherClass = overlapping.find(
-      (item) => item.offeredCourse.instructorIds.some(
-        (id2) => course.instructorIds.includes(id2)
-      )
-    );
-    if (teacherClass) {
-      throw AppError_default.conflict(
-        `The teacher of ${courseCode} already teaches ${teacherClass.offeredCourse.course.courseCode} on ${when(teacherClass)}. Choose another time`
-      );
-    }
-    existing.push({
-      offeredCourseId: course.id,
-      classroomId: slot.classroomId,
-      day: slot.day,
-      startTime: slot.startTime,
-      endTime: slot.endTime,
-      offeredCourse: course
-    });
-  }
 };
 
 // src/modules/classchedule/cs.service.ts
@@ -41087,6 +41212,46 @@ var sa_routes_default = saRoutes;
 // src/modules/quiz/quiz.route.ts
 import { Router as Router15 } from "express";
 
+// src/modules/quiz/quiz.validation.ts
+import { z as z15 } from "zod";
+var quizFields = z15.object({
+  title: z15.string().trim().min(1, "Title is required").max(200),
+  description: z15.string().nullable().optional(),
+  instructions: z15.string().nullable().optional(),
+  startAt: z15.string().datetime({ offset: true }),
+  endAt: z15.string().datetime({ offset: true }),
+  durationMinutes: z15.number().int().positive("Duration must be at least 1 minute").nullable().optional(),
+  maxAttempts: z15.number().int().positive(),
+  shuffleQuestions: z15.boolean(),
+  shuffleOptions: z15.boolean()
+});
+var createQuizSchema = quizFields.extend({
+  maxAttempts: quizFields.shape.maxAttempts.default(1),
+  shuffleQuestions: quizFields.shape.shuffleQuestions.default(false),
+  shuffleOptions: quizFields.shape.shuffleOptions.default(false)
+});
+var updateQuizSchema = quizFields.partial();
+var quizQuestionSchema = z15.object({
+  questionText: z15.string().trim().min(1, "Question text is required"),
+  type: z15.enum(["SINGLE_CHOICE", "MULTIPLE_CHOICE"]),
+  marks: z15.number().positive("Marks must be greater than 0").max(9999.99),
+  displayOrder: z15.number().int().min(0),
+  isRequired: z15.boolean().default(true),
+  options: z15.array(
+    z15.object({
+      optionText: z15.string().trim().min(1, "Every option needs text"),
+      isCorrect: z15.boolean(),
+      displayOrder: z15.number().int().min(0)
+    })
+  ).min(2, "At least 2 options are required")
+});
+var quizQuestionsSchema = z15.array(quizQuestionSchema);
+var createQuizParamsSchema = z15.object({
+  offeredCourseId: z15.string().uuid(),
+  assessmentId: z15.string().uuid()
+});
+var quizIdSchema = z15.object({ quizId: z15.string().uuid() });
+
 // src/modules/quiz/quiz.controller.ts
 import httpStatus20 from "http-status";
 
@@ -41102,8 +41267,14 @@ var teacherCheck = async (courseId, teacherId) => {
     throw AppError_default.forbidden("Not assigned to offered course");
   }
 };
+var assertQuizTimes = (startAt, endAt) => {
+  if (endAt <= startAt) {
+    throw AppError_default.badRequest("The quiz must end after it starts");
+  }
+};
 var createQuiz = async (courseId, assessmentId, teacherId, payload) => {
   await teacherCheck(courseId, teacherId);
+  assertQuizTimes(new Date(payload.startAt), new Date(payload.endAt));
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId }
   });
@@ -41152,6 +41323,10 @@ var updateQuiz = async (id2, teacherId, payload) => {
   if (quiz.status !== "DRAFT") {
     throw AppError_default.badRequest("Only draft quizzes may be edited");
   }
+  assertQuizTimes(
+    new Date(payload.startAt ?? quiz.startAt),
+    new Date(payload.endAt ?? quiz.endAt)
+  );
   return prisma.quiz.update({
     where: { id: id2 },
     data: {
@@ -41163,6 +41338,9 @@ var updateQuiz = async (id2, teacherId, payload) => {
 };
 var publishQuiz = async (id2, teacherId) => {
   const quiz = await getQuiz(id2, teacherId);
+  if (quiz.status === "CLOSED") {
+    throw AppError_default.badRequest("A closed quiz cannot be published again");
+  }
   if (!quiz.questions.length) {
     throw AppError_default.badRequest("Quiz needs questions");
   }
@@ -41355,12 +41533,28 @@ var createManyQuizQuestions2 = catchAsync(
     const result = await quizServices.createManyQuizQuestions(
       req.params.quizId,
       req.user.tid,
-      req.body
+      quizQuestionsSchema.parse(req.body)
     );
     sendResponse(res, {
       success: true,
       statusCode: httpStatus20.CREATED,
       message: "Quiz questions created successfully",
+      data: result
+    });
+  }
+);
+var updateQuizQuestion2 = catchAsync(
+  async (req, res, next) => {
+    const result = await quizServices.updateQuizQuestion(
+      req.params.quizId,
+      req.params.questionId,
+      req.user.tid,
+      quizQuestionSchema.parse(req.body)
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus20.OK,
+      message: "Quiz question updated successfully",
       data: result
     });
   }
@@ -41371,7 +41565,8 @@ var quizController = {
   updateQuiz: updateQuiz2,
   publishQuiz: publishQuiz2,
   closeQuiz: closeQuiz2,
-  createManyQuizQuestions: createManyQuizQuestions2
+  createManyQuizQuestions: createManyQuizQuestions2,
+  updateQuizQuestion: updateQuizQuestion2
 };
 
 // src/modules/quiz/quiz.route.ts
@@ -41379,6 +41574,7 @@ var quizRoute = Router15();
 quizRoute.post(
   "/:offeredCourseId/assessments/:assessmentId",
   auth([UserRole.TEACHER]),
+  validateRequest(createQuizSchema),
   quizController.createQuiz
 );
 quizRoute.get("/:quizId", auth([UserRole.TEACHER]), quizController.getQuiz);
@@ -41390,7 +41586,13 @@ quizRoute.post(
 quizRoute.patch(
   "/:quizId",
   auth([UserRole.TEACHER]),
+  validateRequest(updateQuizSchema),
   quizController.updateQuiz
+);
+quizRoute.patch(
+  "/:quizId/questions/:questionId",
+  auth([UserRole.TEACHER]),
+  quizController.updateQuizQuestion
 );
 quizRoute.post(
   "/:quizId/publish",
@@ -41409,6 +41611,13 @@ import { Router as Router16 } from "express";
 
 // src/modules/attemptQuiz/quizAttempt.controller.ts
 import httpStatus21 from "http-status";
+
+// src/utils/shuffle.ts
+import { createHash } from "crypto";
+var shuffle = (items, seed) => {
+  const key = (id2) => createHash("sha256").update(`${seed}:${id2}`).digest("hex");
+  return items.map((item) => ({ item, key: key(item.id) })).sort((a3, b2) => a3.key < b2.key ? -1 : 1).map(({ item }) => item);
+};
 
 // src/utils/studentQuestion.ts
 var studentQuestion = (q2) => ({
@@ -41645,6 +41854,19 @@ var saveQuizAnswer = async (studentId, attemptId, questionId, optionIds) => {
     };
   }, TX_OPTIONS6);
 };
+var questionsInOrder = (attempt) => {
+  const { shuffleQuestions, shuffleOptions, questions } = attempt.quiz;
+  const renumber = (items, mix) => mix ? shuffle(items, attempt.id).map((item, i2) => ({
+    ...item,
+    displayOrder: i2 + 1
+  })) : items;
+  return renumber(questions, shuffleQuestions).map(
+    (question) => studentQuestion({
+      ...question,
+      options: renumber(question.options, shuffleOptions)
+    })
+  );
+};
 var resumeQuizAttempt = async (studentId, attemptId) => {
   const attempt = await prisma.quizAttempt.findUnique({
     where: {
@@ -41684,7 +41906,7 @@ var resumeQuizAttempt = async (studentId, attemptId) => {
     attemptId: attempt.id,
     attemptNumber: attempt.attemptNumber,
     deadline: attemptDeadline(attempt),
-    questions: attempt.quiz.questions.map(studentQuestion),
+    questions: questionsInOrder(attempt),
     savedAnswers: attempt.answers.map((answer) => ({
       questionId: answer.questionId,
       selectedOptionIds: answer.selectedOptions.map(
@@ -41885,22 +42107,22 @@ import { Router as Router17 } from "express";
 import httpStatus22 from "http-status";
 
 // src/modules/result/result.validation.ts
-import { z as z15 } from "zod";
-var id = z15.string().trim().min(1, "Id is required");
-var studentMarks = (label, max2) => z15.array(
-  z15.object({
+import { z as z16 } from "zod";
+var id = z16.string().trim().min(1, "Id is required");
+var studentMarks = (label, max2) => z16.array(
+  z16.object({
     studentId: id,
-    marks: z15.number(`${label} marks must be a number`).min(0, `${label} marks cannot be below 0`).max(max2, `${label} marks cannot exceed ${max2}`).multipleOf(0.01, `${label} marks can have at most 2 decimals`).nullable()
+    marks: z16.number(`${label} marks must be a number`).min(0, `${label} marks cannot be below 0`).max(max2, `${label} marks cannot exceed ${max2}`).multipleOf(0.01, `${label} marks can have at most 2 decimals`).nullable()
   })
 ).max(1e3, "Cannot process more than 1000 students at once").refine(
   (items) => new Set(items.map((i2) => i2.studentId)).size === items.length,
   `Duplicate students in ${label.toLowerCase()} marks`
 ).optional();
-var generateCourseResultValidationSchema = z15.object({
-  studentIds: z15.array(id).min(1, "Select at least one student").max(1e3, "Cannot process more than 1000 students at once").optional(),
-  dryRun: z15.boolean("dryRun must be true or false").default(false),
-  finalize: z15.boolean("finalize must be true or false").default(false),
-  overwriteFinalized: z15.boolean("overwriteFinalized must be true or false").default(false),
+var generateCourseResultValidationSchema = z16.object({
+  studentIds: z16.array(id).min(1, "Select at least one student").max(1e3, "Cannot process more than 1000 students at once").optional(),
+  dryRun: z16.boolean("dryRun must be true or false").default(false),
+  finalize: z16.boolean("finalize must be true or false").default(false),
+  overwriteFinalized: z16.boolean("overwriteFinalized must be true or false").default(false),
   // null removes the saved value; students left out keep theirs
   attendanceOverrides: studentMarks("Attendance", WEIGHTS.ATTENDANCE),
   finalExamMarks: studentMarks("Final exam", WEIGHTS.FINAL_EXAM)
@@ -41908,13 +42130,13 @@ var generateCourseResultValidationSchema = z15.object({
   message: "finalize cannot be combined with dryRun",
   path: ["finalize"]
 });
-var finalizeCourseResultValidationSchema = z15.object({
-  studentIds: z15.array(id).min(1, "Select at least one student").max(1e3, "Cannot finalize more than 1000 students at once").optional()
+var finalizeCourseResultValidationSchema = z16.object({
+  studentIds: z16.array(id).min(1, "Select at least one student").max(1e3, "Cannot finalize more than 1000 students at once").optional()
 }).strict();
-var listCourseResultsQuerySchema = z15.object({
-  page: z15.coerce.number().int().min(1).default(1),
-  limit: z15.coerce.number().int().min(1).max(200).default(50),
-  isFinalized: z15.enum(["true", "false"]).transform((v2) => v2 === "true").optional()
+var listCourseResultsQuerySchema = z16.object({
+  page: z16.coerce.number().int().min(1).default(1),
+  limit: z16.coerce.number().int().min(1).max(200).default(50),
+  isFinalized: z16.enum(["true", "false"]).transform((v2) => v2 === "true").optional()
 });
 var CourseResultValidation = {
   generateCourseResultValidationSchema,
@@ -42095,13 +42317,13 @@ function deriveStanding(cgpa) {
 }
 
 // src/modules/resultReview/resultReview.filter.ts
-import { createHash } from "crypto";
+import { createHash as createHash2 } from "crypto";
 var normalize = (text3) => text3.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 var distinct = (values) => [...new Set(values.filter((value) => !!value))].sort(
   (a3, b2) => a3.localeCompare(b2, void 0, { numeric: true })
 );
 var isReady = (student) => student.reviewStatus !== ResultReviewStatus.APPROVED && !student.blockers.length;
-var getReviewToken = (students) => createHash("sha256").update(
+var getReviewToken = (students) => createHash2("sha256").update(
   JSON.stringify(
     students.map((student) => [
       student.enrollmentId,
@@ -43315,19 +43537,19 @@ var resultReviewController = {
 };
 
 // src/modules/resultReview/resultReview.validation.ts
-import { z as z16 } from "zod";
-var remarks = z16.string("Remarks are required").trim().min(3, "Explain what has to be corrected").max(500, "Remarks cannot exceed 500 characters");
-var approveStudentSchema = z16.object({
-  remarks: z16.string().trim().max(500, "Remarks cannot exceed 500 characters").optional()
+import { z as z17 } from "zod";
+var remarks = z17.string("Remarks are required").trim().min(3, "Explain what has to be corrected").max(500, "Remarks cannot exceed 500 characters");
+var approveStudentSchema = z17.object({
+  remarks: z17.string().trim().max(500, "Remarks cannot exceed 500 characters").optional()
 });
-var returnStudentSchema = z16.object({
-  resultIds: z16.array(z16.string().min(1)).min(1, "Select at least one course to return"),
+var returnStudentSchema = z17.object({
+  resultIds: z17.array(z17.string().min(1)).min(1, "Select at least one course to return"),
   remarks
 });
-var approveAndSubmitSchema = z16.object({
-  reviewToken: z16.string("Review the results first").min(1)
+var approveAndSubmitSchema = z17.object({
+  reviewToken: z17.string("Review the results first").min(1)
 });
-var returnDisciplineSchema = z16.object({ remarks });
+var returnDisciplineSchema = z17.object({ remarks });
 var resultReviewValidation = {
   approveStudentSchema,
   returnStudentSchema,
@@ -44149,44 +44371,44 @@ var examScheduleServices = {
 };
 
 // src/modules/exam/examSchedule.validation.ts
-import { z as z17 } from "zod";
-var dateSchema2 = z17.string().date("Date must be YYYY-MM-DD");
-var timeSchema = z17.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm (24 hour)");
+import { z as z18 } from "zod";
+var dateSchema2 = z18.string().date("Date must be YYYY-MM-DD");
+var timeSchema = z18.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm (24 hour)");
 var endAfterStart = (d3) => d3.startTime < d3.endTime;
-var shiftSchema = z17.object({ startTime: timeSchema, endTime: timeSchema }).refine(endAfterStart, {
+var shiftSchema = z18.object({ startTime: timeSchema, endTime: timeSchema }).refine(endAfterStart, {
   message: "Start time must be earlier than end time",
   path: ["endTime"]
 });
-var createExamScheduleSchema = z17.object({
-  title: z17.string().trim().max(150).optional(),
-  roomId: z17.string().uuid("Select a room"),
+var createExamScheduleSchema = z18.object({
+  title: z18.string().trim().max(150).optional(),
+  roomId: z18.string().uuid("Select a room"),
   examDate: dateSchema2,
   startTime: timeSchema,
   endTime: timeSchema,
-  offeredCourseId: z17.string().uuid("Select a course"),
-  examType: z17.enum(ExamType)
+  offeredCourseId: z18.string().uuid("Select a course"),
+  examType: z18.enum(ExamType)
 }).refine(endAfterStart, {
   message: "Start time must be earlier than end time",
   path: ["endTime"]
 });
-var generateExamRoutineSchema = z17.object({
-  examType: z17.enum(ExamType),
+var generateExamRoutineSchema = z18.object({
+  examType: z18.enum(ExamType),
   startDate: dateSchema2.optional(),
   endDate: dateSchema2.optional(),
-  shifts: z17.array(shiftSchema).min(1).max(4).optional()
+  shifts: z18.array(shiftSchema).min(1).max(4).optional()
 }).refine((d3) => !d3.startDate || !d3.endDate || d3.startDate <= d3.endDate, {
   message: "startDate must not be after endDate",
   path: ["endDate"]
 });
-var examTypeSchema = z17.object({
-  examType: z17.enum(ExamType, "A valid examType is required")
+var examTypeSchema = z18.object({
+  examType: z18.enum(ExamType, "A valid examType is required")
 });
-var upsertCalendarDaysSchema = z17.object({
-  days: z17.array(
-    z17.object({
+var upsertCalendarDaysSchema = z18.object({
+  days: z18.array(
+    z18.object({
       date: dateSchema2,
-      type: z17.enum(AcademicCalendarDayType),
-      title: z17.string().trim().max(150).optional()
+      type: z18.enum(AcademicCalendarDayType),
+      title: z18.string().trim().max(150).optional()
     })
   ).min(1, "Send at least one day").max(200).refine((days) => new Set(days.map((d3) => d3.date)).size === days.length, {
     message: "Each date can appear only once"
@@ -45164,16 +45386,16 @@ var profileController = {
 };
 
 // src/modules/profile/profile.validation.ts
-import { z as z18 } from "zod";
-var text = (label, min2, max2) => z18.string(`${label} must be text`).trim().min(min2, `${label} must be at least ${min2} characters`).max(max2, `${label} cannot exceed ${max2} characters`);
-var optionalText = (label, max2) => z18.string(`${label} must be text`).trim().max(max2, `${label} cannot exceed ${max2} characters`).nullable().transform((value) => value || null);
+import { z as z19 } from "zod";
+var text = (label, min2, max2) => z19.string(`${label} must be text`).trim().min(min2, `${label} must be at least ${min2} characters`).max(max2, `${label} cannot exceed ${max2} characters`);
+var optionalText = (label, max2) => z19.string(`${label} must be text`).trim().max(max2, `${label} cannot exceed ${max2} characters`).nullable().transform((value) => value || null);
 var profileShape = {
   name: text("Name", 2, 150).optional(),
-  email: z18.string("Email must be text").trim().toLowerCase().max(255, "Email cannot exceed 255 characters").pipe(z18.email("Enter a valid email address")).optional(),
-  phone: z18.string("Phone must be text").trim().regex(/^\+?[\d\s-]{6,29}$/, "Enter a valid phone number").optional(),
+  email: z19.string("Email must be text").trim().toLowerCase().max(255, "Email cannot exceed 255 characters").pipe(z19.email("Enter a valid email address")).optional(),
+  phone: z19.string("Phone must be text").trim().regex(/^\+?[\d\s-]{6,29}$/, "Enter a valid phone number").optional(),
   fatherName: text("Father's name", 2, 100).optional(),
   motherName: text("Mother's name", 2, 100).optional(),
-  dateOfBirth: z18.iso.date("Date of birth must be a valid date (YYYY-MM-DD)").refine(
+  dateOfBirth: z19.iso.date("Date of birth must be a valid date (YYYY-MM-DD)").refine(
     (value) => value > "1900-01-01" && value < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
     "Date of birth must be in the past"
   ).optional(),
@@ -45181,7 +45403,7 @@ var profileShape = {
   upazilla: text("Upazila", 2, 100).optional(),
   address: optionalText("Address", 500).optional()
 };
-var changesOf = (shape) => z18.strictObject(shape, {
+var changesOf = (shape) => z19.strictObject(shape, {
   error: (issue) => issue.code === "unrecognized_keys" ? `These fields cannot be changed here: ${issue.keys?.join(", ")}` : "Changes are required"
 }).refine(
   (changes) => Object.values(changes).some((value) => value !== void 0),
@@ -45192,9 +45414,9 @@ var teacherChanges = changesOf({
   ...profileShape,
   officeLocation: optionalText("Office location", 150).optional()
 });
-var reason = z18.string("Reason is required").trim().min(5, "Explain why this has to be changed").max(500, "Reason cannot exceed 500 characters");
-var remarks2 = z18.string("Remarks are required").trim().min(3, "Explain why the request is rejected").max(500, "Remarks cannot exceed 500 characters");
-var requestId = z18.string("Change request is required").min(1);
+var reason = z19.string("Reason is required").trim().min(5, "Explain why this has to be changed").max(500, "Reason cannot exceed 500 characters");
+var remarks2 = z19.string("Remarks are required").trim().min(3, "Explain why the request is rejected").max(500, "Remarks cannot exceed 500 characters");
+var requestId = z19.string("Change request is required").min(1);
 var validateByRole = (schemas) => (req, res, next) => {
   const schema = schemas[req.user.role];
   if (!schema) return next(AppError_default.forbidden("Access forbidden"));
@@ -45202,29 +45424,29 @@ var validateByRole = (schemas) => (req, res, next) => {
 };
 var profileValidation = {
   createChangeRequest: validateByRole({
-    STUDENT: z18.object({ reason, changes: studentChanges }),
-    TEACHER: z18.object({ reason, changes: teacherChanges })
+    STUDENT: z19.object({ reason, changes: studentChanges }),
+    TEACHER: z19.object({ reason, changes: teacherChanges })
   }),
   applyToStudent: validateRequest(
-    z18.object({ requestId, changes: studentChanges })
+    z19.object({ requestId, changes: studentChanges })
   ),
   applyToTeacher: validateRequest(
-    z18.object({ requestId, changes: teacherChanges })
+    z19.object({ requestId, changes: teacherChanges })
   ),
   approve: validateRequest(
-    z18.object({
-      remarks: z18.string().trim().max(500, "Remarks cannot exceed 500 characters").optional()
+    z19.object({
+      remarks: z19.string().trim().max(500, "Remarks cannot exceed 500 characters").optional()
     })
   ),
-  reject: validateRequest(z18.object({ remarks: remarks2 })),
+  reject: validateRequest(z19.object({ remarks: remarks2 })),
   updateStaff: validateByRole({
-    STAFF: z18.object({ changes: studentChanges }),
-    SUPER_ADMIN: z18.object({
+    STAFF: z19.object({ changes: studentChanges }),
+    SUPER_ADMIN: z19.object({
       changes: changesOf({
         ...profileShape,
         jobTitle: text("Job title", 1, 120).optional(),
-        employmentStatus: z18.enum(EmploymentStatus, "Invalid employment status").optional(),
-        disciplineId: z18.string("Invalid discipline").min(1).optional()
+        employmentStatus: z19.enum(EmploymentStatus, "Invalid employment status").optional(),
+        disciplineId: z19.string("Invalid discipline").min(1).optional()
       })
     })
   })
@@ -46248,24 +46470,24 @@ var announcementServices = {
 };
 
 // src/modules/announcement/announcement.validation.ts
-import { z as z19 } from "zod";
+import { z as z20 } from "zod";
 var targetShape = {
-  scope: z19.enum(AnnouncementScope, "Select who the announcement is for"),
-  admissionSession: z19.string("Invalid admission session").trim().optional(),
-  disciplineId: z19.string("Invalid discipline").trim().optional(),
-  schoolId: z19.string("Invalid school").trim().optional()
+  scope: z20.enum(AnnouncementScope, "Select who the announcement is for"),
+  admissionSession: z20.string("Invalid admission session").trim().optional(),
+  disciplineId: z20.string("Invalid discipline").trim().optional(),
+  schoolId: z20.string("Invalid school").trim().optional()
 };
-var targetValidationSchema = z19.object(targetShape);
-var saveAnnouncementValidationSchema = z19.object({
+var targetValidationSchema = z20.object(targetShape);
+var saveAnnouncementValidationSchema = z20.object({
   ...targetShape,
-  title: z19.string("Title is required").trim().min(3, "Title must be at least 3 characters").max(200, "Title cannot exceed 200 characters"),
+  title: z20.string("Title is required").trim().min(3, "Title must be at least 3 characters").max(200, "Title cannot exceed 200 characters"),
   // express.json() accepts 100 KB, and a Bangla letter takes 3 bytes
-  content: z19.string("Content must be text").max(3e4, "The text is too long. Attach it as a file instead").default(""),
-  attachmentIds: z19.array(z19.string("Invalid file")).max(10, "At most 10 files can be attached").default([]).transform((ids) => [...new Set(ids)])
+  content: z20.string("Content must be text").max(3e4, "The text is too long. Attach it as a file instead").default(""),
+  attachmentIds: z20.array(z20.string("Invalid file")).max(10, "At most 10 files can be attached").default([]).transform((ids) => [...new Set(ids)])
 });
-var decideValidationSchema = z19.object({
-  revision: z19.number("Open the announcement before you decide").int().min(1),
-  remarks: z19.string("Reason must be text").trim().max(500, "Reason cannot exceed 500 characters").optional()
+var decideValidationSchema = z20.object({
+  revision: z20.number("Open the announcement before you decide").int().min(1),
+  remarks: z20.string("Reason must be text").trim().max(500, "Reason cannot exceed 500 characters").optional()
 });
 var announcementValidators = {
   targetValidationSchema,
@@ -47061,13 +47283,13 @@ var notifyStudent2 = catchAsync(
 var studentReportController = { getStudentReport: getStudentReport2, notifyStudent: notifyStudent2 };
 
 // src/modules/studentReport/studentReport.validation.ts
-import { z as z20 } from "zod";
-var notifyStudentSchema = z20.object({
-  topic: z20.enum(
+import { z as z21 } from "zod";
+var notifyStudentSchema = z21.object({
+  topic: z21.enum(
     ["ATTENDANCE", "ASSESSMENT", "OVERALL_STUDY"],
     "Select what the student should improve"
   ),
-  message: z20.string("Write a message to the student").trim().min(10, "The message must have at least 10 characters").max(500, "The message cannot exceed 500 characters")
+  message: z21.string("Write a message to the student").trim().min(10, "The message must have at least 10 characters").max(500, "The message cannot exceed 500 characters")
 });
 var studentReportValidation = { notifyStudentSchema };
 
@@ -47708,16 +47930,16 @@ var busController = {
 };
 
 // src/modules/bus/bus.validation.ts
-import { z as z21 } from "zod";
-var text2 = (label, min2, max2) => z21.string(`${label} is required`).trim().min(min2, `${label} must be at least ${min2} characters`).max(max2, `${label} cannot exceed ${max2} characters`);
-var phone = (label) => z21.string(`${label} is required`).trim().regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`);
-var optionalText2 = (label, max2) => z21.string(`${label} must be text`).trim().max(max2, `${label} cannot exceed ${max2} characters`).nullish().transform((value) => value || null);
-var optionalPhone = (label) => z21.string(`${label} must be text`).trim().regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`).nullish().or(z21.literal("").transform(() => null)).transform((value) => value || null);
-var busId = z21.string("Bus ID is required").trim().regex(
+import { z as z22 } from "zod";
+var text2 = (label, min2, max2) => z22.string(`${label} is required`).trim().min(min2, `${label} must be at least ${min2} characters`).max(max2, `${label} cannot exceed ${max2} characters`);
+var phone = (label) => z22.string(`${label} is required`).trim().regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`);
+var optionalText2 = (label, max2) => z22.string(`${label} must be text`).trim().max(max2, `${label} cannot exceed ${max2} characters`).nullish().transform((value) => value || null);
+var optionalPhone = (label) => z22.string(`${label} must be text`).trim().regex(/^\+?[0-9][0-9\s-]{5,18}$/, `${label} is not a valid phone number`).nullish().or(z22.literal("").transform(() => null)).transform((value) => value || null);
+var busId = z22.string("Bus ID is required").trim().regex(
   /^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$/,
   "Bus ID can have letters, digits, - and _ (2 to 30 characters), e.g. BUS-01"
 ).transform((value) => value.toUpperCase());
-var passkey = z21.string("Passkey is required").min(4, "Passkey must be at least 4 characters").max(32, "Passkey cannot exceed 32 characters").refine((value) => value.trim() === value, "Passkey cannot start or end with a space");
+var passkey = z22.string("Passkey is required").min(4, "Passkey must be at least 4 characters").max(32, "Passkey cannot exceed 32 characters").refine((value) => value.trim() === value, "Passkey cannot start or end with a space");
 var busShape = {
   busId,
   registrationNumber: text2("Registration number", 3, 40),
@@ -47733,24 +47955,24 @@ var busShape = {
 };
 var pairsComplete = (data) => !!data.driverTwoName === !!data.driverTwoPhone && !!data.staffTwoName === !!data.staffTwoPhone;
 var PAIR_MESSAGE = "Enter both the name and the phone of the second driver / staff member, or neither";
-var createBusValidationSchema = z21.object({ ...busShape, passkey }).refine(pairsComplete, { message: PAIR_MESSAGE });
-var updateBusValidationSchema = z21.object({
+var createBusValidationSchema = z22.object({ ...busShape, passkey }).refine(pairsComplete, { message: PAIR_MESSAGE });
+var updateBusValidationSchema = z22.object({
   ...busShape,
   // Empty = keep the current passkey
-  passkey: z21.union([passkey, z21.literal("")]).optional().transform((value) => value || void 0)
+  passkey: z22.union([passkey, z22.literal("")]).optional().transform((value) => value || void 0)
 }).refine(pairsComplete, { message: PAIR_MESSAGE });
-var setActiveValidationSchema = z21.object({
-  isActive: z21.boolean("Choose active or inactive")
+var setActiveValidationSchema = z22.object({
+  isActive: z22.boolean("Choose active or inactive")
 });
-var deviceId = z21.string("Device ID is required").trim().min(8, "Device ID is too short").max(128, "Device ID is too long").regex(/^[A-Za-z0-9._:-]+$/, "Device ID has invalid characters");
-var busLoginValidationSchema = z21.object({
+var deviceId = z22.string("Device ID is required").trim().min(8, "Device ID is too short").max(128, "Device ID is too long").regex(/^[A-Za-z0-9._:-]+$/, "Device ID has invalid characters");
+var busLoginValidationSchema = z22.object({
   identifier: text2("Bus ID or registration number", 2, 40),
-  passkey: z21.string("Passkey is required").min(1, "Passkey is required").max(64),
+  passkey: z22.string("Passkey is required").min(1, "Passkey is required").max(64),
   deviceUniqueId: deviceId,
-  deviceName: z21.string().trim().max(100).optional().transform((value) => value || void 0)
+  deviceName: z22.string().trim().max(100).optional().transform((value) => value || void 0)
 });
-var finite = (label, min2, max2) => z21.number(`${label} must be a number`).min(min2, `${label} is out of range`).max(max2, `${label} is out of range`);
-var locationValidationSchema = z21.object({
+var finite = (label, min2, max2) => z22.number(`${label} must be a number`).min(min2, `${label} is out of range`).max(max2, `${label} is out of range`);
+var locationValidationSchema = z22.object({
   latitude: finite("Latitude", -90, 90),
   longitude: finite("Longitude", -180, 180),
   speed: finite("Speed", 0, 100).nullish().transform((v2) => v2 ?? void 0),
@@ -48193,9 +48415,9 @@ var paymentController = {
 };
 
 // src/modules/payment/payment.validation.ts
-import { z as z22 } from "zod";
-var startPaymentSchema = z22.object({
-  client: z22.enum(["web", "app"]).default("web")
+import { z as z23 } from "zod";
+var startPaymentSchema = z23.object({
+  client: z23.enum(["web", "app"]).default("web")
 });
 var paymentValidation = { startPaymentSchema };
 

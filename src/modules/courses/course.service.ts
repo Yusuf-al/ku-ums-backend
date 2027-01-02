@@ -14,6 +14,7 @@ import {
   OFFERED_NOW,
   ON_COURSE_LIST,
 } from "../../utils/termLifecycle";
+import { assertTeachersFree } from "../classchedule/cs.conflicts";
 import {
   IAssignTeachersPayload,
   ICourse,
@@ -202,7 +203,7 @@ const getAllCourses = async (query: IGetCoursesQuery) => {
       where,
       skip,
       take: limit,
-      orderBy: { [orderField]: orderDir },
+      orderBy: [{ [orderField]: orderDir }, { id: "asc" }],
       include: {
         discipline: { select: { name: true, code: true } },
         offeredCourses: { where: OFFERED_NOW, select: { id: true }, take: 1 },
@@ -502,7 +503,7 @@ const getOfferCourses = async (filters: IOfferedCourseFilters = {}) => {
       where,
       skip,
       take: limit,
-      orderBy: { [orderField]: orderDir },
+      orderBy: [{ [orderField]: orderDir }, { id: "asc" }],
       include: {
         instructors: {
           select: {
@@ -723,6 +724,8 @@ const assignTeacherToCourse = async (
 
   // 4. Create instructor rows + sync OfferedCourse.instructorIds atomically
   return prisma.$transaction(async (tx) => {
+    await assertTeachersFree(tx, offeredCourseId, teacherIds);
+
     // skipDuplicates -> teachers already assigned are ignored instead of throwing
     await tx.offeredCourseInstructor.createMany({
       data: teacherIds.map((teacherId) => ({

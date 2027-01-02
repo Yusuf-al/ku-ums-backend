@@ -1,7 +1,7 @@
 import { Prisma, WeekDay } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
-import { isTimeOverlapping } from "../../utils/convertTime";
+import { isTimeOverlapping, toMinutes } from "../../utils/convertTime";
 import { assertTermAllows, lockTerm } from "../../utils/termLifecycle";
 
 type Tx = Prisma.TransactionClient;
@@ -62,6 +62,15 @@ export const runScheduleTransaction = async <T>(
   }
 };
 
+/** Always in the same order, so two requests cannot wait for each other forever */
+const lockKeys = (tx: Tx, keys: string[]) => tx.$executeRaw`
+  SELECT pg_advisory_xact_lock(k.key)
+  FROM (
+    SELECT DISTINCT hashtextextended(name, 0) AS key
+    FROM unnest(${keys}::text[]) AS name
+    ORDER BY key
+  ) AS k`;
+
 /**
  * Checks that the rooms, courses and teachers are free, also between the new classes
  * themselves, and keeps them free until the transaction ends. Two requests for the same room and day wait for each
@@ -84,14 +93,7 @@ export const reserveSlots = async (
       (id) => `class-schedule:${day}:${id}`,
     ),
   );
-  // Always in the same order, so two requests cannot wait for each other forever
-  await tx.$executeRaw`
-    SELECT pg_advisory_xact_lock(k.key)
-    FROM (
-      SELECT DISTINCT hashtextextended(name, 0) AS key
-      FROM unnest(${keys}::text[]) AS name
-      ORDER BY key
-    ) AS k`;
+  await lockKeys(tx, keys);
 
   const existing = await tx.classSchedule.findMany({
     where: {
@@ -174,5 +176,85 @@ export const reserveSlots = async (
       endTime: slot.endTime,
       offeredCourse: course,
     });
+  }
+};
+
+/** Before teachers are added to a course: none of them may teach at the time of its classes */
+export const assertTeachersFree = async (
+  tx: Tx,
+  offeredCourseId: string,
+  teacherIds: string[],
+) => {
+  await lockKeys(
+    tx,
+    Object.values(WeekDay).flatMap((day) =>
+      [offeredCourseId, ...teacherIds].map(
+        (id) => `class-schedule:${day}:${id}`,
+      ),
+    ),
+  );
+
+  const assigned = await tx.offeredCourseInstructor.findMany({
+    where: { offeredCourseId },
+    select: { teacherId: true },
+  });
+  const assignedIds = new Set(assigned.map((row) => row.teacherId));
+  const added = teacherIds.filter((id) => !assignedIds.has(id));
+  if (!added.length) return;
+
+  const classes = await tx.classSchedule.findMany({
+    where: { offeredCourseId, isActive: true },
+    select: { day: true, startTime: true, endTime: true },
+  });
+  if (!classes.length) return;
+
+  const otherClasses = await tx.classSchedule.findMany({
+    where: {
+      isActive: true,
+      offeredCourseId: { not: offeredCourseId },
+      day: { in: classes.map((item) => item.day) },
+      offeredCourse: {
+        instructors: { some: { teacherId: { in: added } } },
+      },
+    },
+    select: {
+      day: true,
+      startTime: true,
+      endTime: true,
+      offeredCourse: {
+        select: {
+          instructors: { select: { teacherId: true } },
+          course: { select: { courseCode: true } },
+        },
+      },
+    },
+  });
+
+  for (const item of classes) {
+    const clash = otherClasses.find(
+      (other) =>
+        other.day === item.day &&
+        isTimeOverlapping(
+          other.startTime,
+          other.endTime,
+          toMinutes(item.startTime),
+          toMinutes(item.endTime),
+        ),
+    );
+    if (!clash) continue;
+
+    const teacher = await tx.teacher.findFirst({
+      where: {
+        id: {
+          in: clash.offeredCourse.instructors
+            .map((row) => row.teacherId)
+            .filter((id) => added.includes(id)),
+        },
+      },
+      select: { user: { select: { name: true } } },
+    });
+    throw AppError.conflict(
+      `${teacher?.user.name ?? "This teacher"} already teaches ${clash.offeredCourse.course.courseCode} on ${dayName(clash.day)} from ${clash.startTime} to ${clash.endTime}, at the same time as a class of this course`,
+    );
   }
 };

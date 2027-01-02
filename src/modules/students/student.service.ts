@@ -8,6 +8,7 @@ import AppError from "../../errors/AppError";
 import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
 import { prisma } from "../../lib/prisma";
 
+import { ACTIVE_REGISTRATION_STATUSES } from "../../utils/termLifecycle";
 import { generateStudentId } from "../../utils/generateStudentId";
 import {
   buildPaginationMeta,
@@ -485,6 +486,7 @@ const myAssessments = async (studentId: string) => {
   const registrations = await prisma.studentTermRegistration.findMany({
     where: {
       studentId: student.id,
+      status: { in: ACTIVE_REGISTRATION_STATUSES },
     },
     select: {
       courses: {
@@ -526,6 +528,7 @@ const myAssessments = async (studentId: string) => {
           id: true,
           startAt: true,
           endAt: true,
+          status: true,
         },
       },
       offeredCourse: {
@@ -545,7 +548,12 @@ const myAssessments = async (studentId: string) => {
     },
   });
 
-  return assessments;
+  // Nothing of a quiz is shown before the teacher publishes it
+  return assessments.map((assessment) =>
+    assessment.quiz?.status === "DRAFT"
+      ? { ...assessment, quiz: null }
+      : assessment,
+  );
 };
 
 /** Block an active student, or undo it. Archived and inactive ones stay as they are */

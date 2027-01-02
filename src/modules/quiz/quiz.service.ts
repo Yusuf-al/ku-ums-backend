@@ -16,6 +16,12 @@ const teacherCheck = async (courseId: string, teacherId: string) => {
   }
 };
 
+const assertQuizTimes = (startAt: Date, endAt: Date) => {
+  if (endAt <= startAt) {
+    throw AppError.badRequest("The quiz must end after it starts");
+  }
+};
+
 const createQuiz = async (
   courseId: string,
   assessmentId: string,
@@ -23,6 +29,7 @@ const createQuiz = async (
   payload: IQuiz,
 ) => {
   await teacherCheck(courseId, teacherId);
+  assertQuizTimes(new Date(payload.startAt), new Date(payload.endAt));
 
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
@@ -88,6 +95,10 @@ const updateQuiz = async (
   if (quiz.status !== "DRAFT") {
     throw AppError.badRequest("Only draft quizzes may be edited");
   }
+  assertQuizTimes(
+    new Date(payload.startAt ?? quiz.startAt),
+    new Date(payload.endAt ?? quiz.endAt),
+  );
 
   return prisma.quiz.update({
     where: { id },
@@ -102,6 +113,11 @@ const updateQuiz = async (
 const publishQuiz = async (id: string, teacherId: string) => {
   // getQuiz already includes questions and their options
   const quiz = await getQuiz(id, teacherId);
+
+  // Students already have their marks from a closed quiz
+  if (quiz.status === "CLOSED") {
+    throw AppError.badRequest("A closed quiz cannot be published again");
+  }
 
   if (!quiz.questions.length) {
     throw AppError.badRequest("Quiz needs questions");

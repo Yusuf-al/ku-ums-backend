@@ -18,6 +18,8 @@ const createCourseValidationSchema = z.object({
     .max(200, "Course title cannot exceed 200 characters"),
 
   description: z.string().trim().nullable().optional(),
+  // "Lab" gets lab rooms and longer classes in the one-click schedule
+  type: z.string().trim().max(50).nullable().optional(),
   disciplineId: z.string("Invalid   discipline Id ").trim(),
 
   credit: z.coerce
@@ -25,7 +27,8 @@ const createCourseValidationSchema = z.object({
     .positive("Credit must be greater than 0")
     .max(99.99, "Credit cannot exceed 99.99")
     .refine(
-      (value) => Number.isInteger(value * 100),
+      // 1.1 * 100 is 110.00000000000001
+      (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6,
       "Credit can have at most 2 decimal places",
     ),
   status: z.enum(CourseStatus).default(CourseStatus.ACTIVE),

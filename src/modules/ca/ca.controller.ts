@@ -7,6 +7,7 @@ import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
+    await CAServices.assertCanReadMarks(req.params.id as string, req.user);
     const result = await CAServices.getAssessmentData(req.params.id as string);
 
     sendResponse(res, {

@@ -1,6 +1,7 @@
 import { Prisma, TermRegistrationStatus } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { shuffle } from "../../utils/shuffle";
 import { studentQuestion } from "../../utils/studentQuestion";
 import { deadline } from "../quiz/quiz.utils";
 import { quizResultServices } from "./quizResult.service";
@@ -303,6 +304,36 @@ const saveQuizAnswer = async (
   }, TX_OPTIONS);
 };
 
+type QuizQuestions = Prisma.QuizQuestionGetPayload<{
+  include: { options: true };
+}>[];
+
+/** The questions as this student sees them. displayOrder is the new position, clients sort by it */
+const questionsInOrder = (attempt: {
+  id: string;
+  quiz: {
+    shuffleQuestions: boolean;
+    shuffleOptions: boolean;
+    questions: QuizQuestions;
+  };
+}) => {
+  const { shuffleQuestions, shuffleOptions, questions } = attempt.quiz;
+  const renumber = <T extends { id: string }>(items: T[], mix: boolean) =>
+    mix
+      ? shuffle(items, attempt.id).map((item, i) => ({
+          ...item,
+          displayOrder: i + 1,
+        }))
+      : items;
+
+  return renumber(questions, shuffleQuestions).map((question) =>
+    studentQuestion({
+      ...question,
+      options: renumber(question.options, shuffleOptions),
+    }),
+  );
+};
+
 //Resume an existing quiz attempt
 const resumeQuizAttempt = async (studentId: string, attemptId: string) => {
   const attempt = await prisma.quizAttempt.findUnique({
@@ -349,7 +380,7 @@ const resumeQuizAttempt = async (studentId: string, attemptId: string) => {
     attemptId: attempt.id,
     attemptNumber: attempt.attemptNumber,
     deadline: attemptDeadline(attempt),
-    questions: attempt.quiz.questions.map(studentQuestion),
+    questions: questionsInOrder(attempt),
     savedAnswers: attempt.answers.map((answer) => ({
       questionId: answer.questionId,
       selectedOptionIds: answer.selectedOptions.map(
