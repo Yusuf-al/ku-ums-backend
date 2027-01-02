@@ -63,7 +63,7 @@ export const runScheduleTransaction = async <T>(
 };
 
 /** Always in the same order, so two requests cannot wait for each other forever */
-const lockKeys = (tx: Tx, keys: string[]) => tx.$executeRaw`
+export const lockKeys = (tx: Tx, keys: string[]) => tx.$executeRaw`
   SELECT pg_advisory_xact_lock(k.key)
   FROM (
     SELECT DISTINCT hashtextextended(name, 0) AS key

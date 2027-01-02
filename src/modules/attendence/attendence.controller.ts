@@ -27,7 +27,7 @@ const checkMarkedAttendance = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const teacherId = (req as any).user?.tid;
     const { id: classScheduleId } = req.params;
-    const { courseId, sessionDate, startTime, endTime } = req.body;
+    const { courseId, sessionDate } = req.body;
 
     if (!teacherId) {
       return res.status(401).json({
@@ -39,21 +39,17 @@ const checkMarkedAttendance = catchAsync(
     if (
       !classScheduleId ||
       !courseId ||
-      !sessionDate ||
-      !startTime ||
-      !endTime
+      !sessionDate
     ) {
       return res.status(400).json({
         success: false,
         message:
-          "Class schedule ID, course ID, session date, start time and end time are required",
+          "Class schedule ID, course ID and session date are required",
       });
     }
 
     const result = await AttendanceService.checkMarkedAttendance(
       sessionDate,
-      startTime,
-      endTime,
       teacherId,
       courseId,
       classScheduleId as string,

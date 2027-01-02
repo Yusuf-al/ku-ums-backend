@@ -4,8 +4,9 @@ import {
   buildPaginationMeta,
   calculatePagination,
 } from "../../utils/paginationHelper";
-import { announceNotifications } from "./notification.events";
+import { emitToUsers } from "../../socket/socket.emitter";
 import { INotificationQuery } from "./notification.interface";
+import { ISaveDevice } from "./notification.validation";
 
 // `userId` is always the logged-in user, never something from the request
 
@@ -26,7 +27,7 @@ const getMyNotifications = async (
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip,
       take: limit,
-      omit: { userId: true },
+      omit: { userId: true, pushedAt: true },
     }),
     prisma.notification.count({ where: { userId } }),
     getUnreadCount(userId),
@@ -47,7 +48,7 @@ const markAsRead = async (userId: string, id: string) => {
   });
   if (!count) throw AppError.notFound("Notification not found");
 
-  announceNotifications([userId]); // the user's other tabs
+  await emitToUsers([userId], "notification:changed"); // the user's other tabs
   return { id, isRead: true };
 };
 
@@ -57,11 +58,36 @@ const markAllAsRead = async (userId: string) => {
     data: { isRead: true },
   });
 
-  announceNotifications([userId]);
+  await emitToUsers([userId], "notification:changed");
   return { updatedCount: count };
 };
 
+/** The app calls this after signing in, and whenever its sound settings change */
+const saveDevice = async (
+  userId: string,
+  { token, ...settings }: ISaveDevice,
+) => {
+  const { tokenVersion } = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { tokenVersion: true },
+  });
+  const data = { ...settings, userId, tokenVersion };
+  await prisma.pushDevice.upsert({
+    where: { token },
+    create: { token, ...data },
+    update: data,
+  });
+  return settings;
+};
+
+const removeDevice = async (userId: string, token: string) => {
+  await prisma.pushDevice.deleteMany({ where: { token, userId } });
+  return null;
+};
+
 export const notificationServices = {
+  saveDevice,
+  removeDevice,
   getUnreadCount,
   getMyNotifications,
   markAsRead,

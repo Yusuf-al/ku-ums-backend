@@ -13,6 +13,9 @@ model Notification {
 
   isRead Boolean @default(false)
 
+  // When it was handed to the phones of the user, see notification.push.ts
+  pushedAt DateTime? @db.Timestamptz(3)
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)

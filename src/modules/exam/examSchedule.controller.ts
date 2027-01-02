@@ -8,7 +8,7 @@ import {
   IGenerateExamRoutine,
   IUpsertCalendarDays,
 } from "./examSchedule.interface";
-import { parseExamType } from "./examSchedule.validation";
+import { calendarDateSchema, parseExamType } from "./examSchedule.validation";
 
 const getScheduleOptionsFromDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -180,6 +180,22 @@ const upsertExamCalendarIntoDB = catchAsync(
   },
 );
 
+const deleteExamCalendarDayFromDB = catchAsync(
+  async (req: Request, res: Response) => {
+    await examScheduleServices.deleteCalendarDay(
+      req.user.role,
+      calendarDateSchema.parse(req.params.date),
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Removed from the calendar",
+      data: null,
+    });
+  },
+);
+
 const getMyExamRoutineFromDB = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await examScheduleServices.getMyExamRoutine(req.user.sid);
@@ -205,5 +221,6 @@ export const examScheduleController = {
   discardExamDraftsFromDB,
   getExamCalendarFromDB,
   upsertExamCalendarIntoDB,
+  deleteExamCalendarDayFromDB,
   getMyExamRoutineFromDB,
 };

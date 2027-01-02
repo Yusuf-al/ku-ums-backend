@@ -39,6 +39,9 @@ chatRoutes.post(
   chatController.markRoomRead,
 );
 
+// Only the phone alerts of the signed-in user
+chatRoutes.patch("/groups/:groupId/mute", chatAccess, chatController.muteRoom);
+
 // Get group by course
 chatRoutes.get(
   "/groups/by-course/:courseId",
@@ -84,6 +87,9 @@ chatRoutes.get(
   chatAccess,
   chatController.getMessages,
 );
+
+// Shared photos, videos and documents, newest first
+chatRoutes.get("/groups/:groupId/files", chatAccess, chatController.getFiles);
 
 // Upload one attachment (multipart, field "file"). Order matters:
 // auth -> membership/send permission -> multer (so non-members never get to stream data).

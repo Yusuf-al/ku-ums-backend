@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/prisma";
 import { emitToUsers } from "../../socket/socket.emitter";
 import { chatServices } from "./courseChat.service";
+import { MuteDuration } from "./courseChat.validation";
 
 // Unread = not deleted, not sent by me, and I have no read receipt for it.
 // The sender's role does not matter.
@@ -17,6 +18,7 @@ export const getUnreadCounts = async (userId: string) => {
     select: {
       id: true,
       chatGroupId: true,
+      mutedUntil: true,
       chatGroup: { select: { offeredCourseId: true } },
     },
   });
@@ -35,6 +37,7 @@ export const getUnreadCounts = async (userId: string) => {
     groupId: m.chatGroupId,
     offeredCourseId: m.chatGroup.offeredCourseId,
     unreadCount: counts.get(m.chatGroupId) ?? 0,
+    mutedUntil: m.mutedUntil && m.mutedUntil > new Date() ? m.mutedUntil : null,
   }));
 };
 
@@ -52,6 +55,32 @@ export const markGroupRead = async (groupId: string, userId: string) => {
     data: unread.map((m) => ({ messageId: m.id, memberId: member.id })),
     skipDuplicates: true,
     select: { messageId: true, memberId: true, seenAt: true },
+  });
+};
+
+const HOUR_MS = 3_600_000;
+const MUTE_MS = { "8_HOURS": 8 * HOUR_MS, "1_WEEK": 7 * 24 * HOUR_MS };
+/** "Always" needs no second column */
+const ALWAYS = new Date("9999-12-31T00:00:00.000Z");
+
+/** No alert on my phones for this group. Null switches them on again */
+export const muteGroup = async (
+  groupId: string,
+  userId: string,
+  duration: MuteDuration,
+) => {
+  const member = await chatServices.getMembership(groupId, userId);
+  const mutedUntil =
+    duration === null
+      ? null
+      : duration === "ALWAYS"
+        ? ALWAYS
+        : new Date(Date.now() + MUTE_MS[duration]);
+
+  return prisma.chatGroupMember.update({
+    where: { id: member.id },
+    data: { mutedUntil },
+    select: { mutedUntil: true },
   });
 };
 

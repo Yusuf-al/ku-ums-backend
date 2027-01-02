@@ -1,0 +1,26 @@
+// A phone with the mobile app, and what it wants to hear. Written by the app itself
+model PushDevice {
+  id     String @id @default(uuid())
+  userId String
+  // Expo push token. A phone has one, so it moves to whoever signs in there
+  token  String @unique @db.VarChar(255)
+
+  // Name of the ringtone in the app, e.g. "chime". Null = no sound
+  messageTone String? @db.VarChar(20)
+  alertTone   String? @db.VarChar(20)
+  vibrate     Boolean @default(true)
+
+  // Kinds of alerts that are switched off, e.g. "RESULTS"
+  mutedKinds String[] @default([])
+
+  // User.tokenVersion at that time. A phone that was logged out gets nothing
+  tokenVersion Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("push_devices")
+}

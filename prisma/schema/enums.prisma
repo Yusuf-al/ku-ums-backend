@@ -320,6 +320,14 @@ enum NotificationType {
   REGISTRATION_APPROVED
   REGISTRATION_REJECTED
   STUDENT_ALERT // by the discipline staff: improve attendance, CT or study
+  CLASS_CANCELLED // one class on one date, by its teacher
+  CLASS_MOVED
+  CLASS_RESTORED
+}
+
+enum ClassChangeStatus {
+  CANCELLED
+  MOVED
 }
 
 enum BusDeviceStatus {

@@ -78,3 +78,28 @@ export type IUpdateClassSchedule = z.infer<typeof updateClassScheduleSchema>;
 export type IMultipleClassSchedule = z.infer<
   typeof createMultipleClassScheduleSchema
 >;
+
+/** "2027-01-10", the date of one class */
+export const classDateSchema = z.iso.date("Date must be YYYY-MM-DD");
+
+export const freeTimesQuerySchema = z.object({ newDate: classDateSchema });
+
+const noteSchema = z
+  .string()
+  .trim()
+  .max(200, "The note can have at most 200 characters")
+  .optional();
+
+export const cancelClassSchema = z.object({ note: noteSchema });
+
+export const moveClassSchema = z.object({
+  newDate: classDateSchema,
+  startTime: z.string("Select a time").trim().regex(time12HourRegex, {
+    message: "Use format like 11:00 AM",
+  }),
+  classroomId: z.string("Select a classroom").min(1, "Select a classroom"),
+  note: noteSchema,
+});
+
+export type ICancelClass = z.infer<typeof cancelClassSchema>;
+export type IMoveClass = z.infer<typeof moveClassSchema>;

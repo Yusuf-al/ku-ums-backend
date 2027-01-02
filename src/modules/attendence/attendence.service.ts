@@ -135,6 +135,42 @@ const getTeacher = async (teacherId: string) => {
   return teacher;
 };
 
+/**
+ * Classes of a course that take place today: the weekly ones, without those that
+ * were cancelled or moved to another date, and the ones that were moved to today.
+ */
+const getTodaysClasses = async (
+  offeredCourseId: string,
+  classScheduleId?: string,
+) => {
+  const { sessionDate, day } = getToday();
+  const ofCourse = {
+    offeredCourseId,
+    isActive: true,
+    ...(classScheduleId ? { id: classScheduleId } : {}),
+  };
+
+  const [weekly, moved] = await Promise.all([
+    prisma.classSchedule.findMany({
+      where: { ...ofCourse, day, changes: { none: { date: sessionDate } } },
+      select: { id: true, startTime: true, endTime: true },
+    }),
+    prisma.classChange.findMany({
+      where: { newDate: sessionDate, classSchedule: ofCourse },
+      select: { classScheduleId: true, newStartTime: true, newEndTime: true },
+    }),
+  ]);
+
+  return [
+    ...weekly,
+    ...moved.map((change) => ({
+      id: change.classScheduleId,
+      startTime: change.newStartTime!,
+      endTime: change.newEndTime!,
+    })),
+  ];
+};
+
 const markAttendance = async (
   teacherId: string,
   payload: MarkAttendancePayload,
@@ -162,16 +198,9 @@ const markAttendance = async (
   }
 
   // 2. Find today's class schedule (one schedule = one time slot)
-  const { sessionDate, day } = getToday();
+  const { sessionDate } = getToday();
 
-  const schedules = await prisma.classSchedule.findMany({
-    where: {
-      offeredCourseId,
-      day,
-      isActive: true,
-      ...(classScheduleId ? { id: classScheduleId } : {}),
-    },
-  });
+  const schedules = await getTodaysClasses(offeredCourseId, classScheduleId);
 
   if (schedules.length === 0) {
     throw AppError.notFound("No active class scheduled for this course today");
@@ -307,8 +336,6 @@ const markAttendance = async (
 
 const checkMarkedAttendance = async (
   sessionDate: string,
-  startTime: string,
-  endTime: string,
   teacherId: string,
   courseId: string,
   classScheduleId: string,
@@ -350,13 +377,12 @@ const checkMarkedAttendance = async (
     );
   }
 
-  // 3. Check existing attendance session
+  // 3. Check existing attendance session. There is one per class and date, also
+  // when the time was changed afterwards
   const markedAttendanceForDate = await prisma.classSession.findFirst({
     where: {
       classScheduleId,
       sessionDate: new Date(sessionDate),
-      startTime,
-      endTime,
     },
     select: {
       id: true,

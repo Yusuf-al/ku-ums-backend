@@ -158,3 +158,16 @@ export const studentsWithPublishedResults = (
       termEnrollments: { some: { termId, resultPublishedAt: publishedAt } },
     },
   });
+
+/** The teachers of a course, without the one who did it */
+export const otherTeachers = (
+  tx: Tx,
+  offeredCourseId: string,
+  teacherId: string,
+) =>
+  findUserIds(tx, {
+    teacher: {
+      id: { not: teacherId },
+      offeredCourseAssignments: { some: { offeredCourseId } },
+    },
+  });

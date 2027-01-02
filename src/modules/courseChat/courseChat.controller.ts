@@ -11,8 +11,10 @@ import { chatServices } from "./courseChat.service";
 import { uploadChatFile } from "./courseChat.upload";
 import {
   assignModeratorSchema,
+  chatFilesQuerySchema,
   createMessageSchema,
   markMessagesReadSchema,
+  muteGroupSchema,
   messagePaginationSchema,
   updateGroupPolicySchema,
   updateMemberPermissionSchema,
@@ -21,8 +23,10 @@ import {
 import {
   getUnreadCounts,
   markGroupRead,
+  muteGroup,
   notifyUnread,
 } from "./courseChat.unread";
+import { pushChatMessage } from "../notification/notification.push";
 import { emitToRooms, emitToUsers } from "../../socket/socket.emitter";
 
 const createChatGroupIntoDB = catchAsync(
@@ -80,6 +84,21 @@ const getMessages = catchAsync(
   },
 );
 
+const getFiles = catchAsync(async (req: Request, res: Response) => {
+  const result = await chatServices.getFiles(
+    req.params.groupId as string,
+    req.user.id,
+    chatFilesQuerySchema.parse(req.query),
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Files retrieved successfully",
+    data: result,
+  });
+});
+
 // Step 1 of sending a file: upload to Cloudinary, return metadata (nothing is saved to the DB yet).
 const uploadAttachment = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -110,6 +129,7 @@ const createMessage = catchAsync(
     await Promise.all([
       emitToRooms([`chat:${groupId}`], "message:new", result),
       notifyUnread(groupId as string, req.user.id),
+      pushChatMessage(groupId as string, result),
     ]);
 
     sendResponse(res, {
@@ -252,6 +272,22 @@ const getUnreadMessageCounts = catchAsync(
   },
 );
 
+const muteRoom = catchAsync(async (req: Request, res: Response) => {
+  const { duration } = muteGroupSchema.parse(req.body);
+  const result = await muteGroup(
+    req.params.groupId as string,
+    req.user.id,
+    duration,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: duration ? "Chat muted" : "Chat is not muted any more",
+    data: result,
+  });
+});
+
 const markRoomRead = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { groupId } = req.params;
@@ -300,6 +336,7 @@ export const chatController = {
   createChatGroupIntoDB,
   assignStudentModerator,
   getMessages,
+  getFiles,
   createMessage,
   uploadAttachment,
   markMessagesRead,
@@ -309,5 +346,6 @@ export const chatController = {
   getGroupByCourse,
   getMembers,
   getUnreadMessageCounts,
+  muteRoom,
   markRoomRead,
 };

@@ -599,7 +599,7 @@ const createCourseAssessment = async (
     },
   );
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return newCA;
 };
 

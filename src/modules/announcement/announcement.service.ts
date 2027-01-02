@@ -370,7 +370,7 @@ const save = async (
     return announcement;
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return { id: saved.id, status: data.status };
 };
 
@@ -712,7 +712,7 @@ const decide = async (
     return { id, status: Status.PUBLISHED };
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return result;
 };
 
@@ -759,7 +759,7 @@ const withdrawAnnouncement = async (userId: string, id: string) => {
     return { id, status: Status.WITHDRAWN };
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return result;
 };
 

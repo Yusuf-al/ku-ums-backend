@@ -98,6 +98,13 @@ export const messagePaginationSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
 
+export const chatFilesQuerySchema = messagePaginationSchema.extend({
+  // media: photos and videos. document: PDF, Word, Excel and ZIP
+  kind: z.enum(["media", "document"]).default("media"),
+});
+
+export type ChatFilesQuery = z.infer<typeof chatFilesQuerySchema>;
+
 export const updateGroupPolicySchema = z.object({
   messagePolicy: z.enum([
     "ALL_MEMBERS",
@@ -106,6 +113,12 @@ export const updateGroupPolicySchema = z.object({
     "ADMIN_ONLY",
   ]),
 });
+
+export const muteGroupSchema = z.object({
+  duration: z.enum(["8_HOURS", "1_WEEK", "ALWAYS"]).nullable(),
+});
+
+export type MuteDuration = z.infer<typeof muteGroupSchema>["duration"];
 
 export const updateMemberPermissionSchema = z.object({
   canSendMessage: z.boolean(),

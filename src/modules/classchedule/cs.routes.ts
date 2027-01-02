@@ -2,9 +2,11 @@ import { Router } from "express";
 import { validateRequest } from "../../middleware/validateRequest";
 import {
   bulkClassScheduleSchema,
+  cancelClassSchema,
   createClassScheduleSchema,
   createMultipleClassScheduleSchema,
   draftClassScheduleSchema,
+  moveClassSchema,
   updateClassScheduleSchema,
 } from "./cs.validation";
 import { classScheduleController } from "./cs.controller";
@@ -76,6 +78,34 @@ classScheduleRoutes.delete(
   "/delete/:classScheduleId",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
   classScheduleController.deleteClassSchedule,
+);
+
+// One class on one date, by a teacher of the course
+
+classScheduleRoutes.get(
+  "/:classScheduleId/dates/:date/free-times",
+  auth([UserRole.TEACHER]),
+  classScheduleController.freeTimesForClass,
+);
+
+classScheduleRoutes.post(
+  "/:classScheduleId/dates/:date/cancel",
+  auth([UserRole.TEACHER]),
+  validateRequest(cancelClassSchema),
+  classScheduleController.cancelClass,
+);
+
+classScheduleRoutes.post(
+  "/:classScheduleId/dates/:date/move",
+  auth([UserRole.TEACHER]),
+  validateRequest(moveClassSchema),
+  classScheduleController.moveClass,
+);
+
+classScheduleRoutes.post(
+  "/:classScheduleId/dates/:date/restore",
+  auth([UserRole.TEACHER]),
+  classScheduleController.restoreClass,
 );
 
 export default classScheduleRoutes;

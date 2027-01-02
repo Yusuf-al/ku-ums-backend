@@ -63,7 +63,31 @@ const markAllAsReadIntoDB = catchAsync(
   },
 );
 
+const saveDeviceIntoDB = catchAsync(async (req: Request, res: Response) => {
+  const result = await notificationServices.saveDevice(req.user.id, req.body);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Alerts are on for this phone",
+    data: result,
+  });
+});
+
+const removeDeviceFromDB = catchAsync(async (req: Request, res: Response) => {
+  await notificationServices.removeDevice(req.user.id, req.body.token);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Alerts are off for this phone",
+    data: null,
+  });
+});
+
 export const notificationController = {
+  saveDeviceIntoDB,
+  removeDeviceFromDB,
   getMyNotificationsFromDB,
   getUnreadCountFromDB,
   markAsReadIntoDB,

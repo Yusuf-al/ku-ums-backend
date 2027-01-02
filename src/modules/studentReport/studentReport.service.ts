@@ -322,7 +322,7 @@ const notifyStudent = async (
     return notified;
   });
 
-  announceNotifications(userIds);
+  await announceNotifications(userIds);
   return { studentId };
 };
 

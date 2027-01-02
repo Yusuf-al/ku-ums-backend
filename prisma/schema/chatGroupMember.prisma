@@ -8,6 +8,9 @@ model ChatGroupMember {
 
   canSendMessage Boolean @default(true)
 
+  // No alert on the phone for new messages until then. The messages still arrive
+  mutedUntil DateTime? @db.Timestamptz(3)
+
   joinedAt  DateTime  @default(now()) @db.Timestamptz(3)
   removedAt DateTime? @db.Timestamptz(3)
 

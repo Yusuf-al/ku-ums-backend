@@ -727,7 +727,7 @@ const generateCourseResults = async (
     { timeout: 60_000, maxWait: 10_000 },
   );
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return summary;
 };
 

@@ -150,7 +150,7 @@ const createAcademicTerm = async (payload: ICreateTerm) => {
     return term;
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return created;
 };
 
@@ -242,7 +242,7 @@ const updateAcademicTerm = async (
     return term;
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return updated;
 };
 
@@ -930,7 +930,7 @@ const updateTermRegistrationStatus = async (
     { maxWait: 10_000, timeout: 30_000 },
   );
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   await announceChatChanges(chatChanges);
   return result;
 };

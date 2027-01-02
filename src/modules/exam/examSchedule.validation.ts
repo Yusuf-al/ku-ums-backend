@@ -8,6 +8,7 @@ import AppError from "../../errors/AppError";
 // validateRequest() parses req.body directly, so these are flat objects
 
 const dateSchema = z.string().date("Date must be YYYY-MM-DD");
+export const calendarDateSchema = dateSchema;
 const timeSchema = z
   .string()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm (24 hour)");

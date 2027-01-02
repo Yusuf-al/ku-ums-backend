@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { auth } from "../../middleware/auth";
+import { validateRequest } from "../../middleware/validateRequest";
 import { notificationController } from "./notification.controller";
+import { removeDeviceSchema, saveDeviceSchema } from "./notification.validation";
 
 const notificationRoutes = Router();
 
@@ -30,6 +32,21 @@ notificationRoutes.patch(
   "/:id/read",
   auth(),
   notificationController.markAsReadIntoDB,
+);
+
+// The phone that this user is signed in on, for push alerts
+notificationRoutes.put(
+  "/device",
+  auth(),
+  validateRequest(saveDeviceSchema),
+  notificationController.saveDeviceIntoDB,
+);
+
+notificationRoutes.delete(
+  "/device",
+  auth(),
+  validateRequest(removeDeviceSchema),
+  notificationController.removeDeviceFromDB,
 );
 
 export default notificationRoutes;

@@ -125,7 +125,7 @@ const publishTermResults = async (termId: string, userId: string) => {
     { maxWait: 10_000, timeout: 120_000 },
   );
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return result;
 };
 

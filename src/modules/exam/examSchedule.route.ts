@@ -87,4 +87,10 @@ examScheduleRoutes.put(
   examScheduleController.upsertExamCalendarIntoDB,
 );
 
+examScheduleRoutes.delete(
+  "/calendar/:date",
+  auth([UserRole.SUPER_ADMIN]),
+  examScheduleController.deleteExamCalendarDayFromDB,
+);
+
 export default examScheduleRoutes;

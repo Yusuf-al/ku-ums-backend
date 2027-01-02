@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { lockCourseLists, ON_COURSE_LIST } from "../../utils/termLifecycle";
 import { canMemberSendMessage } from "./courseChat.interface";
 import {
+  ChatFilesQuery,
   CreateMessageInput,
   sendMessageSchema,
   UpdateMessageInput,
@@ -277,6 +278,8 @@ const markMessagesAsSeen = async (
 
 const messageInclude = {
   sender: {
+    // When somebody muted the chat is nobody else's business
+    omit: { mutedUntil: true },
     include: {
       user: {
         select: {
@@ -500,6 +503,46 @@ const getMessages = async (
     messages: messages.reverse(),
     nextCursor: hasMore ? (messages[0]?.id ?? null) : null,
     hasMore,
+  };
+};
+
+/** Files shared in a chat, newest first. Members only. */
+const getFiles = async (
+  groupId: string,
+  userId: string,
+  { kind, limit, cursor }: ChatFilesQuery,
+) => {
+  await getMembership(groupId, userId);
+
+  const files = await prisma.chatMessage.findMany({
+    where: {
+      chatGroupId: groupId,
+      deletedAt: null,
+      filePublicId: { not: null },
+      fileResourceType:
+        kind === "media" ? { in: ["image", "video"] } : { equals: "raw" },
+    },
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: {
+      id: true,
+      fileUrl: true,
+      fileName: true,
+      fileMimeType: true,
+      fileSize: true,
+      fileResourceType: true,
+      createdAt: true,
+      sender: { select: { user: { select: { id: true, name: true } } } },
+    },
+  });
+
+  const hasMore = files.length > limit;
+  if (hasMore) files.pop();
+
+  return {
+    files,
+    nextCursor: hasMore ? (files[files.length - 1]?.id ?? null) : null,
   };
 };
 
@@ -767,6 +810,7 @@ const getMembers = async (groupId: string, userId: string) => {
   await getMembership(groupId, userId); // must be an active member
   return prisma.chatGroupMember.findMany({
     where: { chatGroupId: groupId, status: ChatMemberStatus.ACTIVE },
+    omit: { mutedUntil: true },
     include: { user: { select: memberUserSelect } },
   });
 };
@@ -777,6 +821,7 @@ export const chatServices = {
   verifySendPermission,
   createMessage,
   getMessages,
+  getFiles,
   editMessage,
   deleteMessage,
   updateGroupPolicy,

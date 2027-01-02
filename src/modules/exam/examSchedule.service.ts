@@ -604,7 +604,7 @@ const publishRoutine = async (role: UserRole, examType: ExamType) => {
     };
   });
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return { publishedCount };
 };
 
@@ -636,7 +636,7 @@ const publishExamSchedule = async (role: UserRole, id: string) => {
     };
   });
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return session;
 };
 
@@ -655,7 +655,7 @@ const unpublishExamSchedule = async (role: UserRole, id: string) => {
     };
   });
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return session;
 };
 
@@ -759,6 +759,31 @@ const upsertCalendarDays = async (
   });
 };
 
+const deleteCalendarDay = async (role: UserRole, date: string) => {
+  assertSuperAdmin(role);
+
+  return runExamTransaction(async (tx) => {
+    const where = { date: toDateColumn(date) };
+    const day = await tx.academicCalendarDay.findUnique({ where });
+    if (!day) throw AppError.notFound(`${date} is not in the calendar`);
+
+    // An exam needs its exam day
+    const booked = await tx.examSession.count({
+      where: {
+        examDate: where.date,
+        status: { not: ExamScheduleStatus.CANCELLED },
+      },
+    });
+    if (day.type === "EXAM_DAY" && booked) {
+      throw AppError.conflict(
+        `${date} has exams scheduled. Remove them first`,
+      );
+    }
+    await tx.academicCalendarDay.delete({ where });
+    return null;
+  });
+};
+
 // ---------- Student ----------
 
 const getMyExamRoutine = async (studentId: string | undefined) => {
@@ -825,5 +850,6 @@ export const examScheduleServices = {
   discardDrafts,
   getCalendarDays,
   upsertCalendarDays,
+  deleteCalendarDay,
   getMyExamRoutine,
 };

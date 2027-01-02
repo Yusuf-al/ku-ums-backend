@@ -541,7 +541,7 @@ const submitDiscipline = async (reviewer: IReviewer, termId: string) => {
     return submission;
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return result;
 };
 
@@ -625,7 +625,7 @@ const approveAndSubmitDiscipline = async (
     return { submission, approved: count, total: students.length };
   }, TX_OPTIONS);
 
-  announceNotifications(notified);
+  await announceNotifications(notified);
   return result;
 };
 

@@ -5,8 +5,13 @@ import { scopeOf } from "../../utils/disciplineScope";
 import httpStatus from "http-status";
 import { requireDiscipline } from "../../utils/profileAccess";
 import { draftClassSchedule as draftSchedule } from "./cs.draft";
+import { classChangeService } from "./classChange.service";
 import { classScheduleService } from "./cs.service";
-import { classScheduleQuerySchema } from "./cs.validation";
+import {
+  classDateSchema,
+  classScheduleQuerySchema,
+  freeTimesQuerySchema,
+} from "./cs.validation";
 
 const createNewClassSchedule = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -158,7 +163,73 @@ const deleteClassSchedule = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+/** One class on one date, from "/:classScheduleId/dates/:date" */
+const classOnDate = (req: Request) =>
+  [
+    req.user.tid as string,
+    req.params.classScheduleId as string,
+    classDateSchema.parse(req.params.date),
+  ] as const;
+
+const freeTimesForClass = catchAsync(async (req: Request, res: Response) => {
+  const { newDate } = freeTimesQuerySchema.parse(req.query);
+  const result = await classChangeService.getFreeTimes(
+    ...classOnDate(req),
+    newDate,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Free times retrieved successfully",
+    data: result,
+  });
+});
+
+const cancelClass = catchAsync(async (req: Request, res: Response) => {
+  const result = await classChangeService.cancelClass(
+    ...classOnDate(req),
+    req.body,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Class cancelled. The class has been told",
+    data: result,
+  });
+});
+
+const moveClass = catchAsync(async (req: Request, res: Response) => {
+  const result = await classChangeService.moveClass(
+    ...classOnDate(req),
+    req.body,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Class moved. The class has been told",
+    data: result,
+  });
+});
+
+const restoreClass = catchAsync(async (req: Request, res: Response) => {
+  const result = await classChangeService.restoreClass(...classOnDate(req));
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Class put back. The class has been told",
+    data: result,
+  });
+});
+
 export const classScheduleController = {
+  freeTimesForClass,
+  cancelClass,
+  moveClass,
+  restoreClass,
   createNewClassSchedule,
   createMultipleClassSchedules,
   draftClassSchedule,

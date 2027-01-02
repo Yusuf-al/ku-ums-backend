@@ -1,3 +1,4 @@
+import { pushChatMessage } from "../notification/notification.push";
 import type { Socket, Server } from "socket.io";
 import { onSafe } from "../../socket/onSafe";
 import { emitToRooms, emitToUsers } from "../../socket/socket.emitter";
@@ -85,6 +86,7 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
           savedMessage,
         );
         void notifyUnread(payload.groupId, user.id);
+        void pushChatMessage(payload.groupId, savedMessage);
 
         callback?.({
           success: true,

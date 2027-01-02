@@ -14,11 +14,13 @@ import {
   StudentAlertTopic,
 } from "../studentReport/studentReport.interface";
 import { INotificationContent } from "./notification.interface";
+import { pushNotifications } from "./notification.push";
 import {
   announcementApprovers,
   announcementAudience,
   disciplineStaff,
   enrolledStudents,
+  otherTeachers,
   studentsToRegister,
   studentsWithPublishedResults,
   superAdmins,
@@ -32,9 +34,19 @@ import {
 type Tx = Prisma.TransactionClient;
 const Type = NotificationType;
 
-/** Tells open browsers to refetch. Only after the commit, never inside it. */
-export const announceNotifications = (userIds: string[]) =>
-  emitToUsers([...new Set(userIds)], "notification:changed");
+/**
+ * Tells open browsers to refetch, and sends the new ones to the phones. Only after
+ * the commit, never inside it. Await it: Vercel can pause the server as soon as the
+ * response is sent. It never fails.
+ */
+export const announceNotifications = async (userIds: string[]) => {
+  const ids = [...new Set(userIds)];
+  if (!ids.length) return;
+  await Promise.all([
+    emitToUsers(ids, "notification:changed"),
+    pushNotifications(ids),
+  ]);
+};
 
 /** By character, so that an emoji at the limit is not cut in half */
 const clip = (text: string, max: number) => {
@@ -399,6 +411,39 @@ export const notifyRegistrationDecided = async (
   );
 };
 
+// ---------- One class on one date ----------
+
+const CLASS_TYPES = [
+  Type.CLASS_CANCELLED,
+  Type.CLASS_MOVED,
+  Type.CLASS_RESTORED,
+];
+
+/** For the whole class and for the other teachers of the course */
+export const notifyClassChange = async (
+  tx: Tx,
+  {
+    offeredCourseId,
+    teacherId,
+    entityId,
+    ...content
+  }: Pick<INotificationContent, "type" | "title" | "message" | "entityId"> & {
+    offeredCourseId: string;
+    teacherId: string;
+  },
+) => {
+  const [students, teachers] = await Promise.all([
+    enrolledStudents(tx, [offeredCourseId]),
+    otherTeachers(tx, offeredCourseId, teacherId),
+  ]);
+  return notify(
+    tx,
+    [...students, ...teachers],
+    { ...content, entityId, link: "/schedule" },
+    CLASS_TYPES,
+  );
+};
+
 // ---------- Reminders from the discipline staff ----------
 
 const ALERTS: Record<StudentAlertTopic, { title: string; link: string }> = {
@@ -444,6 +489,7 @@ export const removeTermNotifications = (tx: Tx) =>
           Type.REGISTRATION_APPROVED,
           Type.REGISTRATION_REJECTED,
           Type.STUDENT_ALERT,
+          ...CLASS_TYPES,
         ],
       },
     },

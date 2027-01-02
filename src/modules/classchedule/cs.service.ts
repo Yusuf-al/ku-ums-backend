@@ -8,7 +8,9 @@ import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { validateScheduleTime } from "../../utils/convertTime";
 import { assertInScope, DisciplineScope } from "../../utils/disciplineScope";
+import { getToday } from "../../utils/getToday";
 import { lockOfferedCourseTerm } from "../../utils/termLifecycle";
+import { withChanges } from "./classChange.service";
 import { reserveSlots, runScheduleTransaction } from "./cs.conflicts";
 import {
   IBulkClassSchedule,
@@ -255,7 +257,8 @@ const getClassScheduleById = async (classScheduleId: string) => {
     throw AppError.notFound("Class schedule is not found ");
   }
 
-  return ClassSchedules;
+  const [withDates] = await withChanges([ClassSchedules]);
+  return withDates;
 };
 
 const getStudentRegisteredCourseSchedule = async (studentId: string) => {
@@ -362,7 +365,7 @@ const getStudentRegisteredCourseSchedule = async (studentId: string) => {
     orderBy: [{ day: "asc" }, { startTime: "asc" }],
   });
 
-  return courseClassSchedules;
+  return withChanges(courseClassSchedules);
 };
 
 const getTeacherAssignedCourseSchedule = async (teacherId: string) => {
@@ -448,7 +451,7 @@ const getTeacherAssignedCourseSchedule = async (teacherId: string) => {
     orderBy: [{ day: "asc" }, { startTime: "asc" }],
   });
 
-  return courseClassSchedules;
+  return withChanges(courseClassSchedules);
 };
 
 const updateClassSchedule = async (
@@ -523,6 +526,13 @@ const updateClassSchedule = async (
         : [],
       classScheduleId,
     );
+
+    // Cancelled and moved classes belong to dates of the old weekday
+    if (day !== existing.day) {
+      await tx.classChange.deleteMany({
+        where: { classScheduleId, date: { gte: getToday().sessionDate } },
+      });
+    }
 
     return tx.classSchedule.update({
       where: { id: classScheduleId },
