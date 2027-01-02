@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import userRoutes from "./modules/users/user.routes";
 import { sendResponse } from "./utils/sendResponse";
+import { isAllowedOrigin, rejectForeignOrigin } from "./utils/allowedOrigins";
 import { globalErrorHandler } from "./middleware/globalErrorHandler";
 import schoolRoutes from "./modules/schools/school.routes";
 import disciplineRoutes from "./modules/disciplines/discipline.routes";
@@ -39,16 +40,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(
   cors({
-    // Dynamically allow any origin that makes a request
-    origin: (origin, callback) => {
-      // In Node/Express, server-to-server or tools like Postman have an undefined origin
-      if (!origin) return callback(null, true);
-
-      callback(null, true);
-    },
+    // Only our own website, see CLIENT_URL
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
     credentials: true,
   }),
 );
+app.use(rejectForeignOrigin);
 
 app.get("/", async (req: Request, res: Response) => {
   res.json({

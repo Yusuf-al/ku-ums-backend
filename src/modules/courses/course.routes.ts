@@ -47,7 +47,12 @@ courseRoutes.post(
   validateRequest(courseValidation.offerMultipleCoursesSchema),
   courseController.offerMultipleCoursesforNewTerm,
 );
-courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
+// Has the students' email addresses and phone numbers
+courseRoutes.get(
+  "/offered-course/:id",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.getSignleOfferCourse,
+);
 courseRoutes.patch(
   "/offered-course/:id",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),

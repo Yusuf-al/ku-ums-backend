@@ -11,6 +11,7 @@ import {
   RESULT_PAGE_TYPE_MESSAGE,
 } from "../../utils/assessmentSection";
 import { lockEnrollments, ON_COURSE_LIST } from "../../utils/termLifecycle";
+import { markUnfinishedAttempts } from "../attemptQuiz/unfinishedAttempts.service";
 import {
   announceNotifications,
   notifyAssessment,
@@ -19,6 +20,8 @@ import {
 import { IMarkInput, IUpdateCourseAssessment } from "./ca.interface";
 
 const getAssessmentData = async (assessmentId: string) => {
+  await markUnfinishedAttempts({ quiz: { assessmentId } });
+
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
     include: {

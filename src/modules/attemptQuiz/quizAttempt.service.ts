@@ -1,9 +1,10 @@
-import { Prisma } from "../../../generated/prisma/client";
+import { Prisma, TermRegistrationStatus } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
 import { studentQuestion } from "../../utils/studentQuestion";
 import { deadline } from "../quiz/quiz.utils";
 import { quizResultServices } from "./quizResult.service";
+import { markUnfinishedAttempts } from "./unfinishedAttempts.service";
 
 // Prisma's default transaction timeout is 5 seconds
 const TX_OPTIONS = { maxWait: 10000, timeout: 30000 };
@@ -11,7 +12,7 @@ const TX_OPTIONS = { maxWait: 10000, timeout: 30000 };
 export const attemptDeadline = (a: any) =>
   deadline(a.startedAt, a.quiz.durationMinutes, a.quiz.endAt);
 
-// Check whether student is registered for the offered course
+// Only an approved registration that includes this course counts
 const checkStudentRegistration = async (
   tx: Prisma.TransactionClient | typeof prisma,
   studentId: string,
@@ -20,18 +21,15 @@ const checkStudentRegistration = async (
   const registration = await tx.studentTermRegistration.findFirst({
     where: {
       studentId,
-      academicTerm: {
-        offeredCourses: {
-          some: {
-            id: offeredCourseId,
-          },
-        },
-      },
+      status: TermRegistrationStatus.APPROVED,
+      courses: { some: { offeredCourseId } },
     },
   });
 
   if (!registration) {
-    throw AppError.forbidden("You are not registered for this course");
+    throw AppError.forbidden(
+      "Only students with an approved registration for this course can take its quizzes",
+    );
   }
 
   return registration;
@@ -85,6 +83,8 @@ const getAvailableQuizzes = async (
 
 // Get quiz details for a student
 const getStudentQuiz = async (studentId: string, quizId: string) => {
+  await markUnfinishedAttempts({ quizId, studentId });
+
   const quiz = await prisma.quiz.findUnique({
     where: {
       id: quizId,
@@ -138,6 +138,9 @@ const getStudentQuiz = async (studentId: string, quizId: string) => {
 
 // Start a quiz attempt
 const startQuizAttempt = async (studentId: string, quizId: string) => {
+  // Before the checks below, which refuse a quiz that has ended
+  await markUnfinishedAttempts({ quizId, studentId });
+
   const result = await prisma.$transaction(
     async (tx) => {
       const quiz = await tx.quiz.findUnique({
@@ -392,7 +395,13 @@ const submitQuizAttempt = async (studentId: string, attemptId: string) => {
       );
 
       // Grade and synchronize CourseAssessmentMark atomically.
-      return quizResultServices.gradeSync(tx, attempt, new Date());
+      const closesAt = attemptDeadline(attempt);
+      const now = new Date();
+      return quizResultServices.gradeSync(
+        tx,
+        attempt,
+        now < closesAt ? now : closesAt,
+      );
     },
     {
       ...TX_OPTIONS,

@@ -9,6 +9,7 @@ import {
 } from "../../../generated/prisma/client";
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { markUnfinishedAttempts } from "../attemptQuiz/unfinishedAttempts.service";
 import {
   isResultPageType,
   isSectionExempt,
@@ -558,6 +559,15 @@ const generateCourseResults = async (
     attendanceOverrides,
     finalExamMarks,
   } = input;
+
+  const notMarked = await markUnfinishedAttempts({
+    quiz: { assessment: { offeredCourseId } },
+  });
+  if (notMarked && finalize) {
+    throw AppError.conflict(
+      `${notMarked} unfinished quiz attempts could not be marked. Please try again`,
+    );
+  }
 
   const notified: string[] = [];
   const summary = await prisma.$transaction(

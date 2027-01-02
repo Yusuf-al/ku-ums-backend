@@ -17,6 +17,9 @@ const gradeSync = async (
     };
   }>,
   submittedAt: Date,
+  // For attempts the student did not submit: a mark that the teacher entered
+  // after the attempt started is the newer one, so it stays
+  keepNewerMark = false,
 ) => {
   // Fetch quiz questions with their options
   const questions = await tx.quizQuestion.findMany({
@@ -132,6 +135,25 @@ const gradeSync = async (
   });
   if (isFinalized) {
     return { attempt: updatedAttempt, metrics: gradingResult };
+  }
+
+  if (keepNewerMark) {
+    const mark = await tx.courseAssessmentMark.findUnique({
+      where: {
+        studentCourseResultId_assessmentComponentId: {
+          studentCourseResultId: studentCourseResult.id,
+          assessmentComponentId: attempt.quiz.assessmentId,
+        },
+      },
+      select: { marksObtained: true, evaluatedAt: true },
+    });
+    if (
+      mark?.marksObtained != null &&
+      mark.evaluatedAt &&
+      mark.evaluatedAt > attempt.startedAt
+    ) {
+      return { attempt: updatedAttempt, metrics: gradingResult };
+    }
   }
 
   // Synchronize assessment marks

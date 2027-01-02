@@ -29020,6 +29020,45 @@ userRoutes.get(
 );
 var user_routes_default = userRoutes;
 
+// src/utils/allowedOrigins.ts
+var WEBSITE = "https://ku-ums-frontend.netlify.app";
+var toOrigin = (url) => {
+  try {
+    return new URL(url.trim()).origin;
+  } catch {
+    return null;
+  }
+};
+var allowedOrigins = new Set(
+  [
+    WEBSITE,
+    ...process.env.CLIENT_URL?.split(",") ?? [],
+    config_default.app_url ?? "",
+    config_default.payment.web_url ?? ""
+  ].map(toOrigin).filter((origin) => origin !== null && origin !== "null")
+);
+var LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+var isAllowedOrigin = (origin, host) => {
+  if (!origin) return true;
+  if (allowedOrigins.has(origin)) return true;
+  if (config_default.node_env === "development" && LOCAL_ORIGIN.test(origin)) {
+    return true;
+  }
+  return !!host && toOrigin(origin) !== null && new URL(origin).host === host;
+};
+var SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
+var PAYMENT_GATEWAY_PATHS = /^\/api\/v1\/payment\/(callback\/[^/]+|ipn)\/?$/;
+var rejectForeignOrigin = (req, res, next) => {
+  if (SAFE_METHODS.includes(req.method) || PAYMENT_GATEWAY_PATHS.test(req.path) || isAllowedOrigin(req.headers.origin, req.headers.host)) {
+    return next();
+  }
+  sendResponse(res, {
+    statusCode: 403,
+    success: false,
+    message: "This website is not allowed to use this service"
+  });
+};
+
 // src/middleware/globalErrorHandler.ts
 import httpStatus4 from "http-status";
 import { MulterError } from "multer";
@@ -32083,7 +32122,11 @@ courseRoutes.post(
   validateRequest(courseValidation.offerMultipleCoursesSchema),
   courseController.offerMultipleCoursesforNewTerm
 );
-courseRoutes.get("/offered-course/:id", courseController.getSignleOfferCourse);
+courseRoutes.get(
+  "/offered-course/:id",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  courseController.getSignleOfferCourse
+);
 courseRoutes.patch(
   "/offered-course/:id",
   auth([UserRole.STAFF, UserRole.SUPER_ADMIN]),
@@ -34674,6 +34717,267 @@ var createCourseAssessmentSchema = z9.object({
 // src/modules/teachers/teacher.controller.ts
 import httpStatus13 from "http-status";
 
+// src/modules/quiz/quiz.utils.ts
+var deadline = (started, duration, end) => duration ? new Date(Math.min(started.getTime() + duration * 6e4, end.getTime())) : end;
+
+// src/utils/grade.ts
+var { Decimal: Decimal5 } = prismaNamespace_exports;
+function grade(questions, answers) {
+  const map = new Map(answers.map((a3) => [a3.questionId, a3.selectedOptionIds]));
+  let attemptedCount = 0, correctCount = 0, wrongCount = 0;
+  let total = new Decimal5(0);
+  const results = questions.map((q2) => {
+    const ids = map.get(q2.id) || [];
+    const set = new Set(ids);
+    if (ids.some((id2) => !q2.options.some((o2) => o2.id === id2)))
+      throw AppError_default.badRequest("Invalid option ID");
+    const correct = q2.options.filter((o2) => o2.isCorrect).map((o2) => o2.id);
+    const hits = correct.filter((id2) => set.has(id2)).length;
+    const attempted = set.size > 0;
+    const isCorrect = attempted && set.size === correct.length && hits === correct.length;
+    let marks = new Decimal5(0);
+    if (isCorrect) {
+      marks = new Decimal5(q2.marks);
+    } else if (q2.type === "MULTIPLE_CHOICE" && hits > 0 && set.size <= correct.length) {
+      marks = new Decimal5(q2.marks).times(hits).dividedBy(correct.length);
+    }
+    if (attempted) attemptedCount++;
+    if (isCorrect) correctCount++;
+    else if (attempted) wrongCount++;
+    total = total.plus(marks);
+    return {
+      questionId: q2.id,
+      selectedOptionIds: ids,
+      isCorrect,
+      marksAwarded: marks.toDecimalPlaces(2).toNumber()
+    };
+  });
+  return {
+    totalQuestions: questions.length,
+    attemptedCount,
+    correctCount,
+    wrongCount,
+    // Trim 0.999999... first, then round once
+    obtainedMarks: total.toDecimalPlaces(10).toDecimalPlaces(2).toNumber(),
+    results
+  };
+}
+
+// src/modules/attemptQuiz/quizResult.service.ts
+var gradeSync = async (tx, attempt, submittedAt, keepNewerMark = false) => {
+  const questions = await tx.quizQuestion.findMany({
+    where: {
+      quizId: attempt.quizId
+    },
+    include: {
+      options: true
+    }
+  });
+  const savedAnswers = await tx.quizAttemptAnswer.findMany({
+    where: {
+      attemptId: attempt.id
+    },
+    include: {
+      selectedOptions: true
+    }
+  });
+  const gradingResult = grade(
+    questions,
+    savedAnswers.map((answer) => ({
+      questionId: answer.questionId,
+      selectedOptionIds: answer.selectedOptions.map(
+        (option) => option.optionId
+      )
+    }))
+  );
+  const answerIds = new Map(savedAnswers.map((a3) => [a3.questionId, a3.id]));
+  const groups = /* @__PURE__ */ new Map();
+  for (const { questionId, isCorrect, marksAwarded } of gradingResult.results) {
+    const answerId = answerIds.get(questionId);
+    if (!answerId) continue;
+    const key = `${isCorrect}:${marksAwarded}`;
+    const group = groups.get(key) ?? { ids: [], isCorrect, marksAwarded };
+    group.ids.push(answerId);
+    groups.set(key, group);
+  }
+  for (const { ids, isCorrect, marksAwarded } of groups.values()) {
+    await tx.quizAttemptAnswer.updateMany({
+      where: { id: { in: ids } },
+      data: { isCorrect, marksAwarded }
+    });
+  }
+  const updatedAttempt = await tx.quizAttempt.update({
+    where: {
+      id: attempt.id
+    },
+    data: {
+      status: "SUBMITTED",
+      submittedAt,
+      totalQuestions: gradingResult.totalQuestions,
+      attemptedCount: gradingResult.attemptedCount,
+      correctCount: gradingResult.correctCount,
+      wrongCount: gradingResult.wrongCount,
+      obtainedMarks: gradingResult.obtainedMarks
+    }
+  });
+  const offeredCourseId = attempt.quiz.assessment.offeredCourseId;
+  let studentCourseResult = await tx.studentCourseResult.findFirst({
+    where: {
+      offeredCourseId,
+      enrollment: { studentId: attempt.studentId }
+    }
+  });
+  if (!studentCourseResult) {
+    const enrollment = await tx.studentTermEnrollment.findFirst({
+      where: {
+        studentId: attempt.studentId,
+        term: { offeredCourses: { some: { id: offeredCourseId } } }
+      }
+    });
+    if (!enrollment) {
+      throw AppError_default.badRequest(
+        "Student is not enrolled for this term, so marks can't be recorded"
+      );
+    }
+    studentCourseResult = await tx.studentCourseResult.upsert({
+      where: {
+        enrollmentId_offeredCourseId: {
+          enrollmentId: enrollment.id,
+          offeredCourseId
+        }
+      },
+      create: { enrollmentId: enrollment.id, offeredCourseId },
+      update: {}
+    });
+  }
+  await lockCourseResult(tx, studentCourseResult.id);
+  const { isFinalized } = await tx.studentCourseResult.findUniqueOrThrow({
+    where: { id: studentCourseResult.id },
+    select: { isFinalized: true }
+  });
+  if (isFinalized) {
+    return { attempt: updatedAttempt, metrics: gradingResult };
+  }
+  if (keepNewerMark) {
+    const mark = await tx.courseAssessmentMark.findUnique({
+      where: {
+        studentCourseResultId_assessmentComponentId: {
+          studentCourseResultId: studentCourseResult.id,
+          assessmentComponentId: attempt.quiz.assessmentId
+        }
+      },
+      select: { marksObtained: true, evaluatedAt: true }
+    });
+    if (mark?.marksObtained != null && mark.evaluatedAt && mark.evaluatedAt > attempt.startedAt) {
+      return { attempt: updatedAttempt, metrics: gradingResult };
+    }
+  }
+  await tx.courseAssessmentMark.upsert({
+    where: {
+      studentCourseResultId_assessmentComponentId: {
+        studentCourseResultId: studentCourseResult.id,
+        assessmentComponentId: attempt.quiz.assessmentId
+      }
+    },
+    create: {
+      studentCourseResultId: studentCourseResult.id,
+      assessmentComponentId: attempt.quiz.assessmentId,
+      marksObtained: gradingResult.obtainedMarks,
+      evaluatedAt: submittedAt
+    },
+    update: {
+      marksObtained: gradingResult.obtainedMarks,
+      evaluatedAt: submittedAt
+    }
+  });
+  return {
+    attempt: updatedAttempt,
+    metrics: gradingResult
+  };
+};
+var quizResultServices = {
+  gradeSync
+};
+
+// src/modules/attemptQuiz/unfinishedAttempts.service.ts
+var AT_ONCE = 5;
+var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
+var markOne = (attemptId, submittedAt) => prisma.$transaction(async (tx) => {
+  const open = await tx.$queryRaw`
+      SELECT "id" FROM "quiz_attempts"
+      WHERE "id" = ${attemptId} AND "status" = 'IN_PROGRESS' FOR UPDATE`;
+  if (!open.length) return;
+  const attempt = await tx.quizAttempt.findUniqueOrThrow({
+    where: { id: attemptId },
+    include: { quiz: { include: { assessment: true } } }
+  });
+  await quizResultServices.gradeSync(tx, attempt, submittedAt, true);
+}, TX_OPTIONS4);
+var markUnfinishedAttempts = async (where, { includeRunning = false } = {}) => {
+  const attempts = await prisma.quizAttempt.findMany({
+    where: { ...where, status: "IN_PROGRESS" },
+    select: {
+      id: true,
+      studentId: true,
+      startedAt: true,
+      quiz: {
+        select: {
+          durationMinutes: true,
+          endAt: true,
+          assessment: {
+            select: { offeredCourseId: true }
+          }
+        }
+      }
+    }
+  });
+  const now = /* @__PURE__ */ new Date();
+  const ended = attempts.map((attempt) => ({
+    ...attempt,
+    closesAt: deadline(
+      attempt.startedAt,
+      attempt.quiz.durationMinutes,
+      attempt.quiz.endAt
+    )
+  })).filter((attempt) => includeRunning || attempt.closesAt < now);
+  if (!ended.length) return 0;
+  const approved = await prisma.studentTermRegistrationCourse.findMany({
+    where: {
+      offeredCourseId: {
+        in: [...new Set(ended.map((a3) => a3.quiz.assessment.offeredCourseId))]
+      },
+      registration: {
+        status: TermRegistrationStatus.APPROVED,
+        studentId: { in: [...new Set(ended.map((a3) => a3.studentId))] }
+      }
+    },
+    select: {
+      offeredCourseId: true,
+      registration: { select: { studentId: true } }
+    }
+  });
+  const approvedKeys = new Set(
+    approved.map((r2) => `${r2.offeredCourseId}:${r2.registration.studentId}`)
+  );
+  const queue = ended.filter(
+    (a3) => approvedKeys.has(`${a3.quiz.assessment.offeredCourseId}:${a3.studentId}`)
+  );
+  let failed = 0;
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        try {
+          await markOne(next.id, next.closesAt < now ? next.closesAt : now);
+        } catch (error) {
+          failed++;
+          console.error(`Quiz attempt ${next.id} was not marked:`, error);
+        }
+      }
+    })
+  );
+  return failed;
+};
+
 // src/utils/resultCalculate.ts
 var DEFAULT_ATTENDANCE_MARK_SCALE = [
   { minPercentage: 90, marks: 10 },
@@ -35074,6 +35378,14 @@ var generateCourseResults = async (teacherId, offeredCourseId, input) => {
     attendanceOverrides,
     finalExamMarks
   } = input;
+  const notMarked = await markUnfinishedAttempts({
+    quiz: { assessment: { offeredCourseId } }
+  });
+  if (notMarked && finalize) {
+    throw AppError_default.conflict(
+      `${notMarked} unfinished quiz attempts could not be marked. Please try again`
+    );
+  }
   const notified = [];
   const summary = await prisma.$transaction(
     async (tx) => {
@@ -36250,6 +36562,7 @@ import httpStatus14 from "http-status";
 
 // src/modules/ca/ca.service.ts
 var getAssessmentData = async (assessmentId) => {
+  await markUnfinishedAttempts({ quiz: { assessmentId } });
   const assessment = await prisma.courseAssessmentComponent.findUnique({
     where: { id: assessmentId },
     include: {
@@ -37820,12 +38133,12 @@ var draftClassSchedule = async ({ buildingId, floorNos }, disciplineId) => {
 };
 
 // src/modules/classchedule/cs.conflicts.ts
-var TX_OPTIONS4 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
 var dayName = (day2) => day2.charAt(0) + day2.slice(1).toLowerCase();
 var runScheduleTransaction = async (work) => {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await prisma.$transaction(work, TX_OPTIONS4);
+      return await prisma.$transaction(work, TX_OPTIONS5);
     } catch (error) {
       if (error instanceof AppError_default) throw error;
       const isConnectionLost = /conn(ection)? (crashed|terminated|closed)|terminating connection|ECONNRESET|P1017/i.test(
@@ -40869,12 +41182,14 @@ var publishQuiz = async (id2, teacherId) => {
 };
 var closeQuiz = async (id2, teacherId) => {
   await getQuiz(id2, teacherId);
-  return prisma.quiz.update({
+  const closed = await prisma.quiz.update({
     where: { id: id2 },
     data: {
       status: "CLOSED"
     }
   });
+  await markUnfinishedAttempts({ quizId: id2 }, { includeRunning: true });
+  return closed;
 };
 var checkQuiz = async (quizId, teacherId) => {
   const quiz = await prisma.quiz.findUnique({
@@ -41110,192 +41425,21 @@ var studentQuestion = (q2) => ({
   }))
 });
 
-// src/modules/quiz/quiz.utils.ts
-var deadline = (started, duration, end) => duration ? new Date(Math.min(started.getTime() + duration * 6e4, end.getTime())) : end;
-
-// src/utils/grade.ts
-var { Decimal: Decimal5 } = prismaNamespace_exports;
-function grade(questions, answers) {
-  const map = new Map(answers.map((a3) => [a3.questionId, a3.selectedOptionIds]));
-  let attemptedCount = 0, correctCount = 0, wrongCount = 0;
-  let total = new Decimal5(0);
-  const results = questions.map((q2) => {
-    const ids = map.get(q2.id) || [];
-    const set = new Set(ids);
-    if (ids.some((id2) => !q2.options.some((o2) => o2.id === id2)))
-      throw AppError_default.badRequest("Invalid option ID");
-    const correct = q2.options.filter((o2) => o2.isCorrect).map((o2) => o2.id);
-    const hits = correct.filter((id2) => set.has(id2)).length;
-    const attempted = set.size > 0;
-    const isCorrect = attempted && set.size === correct.length && hits === correct.length;
-    let marks = new Decimal5(0);
-    if (isCorrect) {
-      marks = new Decimal5(q2.marks);
-    } else if (q2.type === "MULTIPLE_CHOICE" && hits > 0 && set.size <= correct.length) {
-      marks = new Decimal5(q2.marks).times(hits).dividedBy(correct.length);
-    }
-    if (attempted) attemptedCount++;
-    if (isCorrect) correctCount++;
-    else if (attempted) wrongCount++;
-    total = total.plus(marks);
-    return {
-      questionId: q2.id,
-      selectedOptionIds: ids,
-      isCorrect,
-      marksAwarded: marks.toDecimalPlaces(2).toNumber()
-    };
-  });
-  return {
-    totalQuestions: questions.length,
-    attemptedCount,
-    correctCount,
-    wrongCount,
-    // Trim 0.999999... first, then round once
-    obtainedMarks: total.toDecimalPlaces(10).toDecimalPlaces(2).toNumber(),
-    results
-  };
-}
-
-// src/modules/attemptQuiz/quizResult.service.ts
-var gradeSync = async (tx, attempt, submittedAt) => {
-  const questions = await tx.quizQuestion.findMany({
-    where: {
-      quizId: attempt.quizId
-    },
-    include: {
-      options: true
-    }
-  });
-  const savedAnswers = await tx.quizAttemptAnswer.findMany({
-    where: {
-      attemptId: attempt.id
-    },
-    include: {
-      selectedOptions: true
-    }
-  });
-  const gradingResult = grade(
-    questions,
-    savedAnswers.map((answer) => ({
-      questionId: answer.questionId,
-      selectedOptionIds: answer.selectedOptions.map(
-        (option) => option.optionId
-      )
-    }))
-  );
-  const answerIds = new Map(savedAnswers.map((a3) => [a3.questionId, a3.id]));
-  const groups = /* @__PURE__ */ new Map();
-  for (const { questionId, isCorrect, marksAwarded } of gradingResult.results) {
-    const answerId = answerIds.get(questionId);
-    if (!answerId) continue;
-    const key = `${isCorrect}:${marksAwarded}`;
-    const group = groups.get(key) ?? { ids: [], isCorrect, marksAwarded };
-    group.ids.push(answerId);
-    groups.set(key, group);
-  }
-  for (const { ids, isCorrect, marksAwarded } of groups.values()) {
-    await tx.quizAttemptAnswer.updateMany({
-      where: { id: { in: ids } },
-      data: { isCorrect, marksAwarded }
-    });
-  }
-  const updatedAttempt = await tx.quizAttempt.update({
-    where: {
-      id: attempt.id
-    },
-    data: {
-      status: "SUBMITTED",
-      submittedAt,
-      totalQuestions: gradingResult.totalQuestions,
-      attemptedCount: gradingResult.attemptedCount,
-      correctCount: gradingResult.correctCount,
-      wrongCount: gradingResult.wrongCount,
-      obtainedMarks: gradingResult.obtainedMarks
-    }
-  });
-  const offeredCourseId = attempt.quiz.assessment.offeredCourseId;
-  let studentCourseResult = await tx.studentCourseResult.findFirst({
-    where: {
-      offeredCourseId,
-      enrollment: { studentId: attempt.studentId }
-    }
-  });
-  if (!studentCourseResult) {
-    const enrollment = await tx.studentTermEnrollment.findFirst({
-      where: {
-        studentId: attempt.studentId,
-        term: { offeredCourses: { some: { id: offeredCourseId } } }
-      }
-    });
-    if (!enrollment) {
-      throw AppError_default.badRequest(
-        "Student is not enrolled for this term, so marks can't be recorded"
-      );
-    }
-    studentCourseResult = await tx.studentCourseResult.upsert({
-      where: {
-        enrollmentId_offeredCourseId: {
-          enrollmentId: enrollment.id,
-          offeredCourseId
-        }
-      },
-      create: { enrollmentId: enrollment.id, offeredCourseId },
-      update: {}
-    });
-  }
-  await lockCourseResult(tx, studentCourseResult.id);
-  const { isFinalized } = await tx.studentCourseResult.findUniqueOrThrow({
-    where: { id: studentCourseResult.id },
-    select: { isFinalized: true }
-  });
-  if (isFinalized) {
-    return { attempt: updatedAttempt, metrics: gradingResult };
-  }
-  await tx.courseAssessmentMark.upsert({
-    where: {
-      studentCourseResultId_assessmentComponentId: {
-        studentCourseResultId: studentCourseResult.id,
-        assessmentComponentId: attempt.quiz.assessmentId
-      }
-    },
-    create: {
-      studentCourseResultId: studentCourseResult.id,
-      assessmentComponentId: attempt.quiz.assessmentId,
-      marksObtained: gradingResult.obtainedMarks,
-      evaluatedAt: submittedAt
-    },
-    update: {
-      marksObtained: gradingResult.obtainedMarks,
-      evaluatedAt: submittedAt
-    }
-  });
-  return {
-    attempt: updatedAttempt,
-    metrics: gradingResult
-  };
-};
-var quizResultServices = {
-  gradeSync
-};
-
 // src/modules/attemptQuiz/quizAttempt.service.ts
-var TX_OPTIONS5 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS6 = { maxWait: 1e4, timeout: 3e4 };
 var attemptDeadline = (a3) => deadline(a3.startedAt, a3.quiz.durationMinutes, a3.quiz.endAt);
 var checkStudentRegistration = async (tx, studentId, offeredCourseId) => {
   const registration = await tx.studentTermRegistration.findFirst({
     where: {
       studentId,
-      academicTerm: {
-        offeredCourses: {
-          some: {
-            id: offeredCourseId
-          }
-        }
-      }
+      status: TermRegistrationStatus.APPROVED,
+      courses: { some: { offeredCourseId } }
     }
   });
   if (!registration) {
-    throw AppError_default.forbidden("You are not registered for this course");
+    throw AppError_default.forbidden(
+      "Only students with an approved registration for this course can take its quizzes"
+    );
   }
   return registration;
 };
@@ -41338,6 +41482,7 @@ var getAvailableQuizzes = async (studentId, offeredCourseId) => {
   return result;
 };
 var getStudentQuiz = async (studentId, quizId) => {
+  await markUnfinishedAttempts({ quizId, studentId });
   const quiz = await prisma.quiz.findUnique({
     where: {
       id: quizId
@@ -41383,6 +41528,7 @@ var getStudentQuiz = async (studentId, quizId) => {
   };
 };
 var startQuizAttempt = async (studentId, quizId) => {
+  await markUnfinishedAttempts({ quizId, studentId });
   const result = await prisma.$transaction(
     async (tx) => {
       const quiz = await tx.quiz.findUnique({
@@ -41420,7 +41566,7 @@ var startQuizAttempt = async (studentId, quizId) => {
       });
     },
     {
-      ...TX_OPTIONS5,
+      ...TX_OPTIONS6,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -41497,7 +41643,7 @@ var saveQuizAnswer = async (studentId, attemptId, questionId, optionIds) => {
       message: "Answer saved successfully",
       saved: true
     };
-  }, TX_OPTIONS5);
+  }, TX_OPTIONS6);
 };
 var resumeQuizAttempt = async (studentId, attemptId) => {
   const attempt = await prisma.quizAttempt.findUnique({
@@ -41576,10 +41722,16 @@ var submitQuizAttempt = async (studentId, attemptId) => {
         studentId,
         attempt.quiz.assessment.offeredCourseId
       );
-      return quizResultServices.gradeSync(tx, attempt, /* @__PURE__ */ new Date());
+      const closesAt = attemptDeadline(attempt);
+      const now = /* @__PURE__ */ new Date();
+      return quizResultServices.gradeSync(
+        tx,
+        attempt,
+        now < closesAt ? now : closesAt
+      );
     },
     {
-      ...TX_OPTIONS5,
+      ...TX_OPTIONS6,
       isolationLevel: prismaNamespace_exports.TransactionIsolationLevel.Serializable
     }
   );
@@ -42033,7 +42185,7 @@ var filterByStatus = (students, status) => {
 };
 
 // src/modules/resultReview/resultReview.service.ts
-var TX_OPTIONS6 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS7 = { maxWait: 1e4, timeout: 3e4 };
 var nullable = (value) => value === null ? null : toNum(value);
 var getUserNames = async (tx, ids) => {
   const users = await tx.user.findMany({
@@ -42302,7 +42454,7 @@ var decideOnStudent = async (reviewer, termId, enrollmentId, decide3) => {
       );
     }
     return decide3(tx, enrollment);
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
 };
 var approveStudent = async (reviewer, termId, enrollmentId, remarks3) => decideOnStudent(reviewer, termId, enrollmentId, async (tx, enrollment) => {
   if (enrollment.reviewStatus === ResultReviewStatus.APPROVED) {
@@ -42400,7 +42552,7 @@ var submitDiscipline = async (reviewer, termId) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return submission;
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
   announceNotifications(notified);
   return result;
 };
@@ -42462,7 +42614,7 @@ var approveAndSubmitDiscipline = async (reviewer, termId, reviewToken) => {
     );
     notified.push(...await notifyResultsSubmitted(tx, submission.id));
     return { submission, approved: count, total: students.length };
-  }, TX_OPTIONS6);
+  }, TX_OPTIONS7);
   announceNotifications(notified);
   return result;
 };
@@ -42488,7 +42640,7 @@ var returnDiscipline = async (reviewer, termId, disciplineId, remarks3) => prism
     throw AppError_default.conflict("This discipline has not submitted its results");
   }
   return { termId, disciplineId, status: DisciplineResultStatus.RETURNED };
-}, TX_OPTIONS6);
+}, TX_OPTIONS7);
 var resultReviewService = {
   getOverview,
   getDisciplineReview,
@@ -45540,7 +45692,7 @@ var Scope = AnnouncementScope;
 var Decision = AnnouncementDecision;
 var Authority = AnnouncementAuthority;
 var MAX_IMAGES = 20;
-var TX_OPTIONS7 = { maxWait: 1e4, timeout: 3e4 };
+var TX_OPTIONS8 = { maxWait: 1e4, timeout: 3e4 };
 var placeSelect = { select: { id: true, name: true } };
 var listSelect = {
   id: true,
@@ -45779,7 +45931,7 @@ var save = async (userId, payload, rejectedId) => {
       ...firstStep ? await notifyApprovalNeeded(tx, notice, firstStep) : await notifyAnnouncementPublished(tx, notice, [userId])
     );
     return announcement;
-  }, TX_OPTIONS7);
+  }, TX_OPTIONS8);
   announceNotifications(notified);
   return { id: saved.id, status: data.status };
 };
@@ -46043,7 +46195,7 @@ var decide2 = async (userId, id2, { revision, remarks: remarks3 }, isApproved) =
       ])
     );
     return { id: id2, status: Status2.PUBLISHED };
-  }, TX_OPTIONS7);
+  }, TX_OPTIONS8);
   announceNotifications(notified);
   return result;
 };
@@ -46074,7 +46226,7 @@ var withdrawAnnouncement = async (userId, id2) => {
     });
     notified.push(...await removeAnnouncementNotifications(tx, id2));
     return { id: id2, status: Status2.WITHDRAWN };
-  }, TX_OPTIONS7);
+  }, TX_OPTIONS8);
   announceNotifications(notified);
   return result;
 };
@@ -48084,14 +48236,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(
   cors({
-    // Dynamically allow any origin that makes a request
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      callback(null, true);
-    },
+    // Only our own website, see CLIENT_URL
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
     credentials: true
   })
 );
+app.use(rejectForeignOrigin);
 app.get("/", async (req, res) => {
   res.json({
     message: "Application is running"
@@ -48174,6 +48324,17 @@ var socketAuth = async (socket, next) => {
   }
 };
 
+// src/socket/onSafe.ts
+var onSafe = (socket, event, handler) => {
+  socket.on(event, async (...args) => {
+    try {
+      await handler(...args);
+    } catch (error) {
+      console.error(`Socket event "${event}" failed:`, error);
+    }
+  });
+};
+
 // src/modules/courseChat/courseChat.socket.ts
 var emitError = (socket, event, message) => {
   socket.emit("chat:error", {
@@ -48183,7 +48344,8 @@ var emitError = (socket, event, message) => {
 };
 var registerCourseChatEvents = (_io, socket) => {
   const user = socket.data.user;
-  socket.on(
+  onSafe(
+    socket,
     "chat:join",
     async (payload, callback) => {
       try {
@@ -48201,10 +48363,11 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on("chat:leave", async (payload) => {
+  onSafe(socket, "chat:leave", async (payload) => {
     await socket.leave(`chat:${payload.groupId}`);
   });
-  socket.on(
+  onSafe(
+    socket,
     "message:send",
     async (payload, callback) => {
       try {
@@ -48241,7 +48404,8 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on(
+  onSafe(
+    socket,
     "message:edit",
     async (payload, callback) => {
       try {
@@ -48267,7 +48431,8 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on(
+  onSafe(
+    socket,
     "message:delete",
     async (payload, callback) => {
       try {
@@ -48293,7 +48458,8 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on(
+  onSafe(
+    socket,
     "message:read",
     async (payload, callback) => {
       try {
@@ -48326,7 +48492,8 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on(
+  onSafe(
+    socket,
     "chat:read-all",
     async (payload, callback) => {
       try {
@@ -48354,7 +48521,7 @@ var registerCourseChatEvents = (_io, socket) => {
       }
     }
   );
-  socket.on("typing:start", async (payload) => {
+  onSafe(socket, "typing:start", async (payload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
       void emitToRooms(
@@ -48370,7 +48537,7 @@ var registerCourseChatEvents = (_io, socket) => {
       emitError(socket, "typing:start", "You are not a member of this group");
     }
   });
-  socket.on("typing:stop", async (payload) => {
+  onSafe(socket, "typing:stop", async (payload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
       void emitToRooms(
@@ -48394,7 +48561,7 @@ var reply = (ack, response) => {
 var registerBusEvents = (_io, socket) => {
   const role = socket.data.user?.role;
   const mayWatch = role === UserRole.STUDENT || role === UserRole.TEACHER;
-  socket.on("bus:subscribe", async (payload, ack) => {
+  onSafe(socket, "bus:subscribe", async (payload, ack) => {
     if (!mayWatch) return reply(ack, { success: false, message: "Not allowed" });
     const id2 = typeof payload?.id === "string" ? payload.id : "";
     if (!id2) {
@@ -48406,7 +48573,7 @@ var registerBusEvents = (_io, socket) => {
     await socket.join(BUS_ROOM(bus.id));
     reply(ack, { success: true });
   });
-  socket.on("bus:unsubscribe", async (payload, ack) => {
+  onSafe(socket, "bus:unsubscribe", async (payload, ack) => {
     const id2 = typeof payload?.id === "string" ? payload.id : "";
     await socket.leave(id2 ? BUS_ROOM(id2) : ALL_BUSES_ROOM);
     reply(ack, { success: true });
@@ -48418,9 +48585,11 @@ var io2;
 var initializeSocket = (httpServer2) => {
   io2 = new Server(httpServer2, {
     cors: {
-      origin: process.env.CLIENT_URL?.split(",").map((url) => url.trim()),
+      origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
       credentials: true
     },
+    // Browsers do not apply CORS to websockets, so the server checks it itself
+    allowRequest: (req, callback) => callback(null, isAllowedOrigin(req.headers.origin, req.headers.host)),
     transports: ["websocket", "polling"]
   });
   setSocketServer(io2);

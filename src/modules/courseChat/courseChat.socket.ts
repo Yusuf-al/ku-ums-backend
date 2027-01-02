@@ -1,4 +1,5 @@
 import type { Socket, Server } from "socket.io";
+import { onSafe } from "../../socket/onSafe";
 import { emitToRooms, emitToUsers } from "../../socket/socket.emitter";
 import { chatServices } from "./courseChat.service";
 import { createMessageSchema } from "./courseChat.validation";
@@ -22,7 +23,8 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   const user = socket.data.user as SocketUser;
 
   // Join an authorized course chat room.
-  socket.on(
+  onSafe(
+    socket,
     "chat:join",
     async (payload: JoinGroupPayload, callback?: (result: object) => void) => {
       try {
@@ -45,12 +47,13 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Leave a course chat room.
-  socket.on("chat:leave", async (payload: JoinGroupPayload) => {
+  onSafe(socket, "chat:leave", async (payload: JoinGroupPayload) => {
     await socket.leave(`chat:${payload.groupId}`);
   });
 
   // Send a new message.
-  socket.on(
+  onSafe(
+    socket,
     "message:send",
     async (
       payload: SendMessagePayload,
@@ -100,7 +103,8 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Edit an existing message.
-  socket.on(
+  onSafe(
+    socket,
     "message:edit",
     async (
       payload: {
@@ -139,7 +143,8 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Delete an existing message.
-  socket.on(
+  onSafe(
+    socket,
     "message:delete",
     async (
       payload: { messageId: string },
@@ -176,7 +181,8 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Mark messages as read.
-  socket.on(
+  onSafe(
+    socket,
     "message:read",
     async (
       payload: ReadMessagePayload,
@@ -222,7 +228,8 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Mark every unread message in a room as read (sent when the room is opened).
-  socket.on(
+  onSafe(
+    socket,
     "chat:read-all",
     async (payload: JoinGroupPayload, callback?: (result: object) => void) => {
       try {
@@ -257,7 +264,7 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
   );
 
   // Typing indicator.
-  socket.on("typing:start", async (payload: TypingPayload) => {
+  onSafe(socket, "typing:start", async (payload: TypingPayload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
 
@@ -275,7 +282,7 @@ export const registerCourseChatEvents = (_io: Server, socket: Socket) => {
     }
   });
 
-  socket.on("typing:stop", async (payload: TypingPayload) => {
+  onSafe(socket, "typing:stop", async (payload: TypingPayload) => {
     try {
       await chatServices.getMembership(payload.groupId, user.id);
 

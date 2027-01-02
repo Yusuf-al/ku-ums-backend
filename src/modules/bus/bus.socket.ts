@@ -1,6 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import { UserRole } from "../../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
+import { onSafe } from "../../socket/onSafe";
 import { ALL_BUSES_ROOM, BUS_ROOM } from "./bus.live";
 
 type Ack = (response: { success: boolean; message?: string }) => void;
@@ -18,7 +19,7 @@ export const registerBusEvents = (_io: Server, socket: Socket) => {
   const role = socket.data.user?.role;
   const mayWatch = role === UserRole.STUDENT || role === UserRole.TEACHER;
 
-  socket.on("bus:subscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
+  onSafe(socket, "bus:subscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
     if (!mayWatch) return reply(ack, { success: false, message: "Not allowed" });
 
     const id = typeof payload?.id === "string" ? payload.id : "";
@@ -33,7 +34,7 @@ export const registerBusEvents = (_io: Server, socket: Socket) => {
     reply(ack, { success: true });
   });
 
-  socket.on("bus:unsubscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
+  onSafe(socket, "bus:unsubscribe", async (payload: { id?: string } | undefined, ack?: unknown) => {
     const id = typeof payload?.id === "string" ? payload.id : "";
     await socket.leave(id ? BUS_ROOM(id) : ALL_BUSES_ROOM);
     reply(ack, { success: true });

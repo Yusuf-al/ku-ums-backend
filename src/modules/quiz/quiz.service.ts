@@ -1,5 +1,6 @@
 import AppError from "../../errors/AppError";
 import { prisma } from "../../lib/prisma";
+import { markUnfinishedAttempts } from "../attemptQuiz/unfinishedAttempts.service";
 import { IQuiz, IQuizQuestion } from "./quiz.interface";
 
 const teacherCheck = async (courseId: string, teacherId: string) => {
@@ -130,12 +131,17 @@ const publishQuiz = async (id: string, teacherId: string) => {
 const closeQuiz = async (id: string, teacherId: string) => {
   await getQuiz(id, teacherId);
 
-  return prisma.quiz.update({
+  const closed = await prisma.quiz.update({
     where: { id },
     data: {
       status: "CLOSED",
     },
   });
+
+  // Students who were still working get the marks of their saved answers
+  await markUnfinishedAttempts({ quizId: id }, { includeRunning: true });
+
+  return closed;
 };
 
 //---------------Quiz questions----------------------------//
