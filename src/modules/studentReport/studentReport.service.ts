@@ -114,7 +114,7 @@ const loadStudents = async (termId: string, disciplineId: string) => {
           userId: true,
           studentId: true,
           admissionSession: true,
-          user: { select: { name: true } },
+          user: { select: { name: true, profileImage: true } },
         },
       },
       courses: {
@@ -189,6 +189,7 @@ const loadStudents = async (termId: string, disciplineId: string) => {
       userId: student.userId,
       studentId: student.studentId,
       name: student.user.name,
+      profileImage: student.user.profileImage,
       academicYear,
       academicTerm: academicRegTerm,
       admissionSession: student.admissionSession,

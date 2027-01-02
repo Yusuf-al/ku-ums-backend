@@ -45,6 +45,7 @@ export interface IReportStudent {
   id: string;
   studentId: string;
   name: string;
+  profileImage: string;
   academicYear: string | null;
   academicTerm: string | null;
   admissionSession: string | null;

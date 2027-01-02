@@ -37041,7 +37041,14 @@ var getAssessmentData = async (assessmentId) => {
                   student: {
                     select: {
                       id: true,
-                      user: { select: { id: true, uid: true, name: true } }
+                      user: {
+                        select: {
+                          id: true,
+                          uid: true,
+                          name: true,
+                          profileImage: true
+                        }
+                      }
                     }
                   }
                 }
@@ -37096,6 +37103,7 @@ var getAssessmentData = async (assessmentId) => {
       userId: student.user.id,
       uid: student.user.uid,
       name: student.user.name,
+      profileImage: student.user.profileImage,
       studentCourseResultId: result?.id ?? null,
       isFinalized: result?.isFinalized ?? false,
       markId: mark?.id ?? null,
@@ -47334,7 +47342,7 @@ var loadStudents = async (termId, disciplineId) => {
           userId: true,
           studentId: true,
           admissionSession: true,
-          user: { select: { name: true } }
+          user: { select: { name: true, profileImage: true } }
         }
       },
       courses: {
@@ -47401,6 +47409,7 @@ var loadStudents = async (termId, disciplineId) => {
       userId: student.userId,
       studentId: student.studentId,
       name: student.user.name,
+      profileImage: student.user.profileImage,
       academicYear,
       academicTerm: academicRegTerm,
       admissionSession: student.admissionSession,

@@ -70,7 +70,14 @@ const getAssessmentData = async (assessmentId: string) => {
                   student: {
                     select: {
                       id: true,
-                      user: { select: { id: true, uid: true, name: true } },
+                      user: {
+                        select: {
+                          id: true,
+                          uid: true,
+                          name: true,
+                          profileImage: true,
+                        },
+                      },
                     },
                   },
                 },
@@ -138,6 +145,7 @@ const getAssessmentData = async (assessmentId: string) => {
       userId: student.user.id,
       uid: student.user.uid,
       name: student.user.name,
+      profileImage: student.user.profileImage,
       studentCourseResultId: result?.id ?? null,
       isFinalized: result?.isFinalized ?? false,
       markId: mark?.id ?? null,
