@@ -30645,7 +30645,8 @@ var myAssessments = async (studentId) => {
           id: true,
           startAt: true,
           endAt: true,
-          status: true
+          status: true,
+          _count: { select: { attempts: { where: { studentId } } } }
         }
       },
       offeredCourse: {
@@ -30664,9 +30665,18 @@ var myAssessments = async (studentId) => {
       displayOrder: "asc"
     }
   });
-  return assessments.map(
-    (assessment) => assessment.quiz?.status === "DRAFT" ? { ...assessment, quiz: null } : assessment
-  );
+  return assessments.map(({ quiz, ...assessment }) => {
+    if (!quiz || quiz.status === "DRAFT") return { ...assessment, quiz: null };
+    const { _count, ...quizData } = quiz;
+    return {
+      ...assessment,
+      quiz: {
+        ...quizData,
+        // The correct answers are shown only once nobody can take the quiz
+        canSeeAnswers: quiz.status === "CLOSED" && _count.attempts > 0
+      }
+    };
+  });
 };
 var updateStudentStatus = async (id2, { status }, scope) => {
   const student = await prisma.student.findUnique({
@@ -36806,6 +36816,190 @@ import { Router as Router9 } from "express";
 // src/modules/ca/ca.controller.ts
 import httpStatus14 from "http-status";
 
+// src/modules/attemptQuiz/quizReview.service.ts
+var quizWithQuestions = {
+  questions: {
+    include: { options: { orderBy: { displayOrder: "asc" } } },
+    orderBy: { displayOrder: "asc" }
+  }
+};
+var attemptWithAnswers = {
+  answers: {
+    select: {
+      questionId: true,
+      selectedOptions: { select: { optionId: true } }
+    }
+  }
+};
+var answersOf = (quiz, attempt) => grade(
+  quiz.questions,
+  attempt.answers.map((answer) => ({
+    questionId: answer.questionId,
+    selectedOptionIds: answer.selectedOptions.map((item) => item.optionId)
+  }))
+).results.map((item) => {
+  let result = "WRONG";
+  if (!item.selectedOptionIds.length) result = "UNANSWERED";
+  else if (item.isCorrect) result = "CORRECT";
+  else if (item.marksAwarded > 0) result = "PARTIAL";
+  return {
+    questionId: item.questionId,
+    selectedOptionIds: item.selectedOptionIds,
+    marksAwarded: item.marksAwarded,
+    result
+  };
+});
+var questionsOf = (quiz) => quiz.questions.map((question) => ({
+  id: question.id,
+  questionText: question.questionText,
+  type: question.type,
+  marks: Number(question.marks),
+  options: question.options.map((option) => ({
+    id: option.id,
+    optionText: option.optionText,
+    isCorrect: option.isCorrect
+  }))
+}));
+var totalMarksOf = (quiz) => quiz.questions.reduce((sum2, item) => sum2.plus(item.marks), new prismaNamespace_exports.Decimal(0)).toNumber();
+var answerSheet = async (quiz, studentId) => {
+  const attempts = await prisma.quizAttempt.findMany({
+    where: { quizId: quiz.id, studentId, status: "SUBMITTED" },
+    include: attemptWithAnswers,
+    orderBy: { attemptNumber: "desc" }
+  });
+  if (!attempts.length) {
+    throw AppError_default.notFound("There are no submitted answers for this quiz");
+  }
+  return {
+    quiz: {
+      id: quiz.id,
+      title: quiz.title,
+      status: quiz.status,
+      totalMarks: totalMarksOf(quiz)
+    },
+    questions: questionsOf(quiz),
+    attempts: attempts.map((attempt) => ({
+      id: attempt.id,
+      attemptNumber: attempt.attemptNumber,
+      startedAt: attempt.startedAt,
+      submittedAt: attempt.submittedAt,
+      obtainedMarks: Number(attempt.obtainedMarks ?? 0),
+      answers: answersOf(quiz, attempt)
+    }))
+  };
+};
+var quizOfAssessment = async (assessmentId) => {
+  const quiz = await prisma.quiz.findUnique({
+    where: { assessmentId },
+    include: quizWithQuestions
+  });
+  if (!quiz) throw AppError_default.notFound("This assessment has no quiz");
+  return quiz;
+};
+var getStudentAnswers = async (assessmentId, studentId) => {
+  await markUnfinishedAttempts({ quiz: { assessmentId }, studentId });
+  const [quiz, student] = await Promise.all([
+    quizOfAssessment(assessmentId),
+    prisma.student.findUnique({
+      where: { id: studentId },
+      select: { id: true, user: { select: { uid: true, name: true } } }
+    })
+  ]);
+  if (!student) throw AppError_default.notFound("Student not found");
+  return {
+    student: {
+      id: student.id,
+      uid: student.user.uid,
+      name: student.user.name
+    },
+    ...await answerSheet(quiz, studentId)
+  };
+};
+var getMyAnswers = async (studentId, quizId) => {
+  const quiz = await prisma.quiz.findUnique({
+    where: { id: quizId },
+    include: quizWithQuestions
+  });
+  if (!quiz || quiz.status === "DRAFT") {
+    throw AppError_default.notFound("Quiz not found");
+  }
+  if (quiz.status !== "CLOSED") {
+    throw AppError_default.forbidden(
+      "You can see your answers after the teacher closes the quiz"
+    );
+  }
+  await markUnfinishedAttempts({ quizId, studentId }, { includeRunning: true });
+  return answerSheet(quiz, studentId);
+};
+var getQuestionSummary = async (assessmentId) => {
+  await markUnfinishedAttempts({ quiz: { assessmentId } });
+  const quiz = await quizOfAssessment(assessmentId);
+  const attempts = await prisma.quizAttempt.findMany({
+    where: {
+      quizId: quiz.id,
+      status: "SUBMITTED",
+      student: {
+        termRegistrations: {
+          some: {
+            ...ON_COURSE_LIST.registration,
+            courses: {
+              some: {
+                offeredCourse: { assessmentComponents: { some: { id: assessmentId } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    include: attemptWithAnswers,
+    orderBy: { attemptNumber: "desc" },
+    distinct: ["studentId"]
+  });
+  const answers = /* @__PURE__ */ new Map();
+  for (const attempt of attempts) {
+    for (const answer of answersOf(quiz, attempt)) {
+      answers.set(answer.questionId, [
+        ...answers.get(answer.questionId) ?? [],
+        answer
+      ]);
+    }
+  }
+  return {
+    quiz: {
+      id: quiz.id,
+      title: quiz.title,
+      status: quiz.status,
+      totalMarks: totalMarksOf(quiz)
+    },
+    studentCount: attempts.length,
+    averageMarks: attempts.length ? Number(
+      (attempts.reduce((sum2, a3) => sum2 + Number(a3.obtainedMarks ?? 0), 0) / attempts.length).toFixed(2)
+    ) : null,
+    questions: questionsOf(quiz).map((question) => {
+      const given = answers.get(question.id) ?? [];
+      const count = (result) => given.filter((answer) => answer.result === result).length;
+      return {
+        ...question,
+        correct: count("CORRECT"),
+        partial: count("PARTIAL"),
+        wrong: count("WRONG"),
+        unanswered: count("UNANSWERED"),
+        options: question.options.map((option) => ({
+          ...option,
+          pickedBy: given.filter(
+            (answer) => answer.selectedOptionIds.includes(option.id)
+          ).length
+        }))
+      };
+    })
+  };
+};
+var quizReviewServices = {
+  getStudentAnswers,
+  getMyAnswers,
+  getQuestionSummary
+};
+
 // src/modules/ca/ca.service.ts
 var assertCanReadMarks = async (assessmentId, user) => {
   const assessment = await prisma.courseAssessmentComponent.findUnique({
@@ -36881,6 +37075,16 @@ var getAssessmentData = async (assessmentId) => {
   const resultByStudent = new Map(
     existing.map((r2) => [r2.enrollment.studentId, r2])
   );
+  const attempts = assessment.quiz ? await prisma.quizAttempt.findMany({
+    where: { quizId: assessment.quiz.id },
+    select: { studentId: true, status: true }
+  }) : [];
+  const quizStatus = /* @__PURE__ */ new Map();
+  for (const { studentId, status } of attempts) {
+    if (quizStatus.get(studentId) !== "SUBMITTED") {
+      quizStatus.set(studentId, status);
+    }
+  }
   const studentMap = /* @__PURE__ */ new Map();
   for (const sr of studentRegistrations) {
     const student = sr.registration.student;
@@ -36897,7 +37101,8 @@ var getAssessmentData = async (assessmentId) => {
       markId: mark?.id ?? null,
       marksObtained: mark?.marksObtained != null ? Number(mark.marksObtained) : null,
       remarks: mark?.remarks ?? null,
-      evaluatedAt: mark?.evaluatedAt ?? null
+      evaluatedAt: mark?.evaluatedAt ?? null,
+      quizAttemptStatus: quizStatus.get(student.id) ?? null
     });
   }
   const students = Array.from(studentMap.values()).sort(
@@ -37225,6 +37430,35 @@ var getAssessmentData2 = catchAsync(
     });
   }
 );
+var getQuizAnswers = catchAsync(
+  async (req, res, next) => {
+    await CAServices.assertCanReadMarks(req.params.id, req.user);
+    const result = await quizReviewServices.getStudentAnswers(
+      req.params.id,
+      req.params.studentId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus14.OK,
+      message: "Quiz answers retrieved successfully",
+      data: result
+    });
+  }
+);
+var getQuizSummary = catchAsync(
+  async (req, res, next) => {
+    await CAServices.assertCanReadMarks(req.params.id, req.user);
+    const result = await quizReviewServices.getQuestionSummary(
+      req.params.id
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus14.OK,
+      message: "Quiz summary retrieved successfully",
+      data: result
+    });
+  }
+);
 var getTeacherAssessmentsData = catchAsync(
   async (req, res, next) => {
     const userId = req.user.id;
@@ -37287,6 +37521,8 @@ var deleteAssessment2 = catchAsync(
 );
 var CAControllers = {
   getAssessmentData: getAssessmentData2,
+  getQuizAnswers,
+  getQuizSummary,
   updateAssessmentData: updateAssessmentData2,
   inputAssessmentMarks,
   getTeacherAssessmentsData,
@@ -37337,6 +37573,16 @@ caRoutes.get(
   "/assessment/:id",
   auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
   CAControllers.getAssessmentData
+);
+caRoutes.get(
+  "/assessment/:id/quiz-summary",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getQuizSummary
+);
+caRoutes.get(
+  "/assessment/:id/quiz-answers/:studentId",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getQuizAnswers
 );
 caRoutes.patch(
   "/assessment/:id",
@@ -42054,13 +42300,28 @@ var submitQuizAttempt2 = catchAsync(
     });
   }
 );
+var myAnswers = catchAsync(
+  async (req, res, next) => {
+    const result = await quizReviewServices.getMyAnswers(
+      req.user.sid,
+      req.params.quizId
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus21.OK,
+      message: "Quiz answers retrieved successfully",
+      data: result
+    });
+  }
+);
 var QuizAttemptController = {
   availableQuizzes,
   studentQuiz,
   startQuizAttempt: startQuizAttempt2,
   saveQuizAnswer: saveQuizAnswer2,
   resumeQuizAttempt: resumeQuizAttempt2,
-  submitQuizAttempt: submitQuizAttempt2
+  submitQuizAttempt: submitQuizAttempt2,
+  myAnswers
 };
 
 // src/modules/attemptQuiz/quizAttempt.route.ts
@@ -42074,6 +42335,11 @@ quizAttemptRoute.get(
   "/quizzes/:quizId",
   auth([UserRole.STUDENT]),
   QuizAttemptController.studentQuiz
+);
+quizAttemptRoute.get(
+  "/quizzes/:quizId/my-answers",
+  auth([UserRole.STUDENT]),
+  QuizAttemptController.myAnswers
 );
 quizAttemptRoute.post(
   "/quizzes/:quizId/start",

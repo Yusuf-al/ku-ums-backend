@@ -21,6 +21,16 @@ caRoutes.get(
   auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
   CAControllers.getAssessmentData,
 );
+caRoutes.get(
+  "/assessment/:id/quiz-summary",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getQuizSummary,
+);
+caRoutes.get(
+  "/assessment/:id/quiz-answers/:studentId",
+  auth([UserRole.TEACHER, UserRole.STAFF, UserRole.SUPER_ADMIN]),
+  CAControllers.getQuizAnswers,
+);
 caRoutes.patch(
   "/assessment/:id",
   auth([UserRole.TEACHER]),

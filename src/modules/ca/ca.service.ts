@@ -110,6 +110,20 @@ const getAssessmentData = async (assessmentId: string) => {
     existing.map((r) => [r.enrollment.studentId, r]),
   );
 
+  // IN_PROGRESS counts only without a submitted attempt
+  const attempts = assessment.quiz
+    ? await prisma.quizAttempt.findMany({
+        where: { quizId: assessment.quiz.id },
+        select: { studentId: true, status: true },
+      })
+    : [];
+  const quizStatus = new Map<string, string>();
+  for (const { studentId, status } of attempts) {
+    if (quizStatus.get(studentId) !== "SUBMITTED") {
+      quizStatus.set(studentId, status);
+    }
+  }
+
   // dedupe students and merge in existing results/marks
   const studentMap = new Map<string, any>();
   for (const sr of studentRegistrations) {
@@ -131,6 +145,7 @@ const getAssessmentData = async (assessmentId: string) => {
         mark?.marksObtained != null ? Number(mark.marksObtained) : null,
       remarks: mark?.remarks ?? null,
       evaluatedAt: mark?.evaluatedAt ?? null,
+      quizAttemptStatus: quizStatus.get(student.id) ?? null,
     });
   }
 

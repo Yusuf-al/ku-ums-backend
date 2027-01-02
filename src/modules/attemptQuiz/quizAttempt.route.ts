@@ -24,6 +24,13 @@ quizAttemptRoute.get(
   QuizAttemptController.studentQuiz,
 );
 
+// The student's own answers, after the quiz is closed
+quizAttemptRoute.get(
+  "/quizzes/:quizId/my-answers",
+  auth([UserRole.STUDENT]),
+  QuizAttemptController.myAnswers,
+);
+
 // Start a quiz attempt
 quizAttemptRoute.post(
   "/quizzes/:quizId/start",

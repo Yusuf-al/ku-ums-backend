@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import httpStatus from "http-status";
 
 import { quizAttemptServices } from "./quizAttempt.service";
+import { quizReviewServices } from "./quizReview.service";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 
@@ -109,6 +110,23 @@ const submitQuizAttempt = catchAsync(
   },
 );
 
+// The student's own answers, after the quiz is closed
+const myAnswers = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await quizReviewServices.getMyAnswers(
+      req.user.sid,
+      req.params.quizId as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Quiz answers retrieved successfully",
+      data: result,
+    });
+  },
+);
+
 export const QuizAttemptController = {
   availableQuizzes,
   studentQuiz,
@@ -116,4 +134,5 @@ export const QuizAttemptController = {
   saveQuizAnswer,
   resumeQuizAttempt,
   submitQuizAttempt,
+  myAnswers,
 };

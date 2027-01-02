@@ -529,6 +529,7 @@ const myAssessments = async (studentId: string) => {
           startAt: true,
           endAt: true,
           status: true,
+          _count: { select: { attempts: { where: { studentId } } } },
         },
       },
       offeredCourse: {
@@ -549,11 +550,19 @@ const myAssessments = async (studentId: string) => {
   });
 
   // Nothing of a quiz is shown before the teacher publishes it
-  return assessments.map((assessment) =>
-    assessment.quiz?.status === "DRAFT"
-      ? { ...assessment, quiz: null }
-      : assessment,
-  );
+  return assessments.map(({ quiz, ...assessment }) => {
+    if (!quiz || quiz.status === "DRAFT") return { ...assessment, quiz: null };
+
+    const { _count, ...quizData } = quiz;
+    return {
+      ...assessment,
+      quiz: {
+        ...quizData,
+        // The correct answers are shown only once nobody can take the quiz
+        canSeeAnswers: quiz.status === "CLOSED" && _count.attempts > 0,
+      },
+    };
+  });
 };
 
 /** Block an active student, or undo it. Archived and inactive ones stay as they are */
