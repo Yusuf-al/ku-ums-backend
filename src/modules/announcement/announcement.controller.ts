@@ -217,6 +217,22 @@ const withdrawAnnouncementIntoDB = catchAsync(
   },
 );
 
+const deleteAnnouncementFromDB = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const result = await announcementServices.deleteAnnouncement(
+      req.user.id,
+      req.params.id as string,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Announcement deleted",
+      data: result,
+    });
+  },
+);
+
 const downloadAttachment = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const file = await announcementServices.getAttachment(
@@ -247,5 +263,6 @@ export const announcementController = {
   approveAnnouncementIntoDB,
   rejectAnnouncementIntoDB,
   withdrawAnnouncementIntoDB,
+  deleteAnnouncementFromDB,
   downloadAttachment,
 };

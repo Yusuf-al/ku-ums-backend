@@ -95,6 +95,13 @@ announcementRoutes.patch(
   announcementController.withdrawAnnouncementIntoDB,
 );
 
+// Which ones a head or a dean may delete is checked in the service
+announcementRoutes.delete(
+  "/:id",
+  auth(APPROVERS),
+  announcementController.deleteAnnouncementFromDB,
+);
+
 // Keep it below the other GET routes
 announcementRoutes.get(
   "/:id",

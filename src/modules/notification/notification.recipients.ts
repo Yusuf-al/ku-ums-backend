@@ -71,7 +71,8 @@ export const announcementApprovers = async (
 /**
  * Everyone in the target scope: visibleTo() in announcement.access, asked the
  * other way round. The super admin can read all scopes but belongs to none, so
- * only a university announcement notifies them.
+ * only a university announcement notifies them. A head can read the
+ * sessions of the discipline, and is not notified of them either.
  */
 export const announcementAudience = (
   tx: Tx,

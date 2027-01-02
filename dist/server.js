@@ -46912,6 +46912,12 @@ var visibleTo = (actor) => {
       disciplineId: { in: actor.disciplineIds }
     }
   ];
+  if (actor.headOf) {
+    audience.push({
+      scope: AnnouncementScope.ADMISSION_SESSION,
+      disciplineId: actor.headOf.disciplineId
+    });
+  }
   if (actor.admissionSession) {
     audience.push({
       scope: AnnouncementScope.ADMISSION_SESSION,
@@ -46966,6 +46972,27 @@ var decidedBy = (actor) => ({
   approvals: { some: { decidedById: actor.id } }
 });
 var insiderOf = (actor) => actor.isSuperAdmin ? {} : { OR: [{ authorId: actor.id }, waitingFor(actor), decidedBy(actor)] };
+var deletableBy = (actor) => {
+  if (actor.isSuperAdmin) return {};
+  const { SCHOOL, DISCIPLINE, ADMISSION_SESSION } = AnnouncementScope;
+  const own = { authorId: actor.id };
+  const byStaff = { postedAs: AnnouncementAuthority.STAFF };
+  const rules = [];
+  if (actor.headOf) {
+    rules.push({
+      scope: { in: [DISCIPLINE, ADMISSION_SESSION] },
+      disciplineId: actor.headOf.disciplineId,
+      OR: [own, byStaff]
+    });
+  }
+  if (actor.deanOf) {
+    rules.push({
+      schoolId: actor.deanOf,
+      OR: [own, { ...byStaff, scope: SCHOOL }]
+    });
+  }
+  return rules.length ? { OR: rules } : { id: { in: [] } };
+};
 var openableBy = (actor) => (
   // Prisma skips an empty filter in an OR, so "everything" has to stand alone
   actor.isSuperAdmin ? {} : { OR: [visibleTo(actor), insiderOf(actor)] }
@@ -47183,6 +47210,20 @@ var storeAnnouncementFile = async (uploadedById, file) => {
   });
 };
 var resourceTypeOf = (kind) => kind === AnnouncementAttachmentKind.IMAGE ? "image" : "raw";
+var removeStoredFiles = async (files) => {
+  const results = await Promise.allSettled(
+    files.map(
+      ({ kind, filePublicId }) => cloudinary.uploader.destroy(filePublicId, {
+        resource_type: resourceTypeOf(kind)
+      })
+    )
+  );
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error("Announcement file was not removed:", result.reason);
+    }
+  }
+};
 var removeUnusedFiles = async (uploadedById) => {
   try {
     const unused = await prisma.announcementAttachment.findMany({
@@ -47555,7 +47596,7 @@ var getApprovals = async (userId, query) => {
 };
 var getAnnouncement = async (userId, id2) => {
   const actor = await getActor(userId);
-  const [announcement, isInsider, isWaiting] = await Promise.all([
+  const [announcement, isInsider, isWaiting, isDeletable] = await Promise.all([
     prisma.announcement.findFirst({
       where: { AND: [{ id: id2 }, openableBy(actor)] },
       select: {
@@ -47581,7 +47622,8 @@ var getAnnouncement = async (userId, id2) => {
       }
     }),
     prisma.announcement.count({ where: { AND: [{ id: id2 }, insiderOf(actor)] } }),
-    prisma.announcement.count({ where: { AND: [{ id: id2 }, waitingFor(actor)] } })
+    prisma.announcement.count({ where: { AND: [{ id: id2 }, waitingFor(actor)] } }),
+    prisma.announcement.count({ where: { AND: [{ id: id2 }, deletableBy(actor)] } })
   ]);
   if (!announcement) throw AppError_default.notFound("Announcement not found");
   const { content, revision, authorId, attachments, approvals, ...item } = announcement;
@@ -47607,7 +47649,8 @@ var getAnnouncement = async (userId, id2) => {
     can: {
       decide: isWaiting > 0,
       edit: isAuthor && item.status === Status2.REJECTED,
-      withdraw: (isAuthor || actor.isSuperAdmin) && item.status !== Status2.WITHDRAWN
+      withdraw: (isAuthor || actor.isSuperAdmin) && item.status !== Status2.WITHDRAWN,
+      delete: isDeletable > 0
     }
   };
 };
@@ -47753,6 +47796,38 @@ var withdrawAnnouncement = async (userId, id2) => {
   await announceNotifications(notified);
   return result;
 };
+var deleteAnnouncement = async (userId, id2) => {
+  const actor = await getActor(userId);
+  const count = (where) => prisma.announcement.count({ where: { AND: [{ id: id2 }, where] } });
+  if (!await count(openableBy(actor))) {
+    throw AppError_default.notFound("Announcement not found");
+  }
+  if (!await count(deletableBy(actor))) {
+    throw AppError_default.forbidden(
+      "You can only delete announcements that you or the staff posted to your own discipline or school"
+    );
+  }
+  const { files, notified } = await prisma.$transaction(async (tx) => {
+    await lockAnnouncement(tx, id2);
+    const files2 = await tx.announcementAttachment.findMany({
+      where: { announcementId: id2 },
+      select: { kind: true, filePublicId: true }
+    });
+    const notified2 = await removeAnnouncementNotifications(tx, id2);
+    const deleted = await tx.announcement.deleteMany({
+      where: { AND: [{ id: id2 }, deletableBy(actor)] }
+    });
+    if (!deleted.count) {
+      throw AppError_default.conflict("This announcement was changed or already deleted");
+    }
+    return { files: files2, notified: notified2 };
+  }, TX_OPTIONS8);
+  await Promise.all([
+    announceNotifications(notified),
+    removeStoredFiles(files)
+  ]);
+  return { id: id2 };
+};
 var announcementServices = {
   assertCanPost,
   createAnnouncement,
@@ -47767,7 +47842,8 @@ var announcementServices = {
   getAttachment,
   approveAnnouncement,
   rejectAnnouncement,
-  withdrawAnnouncement
+  withdrawAnnouncement,
+  deleteAnnouncement
 };
 
 // src/modules/announcement/announcement.validation.ts
@@ -47972,6 +48048,20 @@ var withdrawAnnouncementIntoDB = catchAsync(
     });
   }
 );
+var deleteAnnouncementFromDB = catchAsync(
+  async (req, res, next) => {
+    const result = await announcementServices.deleteAnnouncement(
+      req.user.id,
+      req.params.id
+    );
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus27.OK,
+      message: "Announcement deleted",
+      data: result
+    });
+  }
+);
 var downloadAttachment = catchAsync(
   async (req, res, next) => {
     const file = await announcementServices.getAttachment(
@@ -48000,6 +48090,7 @@ var announcementController = {
   approveAnnouncementIntoDB,
   rejectAnnouncementIntoDB,
   withdrawAnnouncementIntoDB,
+  deleteAnnouncementFromDB,
   downloadAttachment
 };
 
@@ -48068,6 +48159,11 @@ announcementRoutes.patch(
   "/:id/withdraw",
   auth(AUTHORS),
   announcementController.withdrawAnnouncementIntoDB
+);
+announcementRoutes.delete(
+  "/:id",
+  auth(APPROVERS),
+  announcementController.deleteAnnouncementFromDB
 );
 announcementRoutes.get(
   "/:id",

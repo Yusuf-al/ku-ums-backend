@@ -119,6 +119,24 @@ export const storeAnnouncementFile = async (
 export const resourceTypeOf = (kind: AnnouncementAttachmentKind) =>
   kind === AnnouncementAttachmentKind.IMAGE ? "image" : "raw";
 
+/** The announcement is already gone, so a failure here is only logged */
+export const removeStoredFiles = async (
+  files: { kind: AnnouncementAttachmentKind; filePublicId: string }[],
+) => {
+  const results = await Promise.allSettled(
+    files.map(({ kind, filePublicId }) =>
+      cloudinary.uploader.destroy(filePublicId, {
+        resource_type: resourceTypeOf(kind),
+      }),
+    ),
+  );
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error("Announcement file was not removed:", result.reason);
+    }
+  }
+};
+
 /**
  * Deletes what the user uploaded more than a day ago without saving it in an
  * announcement. Runs with their next upload; a failure must not stop that one.

@@ -130,5 +130,10 @@ export interface IAnnouncementDetails extends IAnnouncementListItem {
   attachments: IAttachmentDTO[];
   /** null for recipients: the approval is an internal matter */
   approvals: IApprovalDecisionDTO[] | null;
-  can: { decide: boolean; edit: boolean; withdraw: boolean };
+  can: {
+    decide: boolean;
+    edit: boolean;
+    withdraw: boolean;
+    delete: boolean;
+  };
 }

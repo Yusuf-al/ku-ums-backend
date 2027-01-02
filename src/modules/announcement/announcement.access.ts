@@ -94,6 +94,13 @@ export const visibleTo = (actor: IAnnouncementActor): Where => {
       disciplineId: { in: actor.disciplineIds },
     },
   ];
+  // A head looks after every session of the discipline
+  if (actor.headOf) {
+    audience.push({
+      scope: AnnouncementScope.ADMISSION_SESSION,
+      disciplineId: actor.headOf.disciplineId,
+    });
+  }
   if (actor.admissionSession) {
     audience.push({
       scope: AnnouncementScope.ADMISSION_SESSION,
@@ -160,6 +167,36 @@ export const insiderOf = (actor: IAnnouncementActor): Where =>
   actor.isSuperAdmin
     ? {}
     : { OR: [{ authorId: actor.id }, waitingFor(actor), decidedBy(actor)] };
+
+/**
+ * What the user may delete for good. The super admin: everything. A head: their
+ * own and the staff's, to the discipline or one of its sessions. A dean: the
+ * staff's to the school, and their own to the school or anything in it.
+ */
+export const deletableBy = (actor: IAnnouncementActor): Where => {
+  if (actor.isSuperAdmin) return {};
+
+  const { SCHOOL, DISCIPLINE, ADMISSION_SESSION } = AnnouncementScope;
+  const own: Where = { authorId: actor.id };
+  const byStaff: Where = { postedAs: AnnouncementAuthority.STAFF };
+  const rules: Where[] = [];
+
+  if (actor.headOf) {
+    rules.push({
+      scope: { in: [DISCIPLINE, ADMISSION_SESSION] },
+      disciplineId: actor.headOf.disciplineId,
+      OR: [own, byStaff],
+    });
+  }
+  if (actor.deanOf) {
+    rules.push({
+      schoolId: actor.deanOf,
+      OR: [own, { ...byStaff, scope: SCHOOL }],
+    });
+  }
+  // Prisma skips an empty OR inside an AND, and that would match everything
+  return rules.length ? { OR: rules } : { id: { in: [] } };
+};
 
 /** Everything the user may open by its id, attachments included */
 export const openableBy = (actor: IAnnouncementActor): Where =>

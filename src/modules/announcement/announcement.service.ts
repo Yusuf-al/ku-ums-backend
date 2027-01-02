@@ -25,6 +25,7 @@ import {
 } from "../notification/notification.events";
 import {
   decidedBy,
+  deletableBy,
   getActor,
   insiderOf,
   openableBy,
@@ -52,6 +53,7 @@ import {
   planSubmission,
 } from "./announcement.rules";
 import {
+  removeStoredFiles,
   removeUnusedFiles,
   storeAnnouncementFile,
 } from "./announcement.upload";
@@ -510,7 +512,7 @@ const getAnnouncement = async (
   id: string,
 ): Promise<IAnnouncementDetails> => {
   const actor = await getActor(userId);
-  const [announcement, isInsider, isWaiting] = await Promise.all([
+  const [announcement, isInsider, isWaiting, isDeletable] = await Promise.all([
     prisma.announcement.findFirst({
       where: { AND: [{ id }, openableBy(actor)] },
       select: {
@@ -537,6 +539,7 @@ const getAnnouncement = async (
     }),
     prisma.announcement.count({ where: { AND: [{ id }, insiderOf(actor)] } }),
     prisma.announcement.count({ where: { AND: [{ id }, waitingFor(actor)] } }),
+    prisma.announcement.count({ where: { AND: [{ id }, deletableBy(actor)] } }),
   ]);
 
   // The same answer for "does not exist" and "not for you"
@@ -572,6 +575,7 @@ const getAnnouncement = async (
       edit: isAuthor && item.status === Status.REJECTED,
       withdraw:
         (isAuthor || actor.isSuperAdmin) && item.status !== Status.WITHDRAWN,
+      delete: isDeletable > 0,
     },
   };
 };
@@ -763,6 +767,46 @@ const withdrawAnnouncement = async (userId: string, id: string) => {
   return result;
 };
 
+/** For good, with its approvals, notifications and files. See deletableBy. */
+const deleteAnnouncement = async (userId: string, id: string) => {
+  const actor = await getActor(userId);
+  const count = (where: Prisma.AnnouncementWhereInput) =>
+    prisma.announcement.count({ where: { AND: [{ id }, where] } });
+
+  if (!(await count(openableBy(actor)))) {
+    throw AppError.notFound("Announcement not found");
+  }
+  if (!(await count(deletableBy(actor)))) {
+    throw AppError.forbidden(
+      "You can only delete announcements that you or the staff posted to your own discipline or school",
+    );
+  }
+
+  const { files, notified } = await prisma.$transaction(async (tx) => {
+    await lockAnnouncement(tx, id);
+
+    const files = await tx.announcementAttachment.findMany({
+      where: { announcementId: id },
+      select: { kind: true, filePublicId: true },
+    });
+    const notified = await removeAnnouncementNotifications(tx, id);
+    // Checked again: it may have been edited or deleted in the meantime
+    const deleted = await tx.announcement.deleteMany({
+      where: { AND: [{ id }, deletableBy(actor)] },
+    });
+    if (!deleted.count) {
+      throw AppError.conflict("This announcement was changed or already deleted");
+    }
+    return { files, notified };
+  }, TX_OPTIONS);
+
+  await Promise.all([
+    announceNotifications(notified),
+    removeStoredFiles(files),
+  ]);
+  return { id };
+};
+
 export const announcementServices = {
   assertCanPost,
   createAnnouncement,
@@ -778,4 +822,5 @@ export const announcementServices = {
   approveAnnouncement,
   rejectAnnouncement,
   withdrawAnnouncement,
+  deleteAnnouncement,
 };
